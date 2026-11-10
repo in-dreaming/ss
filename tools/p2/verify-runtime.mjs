@@ -245,10 +245,26 @@ try {
     await page.waitForTimeout(650);
     fogResults[mode] = await shot(page, `p3-fog-${mode}`);
   }
-  check('fog modes produce distinct images',
+  // The closed-form froxel prefix integral APPROXIMATES the analytic Beer-
+  // Lambert prefix, so their means must be CLOSE. The old assertion demanded
+  // >5 mean difference, which only passed because a NodeMaterial alpha bug
+  // inflated the froxel blue scatter ~10x. Keep a per-pixel diff as evidence
+  // that the froxel path still adds real spatial variation.
+  const fogFroxelDiff = await diffStats(
+    path.join(CAPTURES, 'p3-fog-analytic.png'),
+    path.join(CAPTURES, 'p3-fog-froxel.png'),
+  );
+  const fogMeanDelta = Math.abs(fogResults.analytic.mean - fogResults.froxel.mean);
+  check('fog off/analytic/froxel are numerically consistent',
     Math.abs(fogResults.off.mean - fogResults.analytic.mean) > 5
-      && Math.abs(fogResults.analytic.mean - fogResults.froxel.mean) > 5,
-    JSON.stringify(Object.fromEntries(Object.entries(fogResults).map(([k, v]) => [k, v.mean]))));
+      && fogMeanDelta < 8
+      && fogFroxelDiff.comparable
+      && fogFroxelDiff.meanAbsDiff > 0.2 && fogFroxelDiff.meanAbsDiff < 30,
+    JSON.stringify({
+      means: Object.fromEntries(Object.entries(fogResults).map(([k, v]) => [k, v.mean])),
+      analyticVsFroxelMean: fogMeanDelta,
+      analyticVsFroxelPixels: fogFroxelDiff,
+    }));
 
   // ---- P3: anti-aliasing (no TAA) ----------------------------------------
   const aaResults = {};

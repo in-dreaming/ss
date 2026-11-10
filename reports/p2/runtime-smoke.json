@@ -1,11 +1,11 @@
 {
-  "checkedAtUTC": "2026-11-10T12:59:59.642Z",
+  "checkedAtUTC": "2026-11-10T18:10:53.334Z",
   "url": "http://127.0.0.1:5189/",
   "phase": "P3",
   "runtime": {
     "backend": "three-webgpu / WebGPU",
     "adapter": "nvidia / lovelace",
-    "frameIndex": 80,
+    "frameIndex": 40,
     "graphPasses": 21,
     "timingGroups": [
       "update",
@@ -54,56 +54,56 @@
       "control": "orbit"
     },
     "lastTiming": {
-      "frameIndex": 79,
-      "gpuTotalMs": 0.347136,
-      "cpuFrameMs": 1.2000000476837158,
+      "frameIndex": 39,
+      "gpuTotalMs": 0.35840000000000005,
+      "cpuFrameMs": 1.7000000476837158,
       "passes": [
         {
           "passId": "P00_Update",
           "timingGroup": "update",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
           "passId": "P01_Shadow",
           "timingGroup": "shadow",
-          "cpuSubmitMs": 0.4,
+          "cpuSubmitMs": 0.3,
           "gpuMs": null
         },
         {
           "passId": "P02_GBuffer",
           "timingGroup": "gbuffer",
-          "cpuSubmitMs": 0.1,
+          "cpuSubmitMs": 0.2,
           "gpuMs": null
         },
         {
           "passId": "P03_Velocity",
           "timingGroup": "velocity",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
           "passId": "P04a_AODepth",
           "timingGroup": "hierarchy",
-          "cpuSubmitMs": 0.1,
+          "cpuSubmitMs": 0,
           "gpuMs": null
         },
         {
           "passId": "P04b_HiZ",
           "timingGroup": "hierarchy",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
           "passId": "P05b_DirectSpecular",
           "timingGroup": "direct",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
           "passId": "P05a_DirectDiffuse",
           "timingGroup": "direct",
-          "cpuSubmitMs": 0.1,
+          "cpuSubmitMs": 0,
           "gpuMs": null
         },
         {
@@ -121,7 +121,7 @@
         {
           "passId": "P07b_DiffuseResolve",
           "timingGroup": "reconstruction",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
@@ -133,25 +133,25 @@
         {
           "passId": "P08_Specular",
           "timingGroup": "specular",
-          "cpuSubmitMs": 0.1,
+          "cpuSubmitMs": 0,
           "gpuMs": null
         },
         {
           "passId": "P10_OpaqueCompose",
           "timingGroup": "compose",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
           "passId": "P11a_Froxel",
           "timingGroup": "froxel",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
           "passId": "P11_Medium",
           "timingGroup": "medium",
-          "cpuSubmitMs": 0.1,
+          "cpuSubmitMs": 0,
           "gpuMs": null
         },
         {
@@ -163,13 +163,13 @@
         {
           "passId": "P14_Transparency",
           "timingGroup": "transparency",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.2,
           "gpuMs": null
         },
         {
           "passId": "P15_TemporalOutput",
           "timingGroup": "temporal",
-          "cpuSubmitMs": 0.1,
+          "cpuSubmitMs": 0,
           "gpuMs": null
         },
         {
@@ -181,7 +181,7 @@
         {
           "passId": "P18_Metrics",
           "timingGroup": "metrics",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         }
       ]
@@ -246,12 +246,12 @@
     {
       "name": "canvas is not black",
       "ok": true,
-      "detail": "{\"mean\":140.43,\"stddev\":69.45,\"nonBlackFraction\":1}"
+      "detail": "{\"mean\":96.76,\"stddev\":66.8,\"nonBlackFraction\":1}"
     },
     {
       "name": "canvas has real image content",
       "ok": true,
-      "detail": "{\"mean\":140.43,\"stddev\":69.45,\"nonBlackFraction\":1}"
+      "detail": "{\"mean\":96.76,\"stddev\":66.8,\"nonBlackFraction\":1}"
     },
     {
       "name": "strict_screen GI miss and IBL channels off",
@@ -261,42 +261,42 @@
     {
       "name": "strict_view still renders",
       "ok": true,
-      "detail": "{\"mean\":119.27,\"stddev\":59.05,\"nonBlackFraction\":1}"
+      "detail": "{\"mean\":74.39,\"stddev\":54.81,\"nonBlackFraction\":1}"
     },
     {
       "name": "strict and presentation differ (three-way channel separation)",
       "ok": true,
-      "detail": "presentation=140.43/69.45 strict=119.27/59.05"
+      "detail": "presentation=96.76/66.8 strict=74.39/54.81"
     },
     {
       "name": "debug view shows a source buffer",
       "ok": true,
-      "detail": "{\"mean\":145.18,\"stddev\":70.08,\"nonBlackFraction\":1}"
+      "detail": "{\"mean\":145.16,\"stddev\":70.09,\"nonBlackFraction\":1}"
     },
     {
       "name": "environment preset switch renders",
       "ok": true,
-      "detail": "{\"mean\":165.65,\"stddev\":74.38,\"nonBlackFraction\":1}"
+      "detail": "{\"mean\":126.27,\"stddev\":60.36,\"nonBlackFraction\":1}"
     },
     {
       "name": "real shadow map darkens the frame (localised, not a global gain shift)",
       "ok": true,
-      "detail": "off=172.06 hard=165.65 pcf=165.66 meanDelta=6.40 diff={\"comparable\":true,\"meanAbsDiff\":6.45,\"changedFraction\":0.144,\"strongFraction\":0.103}"
+      "detail": "off=138.19 hard=126.24 pcf=126.26 meanDelta=11.93 diff={\"comparable\":true,\"meanAbsDiff\":11.97,\"changedFraction\":0.217,\"strongFraction\":0.104}"
     },
     {
       "name": "hard and PCF filters both produce output",
       "ok": true,
-      "detail": "hard=74.37 pcf=74.38"
+      "detail": "hard=60.36 pcf=60.36"
     },
     {
       "name": "PCF kernel changes shadow edge pixels vs a single hard tap",
       "ok": true,
-      "detail": "hard-vs-pcf={\"comparable\":true,\"meanAbsDiff\":0.06,\"changedFraction\":0.001,\"strongFraction\":0}"
+      "detail": "hard-vs-pcf={\"comparable\":true,\"meanAbsDiff\":0.09,\"changedFraction\":0.002,\"strongFraction\":0.001}"
     },
     {
-      "name": "fog modes produce distinct images",
+      "name": "fog off/analytic/froxel are numerically consistent",
       "ok": true,
-      "detail": "{\"off\":148.72,\"analytic\":155.3,\"froxel\":165.65}"
+      "detail": "{\"means\":{\"off\":119.19,\"analytic\":127.72,\"froxel\":126.25},\"analyticVsFroxelMean\":1.4699999999999989,\"analyticVsFroxelPixels\":{\"comparable\":true,\"meanAbsDiff\":2.41,\"changedFraction\":0.135,\"strongFraction\":0.004}}"
     },
     {
       "name": "AA off state",
@@ -326,12 +326,12 @@
     {
       "name": "mouse drag orbits the live camera",
       "ok": true,
-      "detail": "delta=4.840 m"
+      "detail": "delta=4.581 m"
     },
     {
       "name": "reset camera restores the scene default",
       "ok": true,
-      "detail": "delta=0.054 m"
+      "detail": "delta=0.151 m"
     },
     {
       "name": "orbit control is enabled in live mode",
@@ -361,12 +361,12 @@
     {
       "name": "San Miguel 2.0 loads through the runtime",
       "ok": true,
-      "detail": "{\"mean\":171.97,\"stddev\":76.7,\"nonBlackFraction\":1}"
+      "detail": "{\"mean\":114.94,\"stddev\":62.89,\"nonBlackFraction\":1}"
     },
     {
       "name": "San Miguel GBuffer albedo shows real KTX2 texture detail",
       "ok": true,
-      "detail": "{\"mean\":23.36,\"stddev\":46.33,\"nonBlackFraction\":0.392}"
+      "detail": "{\"mean\":79.89,\"stddev\":58.13,\"nonBlackFraction\":0.903}"
     },
     {
       "name": "San Miguel produces zero GPU validation errors",

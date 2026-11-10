@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "phase": "P3",
-  "decision": "P3 closed the code-side M1/M3 quality-gate gaps and all five interaction/asset requests. Doc 15.3 milestone gates are still NOT declared passed: offline path-traced references and convergence criteria are missing.",
+  "decision": "P3 closed the code-side M1/M3 quality-gate gaps and all five interaction/asset requests. A later render-correctness pass fixed six implementation-level defects (sky sentinel, alpha-channel overwrite, camera fit, BRDF energy, GI history, GI miss fallback). Doc 15.3 milestone gates are still NOT declared passed: offline path-traced references and convergence criteria are missing.",
   "m0Decision": {
     "status": "GO_THREE_WEBGPU",
     "evidence": "reports/p1/m0-spike.json",
@@ -32,7 +32,7 @@
     },
     {
       "code": "M3_FROXEL_NOT_IMPLEMENTED",
-      "resolution": "P11a injects an 80x45x24 froxel atlas and integrates optical depth along slices with a closed-form geometric-series prefix; P11 blends it with the analytic Beer-Lambert prefix. Browser A/B shows off/analytic/froxel means 148.72 / 155.30 / 165.65."
+      "resolution": "P11a injects an 80x45x24 froxel atlas and integrates optical depth along slices with a closed-form geometric-series prefix; P11 blends it with the analytic Beer-Lambert prefix. After the alpha-channel fix the two agree numerically (browser means off/analytic/froxel = 119.19 / 127.73 / 126.26), which is the expected behaviour of a consistent integrator."
     },
     {
       "code": "M3_TRANSPARENCY_NOT_IMPLEMENTED",
@@ -119,26 +119,83 @@
       "message": "TAA is intentionally not wired in P3 (large change requiring full motion vectors and stable history); config.post.taa is only an existing short-history ablation switch."
     },
     {
-      "code": "HEAVY_SCENE_PRESENTATION_EXPOSURE",
+      "code": "HEAVY_SCENE_OUTDOOR_HDRI_MISMATCH",
       "severity": "warning",
       "resolution": "deferred_to_p4",
-      "message": "Heavy scenes now load and their KTX2 textures are bound (proven by the GBuffer albedo debug view), but presentation-mode IBL overexposes the lit frame, flattening albedo contrast. Per-scene exposure / IBL calibration is not implemented; config.post.exposureEV is the only manual knob. This is a lighting-quality issue, NOT the loading failure that P3 fixed."
+      "message": "The presentation binding uses an indoor studio HDRI as the visible background for outdoor heavy scenes (San Miguel). ~26% of the frame is genuine sky, so bright studio light panels read as angular white shards between foliage. This is an environment-asset / background-channel choice, not a geometry or texture defect: GBuffer readback proves those pixels have no surface and the same regions turn black with the black preset."
+    },
+    {
+      "code": "GBUFFER_UNORM8_DEPTH_PRECISION",
+      "severity": "warning",
+      "resolution": "deferred_to_p4",
+      "message": "G0.a is UNORM8 normalised by the camera far plane. At San Miguel far=286 m a 10 m surface quantises to ~9/255. DEPTH_SCALE now follows the authored far plane rather than the bounding radius, but fog / SSR / GI depth reconstruction still needs an fp16 depth attachment or a non-linear encoding."
     }
   ],
   "gates": {
-    "M0": { "status": "passed", "note": "real WebGPU, 4-MRT, compute ping-pong, timestamp query, deterministic graph, zero validation errors" },
-    "M1": { "status": "partial", "note": "opaque/metallic-roughness GBuffer, deferred direct, real shadow map + 3x3 PCF, velocity reprojection, MSAA4/FXAA and HDR output implemented; previous transforms for skinning/morph/instances and offline quality reference still missing" },
-    "M2": { "status": "partial", "note": "shared screen transport, short history, ReflectionSourceHDR, SSR and three-way environment channels implemented; estimators still first-order approximations with no offline quality gate" },
-    "M3": { "status": "partial", "note": "analytic Beer-Lambert fog prefix, froxel injection/prefix integration, fused FSSS-A and independent transparency implemented; froxel temporal history, particle volumes and T09-T12/T15 reference comparisons missing" }
+    "M0": {
+      "status": "passed",
+      "note": "real WebGPU, 4-MRT, compute ping-pong, timestamp query, deterministic graph, zero validation errors"
+    },
+    "M1": {
+      "status": "partial",
+      "note": "opaque/metallic-roughness GBuffer, deferred direct, real shadow map + 3x3 PCF, velocity reprojection, MSAA4/FXAA and HDR output implemented; previous transforms for skinning/morph/instances and offline quality reference still missing"
+    },
+    "M2": {
+      "status": "partial",
+      "note": "shared screen transport, short history, ReflectionSourceHDR, SSR and three-way environment channels implemented; estimators still first-order approximations with no offline quality gate"
+    },
+    "M3": {
+      "status": "partial",
+      "note": "analytic Beer-Lambert fog prefix, froxel injection/prefix integration, fused FSSS-A and independent transparency implemented; froxel temporal history, particle volumes and T09-T12/T15 reference comparisons missing"
+    }
   },
   "verification": {
     "typecheck": "tsc --noEmit exit 0",
     "unitTests": "55 passed / 0 failed",
     "p1": "272 passed / 0 failed / 0 skipped",
-    "p2Framework": "50 passed / 0 failed / 1 skipped (skip = offline reference HDRs unavailable)",
+    "p2Framework": "55 passed / 0 failed / 1 skipped (skip = offline reference HDRs unavailable)",
     "p3Browser": "34/34 checks, ok=true, gpuValidationErrors=0, errors=[] (reports/p2/runtime-smoke.json)",
-    "sanMiguel": "ok=true, gpuValidationErrors=0, totalErrors=0 (reports/p2/san-miguel-check.json)"
+    "sanMiguel": "ok=true, gpuValidationErrors=0, totalErrors=0 (reports/p2/san-miguel-check.json)",
+    "renderCorrectness": "15/15 GPU-readback + image regressions, ok=true (reports/p2/render-verification.json, pnpm verify:render)",
+    "build": "vite build exit 0 (only the known 1.4 MB chunk-size warning)"
   },
   "goSignal": false,
-  "phaseBoundary": "P3 delivers the code-side M1/M3 gates, a real 21-pass DAG, paged overlay HUD, live orbit camera, MSAA/FXAA and a fixed San Miguel 2.0. It does NOT claim that doc 15.3 milestone quality gates or T01-T15 reference comparisons have passed; goSignal stays false."
+  "phaseBoundary": "P3 delivers the code-side M1/M3 gates, a real 21-pass DAG, paged overlay HUD, live orbit camera, MSAA/FXAA and a fixed San Miguel 2.0. It does NOT claim that doc 15.3 milestone quality gates or T01-T15 reference comparisons have passed; goSignal stays false.",
+  "closedRenderDefects": [
+    {
+      "code": "GBUFFER_SKY_SENTINEL",
+      "root": "P02 cleared G0.a to 1, so sky pixels were read by geometryMask as 100 m deep surfaces and entered every fullscreen lighting pass.",
+      "fix": "clearAlpha=0; geometryMask applied to P05a/P05b/P06/P07a/P07b/P07c/P08/P10; fog transmittance forced to 1 and in-scatter to 0 on sky."
+    },
+    {
+      "code": "FULLSCREEN_ALPHA_OVERWRITE",
+      "root": "three r187 NodeMaterial.setupDiffuseColor() forces diffuseColor.a=1 when isOpaque(). Every fullscreen quad pass lost its alpha: fog/froxel transmittance, injection scatter.b and SSR confidence.",
+      "fix": "makeFullscreenMaterial() uses NoBlending so isOpaque() is false and the authored alpha is written verbatim. GPU readback: FroxelGrid.a 1.0 -> 0.695, FroxelGrid.b 9.995 -> 0.227, FogPrefix.a 1.0 -> 0.947."
+    },
+    {
+      "code": "HEAVY_SCENE_CAMERA_FIT",
+      "root": "Bounding-box auto-fit placed the San Miguel camera outside the hacienda; GPU readback showed 87% of the frame had no geometry, so the visible studio HDRI background looked like flat colour panels.",
+      "fix": "loadScene() loads the versioned replay first and uses its frame-0 authored camera; alphaTest cutouts stay on the opaque layer. Geometry coverage 13% -> 74%, sky 87% -> 26%."
+    },
+    {
+      "code": "DIRECT_LIGHT_ENERGY_UNITS",
+      "root": "P05a/P05b multiplied irradiance by albedo without the Lambert 1/pi BRDF factor, pushing white walls to L~2.5 deep in the ACES shoulder.",
+      "fix": "divide both direct diffuse and direct specular by pi; P10 applies the receiver BRDF to GI exactly once and no longer applies (1-metallic) twice; emission is added once."
+    },
+    {
+      "code": "GI_HISTORY_UNIT_MISMATCH",
+      "root": "P07b read the previous FinalHDR (post-exposure, post-fog, with transparency and background) as scene-linear GI history, and P15 history mixed post-exposure values with pre-exposure fog.",
+      "fix": "dedicated giHistory RT containing only resolved indirect radiance, gated by giHistoryValid; P18 copies FoggedHDR into history instead of FinalHDR; P15 uses a real 4-tap neighbourhood clamp instead of the identity max(x,min(x,prev))."
+    },
+    {
+      "code": "GI_MISS_BLANKET_FILL",
+      "root": "P07a added the HDRI miss radiance to EVERY geometry pixel regardless of whether any GI ray actually missed, washing out an enclosed room.",
+      "fix": "environment miss is weighted by the fraction of 8 taps with no depth behind them, Reinhard-bounded, and gated by strict_screen at the shader level."
+    },
+    {
+      "code": "VIEW_WORLD_SPACE_MISMATCH",
+      "root": "view-space GBuffer normals were dotted with a world-space light vector and used to sample a world-aligned equirectangular HDRI; the visible background used a screen-space direction instead of the camera ray.",
+      "fix": "lightDirectionView plus camWorldRow0/1/2 view->world rotation; envMissDirection follows the camera ray; skyLdr uses the same exposure as P15."
+    }
+  ]
 }

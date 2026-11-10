@@ -38,6 +38,7 @@ import {
   Matrix4,
   Mesh,
   MeshBasicNodeMaterial,
+  NoBlending,
   NoToneMapping,
   OneFactor,
   OneMinusSrcAlphaFactor,
@@ -92,7 +93,10 @@ export interface ThreeBundle {
   camera: any;
   gbuffer: any;
   signals: Map<FrameSignal, { read: any; write: any; swap(): void }>;
+  /** Pre-exposure temporal history (P15). */
   history: any;
+  /** Dedicated GI accumulation history (P07b). Never FinalHDR. */
+  giHistory: any;
   quad: any;
   uniforms: Record<string, any>;
   environmentTexture: { value: unknown };
@@ -111,6 +115,14 @@ export interface ThreeBundle {
   /** P3 CPU-side frame matrices + frustum setup (called by the runtime). */
   setShadowFrustum(center: [number, number, number], radius: number, lightDirection: [number, number, number]): void;
   updateFrameMatrices(): void;
+  /** Read-only GPU readback used by numerical regression harnesses. */
+  readSignalStats(signal: FrameSignal | 'GBuffer' | 'FroxelInject' | 'History' | 'GIHistory'): Promise<{
+    signal: string; width: number; height: number;
+    mean: [number, number, number, number];
+    min: [number, number, number, number];
+    max: [number, number, number, number];
+    nanCount: number; infCount: number; zeroAlphaFraction: number;
+  }>;
   setMsaaSamples(samples: number): void;
   setFxaaEnabled(enabled: boolean): void;
   resize(width: number, height: number): void;
@@ -179,6 +191,16 @@ function matrixRows(matrix: Matrix4): Vector4[] {
   ];
 }
 
+/** IEEE 754 binary16 -> JS number (GPU readback of HalfFloat render targets). */
+function decodeF16(bits: number): number {
+  const sign = (bits & 0x8000) !== 0 ? -1 : 1;
+  const exponent = (bits >> 10) & 0x1f;
+  const mantissa = bits & 0x3ff;
+  if (exponent === 0) return sign * 2 ** -14 * (mantissa / 1024);
+  if (exponent === 31) return mantissa !== 0 ? Number.NaN : sign * Number.POSITIVE_INFINITY;
+  return sign * 2 ** (exponent - 15) * (1 + mantissa / 1024);
+}
+
 /** ACES approximation + linear->sRGB. Exactly one output transform exists. */
 function acesGamma(c) {
   const x = max(c, vec3(0));
@@ -234,6 +256,11 @@ export function createThreeBundle(host: HTMLElement, config: RendererConfig): Th
   const froxelInject = makeTarget(FROXEL_ATLAS_W, FROXEL_ATLAS_H, { hdr: true });
   signals.set('GBufferDepth', { read: gbuffer, write: gbuffer, swap() {} });
   const history = makeTarget(width, height, { hdr: true });
+  // P07b used to read `history`, which P18 filled with FinalHDR (post-exposure,
+  // post-fog, with transparency and background). Feeding a tonemapped frame back
+  // into a scene-linear GI resolve is a unit error and a colour feedback path.
+  // Keep a separate RT that only ever contains the resolved indirect radiance.
+  const giHistory = makeTarget(width, height, { hdr: true });
 
   const shadowCamera = new OrthographicCamera(-10, 10, 10, -10, 0.1, 200);
   shadowCamera.layers.set(0);
@@ -242,6 +269,8 @@ export function createThreeBundle(host: HTMLElement, config: RendererConfig): Th
 
   const uniforms = {
     lightDirection: uniform(new Vector3(0.4, 0.8, 0.3).normalize()),
+    /** Same light expressed in VIEW space for dot() against G1's normalView. */
+    lightDirectionView: uniform(new Vector3(0.4, 0.8, 0.3).normalize()),
     lightColor: uniform(new Color(1, 0.96, 0.9)),
     lightIntensity: uniform(2.0),
     exposure: uniform(1),
@@ -256,6 +285,8 @@ export function createThreeBundle(host: HTMLElement, config: RendererConfig): Th
     envRotation: uniform(0),
     resolution: uniform(new Vector2(width, height)),
     strictMiss: uniform(config.inputMode === 'strict_screen' ? 1 : 0),
+    /** 0 until P18 has written a valid GI history; frame 0 must not read VRAM garbage. */
+    giHistoryValid: uniform(0),
     envBackgroundOn: uniform(0),
     showBackground: uniform(1),
     envDiffuseOn: uniform(0),
@@ -272,6 +303,12 @@ export function createThreeBundle(host: HTMLElement, config: RendererConfig): Th
     prevRow1: uniform(new Vector4(0, 1, 0, 0)),
     prevRow2: uniform(new Vector4(0, 0, 1, 0)),
     prevRow3: uniform(new Vector4(0, 0, 0, 1)),
+    // Camera WORLD rotation rows. G1 stores a VIEW-space normal and the
+    // environment map is in world space; sampling it with a view-space vector
+    // made IBL rotate with the camera instead of the scene.
+    camWorldRow0: uniform(new Vector4(1, 0, 0, 0)),
+    camWorldRow1: uniform(new Vector4(0, 1, 0, 0)),
+    camWorldRow2: uniform(new Vector4(0, 0, 1, 0)),
     camTanHalfFov: uniform(Math.tan((60 * Math.PI) / 360)),
     camAspect: uniform(width / height),
     shadowFar: uniform(200),
@@ -306,10 +343,30 @@ export function createThreeBundle(host: HTMLElement, config: RendererConfig): Th
     atan(direction.z, direction.x).div(6.2831853).add(0.5).add(uniforms.envRotation),
     acos(clamp(direction.y, -1, 1)).div(3.14159265),
   );
-  const envSurfaceDirection = normalize(
+  /**
+   * Rotate a VIEW-space direction into WORLD space with the camera's world
+   * rotation rows (w=0 so translation is dropped). The equirectangular map is
+   * world-aligned; feeding it a view-space normal used to make the environment
+   * lighting swim as the camera orbited.
+   */
+  const viewToWorldDir = (v) => normalize(vec3(
+    dot(vec4(v, 0), uniforms.camWorldRow0),
+    dot(vec4(v, 0), uniforms.camWorldRow1),
+    dot(vec4(v, 0), uniforms.camWorldRow2),
+  ));
+  // Surface IBL is a first-order approximation: one sample along the surface
+  // normal standing in for the irradiance hemisphere integral (doc 9.4).
+  const envSurfaceDirection = viewToWorldDir(
     decodeNormal(texture(gbuffer.textures[1], uv()).rgb).add(vec3(0, 0, 0.001)),
   );
-  const envMissDirection = normalize(vec3(uv().mul(2).sub(1), 1));
+  // The visible background must follow the CAMERA RAY, not a screen-space
+  // vector: the old normalize(vec3(uv*2-1, 1)) swept the HDRI's sun disc
+  // across arbitrary screen positions and produced white/purple blotches.
+  const envMissDirection = viewToWorldDir(vec3(
+    uv().x.mul(2).sub(1).mul(uniforms.camTanHalfFov).mul(uniforms.camAspect),
+    uv().y.mul(2).sub(1).mul(uniforms.camTanHalfFov),
+    float(-1),
+  ));
   const envTexNode = texture(placeholder, equirectUV(envSurfaceDirection));
   const envMissTexNode = texture(placeholder, equirectUV(envMissDirection));
 
@@ -320,7 +377,7 @@ export function createThreeBundle(host: HTMLElement, config: RendererConfig): Th
   const scratch = new Matrix4();
 
   const bundle = {
-    renderer, scene, camera, gbuffer, signals, history, quad, uniforms, environmentTexture,
+    renderer, scene, camera, gbuffer, signals, history, giHistory, quad, uniforms, environmentTexture,
     envTexNode, envMissTexNode, equirectUV, shadowCamera, shadowMaterial, froxelInject,
     transparentObjects,
     setEnvironmentTexture(tex) {
@@ -393,8 +450,77 @@ export function createThreeBundle(host: HTMLElement, config: RendererConfig): Th
       uniforms.prevRow3.value = prevRows[3];
       previousCameraWorld.copy(camera.matrixWorld);
 
+      // World rotation rows for view->world environment directions.
+      const worldRows = matrixRows(camera.matrixWorld);
+      uniforms.camWorldRow0.value = worldRows[0];
+      uniforms.camWorldRow1.value = worldRows[1];
+      uniforms.camWorldRow2.value = worldRows[2];
+
+      // P05a/P05b dot() a VIEW-space GBuffer normal with the light vector.
+      // Keep the replay's WORLD-space value intact (it is also used by the
+      // shadow frustum) and expose a separate view-space copy, recomputed from
+      // scratch each frame so a missing replay light cannot accumulate rotations.
+      const viewOfCamera = new Matrix4().copy(camera.matrixWorld).invert();
+      uniforms.lightDirectionView.value = uniforms.lightDirection.value
+        .clone()
+        .transformDirection(viewOfCamera);
+
       uniforms.camTanHalfFov.value = Math.tan((camera.fov * Math.PI) / 360);
       uniforms.camAspect.value = camera.aspect;
+    },
+    /**
+     * Copy a render target back to the CPU and reduce it to compact statistics.
+     * UNORM8 targets are normalised to 0..1 so GBuffer depth and HDR
+     * transmittance are comparable. This is intentionally read-only: no
+     * renderer state (clear colour, target, material) is changed.
+     */
+    async readSignalStats(signal) {
+      const target = signal === 'GBuffer' ? gbuffer
+        : signal === 'FroxelInject' ? froxelInject
+          : signal === 'History' ? history
+            : signal === 'GIHistory' ? giHistory
+              : signals.get(signal)?.read;
+      if (!target) throw new Error(`no render target for ${signal}`);
+      const w = target.width;
+      const h = target.height;
+      const buffer = await renderer.readRenderTargetPixelsAsync(target, 0, 0, w, h, 0);
+      const isHalf = target.textures[0].type === HalfFloatType;
+      const f16 = isHalf && ArrayBuffer.isView(buffer)
+        ? new Uint16Array(buffer.buffer, buffer.byteOffset, buffer.length)
+        : null;
+      const u8 = !isHalf && ArrayBuffer.isView(buffer)
+        ? new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.length)
+        : null;
+      const mean = [0, 0, 0, 0];
+      const lo = [Infinity, Infinity, Infinity, Infinity];
+      const hi = [-Infinity, -Infinity, -Infinity, -Infinity];
+      let nanCount = 0;
+      let infCount = 0;
+      let zeroAlpha = 0;
+      const pixels = w * h;
+      for (let i = 0; i < pixels; i += 1) {
+        for (let c = 0; c < 4; c += 1) {
+          const k = i * 4 + c;
+          let v = 0;
+          if (f16) v = decodeF16(f16[k]);
+          else if (u8) v = u8[k] / 255;
+          if (Number.isNaN(v)) { nanCount += 1; continue; }
+          if (!Number.isFinite(v)) { infCount += 1; continue; }
+          mean[c] += v;
+          if (v < lo[c]) lo[c] = v;
+          if (v > hi[c]) hi[c] = v;
+          if (c === 3 && v === 0) zeroAlpha += 1;
+        }
+      }
+      const round = (x) => Math.round(x * 100000) / 100000;
+      return {
+        signal, width: w, height: h,
+        mean: mean.map((v) => round(v / pixels)),
+        min: lo.map(round),
+        max: hi.map(round),
+        nanCount, infCount,
+        zeroAlphaFraction: round(zeroAlpha / pixels),
+      };
     },
     setMsaaSamples(samples) {
       // WebGPUUtils.getSampleCount clamps to 1 or 4; exposing anything else
@@ -421,6 +547,7 @@ export function createThreeBundle(host: HTMLElement, config: RendererConfig): Th
         signals.get(signal).read.setSize(w, h);
       }
       history.setSize(w, h);
+      giHistory.setSize(w, h);
       uniforms.resolution.value = new Vector2(w, h);
       uniforms.camAspect.value = w / h;
     },
@@ -429,6 +556,7 @@ export function createThreeBundle(host: HTMLElement, config: RendererConfig): Th
       froxelInject.dispose();
       gbuffer.dispose();
       history.dispose();
+      giHistory.dispose();
       renderer.dispose();
     },
   };
@@ -533,6 +661,18 @@ function makeFullscreenMaterial(build) {
   const material = new MeshBasicNodeMaterial();
   material.depthTest = false;
   material.depthWrite = false;
+  /**
+   * three r187 NodeMaterial.setupDiffuseColor() forces `diffuseColor.a = 1`
+   * whenever NodeBuilder.isOpaque() is true (transparent===false &&
+   * blending===NormalBlending). Every fullscreen pass here stores a REAL
+   * quantity in alpha: FogPrefix transmittance, FroxelGrid transmittance,
+   * injection scatter.b, SSR confidence, GBuffer velocity etc. With the
+   * default blending those channels silently became 1.0, which destroyed
+   * Beer-Lambert extinction and inflated the froxel blue scatter ~10x.
+   * NoBlending replaces the destination (no alpha blend) and makes
+   * isOpaque() false, so the authored alpha is written verbatim.
+   */
+  material.blending = NoBlending;
   material.colorNode = build();
   return material;
 }
@@ -600,8 +740,21 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
     texture(presentSource0, uv().add(vec2(0, 1).mul(fxaaTexel))),
   ];
   const sceneDepth = texture(bundle.gbuffer.textures[0], uv()).a;
+  /**
+   * G0.a is BOTH normalised view depth AND the sky sentinel. P02 now clears
+   * alpha to 0, so sky = 0 and every fullscreen lighting pass must early-out
+   * there. Depth values are >= 1/DEPTH_SCALE for any real surface, so the
+   * 1e5 gain saturates to 1 without clipping near geometry.
+   */
   const geometryMask = clamp(sceneDepth.mul(100000), 0, 1);
-  const skyLdr = acesGamma(bundle.envMissTexNode.rgb.mul(u.envIntensity));
+  /** Defence in depth against a runtime bypass of the strict_screen guard. */
+  const envAllowed = float(1).sub(u.strictMiss);
+  // The visible background is an HDR radiance field and must go through the
+  // SAME exposure as the scene. P15 applies exposure to geometry; skipping it
+  // here made the sky jump whenever exposureEV or the replay exposure changed.
+  const skyLdr = acesGamma(
+    max(bundle.envMissTexNode.rgb.mul(u.envIntensity).mul(u.exposure), vec3(0)),
+  );
   // The visible background is its OWN channel (doc 4.2 / 9.4). Apply it after
   // the single output transform so both the plain and FXAA paths keep the sky.
   const withBackground = (c) => mix(
@@ -621,17 +774,25 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
   const plainLdr = withBackground(taps[0]);
   const fxaaLdr = withBackground(mix(taps[0], blurred, edge));
   const debugPresentMaterial = makeFullscreenMaterial(() => vec4(mix(plainLdr, fxaaLdr, u.fxaaOn), 1));
+  // Both histories are PRE-exposure scene-linear radiance. Copying FinalHDR
+  // would feed tonemapped/exposed values back into the next frame's resolve.
   const historyMaterial = makeFullscreenMaterial(
-    () => texture(bundle.signalTexture('FinalHDR').textures[0], uv()).rgb,
+    () => texture(bundle.signalTexture('FoggedHDR').textures[0], uv()).rgb,
+  );
+  const giHistoryMaterial = makeFullscreenMaterial(
+    () => texture(bundle.signalTexture('IndirectDiffuseIrradiance').textures[0], uv()).rgb,
   );
 
   // Shadow PCF is shared by P05a and P05b.
   function shadowVisibility() {
     const { position } = viewPosition(bundle);
     const clip = dotRows(u, position, 'light');
-    // clip.w is normally positive; the `inside` mask below rejects invalid
-    // (behind-light) projections rather than dividing with a JS-side clamp.
-    const ndc = clip.xyz.div(clip.w);
+    // Sky pixels reconstruct to the camera origin, whose shadow clip.w can be
+    // 0. A raw divide would emit Inf/NaN, and NaN * geometryMask is still NaN —
+    // that contaminated neighbouring taps in GI/SSR. Guard the divisor before
+    // any downstream multiply (`inside` also rejects the degenerate case).
+    const safeW = mix(float(0.0001), clip.w, step(float(0.0001), abs(clip.w)));
+    const ndc = clip.xyz.div(safeW);
     const sUV = vec2(ndc.x.mul(0.5).add(0.5), ndc.y.mul(0.5).add(0.5));
     const inside = step(0, sUV.x).mul(step(sUV.x, 1))
       .mul(step(0, sUV.y)).mul(step(sUV.y, 1))
@@ -680,11 +841,17 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
       u.lightDirection.value = new Vector3(...light.position).normalize();
     }
     const channels = ctx.replayFrame?.environment?.channels ?? null;
+    // Runtime-boundary enforcement. The contract layer already rejects an IBL
+    // in strict_screen, but a hand-built FrameContext or a live-mode override
+    // must not be able to smuggle environment radiance into a strict result.
+    const strict = ctx.config.inputMode === 'strict_screen';
     u.envBackgroundOn.value = channels?.background ? 1 : 0;
-    u.envDiffuseOn.value = channels?.diffuseIrradiance && ctx.config.lighting.environmentDiffuse ? 1 : 0;
-    u.envSpecularOn.value = channels?.specularRadiance && ctx.config.lighting.environmentSpecular
+    u.envDiffuseOn.value = !strict && channels?.diffuseIrradiance
+      && ctx.config.lighting.environmentDiffuse ? 1 : 0;
+    u.envSpecularOn.value = !strict && channels?.specularRadiance
+      && ctx.config.lighting.environmentSpecular
       && ctx.config.reflection.fallback !== 'none' ? 1 : 0;
-    u.giMissFallbackOn.value = channels?.giMissFallback ? 1 : 0;
+    u.giMissFallbackOn.value = !strict && channels?.giMissFallback ? 1 : 0;
     if (ctx.replayFrame?.environment) {
       u.envIntensity.value = ctx.replayFrame.environment.intensity;
       u.envRotation.value = ctx.replayFrame.environment.rotationRadians;
@@ -719,7 +886,7 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
   executors.set('P02_GBuffer', () => {
     bundle.camera.layers.set(0);
     bundle.renderer.setRenderTarget(bundle.gbuffer);
-    bundle.renderer.setClearColor(new Color(0, 0, 0), 1);
+    bundle.renderer.setClearColor(new Color(0, 0, 0), 0);
     bundle.renderer.clear();
     bundle.renderer.render(bundle.scene, bundle.camera);
     bundle.renderer.setRenderTarget(null);
@@ -729,13 +896,19 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
   executors.set('P03_Velocity', writePass(bundle, 'VelocityBuffer', () => {
     const { position } = viewPosition(bundle);
     const clip = dotRows(u, position, 'prev');
-    const prevNdc = clip.xyz.div(clip.w);
+    // Same degenerate-divisor guard as shadowVisibility(): at the camera origin
+    // the previous view-space w is 0. Without it velocity becomes Inf/NaN and
+    // P15 reprojects the whole frame from an undefined UV.
+    const safeW = mix(float(0.0001), clip.w, step(float(0.0001), abs(clip.w)));
+    const prevNdc = clip.xyz.div(safeW);
     const prevUV = vec2(prevNdc.x.mul(0.5).add(0.5), prevNdc.y.mul(0.5).add(0.5));
     const cameraMotion = uv().sub(prevUV);
     const objectMotion = gbufferSample(bundle, 3).rg.mul(2).sub(1).mul(0.02);
     const valid = step(0, clip.w).mul(step(0, prevUV.x)).mul(step(prevUV.x, 1))
       .mul(step(0, prevUV.y)).mul(step(prevUV.y, 1));
-    return vec4(cameraMotion.mul(valid).add(objectMotion), 0, 1);
+    // Sky has no surface and no velocity. Multiplying here (after the finite
+    // guard) keeps the temporal reprojection at uv() for background pixels.
+    return vec4(cameraMotion.mul(valid).add(objectMotion).mul(geometryMask), 0, 1);
   }));
 
   // ---- P04a AOFilteredDepth ------------------------------------------------
@@ -764,9 +937,17 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
     const albedo = gbufferSample(bundle, 0).rgb;
     const n = normalize(decodeNormal(gbufferSample(bundle, 1).rgb));
     const metallic = gbufferSample(bundle, 2).a;
-    const ndl = max(dot(n, normalize(u.lightDirection)), 0);
-    const diffuse = albedo.mul(u.lightColor).mul(u.lightIntensity).mul(ndl).mul(float(1).sub(metallic));
-    return max(vec4(diffuse.mul(shadowVisibility()), 1), vec4(0));
+    const ndl = max(dot(n, normalize(u.lightDirectionView)), 0);
+    // The replay's `intensity` is an IRRADIANCE (E). A Lambertian BRDF emits
+    // L = albedo/pi * E * NdotL. Omitting the 1/pi put a 0.85-albedo wall at
+    // L~2.5, deep in ACES's shoulder: every surface clipped to near-white and
+    // toggling IBL/GI became invisible. This is an energy-unit fix, not an
+    // exposure fudge (the fixed replay stays at exposureEV 0).
+    const diffuse = albedo.mul(u.lightColor).mul(u.lightIntensity).mul(ndl)
+      .mul(float(1).sub(metallic)).div(Math.PI);
+    // Sky pixels carry no surface: never let direct light leak into them or
+    // into the GI source that samples this buffer.
+    return max(vec4(diffuse.mul(shadowVisibility()).mul(geometryMask), 1), vec4(0));
   }));
 
   // ---- P05b Direct specular + shadow PCF ----------------------------------
@@ -774,11 +955,17 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
     const n = normalize(decodeNormal(gbufferSample(bundle, 1).rgb));
     const roughness = gbufferSample(bundle, 1).a;
     const metallic = gbufferSample(bundle, 2).a;
-    const l = normalize(u.lightDirection);
+    const l = normalize(u.lightDirectionView);
+    // In view space the eye looks down -Z, so the view vector at the centre of
+    // the frame is +Z; this is the same space as G1's normalView.
     const h = normalize(l.add(vec3(0, 0, 1)));
     const specPower = pow(float(2).div(max(roughness.mul(roughness), 0.02)), 2);
     const spec = pow(max(dot(n, h), 0), specPower).mul(mix(0.04, 1, metallic));
-    return max(vec4(u.lightColor, 1).mul(spec).mul(u.lightIntensity).mul(shadowVisibility()), vec4(0));
+    // Same irradiance->radiance convention as P05a. A full lobe normalisation
+    // (p+2)/2pi would need prefiltered BRDF integration; 1/pi is the
+    // conservative common scale that keeps specular in ACES's linear region.
+    return max(vec4(u.lightColor, 1).mul(spec).mul(u.lightIntensity).div(Math.PI)
+      .mul(shadowVisibility()).mul(geometryMask), vec4(0));
   }));
 
   // ---- P06 SourceRadiance --------------------------------------------------
@@ -787,7 +974,7 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
     const emission = gbufferSample(bundle, 2).rgb;
     const aoDepth = sample(bundle, 'AOFilteredDepth').r;
     const occlusion = clamp(float(1).sub(aoDepth.mul(0.15)), 0, 1);
-    return max(vec4(direct.add(emission).mul(occlusion), 1), vec4(0));
+    return max(vec4(direct.add(emission).mul(occlusion).mul(geometryMask), 1), vec4(0));
   }));
 
   // ---- P07a Transport ------------------------------------------------------
@@ -798,6 +985,7 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
     // Eight golden-angle taps unrolled at build time. A TSL Loop with an outer
     // toVar() accumulator silently yields zero on this WGSL backend.
     let accum = vec3(0, 0, 0);
+    let missFraction = float(0);
     for (let i = 0; i < 8; i += 1) {
       const angle = i * 2.399963;
       const r = radius.mul(Math.sqrt((i + 1) / 8));
@@ -808,28 +996,46 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
         .mul(clamp(dot(n, tapN), 0.1, 1));
       const radiance = texture(bundle.signalTexture('SourceRadiance').textures[0], uv().add(offset)).rgb;
       accum = accum.add(radiance.mul(weight));
+      // A tap with no depth behind it is a MISS into the environment. Only
+      // those rays may use the HDRI fallback. The old code added the same
+      // environment term to EVERY pixel (including a fully enclosed room),
+      // which was the dominant wash-out in presentation mode.
+      missFraction = missFraction.add(float(1).sub(step(float(0.0001), tapDepth)));
     }
     const gi = accum.div(8).mul(u.giStrength);
-    const envMiss = bundle.envMissTexNode.rgb.mul(u.envIntensity);
-    const miss = envMiss.mul(u.giMissFallbackOn);
-    return max(vec4(gi.add(miss), 1), vec4(0));
+    // A single equirect texel is a RADIANCE sample, not a hemisphere irradiance
+    // integral. gradient_sky's sun disc is ~48, which used to swamp the whole
+    // GI field and wash out every albedo detail. Reinhard-limit the miss term
+    // into [0,1) so it stays a bounded boundary condition (doc 9.4).
+    const envMissRaw = max(bundle.envMissTexNode.rgb.mul(u.envIntensity), vec3(0));
+    const envMiss = envMissRaw.div(vec3(1).add(envMissRaw));
+    const miss = envMiss.mul(u.giMissFallbackOn).mul(envAllowed).mul(missFraction.div(8));
+    return max(vec4(gi.add(miss).mul(geometryMask), 1), vec4(0));
   }));
 
   // ---- P07b DiffuseResolve -------------------------------------------------
   executors.set('P07b_DiffuseResolve', writePass(bundle, 'IndirectDiffuseIrradiance', () => {
     const noisy = sample(bundle, 'DirectionalRadiance').rgb;
-    const previous = texture(bundle.history.textures[0], uv()).rgb;
-    const historyWeight = clamp(u.giStrength.mul(0.35), 0, 0.6);
-    return max(vec4(mix(noisy, previous, historyWeight), 1), vec4(0));
+    // GI history is the PREVIOUS resolved indirect radiance, not the presented
+    // frame. P18 maintains giHistory; frame 0 has no valid history yet.
+    const previous = texture(bundle.giHistory.textures[0], uv()).rgb;
+    const historyWeight = clamp(u.giStrength.mul(0.35), 0, 0.6).mul(u.giHistoryValid);
+    return max(vec4(mix(noisy, previous, historyWeight).mul(geometryMask), 1), vec4(0));
   }));
 
   // ---- P07c ReflectionSourceHDR -------------------------------------------
   executors.set('P07c_ReflectionSource', writePass(bundle, 'ReflectionSourceHDR', () => {
     const direct = sample(bundle, 'DirectDiffuseIrradiance').rgb;
     const spec = sample(bundle, 'DirectSpecularRadiance').rgb;
-    const indirect = sample(bundle, 'IndirectDiffuseIrradiance').rgb;
+    const gi = sample(bundle, 'IndirectDiffuseIrradiance').rgb;
+    const albedo = gbufferSample(bundle, 0).rgb;
+    const metallic = gbufferSample(bundle, 2).a;
     const emission = gbufferSample(bundle, 2).rgb;
-    return max(vec4(direct.add(spec).add(indirect).add(emission), 1), vec4(0));
+    // Mirror P10's material weighting so SSR samples the same outgoing
+    // radiance as the opaque composite. Previously the raw incoming GI was
+    // added unchecked, making reflection sources brighter than the scene.
+    const indirect = gi.mul(albedo).mul(float(1).sub(metallic));
+    return max(vec4(direct.add(spec).add(indirect).add(emission).mul(geometryMask), 1), vec4(0));
   }));
 
   // ---- P08 Specular --------------------------------------------------------
@@ -853,25 +1059,51 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
       confidence = confidence.add(isHit.mul(0.125));
     }
     const fresnel = mix(0.04, 1, metallic).mul(float(1).sub(roughness.mul(0.7)));
-    return max(vec4(hit.mul(fresnel).mul(u.ssrStrength), confidence), vec4(0));
+    return max(vec4(
+      hit.mul(fresnel).mul(u.ssrStrength).mul(geometryMask),
+      confidence.mul(geometryMask),
+    ), vec4(0));
   }));
 
   // ---- P10 OpaqueCompose ---------------------------------------------------
   executors.set('P10_OpaqueCompose', writePass(bundle, 'ClearOpaqueHDR', () => {
+    // Energy bookkeeping (doc 4.2 / 9.4):
+    //  - DirectDiffuseIrradiance is already OUTGOING diffuse radiance: it was
+    //    multiplied by albedo and (1-metallic) in P05a.
+    //  - DirectionalRadiance/IndirectDiffuseIrradiance is INCOMING GI radiance,
+    //    so the receiver's BRDF must be applied exactly once here.
+    //  - Emission is added exactly once (it also appears in P06/P07c as a
+    //    transport/reflection SOURCE, which is a different signal).
+    //  - Every term is scene-linear; exposure is applied once in P15.
     const directDiffuse = sample(bundle, 'DirectDiffuseIrradiance').rgb;
     const directSpecular = sample(bundle, 'DirectSpecularRadiance').rgb;
-    const indirectDiffuse = sample(bundle, 'IndirectDiffuseIrradiance').rgb;
+    const giIncoming = sample(bundle, 'IndirectDiffuseIrradiance').rgb;
     const indirectSpecular = sample(bundle, 'IndirectSpecularRadiance').rgb;
     const emission = gbufferSample(bundle, 2).rgb;
     const albedo = gbufferSample(bundle, 0).rgb;
     const metallic = gbufferSample(bundle, 2).a;
-    const diffuse = directDiffuse.add(indirectDiffuse.mul(albedo)).mul(float(1).sub(metallic));
-    const envRadiance = bundle.envTexNode.rgb.mul(u.envIntensity);
-    const envDiffuse = envRadiance.mul(u.envDiffuseOn).mul(albedo).mul(float(1).sub(metallic));
-    const envSpecular = envRadiance.mul(u.envSpecularOn).mul(mix(0.04, 1, metallic));
+    const roughness = gbufferSample(bundle, 1).a;
+    // For a Lambertian BRDF under a near-uniform hemisphere, outgoing
+    // radiance = albedo * L_avg. No extra (1-metallic) on the direct term:
+    // the old code applied it TWICE and squashed every dielectric highlight.
+    const diffuse = directDiffuse.add(
+      giIncoming.mul(albedo).mul(float(1).sub(metallic)),
+    );
+    // A single equirect texel is a RADIANCE sample. A real IBL needs a
+    // prefiltered irradiance integral; until PMREM is wired we use a bounded
+    // first-order estimate (Reinhard with a white point of 4). studio_small_09
+    // peaks at 524 and gradient_sky at 48 — feeding those straight into the
+    // BRDF saturated ACES and erased all albedo detail.
+    const envRaw = max(bundle.envTexNode.rgb.mul(u.envIntensity), vec3(0));
+    const envAvg = envRaw.div(vec3(1).add(envRaw.div(4)));
+    const envDiffuse = envAvg.mul(albedo).mul(float(1).sub(metallic))
+      .mul(u.envDiffuseOn).mul(envAllowed);
+    const envSpecular = envAvg.mul(mix(0.04, 1, metallic))
+      .mul(float(1).sub(roughness.mul(0.7)))
+      .mul(u.envSpecularOn).mul(envAllowed);
     return max(vec4(
       diffuse.add(directSpecular).add(indirectSpecular).add(emission)
-        .add(envDiffuse).add(envSpecular), 1,
+        .add(envDiffuse).add(envSpecular).mul(geometryMask), 1,
     ), vec4(0));
   }));
 
@@ -931,8 +1163,11 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
     const sliceF = clamp(floor(distanceMeters.div(u.fogMaxDistance).mul(FROXEL_SLICES)), 0, FROXEL_SLICES - 1);
     const row = floor(sliceF.div(FROXEL_COLS));
     const col = sliceF.sub(row.mul(FROXEL_COLS));
-    const atlasUV = vec2(col, row).add(clamp(uv(), vec2(0), vec2(1)))
-      .div(vec2(FROXEL_COLS, FROXEL_ROWS));
+    // The injection atlas stores each depth slice in one 8x3 cell whose local
+    // coordinate is the screen tile position. `clamp(uv())` used the whole
+    // screen UV as a per-cell offset and blended unrelated tiles.
+    const tileLocal = fract(uv().mul(vec2(FROXEL_COLS, FROXEL_ROWS)));
+    const atlasUV = vec2(col, row).add(tileLocal).div(vec2(FROXEL_COLS, FROXEL_ROWS));
     const froxel = texture(bundle.signalTexture('FroxelGrid').textures[0], atlasUV);
     return mix(analytic, froxel, u.fogFroxelOn);
   }));
@@ -941,8 +1176,13 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
   executors.set('P12_FogCompose', writePass(bundle, 'FoggedHDR', () => {
     const clear = sample(bundle, 'ClearOpaqueHDR').rgb;
     const prefix = sample(bundle, 'FogPrefix');
-    const fogged = clear.mul(prefix.a).add(prefix.rgb);
-    const tau = float(1).sub(prefix.a);
+    // T10 invariant: alpha=0 must not change the background. Sky pixels carry
+    // no participating medium, so transmittance is 1 and in-scatter is 0 there.
+    // Without this the froxel prefix injected a constant scatter into the sky.
+    const transmittance = mix(float(1), prefix.a, geometryMask);
+    const inscatter = prefix.rgb.mul(geometryMask);
+    const fogged = clear.mul(transmittance).add(inscatter);
+    const tau = float(1).sub(transmittance);
     const spread = tau.mul(0.012).mul(u.fsssStrength);
     let blurred = vec3(0, 0, 0);
     for (let i = 0; i < 5; i += 1) {
@@ -951,7 +1191,7 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
       const offset = vec2(Math.cos(angle), Math.sin(angle))
         .mul(spread.mul(Math.abs(fi) + 1));
       const c = texture(bundle.signalTexture('ClearOpaqueHDR').textures[0], uv().add(offset)).rgb;
-      blurred = blurred.add(c.mul(prefix.a).add(prefix.rgb).mul(0.2));
+      blurred = blurred.add(c.mul(transmittance).add(inscatter).mul(0.2));
     }
     return max(vec4(mix(fogged, blurred, clamp(u.fsssStrength, 0, 1)), 1), vec4(0));
   }));
@@ -975,7 +1215,20 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
     const velocity = sample(bundle, 'VelocityBuffer').rg;
     const historyUV = clamp(uv().sub(velocity), vec2(0), vec2(1));
     const previous = texture(bundle.history.textures[0], historyUV).rgb;
-    const clamped = max(fogged, min(fogged, previous));
+    // `max(fogged, min(fogged, previous))` is an identity — it always returns
+    // `fogged`, so the short-history path never clamped anything and any
+    // reprojection error was blended in unconditionally. Use a real 4-tap
+    // neighbourhood clamp of the CURRENT frame (pre-exposure, same units as
+    // `history`, which P18 now copies from FoggedHDR).
+    const texel = vec2(1, 1).div(u.resolution);
+    const fogTex = bundle.signalTexture('FoggedHDR').textures[0];
+    const n0 = texture(fogTex, uv().add(vec2(texel.x, 0))).rgb;
+    const n1 = texture(fogTex, uv().add(vec2(texel.x.mul(-1), 0))).rgb;
+    const n2 = texture(fogTex, uv().add(vec2(0, texel.y))).rgb;
+    const n3 = texture(fogTex, uv().add(vec2(0, texel.y.mul(-1)))).rgb;
+    const lo = min(min(n0, n1), min(n2, n3));
+    const hi = max(max(n0, n1), max(n2, n3));
+    const clamped = clamp(previous, lo, hi);
     const temporal = taaEnabled ? mix(fogged, clamped, 0.35) : fogged;
     const accum = sample(bundle, 'TransparentAccum');
     const composited = accum.rgb.add(temporal.mul(float(1).sub(clamp(accum.a, 0, 1))));
@@ -993,12 +1246,17 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
     bundle.quad.render(bundle.renderer);
   });
 
-  // ---- P18 Metrics: copy FinalHDR into the stable history RT --------------
+  // ---- P18 Metrics: maintain the two independent, unit-correct histories ---
   executors.set('P18_Metrics', () => {
     bundle.quad.material = historyMaterial;
     bundle.renderer.setRenderTarget(bundle.history);
     bundle.quad.render(bundle.renderer);
+    bundle.quad.material = giHistoryMaterial;
+    bundle.renderer.setRenderTarget(bundle.giHistory);
+    bundle.quad.render(bundle.renderer);
     bundle.renderer.setRenderTarget(null);
+    // Only now may P07b trust giHistory; frame 0 otherwise reads undefined VRAM.
+    u.giHistoryValid.value = 1;
   });
 
   return executors;

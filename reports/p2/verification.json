@@ -1,10 +1,10 @@
 {
-  "checkedAtUTC": "2026-11-10T12:59:16.860Z",
+  "checkedAtUTC": "2026-11-10T18:11:15.180Z",
   "phase": "P3",
-  "passed": 55,
+  "passed": 60,
   "failed": 0,
   "skipped": 1,
-  "total": 56,
+  "total": 61,
   "checks": [
     {
       "name": "framework file index.html",
@@ -277,6 +277,24 @@
       "status": "pass"
     },
     {
+      "name": "render-correctness GPU readback regression passed",
+      "ok": true,
+      "detail": "15/15 checks",
+      "status": "pass"
+    },
+    {
+      "name": "alpha-channel and fog-integrity assertions are present",
+      "ok": true,
+      "detail": "transmittance / scatter.b / blue cast / sky sentinel",
+      "status": "pass"
+    },
+    {
+      "name": "heavy scene is verified to render geometry rather than sky",
+      "ok": true,
+      "detail": "GBuffer sky fraction=0.26816",
+      "status": "pass"
+    },
+    {
       "name": "P1 verification has no regressions",
       "ok": true,
       "detail": "272/272 passed, 0 skipped",
@@ -310,6 +328,18 @@
       "name": "remaining blockers all have a reason and resolution class",
       "ok": true,
       "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "render defects are documented with root cause AND fix",
+      "ok": true,
+      "detail": "7 documented defects",
+      "status": "pass"
+    },
+    {
+      "name": "the old mis-diagnosed overexposure blocker is closed",
+      "ok": true,
+      "detail": "no longer listed as an open blocker",
       "status": "pass"
     },
     {
@@ -405,10 +435,16 @@
       "message": "TAA is intentionally not wired in P3 (large change requiring full motion vectors and stable history); config.post.taa is only an existing short-history ablation switch."
     },
     {
-      "code": "HEAVY_SCENE_PRESENTATION_EXPOSURE",
+      "code": "HEAVY_SCENE_OUTDOOR_HDRI_MISMATCH",
       "severity": "warning",
       "resolution": "deferred_to_p4",
-      "message": "Heavy scenes now load and their KTX2 textures are bound (proven by the GBuffer albedo debug view), but presentation-mode IBL overexposes the lit frame, flattening albedo contrast. Per-scene exposure / IBL calibration is not implemented; config.post.exposureEV is the only manual knob. This is a lighting-quality issue, NOT the loading failure that P3 fixed."
+      "message": "The presentation binding uses an indoor studio HDRI as the visible background for outdoor heavy scenes (San Miguel). ~26% of the frame is genuine sky, so bright studio light panels read as angular white shards between foliage. This is an environment-asset / background-channel choice, not a geometry or texture defect: GBuffer readback proves those pixels have no surface and the same regions turn black with the black preset."
+    },
+    {
+      "code": "GBUFFER_UNORM8_DEPTH_PRECISION",
+      "severity": "warning",
+      "resolution": "deferred_to_p4",
+      "message": "G0.a is UNORM8 normalised by the camera far plane. At San Miguel far=286 m a 10 m surface quantises to ~9/255. DEPTH_SCALE now follows the authored far plane rather than the bounding radius, but fog / SSR / GI depth reconstruction still needs an fp16 depth attachment or a non-linear encoding."
     }
   ],
   "resolvedP1Blockers": [

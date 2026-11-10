@@ -143,6 +143,34 @@ async function main(): Promise<void> {
     check('browser runtime smoke passed', false, `report missing: ${(error as Error).message}`);
   }
 
+  // ---- Render-correctness numerical regression -----------------------------
+  // A plausible screenshot cannot detect a unit error: the three r187 alpha
+  // overwrite looked like "fog" but destroyed transmittance. Require the
+  // dedicated GPU-readback harness to have actually run and passed.
+  try {
+    const render = await readJson<{
+      ok: boolean;
+      checks: Array<{ name: string; ok: boolean }>;
+      errors: string[];
+      evidence: {
+        t01: Record<string, { nanCount: number; infCount: number; mean: number[] }>;
+        sanMiguel: Record<string, { zeroAlphaFraction: number }>;
+      };
+    }>('reports/p2/render-verification.json');
+    check('render-correctness GPU readback regression passed', render.ok && render.errors.length === 0,
+      `${render.checks.filter((c) => c.ok).length}/${render.checks.length} checks`);
+    check('alpha-channel and fog-integrity assertions are present',
+      ['transmittance', 'scatter.b', 'blue cast', 'sky sentinel']
+        .every((needle) => render.checks.some((c) => c.name.includes(needle) && c.ok)),
+      'transmittance / scatter.b / blue cast / sky sentinel');
+    const heavySky = render.evidence.sanMiguel.GBuffer?.zeroAlphaFraction ?? 1;
+    check('heavy scene is verified to render geometry rather than sky',
+      heavySky < 0.45, `GBuffer sky fraction=${heavySky}`);
+  } catch (error) {
+    check('render-correctness GPU readback regression passed', false,
+      `report missing: ${(error as Error).message}`);
+  }
+
   // ---- P1 regression -------------------------------------------------------
   const p1 = await readJson<{ passed: number; failed: number; skipped: number; total: number }>('reports/p1/verification.json');
   check('P1 verification has no regressions', p1.failed === 0 && p1.passed === p1.total,
@@ -155,6 +183,7 @@ async function main(): Promise<void> {
     p3ClosedBlockers: Array<{ code: string; resolution: string }>;
     userRequests: Array<{ request: string; status: string; evidence: string }>;
     remainingBlockers: Array<{ code: string; severity: string; resolution: string; message: string }>;
+    closedRenderDefects: Array<{ code: string; root: string; fix: string }>;
     gates: Record<string, { status: string; note: string }>;
     goSignal: boolean;
     m0Decision: { status: string };
@@ -173,6 +202,16 @@ async function main(): Promise<void> {
   check('remaining blockers all have a reason and resolution class',
     readiness.remainingBlockers.length > 0
       && readiness.remainingBlockers.every((entry) => entry.message.length > 0 && entry.resolution.length > 0));
+  check('render defects are documented with root cause AND fix',
+    (readiness.closedRenderDefects?.length ?? 0) >= 7
+      && readiness.closedRenderDefects.every((entry) => entry.root.length > 0 && entry.fix.length > 0)
+      && ['GBUFFER_SKY_SENTINEL', 'FULLSCREEN_ALPHA_OVERWRITE', 'HEAVY_SCENE_CAMERA_FIT',
+        'DIRECT_LIGHT_ENERGY_UNITS', 'GI_HISTORY_UNIT_MISMATCH', 'GI_MISS_BLANKET_FILL']
+        .every((code) => readiness.closedRenderDefects.some((entry) => entry.code === code)),
+    `${readiness.closedRenderDefects?.length ?? 0} documented defects`);
+  check('the old mis-diagnosed overexposure blocker is closed',
+    !readiness.remainingBlockers.some((entry) => entry.code === 'HEAVY_SCENE_PRESENTATION_EXPOSURE'),
+    'no longer listed as an open blocker');
   check('M0 gate explicitly passed', readiness.gates.M0?.status === 'passed');
   check('M1/M2/M3 gates are NOT falsely declared passed',
     ['M1', 'M2', 'M3'].every((key) => readiness.gates[key]?.status !== 'passed'),

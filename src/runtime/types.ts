@@ -81,6 +81,25 @@ export interface RuntimeStatus {
  * the render loop or the three scene graph: it calls commands and renders the
  * status snapshot emitted by the runtime.
  */
+/**
+ * Compact GPU readback statistics for a semantic signal. Used by numerical
+ * regression harnesses: alpha channels carry real data in this pipeline
+ * (transmittance, confidence, sky sentinel), so a silent 1.0 overwrite is a
+ * correctness bug that a screenshot alone cannot reliably detect.
+ */
+export interface SignalStats {
+  signal: string;
+  width: number;
+  height: number;
+  /** Mean of RGBA in linear scene units (UNORM textures normalised to 0..1). */
+  mean: [number, number, number, number];
+  min: [number, number, number, number];
+  max: [number, number, number, number];
+  nanCount: number;
+  infCount: number;
+  zeroAlphaFraction: number;
+}
+
 export interface RuntimeApi {
   start(): Promise<void>;
   setConfig(next: RendererConfig): void;
@@ -95,6 +114,8 @@ export interface RuntimeApi {
   runBenchmark(arm: 'A' | 'B' | 'C' | 'D', frames?: number): Promise<ResultRecord>;
   exportResult(): Promise<void>;
   captureImage(): Promise<string>;
+  /** Read-only GPU introspection for numerical regression (never mutates state). */
+  readSignalStats(signal: FrameSignal | 'GBuffer' | 'FroxelInject' | 'History' | 'GIHistory'): Promise<SignalStats>;
   /** P3 additions. */
   setAntialiasing(mode: AntialiasingMode): void;
   resetCamera(): void;

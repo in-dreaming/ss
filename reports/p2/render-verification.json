@@ -1,0 +1,687 @@
+{
+  "checkedAtUTC": "2026-11-10T18:11:13.068Z",
+  "url": "http://127.0.0.1:5189/",
+  "phase": "P3-render-correctness",
+  "checks": [
+    {
+      "name": "readSignalStats returns real GPU data",
+      "ok": true,
+      "detail": "GBuffer 1440x900"
+    },
+    {
+      "name": "no NaN/Inf in any scene-linear signal",
+      "ok": true,
+      "detail": "{\"GBuffer\":[0,0],\"FogPrefix\":[0,0],\"FroxelGrid\":[0,0],\"FroxelInject\":[0,0],\"DirectionalRadiance\":[0,0],\"IndirectDiffuseIrradiance\":[0,0],\"ClearOpaqueHDR\":[0,0],\"FoggedHDR\":[0,0],\"FinalHDR\":[0,0],\"History\":[0,0],\"GIHistory\":[0,0]}"
+    },
+    {
+      "name": "fog transmittance is stored in alpha, not overwritten with 1",
+      "ok": true,
+      "detail": "FogPrefix.a mean=0.91791"
+    },
+    {
+      "name": "froxel prefix transmittance < 1 (Beer-Lambert extinction active)",
+      "ok": true,
+      "detail": "FroxelGrid.a mean=0.695 min=0.25269"
+    },
+    {
+      "name": "injection scatter.b reaches alpha (three-channel radiance intact)",
+      "ok": true,
+      "detail": "FroxelInject.a mean=0.02327"
+    },
+    {
+      "name": "froxel scatter stays bounded (no runaway blue channel)",
+      "ok": true,
+      "detail": "FroxelGrid.b max=0.60059"
+    },
+    {
+      "name": "T01 is fully enclosed (no sky sentinel on geometry)",
+      "ok": true,
+      "detail": "GBuffer zero-alpha fraction=0"
+    },
+    {
+      "name": "GI resolve is bounded and GI history is separate from FinalHDR",
+      "ok": true,
+      "detail": "GI mean=0.07587,0.05073,0.0482,1 GIHistory mean=0.07587,0.05073,0.0482,1"
+    },
+    {
+      "name": "froxel fog does not introduce a blue cast",
+      "ok": true,
+      "detail": "froxel=69.54,73.06,80.59 analytic=75.84,80.45,89.09 blueExcess=9.3"
+    },
+    {
+      "name": "fog modes still produce distinct brightness",
+      "ok": true,
+      "detail": "froxel=69.54,73.06,80.59 off=42.64,41.25,43.51"
+    },
+    {
+      "name": "no temporal feedback divergence over 6 frames",
+      "ok": true,
+      "detail": "FinalHDR.r spread=0.00000 means=0.2056,0.2056,0.2056,0.2056,0.2056,0.2056"
+    },
+    {
+      "name": "San Miguel authored camera renders geometry, not mostly sky",
+      "ok": true,
+      "detail": "GBuffer sky fraction=0.26816"
+    },
+    {
+      "name": "San Miguel GBuffer albedo carries real texture variation",
+      "ok": true,
+      "detail": "GBuffer.rgb max=0.98824,0.83137,0.80392"
+    },
+    {
+      "name": "San Miguel fog transmittance is also valid",
+      "ok": true,
+      "detail": "FogPrefix.a=0.90417"
+    },
+    {
+      "name": "San Miguel scene-linear signals contain no NaN/Inf",
+      "ok": true,
+      "detail": "{\"GBuffer\":[0,0],\"FogPrefix\":[0,0],\"FroxelGrid\":[0,0],\"FroxelInject\":[0,0],\"DirectionalRadiance\":[0,0],\"IndirectDiffuseIrradiance\":[0,0],\"ClearOpaqueHDR\":[0,0],\"FoggedHDR\":[0,0],\"FinalHDR\":[0,0],\"History\":[0,0],\"GIHistory\":[0,0]}"
+    }
+  ],
+  "errors": [],
+  "evidence": {
+    "t01": {
+      "GBuffer": {
+        "signal": "GBuffer",
+        "width": 1440,
+        "height": 900,
+        "mean": [
+          0.6383,
+          0.61864,
+          0.48128,
+          0.18228
+        ],
+        "min": [
+          0.09804,
+          0.12157,
+          0.12157,
+          0.10588
+        ],
+        "max": [
+          1,
+          1,
+          1,
+          0.30588
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "FogPrefix": {
+        "signal": "FogPrefix",
+        "width": 1440,
+        "height": 900,
+        "mean": [
+          0.04029,
+          0.04925,
+          0.06089,
+          0.91791
+        ],
+        "min": [
+          0.01429,
+          0.01746,
+          0.02159,
+          0.7417
+        ],
+        "max": [
+          0.13342,
+          0.16309,
+          0.20178,
+          0.96924
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "FroxelGrid": {
+        "signal": "FroxelGrid",
+        "width": 640,
+        "height": 135,
+        "mean": [
+          0.14997,
+          0.18329,
+          0.22661,
+          0.695
+        ],
+        "min": [
+          0.00816,
+          0.00997,
+          0.01233,
+          0.25269
+        ],
+        "max": [
+          0.39746,
+          0.4856,
+          0.60059,
+          0.98193
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "FroxelInject": {
+        "signal": "FroxelInject",
+        "width": 640,
+        "height": 135,
+        "mean": [
+          0.03183,
+          0.0154,
+          0.01882,
+          0.02327
+        ],
+        "min": [
+          0.01811,
+          0.00816,
+          0.00997,
+          0.01233
+        ],
+        "max": [
+          0.05728,
+          0.02963,
+          0.03619,
+          0.04477
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "DirectionalRadiance": {
+        "signal": "DirectionalRadiance",
+        "width": 1440,
+        "height": 900,
+        "mean": [
+          0.07587,
+          0.05073,
+          0.0482,
+          1
+        ],
+        "min": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          0.93701,
+          0.93701,
+          0.93701,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "IndirectDiffuseIrradiance": {
+        "signal": "IndirectDiffuseIrradiance",
+        "width": 1440,
+        "height": 900,
+        "mean": [
+          0.07587,
+          0.05073,
+          0.0482,
+          1
+        ],
+        "min": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          0.93701,
+          0.93701,
+          0.93701,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "ClearOpaqueHDR": {
+        "signal": "ClearOpaqueHDR",
+        "width": 1440,
+        "height": 900,
+        "mean": [
+          0.1631,
+          0.1059,
+          0.10059,
+          1
+        ],
+        "min": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          1.9502,
+          1.9502,
+          1.9502,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "FoggedHDR": {
+        "signal": "FoggedHDR",
+        "width": 1440,
+        "height": 900,
+        "mean": [
+          0.19123,
+          0.14676,
+          0.15339,
+          1
+        ],
+        "min": [
+          0.01429,
+          0.01746,
+          0.02159,
+          1
+        ],
+        "max": [
+          1.71973,
+          1.73633,
+          1.75879,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "FinalHDR": {
+        "signal": "FinalHDR",
+        "width": 1440,
+        "height": 900,
+        "mean": [
+          0.2056,
+          0.1677,
+          0.18043,
+          1
+        ],
+        "min": [
+          0.0143,
+          0.01747,
+          0.02161,
+          1
+        ],
+        "max": [
+          1.71973,
+          1.73633,
+          1.75879,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "History": {
+        "signal": "History",
+        "width": 1440,
+        "height": 900,
+        "mean": [
+          0.19123,
+          0.14676,
+          0.15339,
+          1
+        ],
+        "min": [
+          0.01429,
+          0.01746,
+          0.02159,
+          1
+        ],
+        "max": [
+          1.71973,
+          1.73633,
+          1.75879,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "GIHistory": {
+        "signal": "GIHistory",
+        "width": 1440,
+        "height": 900,
+        "mean": [
+          0.07587,
+          0.05073,
+          0.0482,
+          1
+        ],
+        "min": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          0.93701,
+          0.93701,
+          0.93701,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      }
+    },
+    "fogRgb": {
+      "froxel": [
+        69.54,
+        73.06,
+        80.59
+      ],
+      "analytic": [
+        75.84,
+        80.45,
+        89.09
+      ],
+      "off": [
+        42.64,
+        41.25,
+        43.51
+      ]
+    },
+    "stability": [
+      0.2056,
+      0.2056,
+      0.2056,
+      0.2056,
+      0.2056,
+      0.2056
+    ],
+    "sanMiguel": {
+      "GBuffer": {
+        "signal": "GBuffer",
+        "width": 1440,
+        "height": 900,
+        "mean": [
+          0.15463,
+          0.14791,
+          0.13575,
+          0.01629
+        ],
+        "min": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "max": [
+          0.98824,
+          0.83137,
+          0.80392,
+          0.07059
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0.26816
+      },
+      "FogPrefix": {
+        "signal": "FogPrefix",
+        "width": 1440,
+        "height": 900,
+        "mean": [
+          0.04703,
+          0.05748,
+          0.07107,
+          0.90417
+        ],
+        "min": [
+          0.00816,
+          0.00997,
+          0.01234,
+          0.63232
+        ],
+        "max": [
+          0.19397,
+          0.23706,
+          0.29297,
+          0.98193
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "FroxelGrid": {
+        "signal": "FroxelGrid",
+        "width": 640,
+        "height": 135,
+        "mean": [
+          0.14997,
+          0.18329,
+          0.22661,
+          0.695
+        ],
+        "min": [
+          0.00816,
+          0.00997,
+          0.01233,
+          0.25269
+        ],
+        "max": [
+          0.39746,
+          0.4856,
+          0.60059,
+          0.98193
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "FroxelInject": {
+        "signal": "FroxelInject",
+        "width": 640,
+        "height": 135,
+        "mean": [
+          0.03183,
+          0.0154,
+          0.01882,
+          0.02327
+        ],
+        "min": [
+          0.01811,
+          0.00816,
+          0.00997,
+          0.01233
+        ],
+        "max": [
+          0.05728,
+          0.02963,
+          0.03619,
+          0.04477
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "DirectionalRadiance": {
+        "signal": "DirectionalRadiance",
+        "width": 1440,
+        "height": 900,
+        "mean": [
+          0.00751,
+          0.00683,
+          0.00694,
+          1
+        ],
+        "min": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          0.13049,
+          0.12115,
+          0.08563,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "IndirectDiffuseIrradiance": {
+        "signal": "IndirectDiffuseIrradiance",
+        "width": 1440,
+        "height": 900,
+        "mean": [
+          0.0075,
+          0.00683,
+          0.00693,
+          1
+        ],
+        "min": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          0.13037,
+          0.12109,
+          0.08557,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "ClearOpaqueHDR": {
+        "signal": "ClearOpaqueHDR",
+        "width": 1440,
+        "height": 900,
+        "mean": [
+          0.01892,
+          0.0169,
+          0.01674,
+          1
+        ],
+        "min": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          0.56006,
+          0.53711,
+          0.50293,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "FoggedHDR": {
+        "signal": "FoggedHDR",
+        "width": 1440,
+        "height": 900,
+        "mean": [
+          0.05845,
+          0.06607,
+          0.0781,
+          1
+        ],
+        "min": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          0.55127,
+          0.53955,
+          0.52002,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "FinalHDR": {
+        "signal": "FinalHDR",
+        "width": 1440,
+        "height": 900,
+        "mean": [
+          0.05844,
+          0.06606,
+          0.07809,
+          1
+        ],
+        "min": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          0.52051,
+          0.51025,
+          0.49292,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "History": {
+        "signal": "History",
+        "width": 1440,
+        "height": 900,
+        "mean": [
+          0.05845,
+          0.06607,
+          0.0781,
+          1
+        ],
+        "min": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          0.55127,
+          0.53955,
+          0.52002,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "GIHistory": {
+        "signal": "GIHistory",
+        "width": 1440,
+        "height": 900,
+        "mean": [
+          0.0075,
+          0.00683,
+          0.00693,
+          1
+        ],
+        "min": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          0.13037,
+          0.12109,
+          0.08557,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      }
+    }
+  },
+  "ok": true
+}

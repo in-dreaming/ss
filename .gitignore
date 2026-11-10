@@ -5,6 +5,7 @@ assets/raw/
 assets/cooked/
 assets/extracted/
 reports/p1/captures/
+reports/p2/captures/
 # Portable toolchains downloaded/extracted by the asset pass (~400 MiB).
 tools/bin/download/
 tools/bin/ktx/

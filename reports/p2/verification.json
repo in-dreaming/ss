@@ -1,0 +1,356 @@
+{
+  "checkedAtUTC": "2026-11-10T09:55:02.073Z",
+  "phase": "P2",
+  "passed": 46,
+  "failed": 0,
+  "skipped": 1,
+  "total": 47,
+  "checks": [
+    {
+      "name": "framework file index.html",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file vite.config.ts",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file src/app/main.tsx",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file src/app/App.tsx",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file src/app/styles.css",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file src/runtime/createRuntime.ts",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file src/runtime/types.ts",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file src/core/InputSource.ts",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file src/render/graph/RenderGraph.ts",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file src/render/graph/ResourcePool.ts",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file src/render/graph/PipelineRegistry.ts",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file src/render/graph/timing.ts",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file src/render/pipelines/passSpecs.ts",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file src/render/pipelines/deferredScreenSpace.ts",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file src/render/three/ThreeBundle.ts",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file src/benchmark/export.ts",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file tools/p2/m0-spike.js",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file tools/p2/run-spike.mjs",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file tools/p2/verify-runtime.mjs",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file reports/p2/readiness.json",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "feature matrix declares supported features",
+      "ok": true,
+      "detail": "10 supported",
+      "status": "pass"
+    },
+    {
+      "name": "feature matrix keeps planned features visible",
+      "ok": true,
+      "detail": "6 planned",
+      "status": "pass"
+    },
+    {
+      "name": "unsupported features remain explicit with reasons",
+      "ok": true,
+      "detail": "5 unsupported",
+      "status": "pass"
+    },
+    {
+      "name": "XeGTAO / PCSS stay unsupported (registered-only)",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "supported features all carry evidence reasons",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "P2 gate gaps are explicitly recorded",
+      "ok": true,
+      "detail": "5 notes",
+      "status": "pass"
+    },
+    {
+      "name": "pass graph has no structural issues",
+      "ok": true,
+      "detail": "clean",
+      "status": "pass"
+    },
+    {
+      "name": "compiled plan is deterministic",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "all passes active under default config",
+      "ok": true,
+      "detail": "17 passes",
+      "status": "pass"
+    },
+    {
+      "name": "M0-M3 milestones are covered",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "frame signals keep one producer each",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "depth signals are never aliased",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "M0 decision is GO on three r187 WebGPU",
+      "ok": true,
+      "detail": "GO_THREE_WEBGPU",
+      "status": "pass"
+    },
+    {
+      "name": "M0 spike sub-checks all passed",
+      "ok": true,
+      "detail": "7 checks",
+      "status": "pass"
+    },
+    {
+      "name": "M0 spike reported no errors",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "browser runtime smoke passed",
+      "ok": true,
+      "detail": "14/14 checks",
+      "status": "pass"
+    },
+    {
+      "name": "runtime ran on WebGPU",
+      "ok": true,
+      "detail": "three-webgpu / WebGPU",
+      "status": "pass"
+    },
+    {
+      "name": "every compiled pass was timed at runtime",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "browser reported no console/page errors",
+      "ok": true,
+      "detail": "clean",
+      "status": "pass"
+    },
+    {
+      "name": "P1 verification has no regressions",
+      "ok": true,
+      "detail": "268/268 passed, 0 skipped",
+      "status": "pass"
+    },
+    {
+      "name": "P2 runtime blockers are resolved",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "remaining blockers all have a reason and resolution class",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "M0 gate explicitly passed",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "M1/M2/M3 gates are NOT falsely declared passed",
+      "ok": true,
+      "detail": "M1=partial, M2=partial, M3=partial",
+      "status": "pass"
+    },
+    {
+      "name": "P2 does not emit a render-pipeline go signal",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "M0 backend decision matches the go/no-go evidence",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "T01-T15 quality comparisons",
+      "ok": true,
+      "detail": "offline path-traced reference HDRs are unavailable (NO_OFFLINE_REFERENCE, external_tool)",
+      "status": "skip"
+    }
+  ],
+  "gates": {
+    "M0": {
+      "status": "passed",
+      "note": "real WebGPU, 4-MRT, compute ping-pong, timestamp query, deterministic graph, no validation errors"
+    },
+    "M1": {
+      "status": "partial",
+      "note": "opaque/metallic-roughness GBuffer + deferred direct + HDR/output + TAA shipped; shadow maps and full motion missing"
+    },
+    "M2": {
+      "status": "partial",
+      "note": "shared screen transport, short history, ReflectionSourceHDR, SSR and three-way environment channels shipped; no offline quality gate"
+    },
+    "M3": {
+      "status": "partial",
+      "note": "analytic Beer-Lambert fog prefix and fused FSSS-A shipped; froxel volume and independent transparency missing"
+    }
+  },
+  "blockers": [
+    {
+      "code": "M1_SHADOW_MAPS_NOT_IMPLEMENTED",
+      "severity": "error",
+      "resolution": "deferred_to_p3",
+      "message": "No shadow map / PCF pass. Only a light depth-based occlusion approximation is applied in P06_Source."
+    },
+    {
+      "code": "M1_FULL_MOTION_NOT_IMPLEMENTED",
+      "severity": "warning",
+      "resolution": "deferred_to_p3",
+      "message": "G3 carries replay-driven motion only. Previous transforms for skinning / morph / instances are not derived."
+    },
+    {
+      "code": "M2_ESTIMATOR_NOT_VALIDATED",
+      "severity": "error",
+      "resolution": "deferred_to_p3",
+      "message": "SSILVB and SSR are first-order screen-space approximations. T01-T08 gate tests against an offline path-traced reference were not run, so M2 cannot be declared passed."
+    },
+    {
+      "code": "M3_FROXEL_NOT_IMPLEMENTED",
+      "severity": "error",
+      "resolution": "deferred_to_p3",
+      "message": "Only analytic height fog ships. Froxel injection / prefix integration, an independent transparency pass and T09-T12/T15 reference comparisons are missing."
+    },
+    {
+      "code": "NO_OFFLINE_REFERENCE",
+      "severity": "error",
+      "resolution": "external_tool",
+      "message": "Carried over from P1: PBRT/Mitsuba reference HDRs and convergence criteria are required before any quality claim."
+    },
+    {
+      "code": "PER_PASS_GPU_TIMING_UNAVAILABLE",
+      "severity": "warning",
+      "resolution": "external_tool",
+      "message": "three r187 exposes resolveTimestampsAsync() only as an aggregate; per-pass GPU ms is reported as null rather than fabricated."
+    }
+  ],
+  "resolvedP1Blockers": [
+    "RENDER_RUNTIME_NOT_IMPLEMENTED",
+    "M0_GRAPH_VALIDATION_DEFERRED",
+    "ENVIRONMENT_IBL_RUNTIME_DEFERRED"
+  ],
+  "runtimeSmokeOk": true,
+  "goSignal": false,
+  "phaseBoundary": "P2 delivers a working runtime + M0-M3 pass graph. Doc 15.3 milestone quality gates are NOT passed; no performance or quality claims are made."
+}

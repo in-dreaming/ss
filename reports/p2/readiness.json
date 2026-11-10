@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 4,
+  "phase": "P2",
+  "decision": "runtime delivered; doc 15.3 milestone gates NOT declared passed",
+  "m0Decision": {
+    "status": "GO_THREE_WEBGPU",
+    "evidence": "reports/p1/m0-spike.json",
+    "note": "four-MRT unlit material, compute storage ping-pong, compute->render storage view and GPU timestamp query all verified on real NVIDIA Lovelace WebGPU via three r187 public API. No native-webgpu fallback needed."
+  },
+  "resolvedP1Blockers": [
+    {
+      "code": "RENDER_RUNTIME_NOT_IMPLEMENTED",
+      "resolution": "Vite + React DOM panel, InputSource(live/replay/scripted), declarative RenderGraph with topological compile, ResourcePool/history, PipelineRegistry, ThreeWebGPU backend adapter, deterministic replay, debug views, per-pass timing and A/B/C/D result export all implemented and exercised by tools/p2/verify-runtime.mjs."
+    },
+    {
+      "code": "M0_GRAPH_VALIDATION_DEFERRED",
+      "resolution": "RenderGraph.compile() produces a deterministic, serialisable pass plan with producer/consumer ordering, resource lifetimes, alias-group separation and timing groups; verified by src/render/graph/graph.test.ts and the browser runtime."
+    },
+    {
+      "code": "ENVIRONMENT_IBL_RUNTIME_DEFERRED",
+      "resolution": "background / diffuseIrradiance / specularRadiance / giMissFallback are four independent gated channels fed from the P1.6 replay environment state; strict_screen GI miss stays exactly zero; real CC0 HDRI rebinds stable equirectangular TSL nodes."
+    }
+  ],
+  "remainingBlockers": [
+    {
+      "code": "M1_SHADOW_MAPS_NOT_IMPLEMENTED",
+      "severity": "error",
+      "resolution": "deferred_to_p3",
+      "message": "No shadow map / PCF pass. Only a light depth-based occlusion approximation is applied in P06_Source."
+    },
+    {
+      "code": "M1_FULL_MOTION_NOT_IMPLEMENTED",
+      "severity": "warning",
+      "resolution": "deferred_to_p3",
+      "message": "G3 carries replay-driven motion only. Previous transforms for skinning / morph / instances are not derived."
+    },
+    {
+      "code": "M2_ESTIMATOR_NOT_VALIDATED",
+      "severity": "error",
+      "resolution": "deferred_to_p3",
+      "message": "SSILVB and SSR are first-order screen-space approximations. T01-T08 gate tests against an offline path-traced reference were not run, so M2 cannot be declared passed."
+    },
+    {
+      "code": "M3_FROXEL_NOT_IMPLEMENTED",
+      "severity": "error",
+      "resolution": "deferred_to_p3",
+      "message": "Only analytic height fog ships. Froxel injection / prefix integration, an independent transparency pass and T09-T12/T15 reference comparisons are missing."
+    },
+    {
+      "code": "NO_OFFLINE_REFERENCE",
+      "severity": "error",
+      "resolution": "external_tool",
+      "message": "Carried over from P1: PBRT/Mitsuba reference HDRs and convergence criteria are required before any quality claim."
+    },
+    {
+      "code": "PER_PASS_GPU_TIMING_UNAVAILABLE",
+      "severity": "warning",
+      "resolution": "external_tool",
+      "message": "three r187 exposes resolveTimestampsAsync() only as an aggregate; per-pass GPU ms is reported as null rather than fabricated."
+    }
+  ],
+  "gates": {
+    "M0": { "status": "passed", "note": "real WebGPU, 4-MRT, compute ping-pong, timestamp query, deterministic graph, no validation errors" },
+    "M1": { "status": "partial", "note": "opaque/metallic-roughness GBuffer + deferred direct + HDR/output + TAA shipped; shadow maps and full motion missing" },
+    "M2": { "status": "partial", "note": "shared screen transport, short history, ReflectionSourceHDR, SSR and three-way environment channels shipped; no offline quality gate" },
+    "M3": { "status": "partial", "note": "analytic Beer-Lambert fog prefix and fused FSSS-A shipped; froxel volume and independent transparency missing" }
+  },
+  "goSignal": false,
+  "phaseBoundary": "P2 delivers a working, extensible runtime and a real M0-M3 pass graph on the selected backend. It does NOT claim that doc 15.3 milestone gates or T01-T15 quality comparisons have passed."
+}

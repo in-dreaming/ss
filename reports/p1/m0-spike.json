@@ -1,0 +1,53 @@
+{
+  "checkedAtUTC": "2026-11-10T09:20:41.575Z",
+  "url": "http://127.0.0.1:5188/tools/p2/m0-spike.html",
+  "decision": "GO_THREE_WEBGPU",
+  "result": {
+    "checks": [
+      {
+        "name": "mrt attachment 0 (output)",
+        "ok": true,
+        "detail": "pixel(17,2)=255,0,0,255 expected=255,0,0,255"
+      },
+      {
+        "name": "mrt attachment 1 (g1)",
+        "ok": true,
+        "detail": "pixel(17,2)=0,255,0,255 expected=0,255,0,255"
+      },
+      {
+        "name": "mrt attachment 2 (g2)",
+        "ok": true,
+        "detail": "pixel(17,2)=0,0,255,255 expected=0,0,255,255"
+      },
+      {
+        "name": "mrt attachment 3 (g3)",
+        "ok": true,
+        "detail": "pixel(17,2)=127,127,127,255 expected=128,128,128,255"
+      },
+      {
+        "name": "compute storage ping-pong A->B->A",
+        "ok": true,
+        "detail": "A[5]=12,2,3,1 B[5]=6,2,3,1"
+      },
+      {
+        "name": "compute storage texture -> render pass",
+        "ok": true,
+        "detail": "sampled=64,127,191,255 expected≈64,128,191,255"
+      },
+      {
+        "name": "GPU timestamp query resolvable",
+        "ok": true,
+        "detail": "resolveTimestampsAsync(render) -> 0.002048"
+      }
+    ],
+    "errors": [],
+    "adapter": "nvidia / lovelace",
+    "backend": "WebGPU",
+    "timestampMs": 0.002048,
+    "mrt4Ok": true,
+    "computePingPongOk": true,
+    "computeToRenderOk": true,
+    "ok": true
+  },
+  "consoleErrors": []
+}

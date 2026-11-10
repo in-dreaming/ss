@@ -1,0 +1,78 @@
+import type {
+  FeatureMatrix,
+  FrameSignal,
+  RendererConfig,
+  ResultRecord,
+} from '../contracts/index.js';
+import type { CompiledGraph, FrameTiming } from '../render/graph/types.js';
+import type { InputSourceMode } from '../core/InputSource.js';
+
+export interface BlockerSummary {
+  code: string;
+  severity: string;
+  message: string;
+}
+
+export interface RuntimeStatus {
+  phase: 'idle' | 'initialising' | 'ready' | 'error';
+  backend: string;
+  adapter: string;
+  webgpuAvailable: boolean;
+  deviceLost: boolean;
+  error: string | null;
+  frameIndex: number;
+  fps: number;
+  gpuFrameMs: number | null;
+  paused: boolean;
+  sceneId: string;
+  pipelineId: string;
+  inputMode: InputSourceMode;
+  debugSignal: FrameSignal | null;
+  configHash: string;
+  graph: CompiledGraph | null;
+  lastTiming: FrameTiming | null;
+  readiness: Record<string, string>;
+  blockers: readonly BlockerSummary[];
+  featureMatrix: FeatureMatrix | null;
+  environmentPresetId: string | null;
+  environmentChannels: {
+    background: boolean;
+    diffuseIrradiance: boolean;
+    specularRadiance: boolean;
+    giMissFallback: boolean;
+  } | null;
+  log: readonly string[];
+}
+
+/**
+ * The single public surface consumed by the React DOM panel. React never owns
+ * the render loop or the three scene graph: it calls commands and renders the
+ * status snapshot emitted by the runtime.
+ */
+export interface RuntimeApi {
+  start(): Promise<void>;
+  setConfig(next: RendererConfig): void;
+  getConfig(): RendererConfig;
+  setScene(sceneId: string): Promise<void>;
+  setInputMode(mode: InputSourceMode): void;
+  setPipeline(pipelineId: string): void;
+  setDebugSignal(signal: FrameSignal | null): void;
+  setEnvironmentPreset(presetId: string): Promise<void>;
+  setPaused(paused: boolean): void;
+  stepFrame(): void;
+  runBenchmark(arm: 'A' | 'B' | 'C' | 'D', frames?: number): Promise<ResultRecord>;
+  exportResult(): Promise<void>;
+  captureImage(): Promise<string>;
+  status(): RuntimeStatus;
+  subscribe(listener: (status: RuntimeStatus) => void): () => void;
+  dispose(): void;
+}
+
+export interface RuntimeOptions {
+  canvasHost: HTMLElement;
+  sceneIndexUrl?: string;
+  environmentIndexUrl?: string;
+  verificationUrl?: string;
+  featureMatrix: FeatureMatrix;
+  initialConfig: RendererConfig;
+}

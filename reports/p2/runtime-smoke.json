@@ -1,0 +1,235 @@
+{
+  "checkedAtUTC": "2026-11-10T09:54:59.446Z",
+  "url": "http://127.0.0.1:5189/",
+  "phase": "P2",
+  "runtime": {
+    "backend": "three-webgpu / WebGPU",
+    "adapter": "nvidia / lovelace",
+    "frameIndex": 80,
+    "graphPasses": 17,
+    "timingGroups": [
+      "update",
+      "gbuffer",
+      "hierarchy",
+      "direct",
+      "source",
+      "transport",
+      "reconstruction",
+      "reflection_source",
+      "specular",
+      "compose",
+      "medium",
+      "fog",
+      "temporal",
+      "present",
+      "metrics"
+    ],
+    "disabled": [],
+    "gateNotes": [],
+    "lastTiming": {
+      "frameIndex": 79,
+      "gpuTotalMs": 0.15664,
+      "cpuFrameMs": 1.2000000476837158,
+      "passes": [
+        {
+          "passId": "P00_Update",
+          "timingGroup": "update",
+          "cpuSubmitMs": 0.1,
+          "gpuMs": null
+        },
+        {
+          "passId": "P02_GBuffer",
+          "timingGroup": "gbuffer",
+          "cpuSubmitMs": 0.5,
+          "gpuMs": null
+        },
+        {
+          "passId": "P04a_AODepth",
+          "timingGroup": "hierarchy",
+          "cpuSubmitMs": 0,
+          "gpuMs": null
+        },
+        {
+          "passId": "P04b_HiZ",
+          "timingGroup": "hierarchy",
+          "cpuSubmitMs": 0,
+          "gpuMs": null
+        },
+        {
+          "passId": "P05b_DirectSpecular",
+          "timingGroup": "direct",
+          "cpuSubmitMs": 0.2,
+          "gpuMs": null
+        },
+        {
+          "passId": "P05a_DirectDiffuse",
+          "timingGroup": "direct",
+          "cpuSubmitMs": 0,
+          "gpuMs": null
+        },
+        {
+          "passId": "P06_Source",
+          "timingGroup": "source",
+          "cpuSubmitMs": 0,
+          "gpuMs": null
+        },
+        {
+          "passId": "P07a_Transport",
+          "timingGroup": "transport",
+          "cpuSubmitMs": 0,
+          "gpuMs": null
+        },
+        {
+          "passId": "P07b_DiffuseResolve",
+          "timingGroup": "reconstruction",
+          "cpuSubmitMs": 0.1,
+          "gpuMs": null
+        },
+        {
+          "passId": "P07c_ReflectionSource",
+          "timingGroup": "reflection_source",
+          "cpuSubmitMs": 0,
+          "gpuMs": null
+        },
+        {
+          "passId": "P08_Specular",
+          "timingGroup": "specular",
+          "cpuSubmitMs": 0,
+          "gpuMs": null
+        },
+        {
+          "passId": "P10_OpaqueCompose",
+          "timingGroup": "compose",
+          "cpuSubmitMs": 0,
+          "gpuMs": null
+        },
+        {
+          "passId": "P11_Medium",
+          "timingGroup": "medium",
+          "cpuSubmitMs": 0,
+          "gpuMs": null
+        },
+        {
+          "passId": "P12_FogCompose",
+          "timingGroup": "fog",
+          "cpuSubmitMs": 0.1,
+          "gpuMs": null
+        },
+        {
+          "passId": "P15_TemporalOutput",
+          "timingGroup": "temporal",
+          "cpuSubmitMs": 0,
+          "gpuMs": null
+        },
+        {
+          "passId": "P17_Present",
+          "timingGroup": "present",
+          "cpuSubmitMs": 0.2,
+          "gpuMs": null
+        },
+        {
+          "passId": "P18_Metrics",
+          "timingGroup": "metrics",
+          "cpuSubmitMs": 0,
+          "gpuMs": null
+        }
+      ]
+    },
+    "blockers": [
+      "CAMERA_REPLAY_PROVISIONAL",
+      "CAMERA_REPLAY_PROVISIONAL",
+      "LICENCE_CONFIRMATION_REQUIRED",
+      "TRIANGLE_OVER_TARGET",
+      "CAMERA_REPLAY_PROVISIONAL",
+      "PROFILE_UNAVAILABLE",
+      "NO_GEOMETRY_COMPRESSION",
+      "NORMAL_MAP_VISUAL_CHECK",
+      "ENVIRONMENT_IBL_RUNTIME_DEFERRED",
+      "NO_OFFLINE_REFERENCE",
+      "M0_GRAPH_VALIDATION_DEFERRED",
+      "RENDER_RUNTIME_NOT_IMPLEMENTED"
+    ]
+  },
+  "checks": [
+    {
+      "name": "WebGPU backend active",
+      "ok": true,
+      "detail": "three-webgpu / WebGPU"
+    },
+    {
+      "name": "render graph compiled",
+      "ok": true,
+      "detail": "17 passes, 15 timing groups"
+    },
+    {
+      "name": "all pass executors timed",
+      "ok": true,
+      "detail": "17 / 17"
+    },
+    {
+      "name": "no disabled passes in default config",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "four-MRT GBuffer registered",
+      "ok": true,
+      "detail": "P02_GBuffer present"
+    },
+    {
+      "name": "AO/HiZ resources are separated",
+      "ok": true,
+      "detail": "different alias groups"
+    },
+    {
+      "name": "canvas is not black",
+      "ok": true,
+      "detail": "{\"mean\":163.21,\"stddev\":67.29,\"nonBlackFraction\":1}"
+    },
+    {
+      "name": "canvas has real image content",
+      "ok": true,
+      "detail": "{\"mean\":163.21,\"stddev\":67.29,\"nonBlackFraction\":1}"
+    },
+    {
+      "name": "strict_screen GI miss and IBL channels off",
+      "ok": true,
+      "detail": "{\"background\":true,\"diffuseIrradiance\":false,\"specularRadiance\":false,\"giMissFallback\":false}"
+    },
+    {
+      "name": "strict_view still renders",
+      "ok": true,
+      "detail": "{\"mean\":162.19,\"stddev\":75.82,\"nonBlackFraction\":1}"
+    },
+    {
+      "name": "strict and presentation differ (three-way channel separation)",
+      "ok": true,
+      "detail": "presentation=163.21/67.29 strict=162.19/75.82"
+    },
+    {
+      "name": "debug view shows a source buffer",
+      "ok": true,
+      "detail": "{\"mean\":197.21,\"stddev\":30.47,\"nonBlackFraction\":1}"
+    },
+    {
+      "name": "environment preset switch renders",
+      "ok": true,
+      "detail": "{\"mean\":166.94,\"stddev\":64.35,\"nonBlackFraction\":1}"
+    },
+    {
+      "name": "heavy scene loads through runtime",
+      "ok": true,
+      "detail": "{\"mean\":89.5,\"stddev\":52.62,\"nonBlackFraction\":1}"
+    }
+  ],
+  "screenshots": {
+    "p2-panel": "reports\\p2\\captures\\p2-panel.png",
+    "p2-presentation": "reports\\p2\\captures\\p2-presentation.png",
+    "p2-strict-screen": "reports\\p2\\captures\\p2-strict-screen.png",
+    "p2-debug-gbuffer": "reports\\p2\\captures\\p2-debug-gbuffer.png",
+    "p2-gradient-sky": "reports\\p2\\captures\\p2-gradient-sky.png",
+    "p2-bistro": "reports\\p2\\captures\\p2-bistro.png"
+  },
+  "errors": [],
+  "ok": true
+}

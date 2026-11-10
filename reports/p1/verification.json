@@ -1,5 +1,5 @@
 {
-  "verifiedAtUTC": "2026-11-10T09:55:55.361Z",
+  "verifiedAtUTC": "2026-11-10T10:04:01.259Z",
   "phase": "P1.6",
   "phaseBoundary": "These checks validate frozen contracts, cooked assets (including environment HDRs), replay state and device capability data only. No RenderGraph runtime, three.js renderer, input system, UI, IBL implementation or M0-M3 render pass is exercised. Passing this suite is NOT a go signal for the rendering pipeline.",
   "passed": 268,

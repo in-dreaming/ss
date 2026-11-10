@@ -43,6 +43,13 @@ async function main(): Promise<void> {
     'reports/p2/readiness.json',
   ];
   for (const file of required) check(`framework file ${file}`, existsSync(abs(file)));
+  const tsconfig = await readJson<{ compilerOptions?: { jsx?: string }; include?: string[] }>('tsconfig.json');
+  const includes = tsconfig.include ?? [];
+  check('typecheck covers React TSX and Vite config',
+    includes.some((entry) => entry.includes('tsx'))
+      && includes.includes('vite.config.ts')
+      && tsconfig.compilerOptions?.jsx === 'react-jsx',
+    `include=${includes.join(',')} jsx=${tsconfig.compilerOptions?.jsx ?? 'none'}`);
 
   // ---- Contract truth table ------------------------------------------------
   const matrix = parseFeatureMatrix(FEATURE_MATRIX_P1);

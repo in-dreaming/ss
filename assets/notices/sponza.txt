@@ -1,0 +1,18 @@
+Intel Sponza Base Scene (PBR remake)
+Source: https://www.intel.com/content/www/us/en/developer/topic-technology/graphics-research/samples.html
+Download: https://cdrdv2.intel.com/v1/dl/getContent/830833  (main_sponza.zip, ~3.71 GB)
+Authors: Intel Graphics Research; original 2010 Sponza by Frank Meinl at Crytek.
+Licence: the packaged main_sponza/credits_license.txt contains the full text of
+"Creative Commons Attribution 4.0 International Public License" (CC-BY-4.0).
+IMPORTANT: the same file starts with "For personal use and educational use. Limited
+commercial use for marketing and print purposes." That narrower wording sits alongside the
+CC BY 4.0 grant. Confirm the intended scope with Intel before redistributing derived assets.
+Citation template from the package:
+  @misc{sponza22, Author = {Frank Meinl and Anton Kaplanyan}, Year = {2022},
+        Title = {Intel Sample Library}}
+This is the Intel remake, NOT the Khronos glTF-Sample-Assets Sponza which is subject to
+the Cryengine Limited License and is deliberately excluded from the default package.
+Formats in source package: 3ds Max 2022, USD, GLTF, FBX. Add-on packages (curtains, ivy,
+trees, emissive candles) are separate downloads with separate hashes and are not merged
+into the base scene hash.
+Modifications: official GLTF extracted and repacked; web texture variants.

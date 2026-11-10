@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 4,
+  "defaultStartupSceneId": "t01_color_bounce_box",
+  "defaultHeavySceneId": "bistro_web",
+  "scenes": [
+    {
+      "sceneId": "t01_color_bounce_box",
+      "manifestPath": "scenes/procedural/manifest.json",
+      "displayName": "T01 色彩反弹盒（程序化默认房间）",
+      "tier": "light",
+      "loadPolicy": "immediate",
+      "enabled": true
+    },
+    {
+      "sceneId": "bistro_web",
+      "manifestPath": "scenes/bistro/manifest.json",
+      "displayName": "Amazon Lumberyard Bistro（默认重场景）",
+      "tier": "heavy",
+      "loadPolicy": "on_demand_with_size_prompt",
+      "enabled": true
+    },
+    {
+      "sceneId": "sponza_intel_web",
+      "manifestPath": "scenes/sponza/manifest.json",
+      "displayName": "Intel Sponza（PBR 重制版）",
+      "tier": "heavy",
+      "loadPolicy": "on_demand_with_size_prompt",
+      "enabled": true
+    },
+    {
+      "sceneId": "san_miguel_web",
+      "manifestPath": "scenes/san-miguel/manifest.json",
+      "displayName": "San Miguel 2.0",
+      "tier": "heavy",
+      "loadPolicy": "on_demand_with_size_prompt",
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.vite/
+assets/raw/
+assets/cooked/
+assets/extracted/
+reports/p1/captures/
+# Portable toolchains downloaded/extracted by the asset pass (~400 MiB).
+tools/bin/download/
+tools/bin/ktx/
+tools/bin/blender/
+*.log
+.DS_Store

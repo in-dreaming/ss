@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 4,
+  "replayId": "san_miguel_web_fixed_600",
+  "tickRateHz": 60,
+  "seed": 36449,
+  "frameCount": 600,
+  "historyStart": "cold",
+  "notes": "PROVISIONAL: camera path derived from the union of 1722 POSITION accessor AABBs in the cooked glTF (min -22.27,-0.27,-12.04 / max 46.77,14.60,14.94); node transforms are not applied. Not visually validated, not a published benchmark reference. Lighting is a placeholder key light, not the scene's authored lighting. Human review required before comparison use.",
+  "jitter": {
+    "algorithm": "halton_2_3",
+    "seed": 36449
+  },
+  "exposure": {
+    "mode": "fixed",
+    "exposureEV": 0
+  },
+  "camera": [
+    {
+      "frame": 0,
+      "position": [
+        12.250049591064453,
+        9.395732298493385,
+        8.192499876022339
+      ],
+      "target": [
+        12.250049591064453,
+        8.503572055697441,
+        1.4475998878479004
+      ],
+      "fovDegrees": 60,
+      "near": 0.05,
+      "far": 286.1947937011719,
+      "cut": false
+    },
+    {
+      "frame": 299,
+      "position": [
+        14.610764586925507,
+        9.395732298493385,
+        7.180764877796173
+      ],
+      "target": [
+        12.250049591064453,
+        8.503572055697441,
+        1.4475998878479004
+      ],
+      "fovDegrees": 60,
+      "near": 0.05,
+      "far": 286.1947937011719,
+      "cut": false
+    },
+    {
+      "frame": 300,
+      "position": [
+        9.214844596385955,
+        9.618772359192372,
+        6.506274878978729
+      ],
+      "target": [
+        12.250049591064453,
+        8.726612116396428,
+        0.09861989021301265
+      ],
+      "fovDegrees": 60,
+      "near": 0.05,
+      "far": 286.1947937011719,
+      "cut": true
+    },
+    {
+      "frame": 599,
+      "position": [
+        10.901069593429565,
+        9.395732298493385,
+        7.855254876613617
+      ],
+      "target": [
+        12.250049591064453,
+        8.726612116396428,
+        0.09861989021301265
+      ],
+      "fovDegrees": 60,
+      "near": 0.05,
+      "far": 286.1947937011719,
+      "cut": false
+    }
+  ],
+  "lights": [
+    {
+      "frame": 0,
+      "lightId": "key",
+      "enabled": false,
+      "intensity": 0,
+      "position": [
+        12.250049591064453,
+        13.113066643476486,
+        1.4475998878479004
+      ],
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "frame": 120,
+      "lightId": "key",
+      "enabled": true,
+      "intensity": 3,
+      "position": [
+        12.250049591064453,
+        13.113066643476486,
+        1.4475998878479004
+      ],
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "frame": 240,
+      "lightId": "key",
+      "enabled": false,
+      "intensity": 0,
+      "position": [
+        12.250049591064453,
+        13.113066643476486,
+        1.4475998878479004
+      ],
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "frame": 360,
+      "lightId": "key",
+      "enabled": true,
+      "intensity": 2,
+      "position": [
+        14.273519587516784,
+        13.113066643476486,
+        1.4475998878479004
+      ],
+      "color": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "animations": [],
+  "environment": [
+    {
+      "frame": 0,
+      "presetId": "black",
+      "rotationRadians": 0,
+      "intensity": 1,
+      "exposureEV": 0,
+      "channels": {
+        "background": true,
+        "diffuseIrradiance": false,
+        "specularRadiance": false,
+        "giMissFallback": false
+      }
+    }
+  ],
+  "events": [
+    {
+      "frame": 120,
+      "type": "light_step_on",
+      "description": "measurement frame 0: placeholder key light on"
+    },
+    {
+      "frame": 240,
+      "type": "light_step_off",
+      "description": "measurement frame 120: placeholder key light off"
+    },
+    {
+      "frame": 300,
+      "type": "camera_cut",
+      "description": "camera cut and explicit history reset"
+    }
+  ]
+}

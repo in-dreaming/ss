@@ -1,0 +1,7 @@
+T01 procedural test room
+Source: generated in this repository from scenes/procedural/T01.scene.json by tools/cook/t01.mjs
+Authors: Enjin project
+Licence: CC0-1.0 (self-generated geometry, no third-party asset)
+Modifications: none
+Note: the "dynamic_occluder_placeholder" is NOT the Fox model. Fox (CC0 model with
+CC-BY 4.0 rig/animation conversion) is not yet registered in this repository.

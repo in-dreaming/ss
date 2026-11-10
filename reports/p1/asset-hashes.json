@@ -1,0 +1,100 @@
+{
+  "generatedAtUTC": "2026-11-10T07:19:50.058Z",
+  "sources": [
+    {
+      "id": "bistro",
+      "filename": "Bistro_v5_2.zip",
+      "sha256": "0d50e3c724c6c5da19f8eb99ad3f53e36fec37ffa2df9621f9ccf0603f3934e1",
+      "bytes": 894377473
+    },
+    {
+      "id": "sponza",
+      "filename": "main_sponza.zip",
+      "sha256": "b8bb853884ab1566b3beb35666bd09882a4e0dc16661e4684e103792cf0229b9",
+      "bytes": 3987608266
+    },
+    {
+      "id": "san-miguel",
+      "filename": "San_Miguel.zip",
+      "sha256": "85874077735808150e679b3c71d70a37a270cb8833f4911325aa1099da3f7d4a",
+      "bytes": 535519642
+    }
+  ],
+  "environments": [
+    {
+      "id": "black",
+      "status": "available",
+      "uri": "assets/cooked/environments/black.hdr",
+      "sha256": "ec0d3a88c5426f6f8a3d03fe3d9377e4b9fae4857936f547470034f65ca5b325",
+      "bytes": 4145
+    },
+    {
+      "id": "constant_0_5",
+      "status": "available",
+      "uri": "assets/cooked/environments/constant_0_5.hdr",
+      "sha256": "82fb4aeb792d735d97e3afe82b393e4b537050273e1b580d4ad55b5e60b135d4",
+      "bytes": 4145
+    },
+    {
+      "id": "constant_1",
+      "status": "available",
+      "uri": "assets/cooked/environments/constant_1.hdr",
+      "sha256": "f514c4707898d98e2d22889bf31b5e4909d1c19d856f08f1b2006947cc5468b0",
+      "bytes": 4145
+    },
+    {
+      "id": "constant_2",
+      "status": "available",
+      "uri": "assets/cooked/environments/constant_2.hdr",
+      "sha256": "502556f2985119b7d651a0e783716a75d9902cf477e8d5c33302e2e31ec59997",
+      "bytes": 4145
+    },
+    {
+      "id": "hemisphere_split",
+      "status": "available",
+      "uri": "assets/cooked/environments/hemisphere_split.hdr",
+      "sha256": "19d2214bb8f30d3c2463eeea2cb74ca4a0e7d5214a5cb09268ca9e59a8083854",
+      "bytes": 4145
+    },
+    {
+      "id": "gradient_sky",
+      "status": "available",
+      "uri": "assets/cooked/environments/gradient_sky.hdr",
+      "sha256": "5e9eb66cac28b5959204b2440ab86e72a02e2a7a0823c0a5a4500c834be7727d",
+      "bytes": 4161
+    },
+    {
+      "id": "studio_small_09_1k",
+      "status": "available",
+      "uri": "assets/cooked/environments/studio_small_09_1k.hdr",
+      "sha256": "e7cfda5f4e98e623db12b8bfd0184e048488e4855d9c83e2751fb44a32e80c45",
+      "bytes": 1615248
+    }
+  ],
+  "replays": [
+    {
+      "uri": "scenes/bistro/bistro_exterior.replay.json",
+      "sha256": "7fa1ca9469a3416497fc08a07e47a012bb5dd2397e75013c54ef3839ec7dbeda"
+    },
+    {
+      "uri": "scenes/bistro/bistro_web.replay.json",
+      "sha256": "237031d384438d44163904afe4b08bd512710cd648d4fb0af9a4c8781cfc606e"
+    },
+    {
+      "uri": "scenes/procedural/T01.replay.json",
+      "sha256": "b472700484b6596b61dbcad38d0fd285302f973b2868a82818843dc9d1e41e20"
+    },
+    {
+      "uri": "scenes/procedural/T15.environment.replay.json",
+      "sha256": "3c025049b6f876480de0f76e6ce5233a35eccd58850133718f01f8afd6e38051"
+    },
+    {
+      "uri": "scenes/san-miguel/san_miguel_web.replay.json",
+      "sha256": "8afc329ee5992bf0eeed10038483765ac49eeded3b941570856f6bc0a56e02f2"
+    },
+    {
+      "uri": "scenes/sponza/sponza_intel_web.replay.json",
+      "sha256": "f5be0a64f7432a9fc344dd9d2f64ee10be781ec202097c80f4096b55ff2b519b"
+    }
+  ]
+}

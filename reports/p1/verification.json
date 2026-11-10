@@ -1,0 +1,1844 @@
+{
+  "verifiedAtUTC": "2026-11-10T08:24:23.811Z",
+  "phase": "P1.6",
+  "phaseBoundary": "These checks validate frozen contracts, cooked assets (including environment HDRs), replay state and device capability data only. No RenderGraph runtime, three.js renderer, input system, UI, IBL implementation or M0-M3 render pass is exercised. Passing this suite is NOT a go signal for the rendering pipeline.",
+  "passed": 268,
+  "failed": 0,
+  "skipped": 0,
+  "total": 268,
+  "capabilityIssues": [],
+  "featureSupportIssues": [
+    {
+      "severity": "na",
+      "code": "FEATURE_UNIMPLEMENTED",
+      "message": "fog_froxel is enabled but not implemented yet (M3)"
+    },
+    {
+      "severity": "na",
+      "code": "FEATURE_UNIMPLEMENTED",
+      "message": "ssilvb_ao_diffuse is enabled but not implemented yet (M2)"
+    },
+    {
+      "severity": "na",
+      "code": "FEATURE_UNIMPLEMENTED",
+      "message": "screen_space_reflection is enabled but not implemented yet (M2)"
+    },
+    {
+      "severity": "na",
+      "code": "FEATURE_UNIMPLEMENTED",
+      "message": "shared_representation is enabled but not implemented yet (M2)"
+    },
+    {
+      "severity": "na",
+      "code": "FEATURE_UNIMPLEMENTED",
+      "message": "direct_shadow_pcf is enabled but not implemented yet (M1)"
+    }
+  ],
+  "blockers": [
+    {
+      "id": "bistro_web_provisional_replay",
+      "code": "CAMERA_REPLAY_PROVISIONAL",
+      "severity": "warning",
+      "scenes": [
+        "bistro_web"
+      ],
+      "message": "bistro_web: fixed replay exists but its camera path is derived from glTF AABBs and is not visually validated; human review is required before it is used as a benchmark reference.",
+      "resolution": "human_decision",
+      "action": "Visually review and author the camera path, then clear replay.notes."
+    },
+    {
+      "id": "sponza_intel_web_provisional_replay",
+      "code": "CAMERA_REPLAY_PROVISIONAL",
+      "severity": "warning",
+      "scenes": [
+        "sponza_intel_web"
+      ],
+      "message": "sponza_intel_web: fixed replay exists but its camera path is derived from glTF AABBs and is not visually validated; human review is required before it is used as a benchmark reference.",
+      "resolution": "human_decision",
+      "action": "Visually review and author the camera path, then clear replay.notes."
+    },
+    {
+      "id": "sponza_intel_web_licence",
+      "code": "LICENCE_CONFIRMATION_REQUIRED",
+      "severity": "warning",
+      "scenes": [
+        "sponza_intel_web"
+      ],
+      "message": "sponza_intel_web: packaged licence wording conflicts with the archive index; human confirmation required before redistribution.",
+      "resolution": "human_decision",
+      "action": "A human must confirm which licence wording governs redistribution before publishing these assets."
+    },
+    {
+      "id": "san_miguel_web_triangle_budget",
+      "code": "TRIANGLE_OVER_TARGET",
+      "severity": "warning",
+      "scenes": [
+        "san_miguel_web"
+      ],
+      "message": "san_miguel_web: 3,771,427 triangles exceed the doc 11.4 1M-3M heavy-scene target; an LOD/decimation pass is needed for a fair fixed-budget comparison.",
+      "resolution": "external_tool",
+      "action": "Increase the simplify ratio in tools/cook/postprocess.mjs LOD_TARGETS and re-run `pnpm cook postprocess`."
+    },
+    {
+      "id": "san_miguel_web_provisional_replay",
+      "code": "CAMERA_REPLAY_PROVISIONAL",
+      "severity": "warning",
+      "scenes": [
+        "san_miguel_web"
+      ],
+      "message": "san_miguel_web: fixed replay exists but its camera path is derived from glTF AABBs and is not visually validated; human review is required before it is used as a benchmark reference.",
+      "resolution": "human_decision",
+      "action": "Visually review and author the camera path, then clear replay.notes."
+    },
+    {
+      "id": "san_miguel_web_profile_full",
+      "code": "PROFILE_UNAVAILABLE",
+      "severity": "warning",
+      "scenes": [
+        "san_miguel_web"
+      ],
+      "message": "san_miguel_web/full: Only the low-poly OBJ version was cooked in P1; the full PBRT cleanup is not converted.",
+      "resolution": "external_tool",
+      "action": "San Miguel full needs the PBRT-cleanup OBJ converted; Bistro exterior was converted with Blender 5.2.3 in this asset pass."
+    },
+    {
+      "id": "geometry_compression_missing",
+      "code": "NO_GEOMETRY_COMPRESSION",
+      "severity": "warning",
+      "scenes": [],
+      "message": "Web variants now use KTX2 BasisLZ/ETC1S textures (toktx 4.4.2) and meshopt LOD, but geometry buffers are still uncompressed: EXT_meshopt_compression / Draco are not applied. All web variants are within the transfer budget without them.",
+      "resolution": "deferred_to_p2",
+      "action": "Optional P2 optimisation: apply EXT_meshopt_compression / Draco once a runtime loader can decode it; budgets are already met."
+    },
+    {
+      "id": "bistro_bc5_visual",
+      "code": "NORMAL_MAP_VISUAL_CHECK",
+      "severity": "warning",
+      "scenes": [],
+      "message": "Bistro interior ATI2/BC5 normal maps had their Z channel reconstructed from R/G by tools/cook/textures.py; Blender-converted exterior textures were imported by Blender. Both need a visual channel/zero-orientation check.",
+      "resolution": "human_decision",
+      "action": "Visually inspect the reconstructed BC5 normal-map Z channel."
+    },
+    {
+      "id": "environment_runtime_deferred",
+      "code": "ENVIRONMENT_IBL_RUNTIME_DEFERRED",
+      "severity": "warning",
+      "scenes": [],
+      "message": "Environment assets, provenance, three-way channel contracts and frame-driven replays are ready, but no renderer applies IBL, sky reprojection or GI miss policy yet. The preview uses three.js built-in environment mapping, which is NOT the target pipeline.",
+      "resolution": "deferred_to_p2",
+      "action": "P2: implement background/diffuse/specular IBL, sky reprojection and the strict_screen GI miss policy in the RenderGraph."
+    },
+    {
+      "id": "offline_reference_missing",
+      "code": "NO_OFFLINE_REFERENCE",
+      "severity": "warning",
+      "scenes": [],
+      "message": "Offline path-traced reference HDRs and convergence criteria are not produced in P1; only provisional fixed camera replays exist now.",
+      "resolution": "external_tool",
+      "action": "Render path-traced reference HDRs with an offline renderer (PBRT/Mitsuba) and record convergenceCriterion."
+    },
+    {
+      "id": "m0_graph_validation_deferred",
+      "code": "M0_GRAPH_VALIDATION_DEFERRED",
+      "severity": "warning",
+      "scenes": [],
+      "message": "M0 graph validation (compute -> mip -> pass -> ping-pong) belongs to P2; P1 only probes device capabilities.",
+      "resolution": "deferred_to_p2",
+      "action": "P2 M0 go/no-go: validate compute -> mip -> pass -> ping-pong in the real RenderGraph without CPU readback."
+    },
+    {
+      "id": "render_runtime_not_implemented",
+      "code": "RENDER_RUNTIME_NOT_IMPLEMENTED",
+      "severity": "error",
+      "scenes": [],
+      "message": "No React panel, InputSource, RenderGraph runtime or three.js WebGPURenderer exists yet: three@0.187.0 is never imported. This suite validates contracts, assets and device data only.",
+      "resolution": "deferred_to_p2",
+      "action": "P2: build the Vite + React DOM panel, InputSource, RenderGraph runtime and three WebGPU adapter, starting at M0."
+    }
+  ],
+  "nextActions": [
+    {
+      "resolution": "external_tool",
+      "blockers": [
+        {
+          "code": "TRIANGLE_OVER_TARGET",
+          "action": "Increase the simplify ratio in tools/cook/postprocess.mjs LOD_TARGETS and re-run `pnpm cook postprocess`."
+        },
+        {
+          "code": "PROFILE_UNAVAILABLE",
+          "action": "San Miguel full needs the PBRT-cleanup OBJ converted; Bistro exterior was converted with Blender 5.2.3 in this asset pass."
+        },
+        {
+          "code": "NO_OFFLINE_REFERENCE",
+          "action": "Render path-traced reference HDRs with an offline renderer (PBRT/Mitsuba) and record convergenceCriterion."
+        }
+      ]
+    },
+    {
+      "resolution": "human_decision",
+      "blockers": [
+        {
+          "code": "CAMERA_REPLAY_PROVISIONAL",
+          "action": "Visually review and author the camera path, then clear replay.notes."
+        },
+        {
+          "code": "CAMERA_REPLAY_PROVISIONAL",
+          "action": "Visually review and author the camera path, then clear replay.notes."
+        },
+        {
+          "code": "LICENCE_CONFIRMATION_REQUIRED",
+          "action": "A human must confirm which licence wording governs redistribution before publishing these assets."
+        },
+        {
+          "code": "CAMERA_REPLAY_PROVISIONAL",
+          "action": "Visually review and author the camera path, then clear replay.notes."
+        },
+        {
+          "code": "NORMAL_MAP_VISUAL_CHECK",
+          "action": "Visually inspect the reconstructed BC5 normal-map Z channel."
+        }
+      ]
+    },
+    {
+      "resolution": "deferred_to_p2",
+      "blockers": [
+        {
+          "code": "NO_GEOMETRY_COMPRESSION",
+          "action": "Optional P2 optimisation: apply EXT_meshopt_compression / Draco once a runtime loader can decode it; budgets are already met."
+        },
+        {
+          "code": "ENVIRONMENT_IBL_RUNTIME_DEFERRED",
+          "action": "P2: implement background/diffuse/specular IBL, sky reprojection and the strict_screen GI miss policy in the RenderGraph."
+        },
+        {
+          "code": "M0_GRAPH_VALIDATION_DEFERRED",
+          "action": "P2 M0 go/no-go: validate compute -> mip -> pass -> ping-pong in the real RenderGraph without CPU readback."
+        },
+        {
+          "code": "RENDER_RUNTIME_NOT_IMPLEMENTED",
+          "action": "P2: build the Vite + React DOM panel, InputSource, RenderGraph runtime and three WebGPU adapter, starting at M0."
+        }
+      ]
+    },
+    {
+      "resolution": "fixable_in_code",
+      "blockers": []
+    }
+  ],
+  "readiness": {
+    "t01_color_bounce_box": "ready",
+    "bistro_web": "degraded",
+    "sponza_intel_web": "degraded",
+    "san_miguel_web": "degraded"
+  },
+  "checks": [
+    {
+      "name": "cook log declares its transferSet algorithm",
+      "ok": true,
+      "detail": "sha256-sorted-uri-v1",
+      "status": "pass"
+    },
+    {
+      "name": "cook log declares structured blockers",
+      "ok": true,
+      "detail": "12 blockers",
+      "status": "pass"
+    },
+    {
+      "name": "every blocker has a code, severity and message",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "every blocker declares how it can be closed",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "render runtime absence is explicitly declared",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "no unresolved fixable_in_code blockers remain",
+      "ok": true,
+      "detail": "none",
+      "status": "pass"
+    },
+    {
+      "name": "default startup scene is procedural T01",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "default heavy scene is Bistro",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "four scenes registered",
+      "ok": true,
+      "detail": "t01_color_bounce_box, bistro_web, sponza_intel_web, san_miguel_web",
+      "status": "pass"
+    },
+    {
+      "name": "t01_color_bounce_box: notice file",
+      "ok": true,
+      "detail": "assets/notices/procedural.txt",
+      "status": "pass"
+    },
+    {
+      "name": "t01_color_bounce_box: cooked: file exists",
+      "ok": true,
+      "detail": "assets/cooked/procedural/T01.glb",
+      "status": "pass"
+    },
+    {
+      "name": "t01_color_bounce_box: cooked: sha256 matches manifest",
+      "ok": true,
+      "detail": "assets/cooked/procedural/T01.glb (00f6f1dc8dd6…)",
+      "status": "pass"
+    },
+    {
+      "name": "t01_color_bounce_box: replay: file exists",
+      "ok": true,
+      "detail": "scenes/procedural/T01.replay.json",
+      "status": "pass"
+    },
+    {
+      "name": "t01_color_bounce_box: replay: sha256 matches manifest",
+      "ok": true,
+      "detail": "scenes/procedural/T01.replay.json (b472700484b6…)",
+      "status": "pass"
+    },
+    {
+      "name": "t01_color_bounce_box: all replay files parse with the fixed 600-frame contract",
+      "ok": true,
+      "detail": "T01.replay.json, T15.environment.replay.json",
+      "status": "pass"
+    },
+    {
+      "name": "t01_color_bounce_box: available profiles reference a generated replay",
+      "ok": true,
+      "detail": "t01_fixed_600, t15_environment_scan_600",
+      "status": "pass"
+    },
+    {
+      "name": "t01_color_bounce_box/quality: file exists",
+      "ok": true,
+      "detail": "assets/cooked/procedural/T01.glb",
+      "status": "pass"
+    },
+    {
+      "name": "t01_color_bounce_box/quality: sha256 matches manifest",
+      "ok": true,
+      "detail": "assets/cooked/procedural/T01.glb (00f6f1dc8dd6…)",
+      "status": "pass"
+    },
+    {
+      "name": "t01_color_bounce_box/quality: all declared external files exist",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "t01_color_bounce_box/quality: transferSet algorithm matches cook log",
+      "ok": true,
+      "detail": "sha256-sorted-uri-v1 vs sha256-sorted-uri-v1",
+      "status": "pass"
+    },
+    {
+      "name": "t01_color_bounce_box/quality: transferSet sha256 matches manifest",
+      "ok": true,
+      "detail": "1 files, 56216 bytes, hash 450160064796…",
+      "status": "pass"
+    },
+    {
+      "name": "t01_color_bounce_box/quality: transferSet file count matches manifest",
+      "ok": true,
+      "detail": "1 vs 1",
+      "status": "pass"
+    },
+    {
+      "name": "t01_color_bounce_box/web: file exists",
+      "ok": true,
+      "detail": "assets/cooked/procedural/T01.glb",
+      "status": "pass"
+    },
+    {
+      "name": "t01_color_bounce_box/web: sha256 matches manifest",
+      "ok": true,
+      "detail": "assets/cooked/procedural/T01.glb (00f6f1dc8dd6…)",
+      "status": "pass"
+    },
+    {
+      "name": "t01_color_bounce_box/web: all declared external files exist",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "t01_color_bounce_box/web: transferSet algorithm matches cook log",
+      "ok": true,
+      "detail": "sha256-sorted-uri-v1 vs sha256-sorted-uri-v1",
+      "status": "pass"
+    },
+    {
+      "name": "t01_color_bounce_box/web: transferSet sha256 matches manifest",
+      "ok": true,
+      "detail": "1 files, 56216 bytes, hash 450160064796…",
+      "status": "pass"
+    },
+    {
+      "name": "t01_color_bounce_box/web: transferSet file count matches manifest",
+      "ok": true,
+      "detail": "1 vs 1",
+      "status": "pass"
+    },
+    {
+      "name": "t01_color_bounce_box: variants produced",
+      "ok": true,
+      "detail": "2 variants",
+      "status": "pass"
+    },
+    {
+      "name": "t01_color_bounce_box: status cooked",
+      "ok": true,
+      "detail": "cooked",
+      "status": "pass"
+    },
+    {
+      "name": "t01_color_bounce_box: readiness matches its blockers",
+      "ok": true,
+      "detail": "ready vs ready (no blockers)",
+      "status": "pass"
+    },
+    {
+      "name": "t01_color_bounce_box: readiness is not conflated with status",
+      "ok": true,
+      "detail": "status=cooked readiness=ready",
+      "status": "pass"
+    },
+    {
+      "name": "t01_color_bounce_box: archive hash recorded",
+      "ok": true,
+      "detail": "procedural",
+      "status": "pass"
+    },
+    {
+      "name": "t01_color_bounce_box: unavailable profiles are declared",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web: notice file",
+      "ok": true,
+      "detail": "assets/notices/bistro.txt",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web: cooked: file exists",
+      "ok": true,
+      "detail": "assets/cooked/bistro/interior_web/scene.gltf",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web: cooked: sha256 matches manifest",
+      "ok": true,
+      "detail": "assets/cooked/bistro/interior_web/scene.gltf (d0af778bb538…)",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web: replay: file exists",
+      "ok": true,
+      "detail": "scenes/bistro/bistro_web.replay.json",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web: replay: sha256 matches manifest",
+      "ok": true,
+      "detail": "scenes/bistro/bistro_web.replay.json (237031d38443…)",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web: all replay files parse with the fixed 600-frame contract",
+      "ok": true,
+      "detail": "bistro_exterior.replay.json, bistro_web.replay.json",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web: available profiles reference a generated replay",
+      "ok": true,
+      "detail": "bistro_exterior_fixed_600, bistro_web_fixed_600",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web: provisional replay is declared for human review",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/exterior_quality: file exists",
+      "ok": true,
+      "detail": "assets/cooked/bistro/exterior_quality/scene.gltf",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/exterior_quality: sha256 matches manifest",
+      "ok": true,
+      "detail": "assets/cooked/bistro/exterior_quality/scene.gltf (f6dc723c58cb…)",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/exterior_quality: all declared external files exist",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/exterior_quality: transferSet algorithm matches cook log",
+      "ok": true,
+      "detail": "sha256-sorted-uri-v1 vs sha256-sorted-uri-v1",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/exterior_quality: transferSet sha256 matches manifest",
+      "ok": true,
+      "detail": "407 files, 984326063 bytes, hash 39a022b1a1de…",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/exterior_quality: transferSet file count matches manifest",
+      "ok": true,
+      "detail": "407 vs 407",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/exterior_web: file exists",
+      "ok": true,
+      "detail": "assets/cooked/bistro/exterior_web/scene.gltf",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/exterior_web: sha256 matches manifest",
+      "ok": true,
+      "detail": "assets/cooked/bistro/exterior_web/scene.gltf (0d395f950953…)",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/exterior_web: all declared external files exist",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/exterior_web: transferSet algorithm matches cook log",
+      "ok": true,
+      "detail": "sha256-sorted-uri-v1 vs sha256-sorted-uri-v1",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/exterior_web: transferSet sha256 matches manifest",
+      "ok": true,
+      "detail": "407 files, 241830811 bytes, hash 21798374da5d…",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/exterior_web: transferSet file count matches manifest",
+      "ok": true,
+      "detail": "407 vs 407",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/exterior_web: KHR_texture_basisu is declared as required",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/exterior_web: every image is a .ktx2 file",
+      "ok": true,
+      "detail": "405 images",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/exterior_web: every texture binds a KTX2 source",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/exterior_web: no residual PNG/JPEG textures",
+      "ok": true,
+      "detail": "0 files",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/exterior_web: every KTX2 has a valid 2D BasisLZ header",
+      "ok": true,
+      "detail": "405 files",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/interior_quality: file exists",
+      "ok": true,
+      "detail": "assets/cooked/bistro/interior_quality/scene.gltf",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/interior_quality: sha256 matches manifest",
+      "ok": true,
+      "detail": "assets/cooked/bistro/interior_quality/scene.gltf (3838d510a4e8…)",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/interior_quality: all declared external files exist",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/interior_quality: transferSet algorithm matches cook log",
+      "ok": true,
+      "detail": "sha256-sorted-uri-v1 vs sha256-sorted-uri-v1",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/interior_quality: transferSet sha256 matches manifest",
+      "ok": true,
+      "detail": "146 files, 337018832 bytes, hash 9b4eea742836…",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/interior_quality: transferSet file count matches manifest",
+      "ok": true,
+      "detail": "146 vs 146",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/interior_web: file exists",
+      "ok": true,
+      "detail": "assets/cooked/bistro/interior_web/scene.gltf",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/interior_web: sha256 matches manifest",
+      "ok": true,
+      "detail": "assets/cooked/bistro/interior_web/scene.gltf (d0af778bb538…)",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/interior_web: all declared external files exist",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/interior_web: transferSet algorithm matches cook log",
+      "ok": true,
+      "detail": "sha256-sorted-uri-v1 vs sha256-sorted-uri-v1",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/interior_web: transferSet sha256 matches manifest",
+      "ok": true,
+      "detail": "146 files, 56928414 bytes, hash 60821c045b0f…",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/interior_web: transferSet file count matches manifest",
+      "ok": true,
+      "detail": "146 vs 146",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/interior_web: KHR_texture_basisu is declared as required",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/interior_web: every image is a .ktx2 file",
+      "ok": true,
+      "detail": "144 images",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/interior_web: every texture binds a KTX2 source",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/interior_web: no residual PNG/JPEG textures",
+      "ok": true,
+      "detail": "0 files",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/interior_web: every KTX2 has a valid 2D BasisLZ header",
+      "ok": true,
+      "detail": "144 files",
+      "status": "pass"
+    },
+    {
+      "name": "Bistro exterior profile converted with Blender",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web: variants produced",
+      "ok": true,
+      "detail": "4 variants",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web: status cooked",
+      "ok": true,
+      "detail": "cooked",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web: readiness matches its blockers",
+      "ok": true,
+      "detail": "degraded vs degraded (CAMERA_REPLAY_PROVISIONAL)",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web: readiness is not conflated with status",
+      "ok": true,
+      "detail": "status=cooked readiness=degraded",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web: archive hash recorded",
+      "ok": true,
+      "detail": "Bistro_v5_2.zip",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web: unavailable profiles are declared",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web: notice file",
+      "ok": true,
+      "detail": "assets/notices/sponza.txt",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web: cooked: file exists",
+      "ok": true,
+      "detail": "assets/cooked/sponza/web/scene.gltf",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web: cooked: sha256 matches manifest",
+      "ok": true,
+      "detail": "assets/cooked/sponza/web/scene.gltf (24058398ae24…)",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web: replay: file exists",
+      "ok": true,
+      "detail": "scenes/sponza/sponza_intel_web.replay.json",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web: replay: sha256 matches manifest",
+      "ok": true,
+      "detail": "scenes/sponza/sponza_intel_web.replay.json (f5be0a64f743…)",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web: all replay files parse with the fixed 600-frame contract",
+      "ok": true,
+      "detail": "sponza_intel_web.replay.json",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web: available profiles reference a generated replay",
+      "ok": true,
+      "detail": "sponza_intel_web_fixed_600",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web: provisional replay is declared for human review",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web/quality: file exists",
+      "ok": true,
+      "detail": "assets/cooked/sponza/quality/scene.gltf",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web/quality: sha256 matches manifest",
+      "ok": true,
+      "detail": "assets/cooked/sponza/quality/scene.gltf (f4a544bc8131…)",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web/quality: all declared external files exist",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web/quality: transferSet algorithm matches cook log",
+      "ok": true,
+      "detail": "sha256-sorted-uri-v1 vs sha256-sorted-uri-v1",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web/quality: transferSet sha256 matches manifest",
+      "ok": true,
+      "detail": "74 files, 2171797610 bytes, hash 7563c2778492…",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web/quality: transferSet file count matches manifest",
+      "ok": true,
+      "detail": "74 vs 74",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web/web: file exists",
+      "ok": true,
+      "detail": "assets/cooked/sponza/web/scene.gltf",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web/web: sha256 matches manifest",
+      "ok": true,
+      "detail": "assets/cooked/sponza/web/scene.gltf (24058398ae24…)",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web/web: all declared external files exist",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web/web: transferSet algorithm matches cook log",
+      "ok": true,
+      "detail": "sha256-sorted-uri-v1 vs sha256-sorted-uri-v1",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web/web: transferSet sha256 matches manifest",
+      "ok": true,
+      "detail": "74 files, 122475512 bytes, hash a6c3d28e187b…",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web/web: transferSet file count matches manifest",
+      "ok": true,
+      "detail": "74 vs 74",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web/web: KHR_texture_basisu is declared as required",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web/web: every image is a .ktx2 file",
+      "ok": true,
+      "detail": "72 images",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web/web: every texture binds a KTX2 source",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web/web: no residual PNG/JPEG textures",
+      "ok": true,
+      "detail": "0 files",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web/web: every KTX2 has a valid 2D BasisLZ header",
+      "ok": true,
+      "detail": "72 files",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web: variants produced",
+      "ok": true,
+      "detail": "2 variants",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web: status cooked",
+      "ok": true,
+      "detail": "cooked",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web: readiness matches its blockers",
+      "ok": true,
+      "detail": "degraded vs degraded (CAMERA_REPLAY_PROVISIONAL, LICENCE_CONFIRMATION_REQUIRED)",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web: readiness is not conflated with status",
+      "ok": true,
+      "detail": "status=cooked readiness=degraded",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web: archive hash recorded",
+      "ok": true,
+      "detail": "main_sponza.zip",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web: unavailable profiles are declared",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web: notice file",
+      "ok": true,
+      "detail": "assets/notices/san-miguel.txt",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web: cooked: file exists",
+      "ok": true,
+      "detail": "assets/cooked/san-miguel/web/scene.gltf",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web: cooked: sha256 matches manifest",
+      "ok": true,
+      "detail": "assets/cooked/san-miguel/web/scene.gltf (8abda4091e86…)",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web: replay: file exists",
+      "ok": true,
+      "detail": "scenes/san-miguel/san_miguel_web.replay.json",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web: replay: sha256 matches manifest",
+      "ok": true,
+      "detail": "scenes/san-miguel/san_miguel_web.replay.json (8afc329ee599…)",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web: all replay files parse with the fixed 600-frame contract",
+      "ok": true,
+      "detail": "san_miguel_web.replay.json",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web: available profiles reference a generated replay",
+      "ok": true,
+      "detail": "san_miguel_web_fixed_600",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web: provisional replay is declared for human review",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web/quality: file exists",
+      "ok": true,
+      "detail": "assets/cooked/san-miguel/quality/scene.gltf",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web/quality: sha256 matches manifest",
+      "ok": true,
+      "detail": "assets/cooked/san-miguel/quality/scene.gltf (32061f523ef2…)",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web/quality: all declared external files exist",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web/quality: transferSet algorithm matches cook log",
+      "ok": true,
+      "detail": "sha256-sorted-uri-v1 vs sha256-sorted-uri-v1",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web/quality: transferSet sha256 matches manifest",
+      "ok": true,
+      "detail": "270 files, 383401321 bytes, hash 79cbc24ec7dd…",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web/quality: transferSet file count matches manifest",
+      "ok": true,
+      "detail": "270 vs 270",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web/web: file exists",
+      "ok": true,
+      "detail": "assets/cooked/san-miguel/web/scene.gltf",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web/web: sha256 matches manifest",
+      "ok": true,
+      "detail": "assets/cooked/san-miguel/web/scene.gltf (8abda4091e86…)",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web/web: all declared external files exist",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web/web: transferSet algorithm matches cook log",
+      "ok": true,
+      "detail": "sha256-sorted-uri-v1 vs sha256-sorted-uri-v1",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web/web: transferSet sha256 matches manifest",
+      "ok": true,
+      "detail": "270 files, 190674493 bytes, hash 2ba7cd2930ee…",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web/web: transferSet file count matches manifest",
+      "ok": true,
+      "detail": "270 vs 270",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web/web: KHR_texture_basisu is declared as required",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web/web: every image is a .ktx2 file",
+      "ok": true,
+      "detail": "268 images",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web/web: every texture binds a KTX2 source",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web/web: no residual PNG/JPEG textures",
+      "ok": true,
+      "detail": "0 files",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web/web: every KTX2 has a valid 2D BasisLZ header",
+      "ok": true,
+      "detail": "268 files",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web: variants produced",
+      "ok": true,
+      "detail": "2 variants",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web: status cooked",
+      "ok": true,
+      "detail": "cooked",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web: readiness matches its blockers",
+      "ok": true,
+      "detail": "degraded vs degraded (TRIANGLE_OVER_TARGET, CAMERA_REPLAY_PROVISIONAL, PROFILE_UNAVAILABLE)",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web: readiness is not conflated with status",
+      "ok": true,
+      "detail": "status=cooked readiness=degraded",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web: archive hash recorded",
+      "ok": true,
+      "detail": "San_Miguel.zip",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web: unavailable profiles are declared",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "no unavailable scene is enabled in the index",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "T01 room is 4x3x4 m",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "T01 has red wall, green wall and pure metal",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "T01 GLB magic",
+      "ok": true,
+      "detail": "56216 bytes",
+      "status": "pass"
+    },
+    {
+      "name": "T01 GLB mesh set matches scene.json",
+      "ok": true,
+      "detail": "12 meshes",
+      "status": "pass"
+    },
+    {
+      "name": "T01 GLB/floor_white: material matches scene.json",
+      "ok": true,
+      "detail": "floor_white_mat",
+      "status": "pass"
+    },
+    {
+      "name": "T01 GLB/ceiling_white: material matches scene.json",
+      "ok": true,
+      "detail": "ceiling_white_mat",
+      "status": "pass"
+    },
+    {
+      "name": "T01 GLB/wall_left_red: material matches scene.json",
+      "ok": true,
+      "detail": "wall_left_red_mat",
+      "status": "pass"
+    },
+    {
+      "name": "T01 GLB/wall_right_green: material matches scene.json",
+      "ok": true,
+      "detail": "wall_right_green_mat",
+      "status": "pass"
+    },
+    {
+      "name": "T01 GLB/wall_back_white: material matches scene.json",
+      "ok": true,
+      "detail": "wall_back_white_mat",
+      "status": "pass"
+    },
+    {
+      "name": "T01 GLB/diffuse_sphere_white: material matches scene.json",
+      "ok": true,
+      "detail": "diffuse_sphere_white_mat",
+      "status": "pass"
+    },
+    {
+      "name": "T01 GLB/metal_sphere: material matches scene.json",
+      "ok": true,
+      "detail": "metal_sphere_mat",
+      "status": "pass"
+    },
+    {
+      "name": "T01 GLB/thin_wall: material matches scene.json",
+      "ok": true,
+      "detail": "thin_wall_mat",
+      "status": "pass"
+    },
+    {
+      "name": "T01 GLB/emissive_panel_moving: material matches scene.json",
+      "ok": true,
+      "detail": "emissive_panel_moving_mat",
+      "status": "pass"
+    },
+    {
+      "name": "T01 GLB/transparent_panel: material matches scene.json",
+      "ok": true,
+      "detail": "transparent_panel_mat",
+      "status": "pass"
+    },
+    {
+      "name": "T01 GLB/foreground_pillar: material matches scene.json",
+      "ok": true,
+      "detail": "foreground_pillar_mat",
+      "status": "pass"
+    },
+    {
+      "name": "T01 GLB/dynamic_occluder_placeholder: material matches scene.json",
+      "ok": true,
+      "detail": "dynamic_occluder_placeholder_mat",
+      "status": "pass"
+    },
+    {
+      "name": "T01 GLB declares lightBindings matching scene.json",
+      "ok": true,
+      "detail": "1 bindings",
+      "status": "pass"
+    },
+    {
+      "name": "replay frame count",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "replay seed 36449",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "replay deterministic",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "replay light step at frame 120",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "replay light off at frame 240",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "replay camera cut resets history",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "replay lightIds resolve to scene objects with a light",
+      "ok": true,
+      "detail": "emissive_panel_moving",
+      "status": "pass"
+    },
+    {
+      "name": "replay animation objectIds resolve to scene objects",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "replay drives the bound light at frame 120",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "replay arrays are sorted and unique",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "unsupported features all have reasons",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "XeGTAO/PCSS registered only",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "default config does not enable unsupported features",
+      "ok": true,
+      "detail": "no unsupported switches",
+      "status": "pass"
+    },
+    {
+      "name": "feature guard rejects xegtao",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "feature guard rejects pcss",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "default config compatible with local Chrome WebGPU",
+      "ok": true,
+      "detail": "no capability errors",
+      "status": "pass"
+    },
+    {
+      "name": "4-MRT pipeline created",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "4-MRT pixel readback verifies opaque red",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "probe MRT colour bytes match the 24 B/sample contract",
+      "ok": true,
+      "detail": "24 vs 24",
+      "status": "pass"
+    },
+    {
+      "name": "compute storage ping-pong works",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "compute ping-pong pixel readback verifies the copied texels",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "mip storage view works",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "GPU timestamp query valid",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "capability probe reported no errors",
+      "ok": true,
+      "detail": "no probe errors",
+      "status": "pass"
+    },
+    {
+      "name": "probe launch flags are marked probe-only",
+      "ok": true,
+      "detail": "probe_only",
+      "status": "pass"
+    },
+    {
+      "name": "benchmark flags are declared separately",
+      "ok": true,
+      "detail": "--enable-unsafe-webgpu --no-sandbox",
+      "status": "pass"
+    },
+    {
+      "name": "benchmark flags exclude the SwiftShader fallback",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "benchmark flags reach a hardware adapter",
+      "ok": true,
+      "detail": "--enable-unsafe-webgpu --no-sandbox -> true",
+      "status": "pass"
+    },
+    {
+      "name": "cook log has all three source archives",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "Bistro_v5_2.zip: present",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "Bistro_v5_2.zip: size matches expected",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "Bistro_v5_2.zip: sha256 matches log",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "main_sponza.zip: present",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "main_sponza.zip: size matches expected",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "main_sponza.zip: sha256 matches log",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "San_Miguel.zip: present",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "San_Miguel.zip: size matches expected",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "San_Miguel.zip: sha256 matches log",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "environment index uses the frozen contract version",
+      "ok": true,
+      "detail": "4 vs 4",
+      "status": "pass"
+    },
+    {
+      "name": "environment index freezes the strict_screen boundary (doc 9.4)",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "every required environment preset is registered",
+      "ok": true,
+      "detail": "black, constant_0_5, constant_1, constant_2, hemisphere_split, gradient_sky, studio_small_09_1k",
+      "status": "pass"
+    },
+    {
+      "name": "every environment preset is available",
+      "ok": true,
+      "detail": "none",
+      "status": "pass"
+    },
+    {
+      "name": "black: hdr: file exists",
+      "ok": true,
+      "detail": "assets/cooked/environments/black.hdr",
+      "status": "pass"
+    },
+    {
+      "name": "black: hdr: sha256 matches manifest",
+      "ok": true,
+      "detail": "assets/cooked/environments/black.hdr (ec0d3a88c542…)",
+      "status": "pass"
+    },
+    {
+      "name": "black: local licence notice",
+      "ok": true,
+      "detail": "assets/notices/environment-procedural.txt",
+      "status": "pass"
+    },
+    {
+      "name": "black: reproduces from declared parameters",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "constant_0_5: hdr: file exists",
+      "ok": true,
+      "detail": "assets/cooked/environments/constant_0_5.hdr",
+      "status": "pass"
+    },
+    {
+      "name": "constant_0_5: hdr: sha256 matches manifest",
+      "ok": true,
+      "detail": "assets/cooked/environments/constant_0_5.hdr (82fb4aeb792d…)",
+      "status": "pass"
+    },
+    {
+      "name": "constant_0_5: local licence notice",
+      "ok": true,
+      "detail": "assets/notices/environment-procedural.txt",
+      "status": "pass"
+    },
+    {
+      "name": "constant_0_5: reproduces from declared parameters",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "constant_1: hdr: file exists",
+      "ok": true,
+      "detail": "assets/cooked/environments/constant_1.hdr",
+      "status": "pass"
+    },
+    {
+      "name": "constant_1: hdr: sha256 matches manifest",
+      "ok": true,
+      "detail": "assets/cooked/environments/constant_1.hdr (f514c4707898…)",
+      "status": "pass"
+    },
+    {
+      "name": "constant_1: local licence notice",
+      "ok": true,
+      "detail": "assets/notices/environment-procedural.txt",
+      "status": "pass"
+    },
+    {
+      "name": "constant_1: reproduces from declared parameters",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "constant_2: hdr: file exists",
+      "ok": true,
+      "detail": "assets/cooked/environments/constant_2.hdr",
+      "status": "pass"
+    },
+    {
+      "name": "constant_2: hdr: sha256 matches manifest",
+      "ok": true,
+      "detail": "assets/cooked/environments/constant_2.hdr (502556f29851…)",
+      "status": "pass"
+    },
+    {
+      "name": "constant_2: local licence notice",
+      "ok": true,
+      "detail": "assets/notices/environment-procedural.txt",
+      "status": "pass"
+    },
+    {
+      "name": "constant_2: reproduces from declared parameters",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "hemisphere_split: hdr: file exists",
+      "ok": true,
+      "detail": "assets/cooked/environments/hemisphere_split.hdr",
+      "status": "pass"
+    },
+    {
+      "name": "hemisphere_split: hdr: sha256 matches manifest",
+      "ok": true,
+      "detail": "assets/cooked/environments/hemisphere_split.hdr (19d2214bb8f3…)",
+      "status": "pass"
+    },
+    {
+      "name": "hemisphere_split: local licence notice",
+      "ok": true,
+      "detail": "assets/notices/environment-procedural.txt",
+      "status": "pass"
+    },
+    {
+      "name": "hemisphere_split: reproduces from declared parameters",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "gradient_sky: hdr: file exists",
+      "ok": true,
+      "detail": "assets/cooked/environments/gradient_sky.hdr",
+      "status": "pass"
+    },
+    {
+      "name": "gradient_sky: hdr: sha256 matches manifest",
+      "ok": true,
+      "detail": "assets/cooked/environments/gradient_sky.hdr (5e9eb66cac28…)",
+      "status": "pass"
+    },
+    {
+      "name": "gradient_sky: local licence notice",
+      "ok": true,
+      "detail": "assets/notices/environment-procedural.txt",
+      "status": "pass"
+    },
+    {
+      "name": "gradient_sky: reproduces from declared parameters",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "studio_small_09_1k: hdr: file exists",
+      "ok": true,
+      "detail": "assets/cooked/environments/studio_small_09_1k.hdr",
+      "status": "pass"
+    },
+    {
+      "name": "studio_small_09_1k: hdr: sha256 matches manifest",
+      "ok": true,
+      "detail": "assets/cooked/environments/studio_small_09_1k.hdr (e7cfda5f4e98…)",
+      "status": "pass"
+    },
+    {
+      "name": "studio_small_09_1k: local licence notice",
+      "ok": true,
+      "detail": "assets/notices/environment-poly-haven.txt",
+      "status": "pass"
+    },
+    {
+      "name": "fixed HDRI is CC0 with a recorded source URL",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "fixed HDRI carries real HDR range",
+      "ok": true,
+      "detail": "max 524",
+      "status": "pass"
+    },
+    {
+      "name": "constant fields give exact decoded radiance",
+      "ok": true,
+      "detail": "constant_0_5=0.5, constant_1=1, constant_2=2",
+      "status": "pass"
+    },
+    {
+      "name": "a strict_screen environment binding exists",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "strict binding passes doc 9.4 GI-miss / IBL isolation",
+      "ok": true,
+      "detail": "clean",
+      "status": "pass"
+    },
+    {
+      "name": "a presentation IBL binding exists",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "presentation IBL binding is valid under a presentation config",
+      "ok": true,
+      "detail": "clean",
+      "status": "pass"
+    },
+    {
+      "name": "presentation IBL is refused under strict_screen",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "T01.replay.json: environment presets all resolve",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "T01.replay.json: strict replay keeps GI miss at zero and IBL off",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "T15.environment.replay.json: environment presets all resolve",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "T15.environment.replay.json: strict replay keeps GI miss at zero and IBL off",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_exterior.replay.json: environment presets all resolve",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_exterior.replay.json: strict replay keeps GI miss at zero and IBL off",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web.replay.json: environment presets all resolve",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web.replay.json: strict replay keeps GI miss at zero and IBL off",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web.replay.json: environment presets all resolve",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web.replay.json: strict replay keeps GI miss at zero and IBL off",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web.replay.json: environment presets all resolve",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web.replay.json: strict replay keeps GI miss at zero and IBL off",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "frame-driven environment states exist in replays",
+      "ok": true,
+      "detail": "10 states",
+      "status": "pass"
+    },
+    {
+      "name": "T15 environment scan switches at least five presets",
+      "ok": true,
+      "detail": "black -> constant_0_5 -> constant_1 -> constant_2 -> gradient_sky",
+      "status": "pass"
+    },
+    {
+      "name": "T15 environment scan declares environment_switch events",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "T15 environment scan has every scene light off",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "environment_switch triggers an explicit history reset",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "cook log records every environment asset",
+      "ok": true,
+      "detail": "7 vs 7",
+      "status": "pass"
+    },
+    {
+      "name": "environment IBL runtime gap is explicitly declared",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "asset hash report exists",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "every environment asset is registered in asset hashes",
+      "ok": true,
+      "detail": "7 entries",
+      "status": "pass"
+    },
+    {
+      "name": "every generated replay is registered in asset hashes",
+      "ok": true,
+      "detail": "6 replay files",
+      "status": "pass"
+    },
+    {
+      "name": "scenes/bistro/bistro_exterior.replay.json: sha256 matches asset hashes",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "scenes/bistro/bistro_web.replay.json: sha256 matches asset hashes",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "scenes/procedural/T01.replay.json: sha256 matches asset hashes",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "scenes/procedural/T15.environment.replay.json: sha256 matches asset hashes",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "scenes/san-miguel/san_miguel_web.replay.json: sha256 matches asset hashes",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "scenes/sponza/sponza_intel_web.replay.json: sha256 matches asset hashes",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    }
+  ]
+}

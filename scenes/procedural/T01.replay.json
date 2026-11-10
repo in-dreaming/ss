@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 4,
+  "replayId": "t01_fixed_600",
+  "tickRateHz": 60,
+  "seed": 36449,
+  "frameCount": 600,
+  "historyStart": "cold",
+  "notes": null,
+  "jitter": {
+    "algorithm": "halton_2_3",
+    "seed": 36449
+  },
+  "exposure": {
+    "mode": "fixed",
+    "exposureEV": 0
+  },
+  "camera": [
+    {
+      "frame": 0,
+      "position": [
+        0,
+        1.5,
+        3.2
+      ],
+      "target": [
+        0,
+        1.3,
+        0
+      ],
+      "fovDegrees": 60,
+      "near": 0.1,
+      "far": 100,
+      "cut": false
+    },
+    {
+      "frame": 299,
+      "position": [
+        0.35,
+        1.55,
+        3.05
+      ],
+      "target": [
+        0,
+        1.3,
+        0
+      ],
+      "fovDegrees": 60,
+      "near": 0.1,
+      "far": 100,
+      "cut": false
+    },
+    {
+      "frame": 300,
+      "position": [
+        -0.8,
+        1.7,
+        2.6
+      ],
+      "target": [
+        0,
+        1.35,
+        -0.3
+      ],
+      "fovDegrees": 60,
+      "near": 0.1,
+      "far": 100,
+      "cut": true
+    },
+    {
+      "frame": 599,
+      "position": [
+        -0.4,
+        1.6,
+        2.9
+      ],
+      "target": [
+        0,
+        1.35,
+        -0.3
+      ],
+      "fovDegrees": 60,
+      "near": 0.1,
+      "far": 100,
+      "cut": false
+    }
+  ],
+  "lights": [
+    {
+      "frame": 0,
+      "lightId": "emissive_panel_moving",
+      "enabled": false,
+      "intensity": 0,
+      "position": [
+        0,
+        2.5,
+        0.8
+      ],
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "frame": 120,
+      "lightId": "emissive_panel_moving",
+      "enabled": true,
+      "intensity": 3,
+      "position": [
+        0,
+        2.5,
+        0.8
+      ],
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "frame": 240,
+      "lightId": "emissive_panel_moving",
+      "enabled": false,
+      "intensity": 0,
+      "position": [
+        0,
+        2.5,
+        0.8
+      ],
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "frame": 360,
+      "lightId": "emissive_panel_moving",
+      "enabled": true,
+      "intensity": 2,
+      "position": [
+        0.6,
+        2.5,
+        0.4
+      ],
+      "color": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "frame": 0,
+      "objectId": "emissive_panel_moving",
+      "clip": "sweep_x",
+      "phase": 0,
+      "paused": false
+    },
+    {
+      "frame": 100,
+      "objectId": "emissive_panel_moving",
+      "clip": "sweep_x",
+      "phase": 0.25,
+      "paused": false
+    },
+    {
+      "frame": 200,
+      "objectId": "emissive_panel_moving",
+      "clip": "sweep_x",
+      "phase": 0.5,
+      "paused": false
+    },
+    {
+      "frame": 300,
+      "objectId": "emissive_panel_moving",
+      "clip": "sweep_x",
+      "phase": 0.75,
+      "paused": false
+    },
+    {
+      "frame": 400,
+      "objectId": "emissive_panel_moving",
+      "clip": "sweep_x",
+      "phase": 0.5,
+      "paused": false
+    },
+    {
+      "frame": 500,
+      "objectId": "emissive_panel_moving",
+      "clip": "sweep_x",
+      "phase": 0.25,
+      "paused": false
+    },
+    {
+      "frame": 599,
+      "objectId": "emissive_panel_moving",
+      "clip": "sweep_x",
+      "phase": 0.1,
+      "paused": false
+    }
+  ],
+  "events": [
+    {
+      "frame": 120,
+      "type": "light_step_on",
+      "description": "measurement frame 0: emissive_panel_moving light on"
+    },
+    {
+      "frame": 240,
+      "type": "light_step_off",
+      "description": "measurement frame 120: emissive_panel_moving light off"
+    },
+    {
+      "frame": 300,
+      "type": "camera_cut",
+      "description": "camera cut and explicit history reset"
+    }
+  ],
+  "environment": [
+    {
+      "frame": 0,
+      "presetId": "black",
+      "rotationRadians": 0,
+      "intensity": 1,
+      "exposureEV": 0,
+      "channels": {
+        "background": true,
+        "diffuseIrradiance": false,
+        "specularRadiance": false,
+        "giMissFallback": false
+      }
+    }
+  ]
+}

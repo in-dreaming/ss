@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 4,
+  "sceneId": "san_miguel_web",
+  "status": "cooked",
+  "kind": "downloaded",
+  "tier": "heavy",
+  "featureTags": [
+    "T01",
+    "T08",
+    "T09",
+    "T10",
+    "heavy_scene",
+    "outdoor",
+    "alpha_foliage"
+  ],
+  "source": {
+    "url": "https://casual-effects.com/g3d/data10/",
+    "assetVersionOrCommit": "San Miguel 2.0 (2017 archive)",
+    "archiveSha256": "85874077735808150e679b3c71d70a37a270cb8833f4911325aa1099da3f7d4a",
+    "archiveBytes": 535519642,
+    "archiveFilename": "San_Miguel.zip",
+    "retrievedAtUTC": "2026-11-09T12:52:34.118Z",
+    "authors": [
+      "Guillermo M. Leal Llaguno",
+      "Morgan McGuire",
+      "Guedis Cardenas",
+      "Michael Mara",
+      "Nicholas Hull"
+    ]
+  },
+  "license": {
+    "spdxExpression": "LicenseRef-SanMiguel-Research-Educational",
+    "licenseUrl": "https://casual-effects.com/g3d/data10/",
+    "localNoticePath": "assets/notices/san-miguel.txt",
+    "modifications": "OBJ/MTL + PNG to glTF, unit/axis normalisation, web texture variants; no baked GI copied into baseColor. The archive index labels the scene CC BY 3.0, but the packaged license.txt says 'free for research and educational use with attribution'. The narrower packaged wording is recorded here; confirm before redistribution.",
+    "citation": "San Miguel 2.0, Guillermo M. Leal Llaguno; 2017 cleanup and low-poly version by Morgan McGuire et al."
+  },
+  "cooked": {
+    "uri": "assets/cooked/san-miguel/web/scene.gltf",
+    "sha256": "8abda4091e861bb70a45e4b25928b1ca6a7b31175b12f324acc06f010d6c78fd",
+    "converterVersion": "{\"node\":\"v22.22.2\",\"gltfTransform\":\"4.5.1\",\"obj2gltf\":\"3.2.0\",\"sharp\":\"0.35.5\",\"meshoptimizer\":\"1.3.0\",\"sevenZip\":\"26.02\"}",
+    "optionsHash": "9e20b6d6626cb62422ffaf09b1f787e15086184a967c2006bbc7800fc0e59221",
+    "unitScale": 1,
+    "upAxis": "Y",
+    "triangleCount": 3771427,
+    "materialCount": 281,
+    "textureBytes": 13377281,
+    "geometryBytes": 174814424,
+    "transferBytes": 190674493
+  },
+  "variants": [
+    {
+      "id": "quality",
+      "uri": "assets/cooked/san-miguel/quality/scene.gltf",
+      "sha256": "32061f523ef219d7c86a91797917cbec16305199ffe6503ca6cd774abf801237",
+      "transferSetSha256": "79cbc24ec7dd57d82f25d4b34543eca3350471d94a4cade9b24d2d152dadbe0d",
+      "transferSetFileCount": 270,
+      "maxTextureSize": null,
+      "triangleTarget": 5617393,
+      "transferBytes": 383401321,
+      "encoderVersions": {
+        "geometry": "{\"node\":\"v22.22.2\",\"gltfTransform\":\"4.5.1\",\"obj2gltf\":\"3.2.0\",\"sharp\":\"0.35.5\",\"meshoptimizer\":\"1.3.0\",\"sevenZip\":\"26.02\"}",
+        "texture": "PNG passthrough"
+      },
+      "notes": null
+    },
+    {
+      "id": "web",
+      "uri": "assets/cooked/san-miguel/web/scene.gltf",
+      "sha256": "8abda4091e861bb70a45e4b25928b1ca6a7b31175b12f324acc06f010d6c78fd",
+      "transferSetSha256": "2ba7cd2930ee1275ae377fe29d0201f12dfba1f371e405e081a765c990b51e7d",
+      "transferSetFileCount": 270,
+      "maxTextureSize": 1024,
+      "triangleTarget": 3771427,
+      "transferBytes": 190674493,
+      "encoderVersions": {
+        "geometry": "{\"node\":\"v22.22.2\",\"gltfTransform\":\"4.5.1\",\"obj2gltf\":\"3.2.0\",\"sharp\":\"0.35.5\",\"meshoptimizer\":\"1.3.0\",\"sevenZip\":\"26.02\"}",
+        "texture": "KTX2 BasisLZ/ETC1S (toktx 4.4.2)"
+      },
+      "notes": null
+    }
+  ],
+  "profiles": [
+    {
+      "id": "low_poly",
+      "description": "lower-polygon real-time version included in San Miguel 2.0",
+      "cameraReplayId": "san_miguel_web_fixed_600",
+      "status": "available",
+      "reason": null
+    },
+    {
+      "id": "full",
+      "description": "cleanup of the PBRT scene version",
+      "cameraReplayId": null,
+      "status": "unavailable",
+      "reason": "Only the low-poly OBJ version was cooked in P1; the full PBRT cleanup is not converted."
+    }
+  ],
+  "replay": {
+    "uri": "scenes/san-miguel/san_miguel_web.replay.json",
+    "sha256": "8afc329ee5992bf0eeed10038483765ac49eeded3b941570856f6bc0a56e02f2",
+    "tickRateHz": 60,
+    "seed": 36449,
+    "historyStart": "cold"
+  },
+  "reference": {
+    "rendererVersion": null,
+    "sceneHash": null,
+    "cameraHash": null,
+    "convergenceCriterion": null
+  },
+  "readiness": "degraded"
+}

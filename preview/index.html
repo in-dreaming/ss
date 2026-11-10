@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:," />
+<title>Enjin WebGPU · 资产预览</title>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/node_modules/three/build/three.webgpu.js",
+    "three/webgpu": "/node_modules/three/build/three.webgpu.js",
+    "three/addons/": "/node_modules/three/examples/jsm/"
+  }
+}
+</script>
+<style>
+  :root { color-scheme: light; font-family: ui-sans-serif, system-ui, "Segoe UI", "Microsoft YaHei", sans-serif; }
+  * { box-sizing: border-box; }
+  /* Lock the page: no document scrollbars can appear/disappear while a WebGPU
+     canvas is rendering, and scrollbar-gutter keeps the panel width constant. */
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { background: #f4f6fa; color: #1c2430; }
+  #app { position: fixed; inset: 0; display: grid; grid-template-columns: 320px 1fr; height: 100dvh; }
+  aside {
+    background: #fff; border-right: 1px solid #dfe4ec; padding: 18px;
+    overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable;
+  }
+  h1 { font-size: 16px; margin: 0 0 4px; }
+  .sub { font-size: 12px; color: #697586; margin-bottom: 18px; line-height: 1.5; }
+  label { display: block; font-size: 12px; font-weight: 600; margin: 14px 0 6px; color: #475467; }
+  button { width: 100%; padding: 9px 10px; font-size: 13px; border: 1px solid #cfd7e3; border-radius: 7px; background: #fff; color: #1c2430; }
+  .primary { margin-top: 10px; background: #2563eb; color: #fff; border-color: #2563eb; cursor: pointer; font-weight: 600; }
+  .primary:hover { background: #1d4ed8; }
+  .card { margin-top: 16px; padding: 12px; border: 1px solid #e3e8f0; border-radius: 9px; background: #fafbfd; }
+  .card h2 { font-size: 12px; margin: 0 0 8px; color: #475467; text-transform: uppercase; letter-spacing: .04em; }
+  .kv { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; padding: 3px 0; }
+  .kv span:first-child { color: #697586; }
+  .kv span:last-child { font-variant-numeric: tabular-nums; text-align: right; word-break: break-all; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+  .ready { background: #dcfce7; color: #166534; }
+  .degraded { background: #fef3c7; color: #92400e; }
+  .unavailable { background: #fee2e2; color: #991b1b; }
+  #log { margin-top: 14px; font-family: ui-monospace, Consolas, monospace; font-size: 11px; line-height: 1.55; white-space: pre-wrap; max-height: 240px; overflow: auto; color: #475467; }
+  .err { color: #b42318; }
+  main { position: relative; min-width: 0; overflow: hidden; background: #e8edf5; }
+  canvas { display: block; }
+  #overlay { position: absolute; left: 16px; bottom: 16px; background: rgba(255,255,255,.92); border: 1px solid #dfe4ec; border-radius: 8px; padding: 8px 12px; font-size: 12px; color: #475467; pointer-events: none; }
+  #hint { position: absolute; right: 16px; top: 16px; font-size: 12px; color: #475467; background: rgba(255,255,255,.9); padding: 7px 11px; border-radius: 8px; }
+
+  /* Custom listboxes: a native <select> opens an OS-level popup that overlaps
+     the continuously rendered WebGPU canvas and can make the viewport appear
+     to shift/flicker. These menus are ordinary DOM inside the side panel. */
+  .combobox { position: relative; }
+  .combobox-trigger {
+    width: 100%; margin: 0; padding: 9px 28px 9px 10px; text-align: left;
+    font-size: 13px; font-weight: 400; line-height: 1.3; cursor: pointer;
+    border: 1px solid #cfd7e3; border-radius: 7px; background: #fff; color: #1c2430;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .combobox-trigger::after {
+    content: '\25BE'; position: absolute; right: 11px; top: 50%;
+    transform: translateY(-50%); color: #697586; pointer-events: none;
+  }
+  .combobox-trigger:hover { background: #f7f9fc; }
+  .combobox-trigger[aria-expanded="true"] { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,.12); }
+  .combobox-menu {
+    position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 30;
+    max-height: 216px; padding: 4px; overflow-y: auto; overflow-x: hidden;
+    background: #fff; border: 1px solid #cfd7e3; border-radius: 8px;
+    box-shadow: 0 10px 28px rgba(28,36,48,.16);
+  }
+  .combobox-menu[hidden] { display: none; }
+  .combobox-option {
+    display: block; width: 100%; margin: 0; padding: 8px 9px; text-align: left;
+    font-size: 12px; font-weight: 400; line-height: 1.35; cursor: pointer;
+    border: 0; border-radius: 5px; background: transparent; color: #1c2430;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .combobox-option:hover, .combobox-option:focus-visible { background: #eaf1ff; }
+  .combobox-option[aria-selected="true"] { background: #2563eb; color: #fff; font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside>
+    <h1>Enjin WebGPU · 资产预览</h1>
+    <div class="sub">读取 <code>scenes/</code> 与 <code>assets/cooked/</code> 的真实产物。重场景使用 KTX2 BasisLZ 纹理，需 Chrome + WebGPU。</div>
+
+    <label id="sceneLabel" style="margin-top:0">场景</label>
+    <div class="combobox">
+      <button type="button" class="combobox-trigger" id="scene" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="sceneLabel"></button>
+      <div class="combobox-menu" id="sceneMenu" role="listbox" aria-labelledby="sceneLabel" hidden></div>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;font-weight:400;margin-top:9px;color:#475467">
+      <input type="checkbox" id="useReplay" style="width:auto" /> 使用固定回放相机（默认自动取景）
+    </label>
+    <button type="button" class="primary" id="load">加载场景</button>
+
+    <div class="card">
+      <h2>运行状态</h2>
+      <div class="kv"><span>WebGPU</span><span id="gpu">检测中…</span></div>
+      <div class="kv"><span>Adapter</span><span id="adapter">—</span></div>
+      <div class="kv"><span>Backend</span><span id="backend">—</span></div>
+      <div class="kv"><span>FPS</span><span id="fps">—</span></div>
+    </div>
+
+    <div class="card">
+      <h2>环境 / 天空盒</h2>
+      <label id="envPresetLabel" style="margin-top:0">预设</label>
+      <div class="combobox">
+        <button type="button" class="combobox-trigger" id="envPreset" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="envPresetLabel"></button>
+        <div class="combobox-menu" id="envPresetMenu" role="listbox" aria-labelledby="envPresetLabel" hidden></div>
+      </div>
+      <label id="envModeLabel">模式</label>
+      <div class="combobox">
+        <button type="button" class="combobox-trigger" id="envMode" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="envModeLabel"></button>
+        <div class="combobox-menu" id="envModeMenu" role="listbox" aria-labelledby="envModeLabel" hidden></div>
+      </div>
+      <div class="kv"><span>mean / max</span><span id="envRadiance">—</span></div>
+      <div class="kv"><span>许可</span><span id="envLicense">—</span></div>
+      <div id="envChannels" class="sub" style="margin:8px 0 0"></div>
+    </div>
+
+    <div class="card">
+      <h2>当前场景</h2>
+      <div class="kv"><span>readiness</span><span id="readiness">—</span></div>
+      <div class="kv"><span>三角面</span><span id="tris">—</span></div>
+      <div class="kv"><span>传输体积</span><span id="bytes">—</span></div>
+      <div class="kv"><span>纹理编码</span><span id="encoding">—</span></div>
+      <div class="kv"><span>固定回放</span><span id="replay">—</span></div>
+    </div>
+
+    <div class="card">
+      <h2>验收摘要</h2>
+      <div class="kv"><span>checks</span><span id="checks">—</span></div>
+      <div class="kv"><span>blockers</span><span id="blockers">—</span></div>
+    </div>
+
+    <div id="log">准备中…\n</div>
+  </aside>
+  <main id="viewport"><div id="hint">拖拽旋转 · 滚轮缩放</div><div id="overlay">加载场景后显示统计</div></main>
+</div>
+<script type="module" src="/preview/app.js"></script>
+</body>
+</html>

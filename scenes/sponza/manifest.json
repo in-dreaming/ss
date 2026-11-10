@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 4,
+  "sceneId": "sponza_intel_web",
+  "status": "cooked",
+  "kind": "downloaded",
+  "tier": "heavy",
+  "featureTags": [
+    "T01",
+    "T02",
+    "T10",
+    "heavy_scene",
+    "pbr_textures",
+    "atrium"
+  ],
+  "source": {
+    "url": "https://www.intel.com/content/www/us/en/developer/topic-technology/graphics-research/samples.html",
+    "assetVersionOrCommit": "Intel Sponza Base Scene (main_sponza.zip)",
+    "archiveSha256": "b8bb853884ab1566b3beb35666bd09882a4e0dc16661e4684e103792cf0229b9",
+    "archiveBytes": 3987608266,
+    "archiveFilename": "main_sponza.zip",
+    "retrievedAtUTC": "2026-11-09T13:03:25.786Z",
+    "authors": [
+      "Intel Graphics Research",
+      "Frank Meinl",
+      "Katica Putica",
+      "Cristiano Siqueria",
+      "Timothy Heath",
+      "Justin Prazen",
+      "Sebastian Herholz",
+      "Bruce Cherniak",
+      "Anton Kaplanyan"
+    ]
+  },
+  "license": {
+    "spdxExpression": "CC-BY-4.0",
+    "licenseUrl": "https://www.intel.com/content/www/us/en/developer/topic-technology/graphics-research/samples.html",
+    "localNoticePath": "assets/notices/sponza.txt",
+    "modifications": "Official GLTF extracted from base package; web texture variants. credits_license.txt in the package contains the full CC BY 4.0 text, but its header also says 'For personal use and educational use. Limited commercial use for marketing and print purposes.' Human confirmation of the intended scope is required before redistribution.",
+    "citation": "Frank Meinl and Anton Kaplanyan, Intel Sample Library (Sponza 2022), https://www.intel.com/content/www/us/en/developer/topic-technology/graphics-processing-research/samples.html"
+  },
+  "cooked": {
+    "uri": "assets/cooked/sponza/web/scene.gltf",
+    "sha256": "24058398ae2485ae4a894eecc3de048c966a705274ce7b3680221849b2ed458a",
+    "converterVersion": "{\"node\":\"v22.22.2\",\"gltfTransform\":\"4.5.1\",\"obj2gltf\":\"3.2.0\",\"sharp\":\"0.35.5\",\"meshoptimizer\":\"1.3.0\",\"sevenZip\":\"26.02\"}",
+    "optionsHash": "50bbc12d4a5e3532eae2c74fb0a83f1eccf2bd73b9c99caa51548c42ba254bcc",
+    "unitScale": 1,
+    "upAxis": "Y",
+    "triangleCount": 2812927,
+    "materialCount": 28,
+    "textureBytes": 16107460,
+    "geometryBytes": 105648116,
+    "transferBytes": 122475512
+  },
+  "variants": [
+    {
+      "id": "quality",
+      "uri": "assets/cooked/sponza/quality/scene.gltf",
+      "sha256": "f4a544bc81317b3712d7b524b77e62b4cf832aca65eacc5573195cfb7c00ba69",
+      "transferSetSha256": "7563c2778492f2b8581a051983677eadf5b1a62afd92ea4560649047ca2b5a24",
+      "transferSetFileCount": 74,
+      "maxTextureSize": null,
+      "triangleTarget": 3747018,
+      "transferBytes": 2171797610,
+      "encoderVersions": {
+        "geometry": "{\"node\":\"v22.22.2\",\"gltfTransform\":\"4.5.1\",\"obj2gltf\":\"3.2.0\",\"sharp\":\"0.35.5\",\"meshoptimizer\":\"1.3.0\",\"sevenZip\":\"26.02\"}",
+        "texture": "PNG passthrough"
+      },
+      "notes": null
+    },
+    {
+      "id": "web",
+      "uri": "assets/cooked/sponza/web/scene.gltf",
+      "sha256": "24058398ae2485ae4a894eecc3de048c966a705274ce7b3680221849b2ed458a",
+      "transferSetSha256": "a6c3d28e187b612dbdc9961d89c67d89b3bb47e502da71fb524e5ef349c2ff1a",
+      "transferSetFileCount": 74,
+      "maxTextureSize": 1024,
+      "triangleTarget": 2812927,
+      "transferBytes": 122475512,
+      "encoderVersions": {
+        "geometry": "{\"node\":\"v22.22.2\",\"gltfTransform\":\"4.5.1\",\"obj2gltf\":\"3.2.0\",\"sharp\":\"0.35.5\",\"meshoptimizer\":\"1.3.0\",\"sevenZip\":\"26.02\"}",
+        "texture": "KTX2 BasisLZ/ETC1S (toktx 4.4.2)"
+      },
+      "notes": null
+    }
+  ],
+  "profiles": [
+    {
+      "id": "base",
+      "description": "Sponza base scene without add-on packages",
+      "cameraReplayId": "sponza_intel_web_fixed_600",
+      "status": "available",
+      "reason": null
+    }
+  ],
+  "replay": {
+    "uri": "scenes/sponza/sponza_intel_web.replay.json",
+    "sha256": "f5be0a64f7432a9fc344dd9d2f64ee10be781ec202097c80f4096b55ff2b519b",
+    "tickRateHz": 60,
+    "seed": 36449,
+    "historyStart": "cold"
+  },
+  "reference": {
+    "rendererVersion": null,
+    "sceneHash": null,
+    "cameraHash": null,
+    "convergenceCriterion": null
+  },
+  "readiness": "degraded"
+}

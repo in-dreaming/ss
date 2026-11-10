@@ -1,0 +1,364 @@
+{
+  "schemaVersion": 4,
+  "defaultPresetId": "black",
+  "strictScreenPolicy": {
+    "giMissRadiance": "zero",
+    "allowEnvironmentFallback": false,
+    "allowIblInStrictResult": false
+  },
+  "assets": [
+    {
+      "id": "black",
+      "kind": "procedural",
+      "status": "available",
+      "uri": "assets/cooked/environments/black.hdr",
+      "sha256": "ec0d3a88c5426f6f8a3d03fe3d9377e4b9fae4857936f547470034f65ca5b325",
+      "bytes": 4145,
+      "width": 256,
+      "height": 128,
+      "encoding": "radiance_rgbe",
+      "projection": "equirectangular",
+      "colorSpace": "linear_scene_referred",
+      "radianceUnits": "relative_scene_linear",
+      "meanRadiance": 0,
+      "maxRadiance": 0,
+      "source": {
+        "url": null,
+        "assetVersionOrCommit": null,
+        "archiveSha256": null,
+        "retrievedAtUTC": null,
+        "authors": [
+          "Enjin screen-space project (generated geometry/fields)"
+        ],
+        "generator": "tools/cook/environments.mjs",
+        "generatorVersion": "1.0.0",
+        "parameters": {
+          "radiance": 0,
+          "width": 256,
+          "height": 128
+        }
+      },
+      "license": {
+        "spdxExpression": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "localNoticePath": "assets/notices/environment-procedural.txt",
+        "modifications": "Generated from source parameters only; no third-party data.",
+        "citation": null
+      },
+      "description": "All-zero radiance field. strict_screen GI miss / black-room baseline for T15.",
+      "notes": "Bit-for-bit reproducible from source.parameters; radiance statistics are computed from the decoded RGBE bytes."
+    },
+    {
+      "id": "constant_0_5",
+      "kind": "procedural",
+      "status": "available",
+      "uri": "assets/cooked/environments/constant_0_5.hdr",
+      "sha256": "82fb4aeb792d735d97e3afe82b393e4b537050273e1b580d4ad55b5e60b135d4",
+      "bytes": 4145,
+      "width": 256,
+      "height": 128,
+      "encoding": "radiance_rgbe",
+      "projection": "equirectangular",
+      "colorSpace": "linear_scene_referred",
+      "radianceUnits": "relative_scene_linear",
+      "meanRadiance": 0.5,
+      "maxRadiance": 0.5,
+      "source": {
+        "url": null,
+        "assetVersionOrCommit": null,
+        "archiveSha256": null,
+        "retrievedAtUTC": null,
+        "authors": [
+          "Enjin screen-space project (generated geometry/fields)"
+        ],
+        "generator": "tools/cook/environments.mjs",
+        "generatorVersion": "1.0.0",
+        "parameters": {
+          "radiance": 0.5,
+          "width": 256,
+          "height": 128
+        }
+      },
+      "license": {
+        "spdxExpression": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "localNoticePath": "assets/notices/environment-procedural.txt",
+        "modifications": "Generated from source parameters only; no third-party data.",
+        "citation": null
+      },
+      "description": "Uniform 0.5 radiance field for constant-field and linear-response scanning (T15).",
+      "notes": "Bit-for-bit reproducible from source.parameters; radiance statistics are computed from the decoded RGBE bytes."
+    },
+    {
+      "id": "constant_1",
+      "kind": "procedural",
+      "status": "available",
+      "uri": "assets/cooked/environments/constant_1.hdr",
+      "sha256": "f514c4707898d98e2d22889bf31b5e4909d1c19d856f08f1b2006947cc5468b0",
+      "bytes": 4145,
+      "width": 256,
+      "height": 128,
+      "encoding": "radiance_rgbe",
+      "projection": "equirectangular",
+      "colorSpace": "linear_scene_referred",
+      "radianceUnits": "relative_scene_linear",
+      "meanRadiance": 1,
+      "maxRadiance": 1,
+      "source": {
+        "url": null,
+        "assetVersionOrCommit": null,
+        "archiveSha256": null,
+        "retrievedAtUTC": null,
+        "authors": [
+          "Enjin screen-space project (generated geometry/fields)"
+        ],
+        "generator": "tools/cook/environments.mjs",
+        "generatorVersion": "1.0.0",
+        "parameters": {
+          "radiance": 1,
+          "width": 256,
+          "height": 128
+        }
+      },
+      "license": {
+        "spdxExpression": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "localNoticePath": "assets/notices/environment-procedural.txt",
+        "modifications": "Generated from source parameters only; no third-party data.",
+        "citation": null
+      },
+      "description": "Uniform unit HDR field: white-furnace / pi x L irradiance reference (T15).",
+      "notes": "Bit-for-bit reproducible from source.parameters; radiance statistics are computed from the decoded RGBE bytes."
+    },
+    {
+      "id": "constant_2",
+      "kind": "procedural",
+      "status": "available",
+      "uri": "assets/cooked/environments/constant_2.hdr",
+      "sha256": "502556f2985119b7d651a0e783716a75d9902cf477e8d5c33302e2e31ec59997",
+      "bytes": 4145,
+      "width": 256,
+      "height": 128,
+      "encoding": "radiance_rgbe",
+      "projection": "equirectangular",
+      "colorSpace": "linear_scene_referred",
+      "radianceUnits": "relative_scene_linear",
+      "meanRadiance": 2,
+      "maxRadiance": 2,
+      "source": {
+        "url": null,
+        "assetVersionOrCommit": null,
+        "archiveSha256": null,
+        "retrievedAtUTC": null,
+        "authors": [
+          "Enjin screen-space project (generated geometry/fields)"
+        ],
+        "generator": "tools/cook/environments.mjs",
+        "generatorVersion": "1.0.0",
+        "parameters": {
+          "radiance": 2,
+          "width": 256,
+          "height": 128
+        }
+      },
+      "license": {
+        "spdxExpression": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "localNoticePath": "assets/notices/environment-procedural.txt",
+        "modifications": "Generated from source parameters only; no third-party data.",
+        "citation": null
+      },
+      "description": "Uniform radiance above 1.0 to exercise true HDR range and energy scaling.",
+      "notes": "Bit-for-bit reproducible from source.parameters; radiance statistics are computed from the decoded RGBE bytes."
+    },
+    {
+      "id": "hemisphere_split",
+      "kind": "procedural",
+      "status": "available",
+      "uri": "assets/cooked/environments/hemisphere_split.hdr",
+      "sha256": "19d2214bb8f30d3c2463eeea2cb74ca4a0e7d5214a5cb09268ca9e59a8083854",
+      "bytes": 4145,
+      "width": 256,
+      "height": 128,
+      "encoding": "radiance_rgbe",
+      "projection": "equirectangular",
+      "colorSpace": "linear_scene_referred",
+      "radianceUnits": "relative_scene_linear",
+      "meanRadiance": 0.5,
+      "maxRadiance": 1,
+      "source": {
+        "url": null,
+        "assetVersionOrCommit": null,
+        "archiveSha256": null,
+        "retrievedAtUTC": null,
+        "authors": [
+          "Enjin screen-space project (generated geometry/fields)"
+        ],
+        "generator": "tools/cook/environments.mjs",
+        "generatorVersion": "1.0.0",
+        "parameters": {
+          "upper": 1,
+          "lower": 0,
+          "width": 256,
+          "height": 128
+        }
+      },
+      "license": {
+        "spdxExpression": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "localNoticePath": "assets/notices/environment-procedural.txt",
+        "modifications": "Generated from source parameters only; no third-party data.",
+        "citation": null
+      },
+      "description": "Upper hemisphere radiance 1, lower hemisphere 0; tests directionality and diffuse/specular separation.",
+      "notes": "Bit-for-bit reproducible from source.parameters; radiance statistics are computed from the decoded RGBE bytes."
+    },
+    {
+      "id": "gradient_sky",
+      "kind": "procedural",
+      "status": "available",
+      "uri": "assets/cooked/environments/gradient_sky.hdr",
+      "sha256": "5e9eb66cac28b5959204b2440ab86e72a02e2a7a0823c0a5a4500c834be7727d",
+      "bytes": 4161,
+      "width": 256,
+      "height": 128,
+      "encoding": "radiance_rgbe",
+      "projection": "equirectangular",
+      "colorSpace": "linear_scene_referred",
+      "radianceUnits": "relative_scene_linear",
+      "meanRadiance": 0.38693769772865794,
+      "maxRadiance": 48.25,
+      "source": {
+        "url": null,
+        "assetVersionOrCommit": null,
+        "archiveSha256": null,
+        "retrievedAtUTC": null,
+        "authors": [
+          "Enjin screen-space project (generated geometry/fields)"
+        ],
+        "generator": "tools/cook/environments.mjs",
+        "generatorVersion": "1.0.0",
+        "parameters": {
+          "sunAzimuthDegrees": 35,
+          "sunElevationDegrees": 28,
+          "sunAngularRadiusDegrees": 1.2,
+          "sunRadiancePeak": 48,
+          "width": 256,
+          "height": 128
+        }
+      },
+      "license": {
+        "spdxExpression": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "localNoticePath": "assets/notices/environment-procedural.txt",
+        "modifications": "Generated from source parameters only; no third-party data.",
+        "citation": null
+      },
+      "description": "Deterministic analytic sky: zenith/horizon/ground gradient plus an HDR sun disc. Visible-background and IBL smoke test.",
+      "notes": "Bit-for-bit reproducible from source.parameters; radiance statistics are computed from the decoded RGBE bytes."
+    },
+    {
+      "id": "studio_small_09_1k",
+      "kind": "hdri",
+      "status": "available",
+      "uri": "assets/cooked/environments/studio_small_09_1k.hdr",
+      "sha256": "e7cfda5f4e98e623db12b8bfd0184e048488e4855d9c83e2751fb44a32e80c45",
+      "bytes": 1615248,
+      "width": 1024,
+      "height": 512,
+      "encoding": "radiance_rgbe",
+      "projection": "equirectangular",
+      "colorSpace": "linear_scene_referred",
+      "radianceUnits": "relative_scene_linear",
+      "meanRadiance": 0.717129866277254,
+      "maxRadiance": 524,
+      "source": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr",
+        "assetVersionOrCommit": "ffa1de6f4c30e34f97f33af13411c4b4a08543d1 (1k .hdr)",
+        "archiveSha256": "e7cfda5f4e98e623db12b8bfd0184e048488e4855d9c83e2751fb44a32e80c45",
+        "retrievedAtUTC": "2026-11-10T07:06:03.707Z",
+        "authors": [
+          "Sergej Majboroda"
+        ],
+        "generator": null,
+        "generatorVersion": null,
+        "parameters": {}
+      },
+      "license": {
+        "spdxExpression": "CC0-1.0",
+        "licenseUrl": "https://polyhaven.com/license",
+        "localNoticePath": "assets/notices/environment-poly-haven.txt",
+        "modifications": "None; copied byte-for-byte from the 1k HDR download.",
+        "citation": "Sergej Majboroda, \"Studio Small 09\", Poly Haven, CC0-1.0, https://polyhaven.com/a/studio_small_09"
+      },
+      "description": "Fixed CC0 HDRI baseline required by doc 9.4 as the stable M1 environment boundary condition.",
+      "notes": "Landing page https://polyhaven.com/a/studio_small_09"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "t01_strict",
+      "sceneId": "t01_color_bounce_box",
+      "inputMode": "strict_screen",
+      "presetId": "black",
+      "channels": {
+        "background": true,
+        "diffuseIrradiance": false,
+        "specularRadiance": false,
+        "giMissFallback": false
+      },
+      "rotationRadians": 0,
+      "intensity": 1,
+      "exposureEV": 0,
+      "skyMotionReprojection": true
+    },
+    {
+      "id": "t15_constant_strict",
+      "sceneId": "t01_color_bounce_box",
+      "inputMode": "strict_screen",
+      "presetId": "constant_1",
+      "channels": {
+        "background": true,
+        "diffuseIrradiance": false,
+        "specularRadiance": false,
+        "giMissFallback": false
+      },
+      "rotationRadians": 0,
+      "intensity": 1,
+      "exposureEV": 0,
+      "skyMotionReprojection": true
+    },
+    {
+      "id": "t01_presentation",
+      "sceneId": "t01_color_bounce_box",
+      "inputMode": "presentation",
+      "presetId": "studio_small_09_1k",
+      "channels": {
+        "background": true,
+        "diffuseIrradiance": true,
+        "specularRadiance": true,
+        "giMissFallback": true
+      },
+      "rotationRadians": 0,
+      "intensity": 1,
+      "exposureEV": 0,
+      "skyMotionReprojection": true
+    },
+    {
+      "id": "heavy_presentation",
+      "sceneId": null,
+      "inputMode": "presentation",
+      "presetId": "studio_small_09_1k",
+      "channels": {
+        "background": true,
+        "diffuseIrradiance": true,
+        "specularRadiance": true,
+        "giMissFallback": true
+      },
+      "rotationRadians": 0,
+      "intensity": 1,
+      "exposureEV": 0,
+      "skyMotionReprojection": true
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 4,
+  "replayId": "bistro_web_fixed_600",
+  "tickRateHz": 60,
+  "seed": 36449,
+  "frameCount": 600,
+  "historyStart": "cold",
+  "notes": "PROVISIONAL: camera path derived from the union of 2062 POSITION accessor AABBs in the cooked glTF (min -2.06,-5.47,0.23 / max 13.56,13.94,7.51); node transforms are not applied. Not visually validated, not a published benchmark reference. Lighting is a placeholder key light, not the scene's authored lighting. Human review required before comparison use.",
+  "jitter": {
+    "algorithm": "halton_2_3",
+    "seed": 36449
+  },
+  "exposure": {
+    "mode": "fixed",
+    "exposureEV": 0
+  },
+  "camera": [
+    {
+      "frame": 0,
+      "position": [
+        5.75026965141295,
+        7.147481060028065,
+        5.690018892288209
+      ],
+      "target": [
+        5.75026965141295,
+        5.982737216949453,
+        3.8689370155334477
+      ],
+      "fovDegrees": 60,
+      "near": 0.05,
+      "far": 87.64958953857412,
+      "cut": false
+    },
+    {
+      "frame": 299,
+      "position": [
+        6.387648308277116,
+        7.147481060028065,
+        5.416856610774994
+      ],
+      "target": [
+        5.75026965141295,
+        5.982737216949453,
+        3.8689370155334477
+      ],
+      "fovDegrees": 60,
+      "near": 0.05,
+      "far": 87.64958953857412,
+      "cut": false
+    },
+    {
+      "frame": 300,
+      "position": [
+        4.9307828068733075,
+        7.438667020797718,
+        5.234748423099519
+      ],
+      "target": [
+        5.75026965141295,
+        6.273923177719107,
+        3.5047206401824953
+      ],
+      "fovDegrees": 60,
+      "near": 0.05,
+      "far": 87.64958953857412,
+      "cut": true
+    },
+    {
+      "frame": 599,
+      "position": [
+        5.386053276061998,
+        7.147481060028065,
+        5.598964798450471
+      ],
+      "target": [
+        5.75026965141295,
+        6.273923177719107,
+        3.5047206401824953
+      ],
+      "fovDegrees": 60,
+      "near": 0.05,
+      "far": 87.64958953857412,
+      "cut": false
+    }
+  ],
+  "lights": [
+    {
+      "frame": 0,
+      "lightId": "key",
+      "enabled": false,
+      "intensity": 0,
+      "position": [
+        5.75026965141295,
+        12.000580406188949,
+        3.8689370155334477
+      ],
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "frame": 120,
+      "lightId": "key",
+      "enabled": true,
+      "intensity": 3,
+      "position": [
+        5.75026965141295,
+        12.000580406188949,
+        3.8689370155334477
+      ],
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "frame": 240,
+      "lightId": "key",
+      "enabled": false,
+      "intensity": 0,
+      "position": [
+        5.75026965141295,
+        12.000580406188949,
+        3.8689370155334477
+      ],
+      "color": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "frame": 360,
+      "lightId": "key",
+      "enabled": true,
+      "intensity": 2,
+      "position": [
+        6.296594214439378,
+        12.000580406188949,
+        3.8689370155334477
+      ],
+      "color": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "animations": [],
+  "environment": [
+    {
+      "frame": 0,
+      "presetId": "black",
+      "rotationRadians": 0,
+      "intensity": 1,
+      "exposureEV": 0,
+      "channels": {
+        "background": true,
+        "diffuseIrradiance": false,
+        "specularRadiance": false,
+        "giMissFallback": false
+      }
+    }
+  ],
+  "events": [
+    {
+      "frame": 120,
+      "type": "light_step_on",
+      "description": "measurement frame 0: placeholder key light on"
+    },
+    {
+      "frame": 240,
+      "type": "light_step_off",
+      "description": "measurement frame 120: placeholder key light off"
+    },
+    {
+      "frame": 300,
+      "type": "camera_cut",
+      "description": "camera cut and explicit history reset"
+    }
+  ]
+}

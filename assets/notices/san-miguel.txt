@@ -1,0 +1,15 @@
+San Miguel 2.0
+Source: Morgan McGuire Computer Graphics Data Archive, https://casual-effects.com/g3d/data10/
+Download: https://casual-effects.com/g3d/data10/research/model/San_Miguel/San_Miguel.zip
+Original model: Guillermo M. Leal Llaguno (Evolucien Visual), based on a hacienda in
+San Miguel de Allende, Mexico.
+2017 cleanup and lower-polygon real-time version: Morgan McGuire, Guedis Cardenas,
+Michael Mara (Williams College) and Nicholas Hull (NVIDIA), with permission from the author.
+Licence: the archive index (https://casual-effects.com/g3d/data10/) lists this scene as
+CC BY 3.0, but the packaged license.txt (preserved at
+assets/extracted/san-miguel/license.txt) states: "This model is free for research and
+educational use with attribution." The narrower packaged wording is authoritative for this
+repository: scene_manifest records LicenseRef-SanMiguel-Research-Educational. Confirm the
+licence with the author before any redistribution or commercial use.
+Source contents: OBJ/MTL + PNG textures, two model versions (full cleanup and low-poly).
+Modifications: OBJ/MTL -> glTF conversion, unit/axis normalisation, web texture variants.

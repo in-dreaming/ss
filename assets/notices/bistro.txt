@@ -1,0 +1,14 @@
+Amazon Lumberyard Bistro
+Source: https://developer.nvidia.com/orca/amazon-lumberyard-bistro
+Download: https://developer.nvidia.com/bistro  (Bistro_v5_2.zip)
+Author/donor: Amazon Lumberyard, published in the NVIDIA Open Research Content Archive (ORCA), GDC 2017
+Licence: Creative Commons Attribution 4.0 (CC-BY-4.0), as stated on the ORCA page
+Source contents: FBX + Falcor scene file + DDS textures
+Triangle counts (ORCA): Interior 1,046,609; Interior with wine 1,293,691; Exterior 2,832,120
+Citation:
+  Amazon Lumberyard Bistro, Open Research Content Archive (ORCA), 2017.
+  @misc{ORCAAmazonBistro, title={Amazon Lumberyard Bistro, Open Research Content Archive (ORCA)},
+        author={Amazon Lumberyard}, year={2017}, month={July},
+        url={http://developer.nvidia.com/orca/amazon-lumberyard-bistro}}
+Modifications in this repository: FBX/DDS -> glTF conversion, unit/axis normalisation,
+web texture variants. No baked GI is copied into baseColor while claiming a fully dynamic scene.

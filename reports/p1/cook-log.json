@@ -1,0 +1,374 @@
+{
+  "generatedAtUTC": "2026-11-10T07:19:50.043Z",
+  "phase": "P1.6",
+  "transferSetAlgorithm": "sha256-sorted-uri-v1",
+  "converterVersions": {
+    "node": "v22.22.2",
+    "gltfTransform": "4.5.1",
+    "obj2gltf": "3.2.0",
+    "sharp": "0.35.5",
+    "meshoptimizer": "1.3.0",
+    "sevenZip": "26.02"
+  },
+  "sources": [
+    {
+      "id": "bistro",
+      "filename": "Bistro_v5_2.zip",
+      "url": "https://developer.nvidia.com/bistro",
+      "landingPage": "https://developer.nvidia.com/orca/amazon-lumberyard-bistro",
+      "expectedBytes": 894377473,
+      "actualBytes": 894377473,
+      "sizeMatchesExpected": true,
+      "sha256": "0d50e3c724c6c5da19f8eb99ad3f53e36fec37ffa2df9621f9ccf0603f3934e1",
+      "retrievedAtUTC": "2026-11-09T12:54:36.957Z",
+      "licence": "CC-BY-4.0",
+      "notice": "assets/notices/bistro.txt"
+    },
+    {
+      "id": "sponza",
+      "filename": "main_sponza.zip",
+      "url": "https://cdrdv2.intel.com/v1/dl/getContent/830833",
+      "landingPage": "https://www.intel.com/content/www/us/en/developer/topic-technology/graphics-research/samples.html",
+      "expectedBytes": 3987608266,
+      "actualBytes": 3987608266,
+      "sizeMatchesExpected": true,
+      "sha256": "b8bb853884ab1566b3beb35666bd09882a4e0dc16661e4684e103792cf0229b9",
+      "retrievedAtUTC": "2026-11-09T13:03:25.786Z",
+      "licence": "CC-BY-4.0 (with narrower header wording in credits_license.txt)",
+      "notice": "assets/notices/sponza.txt"
+    },
+    {
+      "id": "san-miguel",
+      "filename": "San_Miguel.zip",
+      "url": "https://casual-effects.com/g3d/data10/research/model/San_Miguel/San_Miguel.zip",
+      "landingPage": "https://casual-effects.com/g3d/data10/",
+      "expectedBytes": 535519642,
+      "actualBytes": 535519642,
+      "sizeMatchesExpected": true,
+      "sha256": "85874077735808150e679b3c71d70a37a270cb8833f4911325aa1099da3f7d4a",
+      "retrievedAtUTC": "2026-11-09T12:52:34.118Z",
+      "licence": "LicenseRef-SanMiguel-Research-Educational (packaged license.txt)",
+      "notice": "assets/notices/san-miguel.txt"
+    }
+  ],
+  "scenes": [
+    {
+      "sceneId": "t01_color_bounce_box",
+      "manifestPath": "scenes/procedural/manifest.json",
+      "status": "cooked",
+      "readiness": "ready",
+      "noticeExists": true,
+      "blockerCodes": [],
+      "variants": [
+        {
+          "id": "quality",
+          "transferBytes": 56216,
+          "triangleTarget": null,
+          "transferSetSha256": "450160064796a263cb7b21431aeb7a3b8e197f1e1138eee93bf06b9447ca6657",
+          "transferSetFileCount": 1
+        },
+        {
+          "id": "web",
+          "transferBytes": 56216,
+          "triangleTarget": null,
+          "transferSetSha256": "450160064796a263cb7b21431aeb7a3b8e197f1e1138eee93bf06b9447ca6657",
+          "transferSetFileCount": 1
+        }
+      ],
+      "primaryTransferBytes": 56216,
+      "primaryUri": "assets/cooked/procedural/T01.glb"
+    },
+    {
+      "sceneId": "bistro_web",
+      "manifestPath": "scenes/bistro/manifest.json",
+      "status": "cooked",
+      "readiness": "degraded",
+      "noticeExists": true,
+      "blockerCodes": [
+        "CAMERA_REPLAY_PROVISIONAL"
+      ],
+      "variants": [
+        {
+          "id": "exterior_quality",
+          "transferBytes": 984326063,
+          "triangleTarget": 2829226,
+          "transferSetSha256": "39a022b1a1def037b6a2c53fbefdadfabdc45bb6b1877f88d18b3d77bb23ec3d",
+          "transferSetFileCount": 407
+        },
+        {
+          "id": "exterior_web",
+          "transferBytes": 241830811,
+          "triangleTarget": 2829226,
+          "transferSetSha256": "21798374da5da79bdcbc1310422c664e2723706aa45c7b07b0e7cc541b7f8e3e",
+          "transferSetFileCount": 407
+        },
+        {
+          "id": "interior_quality",
+          "transferBytes": 337018832,
+          "triangleTarget": 1046609,
+          "transferSetSha256": "9b4eea742836ae02a6442229d75e130c7449ec2fb6424f10f7aa69b3445c0f7d",
+          "transferSetFileCount": 146
+        },
+        {
+          "id": "interior_web",
+          "transferBytes": 56928414,
+          "triangleTarget": 1046609,
+          "transferSetSha256": "60821c045b0fb167259ed2686ca0a1a2148539ed47a18090be5ecc796ae468f3",
+          "transferSetFileCount": 146
+        }
+      ],
+      "primaryTransferBytes": 56928414,
+      "primaryUri": "assets/cooked/bistro/interior_web/scene.gltf"
+    },
+    {
+      "sceneId": "sponza_intel_web",
+      "manifestPath": "scenes/sponza/manifest.json",
+      "status": "cooked",
+      "readiness": "degraded",
+      "noticeExists": true,
+      "blockerCodes": [
+        "CAMERA_REPLAY_PROVISIONAL",
+        "LICENCE_CONFIRMATION_REQUIRED"
+      ],
+      "variants": [
+        {
+          "id": "quality",
+          "transferBytes": 2171797610,
+          "triangleTarget": 3747018,
+          "transferSetSha256": "7563c2778492f2b8581a051983677eadf5b1a62afd92ea4560649047ca2b5a24",
+          "transferSetFileCount": 74
+        },
+        {
+          "id": "web",
+          "transferBytes": 122475512,
+          "triangleTarget": 2812927,
+          "transferSetSha256": "a6c3d28e187b612dbdc9961d89c67d89b3bb47e502da71fb524e5ef349c2ff1a",
+          "transferSetFileCount": 74
+        }
+      ],
+      "primaryTransferBytes": 122475512,
+      "primaryUri": "assets/cooked/sponza/web/scene.gltf"
+    },
+    {
+      "sceneId": "san_miguel_web",
+      "manifestPath": "scenes/san-miguel/manifest.json",
+      "status": "cooked",
+      "readiness": "degraded",
+      "noticeExists": true,
+      "blockerCodes": [
+        "TRIANGLE_OVER_TARGET",
+        "CAMERA_REPLAY_PROVISIONAL",
+        "PROFILE_UNAVAILABLE"
+      ],
+      "variants": [
+        {
+          "id": "quality",
+          "transferBytes": 383401321,
+          "triangleTarget": 5617393,
+          "transferSetSha256": "79cbc24ec7dd57d82f25d4b34543eca3350471d94a4cade9b24d2d152dadbe0d",
+          "transferSetFileCount": 270
+        },
+        {
+          "id": "web",
+          "transferBytes": 190674493,
+          "triangleTarget": 3771427,
+          "transferSetSha256": "2ba7cd2930ee1275ae377fe29d0201f12dfba1f371e405e081a765c990b51e7d",
+          "transferSetFileCount": 270
+        }
+      ],
+      "primaryTransferBytes": 190674493,
+      "primaryUri": "assets/cooked/san-miguel/web/scene.gltf"
+    }
+  ],
+  "environments": [
+    {
+      "id": "black",
+      "status": "available",
+      "uri": "assets/cooked/environments/black.hdr",
+      "sha256": "ec0d3a88c5426f6f8a3d03fe3d9377e4b9fae4857936f547470034f65ca5b325",
+      "bytes": 4145
+    },
+    {
+      "id": "constant_0_5",
+      "status": "available",
+      "uri": "assets/cooked/environments/constant_0_5.hdr",
+      "sha256": "82fb4aeb792d735d97e3afe82b393e4b537050273e1b580d4ad55b5e60b135d4",
+      "bytes": 4145
+    },
+    {
+      "id": "constant_1",
+      "status": "available",
+      "uri": "assets/cooked/environments/constant_1.hdr",
+      "sha256": "f514c4707898d98e2d22889bf31b5e4909d1c19d856f08f1b2006947cc5468b0",
+      "bytes": 4145
+    },
+    {
+      "id": "constant_2",
+      "status": "available",
+      "uri": "assets/cooked/environments/constant_2.hdr",
+      "sha256": "502556f2985119b7d651a0e783716a75d9902cf477e8d5c33302e2e31ec59997",
+      "bytes": 4145
+    },
+    {
+      "id": "hemisphere_split",
+      "status": "available",
+      "uri": "assets/cooked/environments/hemisphere_split.hdr",
+      "sha256": "19d2214bb8f30d3c2463eeea2cb74ca4a0e7d5214a5cb09268ca9e59a8083854",
+      "bytes": 4145
+    },
+    {
+      "id": "gradient_sky",
+      "status": "available",
+      "uri": "assets/cooked/environments/gradient_sky.hdr",
+      "sha256": "5e9eb66cac28b5959204b2440ab86e72a02e2a7a0823c0a5a4500c834be7727d",
+      "bytes": 4161
+    },
+    {
+      "id": "studio_small_09_1k",
+      "status": "available",
+      "uri": "assets/cooked/environments/studio_small_09_1k.hdr",
+      "sha256": "e7cfda5f4e98e623db12b8bfd0184e048488e4855d9c83e2751fb44a32e80c45",
+      "bytes": 1615248
+    }
+  ],
+  "textureConversion": {
+    "count": 144,
+    "failures": 0
+  },
+  "blockers": [
+    {
+      "id": "bistro_web_provisional_replay",
+      "code": "CAMERA_REPLAY_PROVISIONAL",
+      "severity": "warning",
+      "scenes": [
+        "bistro_web"
+      ],
+      "message": "bistro_web: fixed replay exists but its camera path is derived from glTF AABBs and is not visually validated; human review is required before it is used as a benchmark reference.",
+      "resolution": "human_decision",
+      "action": "Visually review and author the camera path, then clear replay.notes."
+    },
+    {
+      "id": "sponza_intel_web_provisional_replay",
+      "code": "CAMERA_REPLAY_PROVISIONAL",
+      "severity": "warning",
+      "scenes": [
+        "sponza_intel_web"
+      ],
+      "message": "sponza_intel_web: fixed replay exists but its camera path is derived from glTF AABBs and is not visually validated; human review is required before it is used as a benchmark reference.",
+      "resolution": "human_decision",
+      "action": "Visually review and author the camera path, then clear replay.notes."
+    },
+    {
+      "id": "sponza_intel_web_licence",
+      "code": "LICENCE_CONFIRMATION_REQUIRED",
+      "severity": "warning",
+      "scenes": [
+        "sponza_intel_web"
+      ],
+      "message": "sponza_intel_web: packaged licence wording conflicts with the archive index; human confirmation required before redistribution.",
+      "resolution": "human_decision",
+      "action": "A human must confirm which licence wording governs redistribution before publishing these assets."
+    },
+    {
+      "id": "san_miguel_web_triangle_budget",
+      "code": "TRIANGLE_OVER_TARGET",
+      "severity": "warning",
+      "scenes": [
+        "san_miguel_web"
+      ],
+      "message": "san_miguel_web: 3,771,427 triangles exceed the doc 11.4 1M-3M heavy-scene target; an LOD/decimation pass is needed for a fair fixed-budget comparison.",
+      "resolution": "external_tool",
+      "action": "Increase the simplify ratio in tools/cook/postprocess.mjs LOD_TARGETS and re-run `pnpm cook postprocess`."
+    },
+    {
+      "id": "san_miguel_web_provisional_replay",
+      "code": "CAMERA_REPLAY_PROVISIONAL",
+      "severity": "warning",
+      "scenes": [
+        "san_miguel_web"
+      ],
+      "message": "san_miguel_web: fixed replay exists but its camera path is derived from glTF AABBs and is not visually validated; human review is required before it is used as a benchmark reference.",
+      "resolution": "human_decision",
+      "action": "Visually review and author the camera path, then clear replay.notes."
+    },
+    {
+      "id": "san_miguel_web_profile_full",
+      "code": "PROFILE_UNAVAILABLE",
+      "severity": "warning",
+      "scenes": [
+        "san_miguel_web"
+      ],
+      "message": "san_miguel_web/full: Only the low-poly OBJ version was cooked in P1; the full PBRT cleanup is not converted.",
+      "resolution": "external_tool",
+      "action": "San Miguel full needs the PBRT-cleanup OBJ converted; Bistro exterior was converted with Blender 5.2.3 in this asset pass."
+    },
+    {
+      "id": "geometry_compression_missing",
+      "code": "NO_GEOMETRY_COMPRESSION",
+      "severity": "warning",
+      "scenes": [],
+      "message": "Web variants now use KTX2 BasisLZ/ETC1S textures (toktx 4.4.2) and meshopt LOD, but geometry buffers are still uncompressed: EXT_meshopt_compression / Draco are not applied. All web variants are within the transfer budget without them.",
+      "resolution": "deferred_to_p2",
+      "action": "Optional P2 optimisation: apply EXT_meshopt_compression / Draco once a runtime loader can decode it; budgets are already met."
+    },
+    {
+      "id": "bistro_bc5_visual",
+      "code": "NORMAL_MAP_VISUAL_CHECK",
+      "severity": "warning",
+      "scenes": [],
+      "message": "Bistro interior ATI2/BC5 normal maps had their Z channel reconstructed from R/G by tools/cook/textures.py; Blender-converted exterior textures were imported by Blender. Both need a visual channel/zero-orientation check.",
+      "resolution": "human_decision",
+      "action": "Visually inspect the reconstructed BC5 normal-map Z channel."
+    },
+    {
+      "id": "environment_runtime_deferred",
+      "code": "ENVIRONMENT_IBL_RUNTIME_DEFERRED",
+      "severity": "warning",
+      "scenes": [],
+      "message": "Environment assets, provenance, three-way channel contracts and frame-driven replays are ready, but no renderer applies IBL, sky reprojection or GI miss policy yet. The preview uses three.js built-in environment mapping, which is NOT the target pipeline.",
+      "resolution": "deferred_to_p2",
+      "action": "P2: implement background/diffuse/specular IBL, sky reprojection and the strict_screen GI miss policy in the RenderGraph."
+    },
+    {
+      "id": "offline_reference_missing",
+      "code": "NO_OFFLINE_REFERENCE",
+      "severity": "warning",
+      "scenes": [],
+      "message": "Offline path-traced reference HDRs and convergence criteria are not produced in P1; only provisional fixed camera replays exist now.",
+      "resolution": "external_tool",
+      "action": "Render path-traced reference HDRs with an offline renderer (PBRT/Mitsuba) and record convergenceCriterion."
+    },
+    {
+      "id": "m0_graph_validation_deferred",
+      "code": "M0_GRAPH_VALIDATION_DEFERRED",
+      "severity": "warning",
+      "scenes": [],
+      "message": "M0 graph validation (compute -> mip -> pass -> ping-pong) belongs to P2; P1 only probes device capabilities.",
+      "resolution": "deferred_to_p2",
+      "action": "P2 M0 go/no-go: validate compute -> mip -> pass -> ping-pong in the real RenderGraph without CPU readback."
+    },
+    {
+      "id": "render_runtime_not_implemented",
+      "code": "RENDER_RUNTIME_NOT_IMPLEMENTED",
+      "severity": "error",
+      "scenes": [],
+      "message": "No React panel, InputSource, RenderGraph runtime or three.js WebGPURenderer exists yet: three@0.187.0 is never imported. This suite validates contracts, assets and device data only.",
+      "resolution": "deferred_to_p2",
+      "action": "P2: build the Vite + React DOM panel, InputSource, RenderGraph runtime and three WebGPU adapter, starting at M0."
+    }
+  ],
+  "unresolved": [
+    "bistro_web: fixed replay exists but its camera path is derived from glTF AABBs and is not visually validated; human review is required before it is used as a benchmark reference.",
+    "sponza_intel_web: fixed replay exists but its camera path is derived from glTF AABBs and is not visually validated; human review is required before it is used as a benchmark reference.",
+    "sponza_intel_web: packaged licence wording conflicts with the archive index; human confirmation required before redistribution.",
+    "san_miguel_web: 3,771,427 triangles exceed the doc 11.4 1M-3M heavy-scene target; an LOD/decimation pass is needed for a fair fixed-budget comparison.",
+    "san_miguel_web: fixed replay exists but its camera path is derived from glTF AABBs and is not visually validated; human review is required before it is used as a benchmark reference.",
+    "san_miguel_web/full: Only the low-poly OBJ version was cooked in P1; the full PBRT cleanup is not converted.",
+    "Web variants now use KTX2 BasisLZ/ETC1S textures (toktx 4.4.2) and meshopt LOD, but geometry buffers are still uncompressed: EXT_meshopt_compression / Draco are not applied. All web variants are within the transfer budget without them.",
+    "Bistro interior ATI2/BC5 normal maps had their Z channel reconstructed from R/G by tools/cook/textures.py; Blender-converted exterior textures were imported by Blender. Both need a visual channel/zero-orientation check.",
+    "Environment assets, provenance, three-way channel contracts and frame-driven replays are ready, but no renderer applies IBL, sky reprojection or GI miss policy yet. The preview uses three.js built-in environment mapping, which is NOT the target pipeline.",
+    "Offline path-traced reference HDRs and convergence criteria are not produced in P1; only provisional fixed camera replays exist now.",
+    "M0 graph validation (compute -> mip -> pass -> ping-pong) belongs to P2; P1 only probes device capabilities.",
+    "No React panel, InputSource, RenderGraph runtime or three.js WebGPURenderer exists yet: three@0.187.0 is never imported. This suite validates contracts, assets and device data only."
+  ]
+}

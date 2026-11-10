@@ -1,0 +1,16 @@
+Studio Small 09 (1k HDRI) - Poly Haven
+Licence: CC0-1.0 / Public Domain (https://polyhaven.com/license)
+
+Author: Sergej Majboroda (All)
+Asset page: https://polyhaven.com/a/studio_small_09
+Download: https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr
+Poly Haven files_hash: ffa1de6f4c30e34f97f33af13411c4b4a08543d1
+Expected bytes: 1615248
+Expected SHA-256: e7cfda5f4e98e623db12b8bfd0184e048488e4855d9c83e2751fb44a32e80c45
+
+Poly Haven states: "Our assets are all licensed as CC0 ... You do not
+need to give credit or attribution ... You can redistribute them."
+Attribution is recorded voluntarily for provenance, not as a licence
+requirement. Verified against polyhaven.com/license (not an archive index).
+
+The 1k .hdr is copied byte-for-byte; no tone or colour edits were made.

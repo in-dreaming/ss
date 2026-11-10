@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 4,
+  "sceneId": "t01_color_bounce_box",
+  "units": "meters",
+  "seed": 36449,
+  "bounds": { "size": [4, 3, 4] },
+  "objects": [
+    {
+      "id": "floor_white",
+      "kind": "plane",
+      "transform": { "position": [0, -0.05, 0], "scale": [4, 0.1, 4], "rotationEuler": [0, 0, 0] },
+      "material": { "baseColor": [0.9, 0.9, 0.88], "metallic": 0, "roughness": 0.9, "emissive": [0, 0, 0], "alpha": 1, "doubleSided": false },
+      "light": null,
+      "featureTags": ["T01", "T15", "diffuse_receiver"],
+      "note": "white Lambert floor for single-bounce colour transfer"
+    },
+    {
+      "id": "ceiling_white",
+      "kind": "plane",
+      "transform": { "position": [0, 3.05, 0], "scale": [4, 0.1, 4], "rotationEuler": [0, 0, 0] },
+      "material": { "baseColor": [0.85, 0.85, 0.85], "metallic": 0, "roughness": 0.95, "emissive": [0, 0, 0], "alpha": 1, "doubleSided": false },
+      "light": null,
+      "featureTags": ["T01", "T15"],
+      "note": null
+    },
+    {
+      "id": "wall_left_red",
+      "kind": "box",
+      "transform": { "position": [-2.05, 1.5, 0], "scale": [0.1, 3, 4], "rotationEuler": [0, 0, 0] },
+      "material": { "baseColor": [0.82, 0.08, 0.06], "metallic": 0, "roughness": 0.85, "emissive": [0, 0, 0], "alpha": 1, "doubleSided": false },
+      "light": null,
+      "featureTags": ["T01", "colour_bounce"],
+      "note": "red wall must tint the white floor red through one diffuse bounce"
+    },
+    {
+      "id": "wall_right_green",
+      "kind": "box",
+      "transform": { "position": [2.05, 1.5, 0], "scale": [0.1, 3, 4], "rotationEuler": [0, 0, 0] },
+      "material": { "baseColor": [0.06, 0.7, 0.1], "metallic": 0, "roughness": 0.85, "emissive": [0, 0, 0], "alpha": 1, "doubleSided": false },
+      "light": null,
+      "featureTags": ["T01", "colour_bounce"],
+      "note": "green wall provides the opposite colour transfer direction"
+    },
+    {
+      "id": "wall_back_white",
+      "kind": "box",
+      "transform": { "position": [0, 1.5, -2.05], "scale": [4, 3, 0.1], "rotationEuler": [0, 0, 0] },
+      "material": { "baseColor": [0.86, 0.86, 0.84], "metallic": 0, "roughness": 0.9, "emissive": [0, 0, 0], "alpha": 1, "doubleSided": false },
+      "light": null,
+      "featureTags": ["T01", "T15"],
+      "note": "front wall omitted so the fixed camera can see inside"
+    },
+    {
+      "id": "diffuse_sphere_white",
+      "kind": "sphere",
+      "transform": { "position": [0, 0.5, 0], "scale": [1, 1, 1], "rotationEuler": [0, 0, 0] },
+      "material": { "baseColor": [0.92, 0.92, 0.9], "metallic": 0, "roughness": 0.75, "emissive": [0, 0, 0], "alpha": 1, "doubleSided": false },
+      "light": null,
+      "featureTags": ["T01", "T04", "non_metal"],
+      "note": "non-metal sphere: must produce Lambert diffuse"
+    },
+    {
+      "id": "metal_sphere",
+      "kind": "sphere",
+      "transform": { "position": [-0.95, 0.45, 0.45], "scale": [0.9, 0.9, 0.9], "rotationEuler": [0, 0, 0] },
+      "material": { "baseColor": [0.95, 0.95, 0.95], "metallic": 1, "roughness": 0.08, "emissive": [0, 0, 0], "alpha": 1, "doubleSided": false },
+      "light": null,
+      "featureTags": ["T01", "T04", "pure_metal", "mirror_metal"],
+      "note": "pure metal: no Lambert diffuse propagation, must still appear in ReflectionSourceHDR"
+    },
+    {
+      "id": "thin_wall",
+      "kind": "thin_panel",
+      "transform": { "position": [-0.4, 0.5, -1.2], "scale": [0.01, 1, 1.2], "rotationEuler": [0, 0, 0] },
+      "material": { "baseColor": [0.7, 0.7, 0.72], "metallic": 0, "roughness": 0.8, "emissive": [0, 0, 0], "alpha": 1, "doubleSided": true },
+      "light": null,
+      "featureTags": ["T02", "thickness", "contact_shadow"],
+      "note": "0.01 m thin wall for thickness leak checks"
+    },
+    {
+      "id": "emissive_panel_moving",
+      "kind": "emissive_panel",
+      "transform": { "position": [0.8, 2.2, -0.3], "scale": [1.2, 0.6, 0.05], "rotationEuler": [0, 0, 0] },
+      "material": { "baseColor": [1, 1, 1], "metallic": 0, "roughness": 1, "emissive": [1, 1, 1], "alpha": 1, "doubleSided": false },
+      "light": { "intensity": 3, "color": [1, 1, 1] },
+      "featureTags": ["T01", "T03", "moving_light"],
+      "note": "position is driven by the fixed replay clip sweep_x, never by rAF"
+    },
+    {
+      "id": "transparent_panel",
+      "kind": "transparent_panel",
+      "transform": { "position": [0.55, 1.2, 1.15], "scale": [1.2, 1.2, 0.02], "rotationEuler": [0, 0, 0] },
+      "material": { "baseColor": [0.9, 0.95, 1], "metallic": 0, "roughness": 0.1, "emissive": [0, 0, 0], "alpha": 0.35, "doubleSided": true },
+      "light": null,
+      "featureTags": ["T09", "alpha_endpoint", "refraction"],
+      "note": "alpha endpoints must not change the background"
+    },
+    {
+      "id": "foreground_pillar",
+      "kind": "pillar",
+      "transform": { "position": [1.35, 1.2, 1.65], "scale": [0.18, 2.4, 0.18], "rotationEuler": [0, 0, 0] },
+      "material": { "baseColor": [0.04, 0.04, 0.04], "metallic": 0, "roughness": 0.95, "emissive": [0, 0, 0], "alpha": 1, "doubleSided": false },
+      "light": null,
+      "featureTags": ["T11", "fsss_leakage"],
+      "note": "near black pillar for FSSS foreground leakage checks"
+    },
+    {
+      "id": "local_fog_box",
+      "kind": "fog_box",
+      "transform": { "position": [0, 1.4, -0.4], "scale": [3.2, 2.6, 3.2], "rotationEuler": [0, 0, 0] },
+      "material": null,
+      "light": null,
+      "featureTags": ["T10", "T12", "local_medium"],
+      "note": "analytic medium box; not written into GLB geometry"
+    },
+    {
+      "id": "dynamic_occluder_placeholder",
+      "kind": "dynamic_occluder_placeholder",
+      "transform": { "position": [0, 0.3, -0.85], "scale": [0.4, 0.6, 0.4], "rotationEuler": [0, 0, 0] },
+      "material": { "baseColor": [0.5, 0.5, 0.5], "metallic": 0, "roughness": 0.7, "emissive": [0, 0, 0], "alpha": 1, "doubleSided": false },
+      "light": null,
+      "featureTags": ["T07", "T06", "dynamic_occlusion"],
+      "note": "placeholder until the CC-BY Fox GLB is registered; not an animated glTF yet"
+    }
+  ]
+}

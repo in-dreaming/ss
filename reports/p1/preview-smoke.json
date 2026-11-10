@@ -1,0 +1,153 @@
+{
+  "checkedAtUTC": "2026-11-10T08:23:39.046Z",
+  "url": "http://127.0.0.1:5188/",
+  "scenes": [
+    {
+      "sceneId": "t01_color_bounce_box",
+      "ok": true,
+      "detail": "t01_color_bounce_box · 12 meshes · 54.90 KiB · 0 tris",
+      "stats": {
+        "gpu": "可用",
+        "backend": "WebGPU",
+        "adapter": "nvidia / lovelace",
+        "readiness": "ready",
+        "encoding": "none (procedural colours)",
+        "log": "准备中…\\n[12:23:34 AM] renderer initialised; compressed texture features: texture-compression-bc, texture-compression-s3tc[12:23:34 AM] loading environment studio_small_09_1k: assets/cooked/environments/studio_small_09_1k.hdr[12:23:34 AM] environment applied: studio_small_09_1k (presentation)[12:23:34 AM] ready[12:23:34 AM] loading t01_color_bounce_box: assets/cooked/procedural/T01.glb[12:23:34 AM] camera: auto frame, bounds 4.2 x 3.2 x 4.1 m[12:23:34 AM] loaded t01_color_bounce_box: 12 meshes, 0 images"
+      },
+      "screenshot": "reports\\p1\\captures\\preview-t01_color_bounce_box.png"
+    },
+    {
+      "sceneId": "bistro_web",
+      "ok": true,
+      "detail": "bistro_web · 2062 meshes · 54.29 MiB · 1,046,609 tris",
+      "stats": {
+        "gpu": "可用",
+        "backend": "WebGPU",
+        "adapter": "nvidia / lovelace",
+        "readiness": "degraded",
+        "encoding": "KTX2 BasisLZ/ETC1S (toktx 4.4.2)",
+        "log": "准备中…\\n[12:23:34 AM] renderer initialised; compressed texture features: texture-compression-bc, texture-compression-s3tc[12:23:34 AM] loading environment studio_small_09_1k: assets/cooked/environments/studio_small_09_1k.hdr[12:23:34 AM] environment applied: studio_small_09_1k (presentation)[12:23:34 AM] ready[12:23:34 AM] loading t01_color_bounce_box: assets/cooked/procedural/T01.glb[12:23:34 AM] camera: auto frame, bounds 4.2 x 3.2 x 4.1 m[12:23:34 AM] loaded t01_color_bounce_box: 12 meshes, 0 images[12:23:35 AM] loading bistro_web: assets/cooked/bistro/interior_web/scene.gltf[12:23:35 AM] camera: auto frame, bounds 15.6 x 7.3 x 19.4 m[12:23:35 AM] loaded bistro_web: 2062 meshes, 144 images"
+      },
+      "screenshot": "reports\\p1\\captures\\preview-bistro_web.png"
+    }
+  ],
+  "environment": {
+    "ok": true,
+    "detail": "",
+    "channels": "background=on · diffuse=off · specular=off · GI miss=zero。三路分离由合同冻结；预览用 three 内建 IBL，diffuse/specular 未分离（P2）。",
+    "radiance": "0.387 / 48.3",
+    "screenshot": "reports\\p1\\captures\\preview-environment.png"
+  },
+  "layout": {
+    "ok": true,
+    "detail": "window, viewport, panel width and WebGPU canvas are pixel-stable across open/switch; no resize events; no native selects",
+    "before": {
+      "inner": [
+        1440,
+        900
+      ],
+      "app": [
+        0,
+        0,
+        1440,
+        900
+      ],
+      "viewport": [
+        320,
+        0,
+        1120,
+        900
+      ],
+      "asideClientWidth": 304,
+      "canvasCss": [
+        320,
+        0,
+        1120,
+        900
+      ],
+      "canvasBuffer": [
+        1120,
+        900
+      ],
+      "nativeSelects": 0,
+      "resizeEvents": 0
+    },
+    "open": {
+      "inner": [
+        1440,
+        900
+      ],
+      "app": [
+        0,
+        0,
+        1440,
+        900
+      ],
+      "viewport": [
+        320,
+        0,
+        1120,
+        900
+      ],
+      "asideClientWidth": 304,
+      "canvasCss": [
+        320,
+        0,
+        1120,
+        900
+      ],
+      "canvasBuffer": [
+        1120,
+        900
+      ],
+      "nativeSelects": 0,
+      "resizeEvents": 0
+    },
+    "after": {
+      "inner": [
+        1440,
+        900
+      ],
+      "app": [
+        0,
+        0,
+        1440,
+        900
+      ],
+      "viewport": [
+        320,
+        0,
+        1120,
+        900
+      ],
+      "asideClientWidth": 304,
+      "canvasCss": [
+        320,
+        0,
+        1120,
+        900
+      ],
+      "canvasBuffer": [
+        1120,
+        900
+      ],
+      "nativeSelects": 0,
+      "resizeEvents": 0
+    },
+    "resizeEvents": 0,
+    "screenshot": "reports\\p1\\captures\\preview-dropdown-open.png",
+    "menuBounds": {
+      "menu": [
+        31,
+        525.78,
+        273,
+        741.78
+      ],
+      "asideRight": 320,
+      "viewportLeft": 320
+    },
+    "nativeSelects": 0
+  },
+  "errors": [],
+  "ok": true
+}

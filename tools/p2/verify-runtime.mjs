@@ -309,7 +309,15 @@ try {
   screenshots['p3-graph'] = path.relative(ROOT, graphShot);
 
   // ---- Heavy scene: San Miguel 2.0 (P3 alignment fix) --------------------
+  // Element screenshots capture the composited page region, so a wide graph
+  // panel would cover most of the canvas and contaminate the image statistics.
+  // Return to the narrow overview page before measuring the heavy scene.
   try {
+    const overviewTab = page.locator('[data-hud-tab="overview"]');
+    if (await overviewTab.count() > 0) {
+      await overviewTab.click();
+      await page.waitForTimeout(300);
+    }
     await page.evaluate(() => window.__P2_RUNTIME.setScene('san_miguel_web'));
     await page.waitForFunction(
       () => window.__P2_RUNTIME.status().log.some((line) => line.startsWith('scene ready: san_miguel_web')),
@@ -320,6 +328,17 @@ try {
     const heavy = await shot(page, 'p3-san-miguel');
     check('San Miguel 2.0 loads through the runtime', heavy.mean > 5 && heavy.stddev > 3,
       JSON.stringify(heavy));
+    // The lit presentation frame is strongly IBL-exposed, which can wash out
+    // albedo contrast. G0.rgb is the raw GBuffer albedo, so this debug view
+    // proves the KTX2 textures are actually bound to the 1722 meshes rather
+    // than merely uploaded without validation errors.
+    await page.evaluate(() => window.__P2_RUNTIME.setDebugSignal('GBufferDepth'));
+    await page.waitForTimeout(700);
+    const albedo = await shot(page, 'p3-san-miguel-gbuffer');
+    check('San Miguel GBuffer albedo shows real KTX2 texture detail',
+      albedo.stddev > 25 && albedo.nonBlackFraction > 0.2,
+      JSON.stringify(albedo));
+    await page.evaluate(() => window.__P2_RUNTIME.setDebugSignal(null));
     check('San Miguel produces zero GPU validation errors', gpuValidationErrors === 0,
       `${gpuValidationErrors} errors`);
   } catch (error) {

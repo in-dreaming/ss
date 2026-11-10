@@ -761,3 +761,80 @@ kbd {
 .legend-line.loop { border-top-color: var(--amber); border-top-style: dotted; }
 
 .graph-audit { margin-top: 4px; }
+
+/* ---------------------------------------------------------------- *
+ * Markup reconciliation: scene/env cards, feature/blocker/log rows
+ * ---------------------------------------------------------------- */
+
+.entity-btn {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.entity-btn:hover .entity-title { color: var(--accent); }
+.entity-card.active {
+  color: var(--text);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.feature-row, .blocker-row { flex-wrap: wrap; justify-content: flex-start; }
+.feature-row .code { flex: 1 1 100%; }
+.feature-row .feature-reason { flex: 1 1 100%; }
+.blocker-row > span:last-child { flex: 1 1 100%; color: var(--muted); }
+.readiness-row { flex-wrap: wrap; justify-content: flex-start; }
+
+.log .log-line {
+  display: block;
+  margin: 0;
+  padding: 1px 3px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--text-dim);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.log .log-line:hover { background: var(--surface-2); }
+
+.explain-box ul { margin: 6px 0 0; padding-left: 18px; }
+.explain-box li { margin: 3px 0; color: var(--text-dim); }
+.op-list li, .note-list li, .disabled-list li {
+  padding: 2px 0;
+  color: var(--text-dim);
+  font-size: 10.5px;
+}
+
+.graph-node-accent { pointer-events: none; }
+.legend-line.solid { border-top-style: solid; }
+
+.graph-audit > summary {
+  list-style: none;
+  padding: 8px 10px;
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+.graph-audit > summary::-webkit-details-marker { display: none; }
+.graph-audit > summary::before {
+  content: "▸";
+  display: inline-block;
+  margin-right: 7px;
+  color: var(--muted);
+}
+.graph-audit[open] > summary::before { transform: rotate(90deg); }

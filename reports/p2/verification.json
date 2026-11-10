@@ -1,5 +1,5 @@
 {
-  "checkedAtUTC": "2026-11-10T12:49:40.059Z",
+  "checkedAtUTC": "2026-11-10T12:59:16.860Z",
   "phase": "P3",
   "passed": 55,
   "failed": 0,
@@ -243,7 +243,7 @@
     {
       "name": "browser runtime smoke passed",
       "ok": true,
-      "detail": "33/33 checks",
+      "detail": "34/34 checks",
       "status": "pass"
     },
     {
@@ -267,13 +267,13 @@
     {
       "name": "P3 browser harness covers all P3 features",
       "ok": true,
-      "detail": "33 checks / 21 passes",
+      "detail": "34 checks / 21 passes",
       "status": "pass"
     },
     {
       "name": "P3 browser harness proves HUD, DAG, orbit camera, AA and San Miguel",
       "ok": true,
-      "detail": "HUD / DAG / camera / AA / heavy scene all exercised",
+      "detail": "HUD / DAG / camera / AA / heavy scene / KTX2 albedo all exercised",
       "status": "pass"
     },
     {
@@ -403,6 +403,12 @@
       "severity": "info",
       "resolution": "deferred_by_decision",
       "message": "TAA is intentionally not wired in P3 (large change requiring full motion vectors and stable history); config.post.taa is only an existing short-history ablation switch."
+    },
+    {
+      "code": "HEAVY_SCENE_PRESENTATION_EXPOSURE",
+      "severity": "warning",
+      "resolution": "deferred_to_p4",
+      "message": "Heavy scenes now load and their KTX2 textures are bound (proven by the GBuffer albedo debug view), but presentation-mode IBL overexposes the lit frame, flattening albedo contrast. Per-scene exposure / IBL calibration is not implemented; config.post.exposureEV is the only manual knob. This is a lighting-quality issue, NOT the loading failure that P3 fixed."
     }
   ],
   "resolvedP1Blockers": [

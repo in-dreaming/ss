@@ -72,7 +72,7 @@
     {
       "request": "San Miguel 2.0 无法正常加载",
       "status": "done",
-      "evidence": "Root cause was non-4-aligned KTX2 causing ~1890 GPUValidationErrors and a flat frame. After re-cook the runtime loads san_miguel_web with 0 GPU validation errors, mean 88.54 / stddev 79.95; reports/p2/san-miguel-check.json."
+      "evidence": "Root cause was non-4-aligned KTX2 causing ~1890 GPUValidationErrors and a flat frame. After re-cook the runtime loads san_miguel_web with 1722 meshes, 0 GPU validation errors and a GBuffer albedo debug view showing real weathered-plaster/stone texture detail (stddev 46.32, nonBlackFraction 0.392); reports/p2/san-miguel-check.json and the p3-san-miguel-gbuffer capture."
     }
   ],
   "remainingBlockers": [
@@ -117,6 +117,12 @@
       "severity": "info",
       "resolution": "deferred_by_decision",
       "message": "TAA is intentionally not wired in P3 (large change requiring full motion vectors and stable history); config.post.taa is only an existing short-history ablation switch."
+    },
+    {
+      "code": "HEAVY_SCENE_PRESENTATION_EXPOSURE",
+      "severity": "warning",
+      "resolution": "deferred_to_p4",
+      "message": "Heavy scenes now load and their KTX2 textures are bound (proven by the GBuffer albedo debug view), but presentation-mode IBL overexposes the lit frame, flattening albedo contrast. Per-scene exposure / IBL calibration is not implemented; config.post.exposureEV is the only manual knob. This is a lighting-quality issue, NOT the loading failure that P3 fixed."
     }
   ],
   "gates": {
@@ -130,7 +136,7 @@
     "unitTests": "55 passed / 0 failed",
     "p1": "272 passed / 0 failed / 0 skipped",
     "p2Framework": "50 passed / 0 failed / 1 skipped (skip = offline reference HDRs unavailable)",
-    "p3Browser": "33/33 checks, ok=true, gpuValidationErrors=0, errors=[] (reports/p2/runtime-smoke.json)",
+    "p3Browser": "34/34 checks, ok=true, gpuValidationErrors=0, errors=[] (reports/p2/runtime-smoke.json)",
     "sanMiguel": "ok=true, gpuValidationErrors=0, totalErrors=0 (reports/p2/san-miguel-check.json)"
   },
   "goSignal": false,

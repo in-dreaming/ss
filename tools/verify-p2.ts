@@ -135,9 +135,10 @@ async function main(): Promise<void> {
       runtime.checks.length >= 30 && (runtime.runtime?.graphPasses ?? 0) >= 21,
       `${runtime.checks.length} checks / ${runtime.runtime?.graphPasses ?? 0} passes`);
     check('P3 browser harness proves HUD, DAG, orbit camera, AA and San Miguel',
-      ['paged tabs', 'DAG', 'orbits the live camera', 'AA off state', 'San Miguel 2.0 loads']
+      ['paged tabs', 'DAG', 'orbits the live camera', 'AA off state', 'San Miguel 2.0 loads',
+        'KTX2 texture detail']
         .every((needle) => runtime.checks.some((c) => c.name.includes(needle) && c.ok)),
-      'HUD / DAG / camera / AA / heavy scene all exercised');
+      'HUD / DAG / camera / AA / heavy scene / KTX2 albedo all exercised');
   } catch (error) {
     check('browser runtime smoke passed', false, `report missing: ${(error as Error).message}`);
   }

@@ -1,5 +1,5 @@
 {
-  "checkedAtUTC": "2026-11-10T12:50:20.442Z",
+  "checkedAtUTC": "2026-11-10T12:59:59.642Z",
   "url": "http://127.0.0.1:5189/",
   "phase": "P3",
   "runtime": {
@@ -55,8 +55,8 @@
     },
     "lastTiming": {
       "frameIndex": 79,
-      "gpuTotalMs": 0.344064,
-      "cpuFrameMs": 1.7999999523162842,
+      "gpuTotalMs": 0.347136,
+      "cpuFrameMs": 1.2000000476837158,
       "passes": [
         {
           "passId": "P00_Update",
@@ -73,55 +73,55 @@
         {
           "passId": "P02_GBuffer",
           "timingGroup": "gbuffer",
-          "cpuSubmitMs": 0.2,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
           "passId": "P03_Velocity",
           "timingGroup": "velocity",
-          "cpuSubmitMs": 0.1,
+          "cpuSubmitMs": 0,
           "gpuMs": null
         },
         {
           "passId": "P04a_AODepth",
           "timingGroup": "hierarchy",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
           "passId": "P04b_HiZ",
           "timingGroup": "hierarchy",
-          "cpuSubmitMs": 0.1,
+          "cpuSubmitMs": 0,
           "gpuMs": null
         },
         {
           "passId": "P05b_DirectSpecular",
           "timingGroup": "direct",
-          "cpuSubmitMs": 0.1,
+          "cpuSubmitMs": 0,
           "gpuMs": null
         },
         {
           "passId": "P05a_DirectDiffuse",
           "timingGroup": "direct",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
           "passId": "P06_Source",
           "timingGroup": "source",
-          "cpuSubmitMs": 0.1,
+          "cpuSubmitMs": 0,
           "gpuMs": null
         },
         {
           "passId": "P07a_Transport",
           "timingGroup": "transport",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
           "passId": "P07b_DiffuseResolve",
           "timingGroup": "reconstruction",
-          "cpuSubmitMs": 0.1,
+          "cpuSubmitMs": 0,
           "gpuMs": null
         },
         {
@@ -133,7 +133,7 @@
         {
           "passId": "P08_Specular",
           "timingGroup": "specular",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
@@ -145,13 +145,13 @@
         {
           "passId": "P11a_Froxel",
           "timingGroup": "froxel",
-          "cpuSubmitMs": 0.2,
+          "cpuSubmitMs": 0,
           "gpuMs": null
         },
         {
           "passId": "P11_Medium",
           "timingGroup": "medium",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
@@ -163,7 +163,7 @@
         {
           "passId": "P14_Transparency",
           "timingGroup": "transparency",
-          "cpuSubmitMs": 0.2,
+          "cpuSubmitMs": 0,
           "gpuMs": null
         },
         {
@@ -181,7 +181,7 @@
         {
           "passId": "P18_Metrics",
           "timingGroup": "metrics",
-          "cpuSubmitMs": 0.1,
+          "cpuSubmitMs": 0,
           "gpuMs": null
         }
       ]
@@ -261,12 +261,12 @@
     {
       "name": "strict_view still renders",
       "ok": true,
-      "detail": "{\"mean\":119.27,\"stddev\":59.06,\"nonBlackFraction\":1}"
+      "detail": "{\"mean\":119.27,\"stddev\":59.05,\"nonBlackFraction\":1}"
     },
     {
       "name": "strict and presentation differ (three-way channel separation)",
       "ok": true,
-      "detail": "presentation=140.43/69.45 strict=119.27/59.06"
+      "detail": "presentation=140.43/69.45 strict=119.27/59.05"
     },
     {
       "name": "debug view shows a source buffer",
@@ -276,12 +276,12 @@
     {
       "name": "environment preset switch renders",
       "ok": true,
-      "detail": "{\"mean\":165.66,\"stddev\":74.38,\"nonBlackFraction\":1}"
+      "detail": "{\"mean\":165.65,\"stddev\":74.38,\"nonBlackFraction\":1}"
     },
     {
       "name": "real shadow map darkens the frame (localised, not a global gain shift)",
       "ok": true,
-      "detail": "off=172.06 hard=165.65 pcf=165.66 meanDelta=6.40 diff={\"comparable\":true,\"meanAbsDiff\":6.47,\"changedFraction\":0.144,\"strongFraction\":0.103}"
+      "detail": "off=172.06 hard=165.65 pcf=165.66 meanDelta=6.40 diff={\"comparable\":true,\"meanAbsDiff\":6.45,\"changedFraction\":0.144,\"strongFraction\":0.103}"
     },
     {
       "name": "hard and PCF filters both produce output",
@@ -291,12 +291,12 @@
     {
       "name": "PCF kernel changes shadow edge pixels vs a single hard tap",
       "ok": true,
-      "detail": "hard-vs-pcf={\"comparable\":true,\"meanAbsDiff\":0.05,\"changedFraction\":0.001,\"strongFraction\":0}"
+      "detail": "hard-vs-pcf={\"comparable\":true,\"meanAbsDiff\":0.06,\"changedFraction\":0.001,\"strongFraction\":0}"
     },
     {
       "name": "fog modes produce distinct images",
       "ok": true,
-      "detail": "{\"off\":148.72,\"analytic\":155.3,\"froxel\":165.66}"
+      "detail": "{\"off\":148.72,\"analytic\":155.3,\"froxel\":165.65}"
     },
     {
       "name": "AA off state",
@@ -361,7 +361,12 @@
     {
       "name": "San Miguel 2.0 loads through the runtime",
       "ok": true,
-      "detail": "{\"mean\":90.14,\"stddev\":79.97,\"nonBlackFraction\":1}"
+      "detail": "{\"mean\":171.97,\"stddev\":76.7,\"nonBlackFraction\":1}"
+    },
+    {
+      "name": "San Miguel GBuffer albedo shows real KTX2 texture detail",
+      "ok": true,
+      "detail": "{\"mean\":23.36,\"stddev\":46.33,\"nonBlackFraction\":0.392}"
     },
     {
       "name": "San Miguel produces zero GPU validation errors",
@@ -386,7 +391,8 @@
     "p3-aa-fxaa": "reports\\p2\\captures\\p3-aa-fxaa.png",
     "p3-aa-msaa4_fxaa": "reports\\p2\\captures\\p3-aa-msaa4_fxaa.png",
     "p3-graph": "reports\\p2\\captures\\p3-graph.png",
-    "p3-san-miguel": "reports\\p2\\captures\\p3-san-miguel.png"
+    "p3-san-miguel": "reports\\p2\\captures\\p3-san-miguel.png",
+    "p3-san-miguel-gbuffer": "reports\\p2\\captures\\p3-san-miguel-gbuffer.png"
   },
   "errors": [],
   "ok": true

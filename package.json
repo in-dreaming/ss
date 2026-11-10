@@ -19,6 +19,7 @@
     "build": "vite build",
     "verify:m0": "node tools/p2/run-spike.mjs",
     "verify:runtime": "node tools/p2/verify-runtime.mjs",
+    "verify:sanmiguel": "node tools/p2/verify-sanmiguel.mjs",
     "verify:p2": "node --import tsx tools/verify-p2.ts"
   },
   "dependencies": {

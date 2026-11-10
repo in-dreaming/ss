@@ -44,9 +44,9 @@
     "upAxis": "Y",
     "triangleCount": 3771427,
     "materialCount": 281,
-    "textureBytes": 13377281,
+    "textureBytes": 13295317,
     "geometryBytes": 174814424,
-    "transferBytes": 190674493
+    "transferBytes": 190592529
   },
   "variants": [
     {
@@ -68,11 +68,11 @@
       "id": "web",
       "uri": "assets/cooked/san-miguel/web/scene.gltf",
       "sha256": "8abda4091e861bb70a45e4b25928b1ca6a7b31175b12f324acc06f010d6c78fd",
-      "transferSetSha256": "2ba7cd2930ee1275ae377fe29d0201f12dfba1f371e405e081a765c990b51e7d",
+      "transferSetSha256": "52be84a9b128a34d40c3ce37bd3e4b0116086d755350d12f6a382341e03e861f",
       "transferSetFileCount": 270,
       "maxTextureSize": 1024,
       "triangleTarget": 3771427,
-      "transferBytes": 190674493,
+      "transferBytes": 190592529,
       "encoderVersions": {
         "geometry": "{\"node\":\"v22.22.2\",\"gltfTransform\":\"4.5.1\",\"obj2gltf\":\"3.2.0\",\"sharp\":\"0.35.5\",\"meshoptimizer\":\"1.3.0\",\"sevenZip\":\"26.02\"}",
         "texture": "KTX2 BasisLZ/ETC1S (toktx 4.4.2)"

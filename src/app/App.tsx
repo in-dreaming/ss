@@ -1,12 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ReactElement } from 'react';
 import type { RuntimeApi, RuntimeStatus } from '../runtime/types.js';
-import type {
-  FeatureMatrix,
-  FeatureStatus,
-  FrameSignal,
-  RendererConfig,
-} from '../contracts/index.js';
+import type { FeatureMatrix, RendererConfig } from '../contracts/index.js';
 import {
   DEFAULT_RENDERER_CONFIG,
   FRAME_SIGNALS,
@@ -14,466 +9,48 @@ import {
   parseConfig,
 } from '../contracts/index.js';
 import { FEATURE_MATRIX_P1 } from '../contracts/feature-matrix.js';
-import type { CompiledGraph, FrameTiming } from '../render/graph/types.js';
 import { createRuntime } from '../runtime/createRuntime.js';
+import {
+  EMPTY_STATUS,
+  FALLBACK_MATRIX,
+  PAGE_TABS,
+  SHORTCUTS,
+  buildPatch,
+  fetchJson,
+  isAntialiasingMode,
+  toEnvironmentOptions,
+  toSceneOptions,
+  toVerification,
+} from './hud/constants.js';
+import type {
+  BlockerRow,
+  Detail,
+  EnvironmentOption,
+  HudActions,
+  MenuState,
+  PageCtx,
+  PageId,
+  SceneOption,
+  VerificationData,
+} from './hud/types.js';
+import { Hint } from './hud/primitives.js';
+import { DetailDrawer } from './hud/DetailDrawer.js';
+import {
+  BenchmarkPage, DiagnosticsPage, GraphPage, OverviewPage, RenderPage, ScenePage,
+} from './hud/pages.js';
 
 /* ------------------------------------------------------------------ *
- * Local view types
+ * L0 status-bar chip
  * ------------------------------------------------------------------ */
 
-interface DropdownOption {
-  readonly value: string;
-  readonly label: string;
-  readonly disabled?: boolean;
-}
-
-interface DropdownProps {
-  readonly id: string;
-  readonly label: string;
-  readonly value: string;
-  readonly options: readonly DropdownOption[];
-  readonly openMenu: string | null;
-  readonly onToggle: (id: string) => void;
-  readonly onClose: () => void;
-  readonly onSelect: (value: string) => void;
-}
-
-interface SceneOption {
-  readonly sceneId: string;
-  readonly displayName: string;
-}
-
-interface EnvironmentOption {
-  readonly presetId: string;
-  readonly label: string;
-}
-
-interface BlockerRow {
-  readonly code: string;
-  readonly severity: string;
-  readonly message: string;
-}
-
-interface VerificationData {
-  readonly readiness: Record<string, string>;
-  readonly blockers: readonly BlockerRow[];
-}
-
-const EMPTY_STATUS: RuntimeStatus = {
-  phase: 'idle',
-  backend: '—',
-  adapter: '—',
-  webgpuAvailable: false,
-  deviceLost: false,
-  error: null,
-  frameIndex: 0,
-  fps: 0,
-  gpuFrameMs: null,
-  paused: false,
-  sceneId: 't01_color_bounce_box',
-  pipelineId: 'deferred_screen_space',
-  inputMode: 'live',
-  debugSignal: null,
-  configHash: '—',
-  graph: null,
-  lastTiming: null,
-  readiness: {},
-  blockers: [],
-  featureMatrix: null,
-  environmentPresetId: null,
-  environmentChannels: null,
-  log: [],
-};
-
-/* ------------------------------------------------------------------ *
- * Static dropdown options
- * ------------------------------------------------------------------ */
-
-const PIPELINE_OPTIONS: readonly DropdownOption[] = [
-  { value: 'deferred_screen_space', label: 'deferred_screen_space（统一屏幕空间）' },
-];
-
-const INPUT_SOURCE_OPTIONS: readonly DropdownOption[] = [
-  { value: 'live', label: 'live（实时）' },
-  { value: 'replay', label: 'replay（回放）' },
-  { value: 'scripted', label: 'scripted（脚本）' },
-];
-
-const CONFIG_INPUT_MODE_OPTIONS: readonly DropdownOption[] = [
-  { value: 'strict_screen', label: 'strict_screen' },
-  { value: 'screen_projection', label: 'screen_projection' },
-  { value: 'presentation', label: 'presentation' },
-  { value: 'reference', label: 'reference' },
-];
-
-const COMPARISON_MODE_OPTIONS: readonly DropdownOption[] = [
-  { value: 'independent', label: 'independent' },
-  { value: 'shared_infrastructure', label: 'shared_infrastructure' },
-  { value: 'shared_representation', label: 'shared_representation' },
-  { value: 'expanded_inputs', label: 'expanded_inputs' },
-];
-
-const TRANSPORT_BACKEND_OPTIONS: readonly DropdownOption[] = [
-  { value: 'none', label: 'none' },
-  { value: 'ssilvb', label: 'ssilvb' },
-  { value: 'radiance_cascades', label: 'radiance_cascades' },
-];
-
-const FOG_MODE_OPTIONS: readonly DropdownOption[] = [
-  { value: 'off', label: 'off' },
-  { value: 'analytic', label: 'analytic' },
-  { value: 'froxel', label: 'froxel' },
-];
-
-const AO_BACKEND_OPTIONS: readonly DropdownOption[] = [
-  { value: 'none', label: 'none' },
-  { value: 'xegtao', label: 'xegtao' },
-  { value: 'shared_ssilvb', label: 'shared_ssilvb' },
-];
-
-const SHADOW_FILTER_OPTIONS: readonly DropdownOption[] = [
-  { value: 'hard', label: 'hard' },
-  { value: 'pcf', label: 'pcf' },
-  { value: 'pcss', label: 'pcss' },
-];
-
-const DEBUG_OPTIONS: readonly DropdownOption[] = [
-  { value: '__final__', label: '最终输出（Final）' },
-  ...FRAME_SIGNALS.map((signal): DropdownOption => ({ value: signal, label: signal })),
-];
-
-/* ------------------------------------------------------------------ *
- * Helpers
- * ------------------------------------------------------------------ */
-
-function asRecord(value: unknown): Record<string, unknown> | null {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null;
-}
-
-async function fetchJson(url: string): Promise<unknown> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-  return (await response.json()) as unknown;
-}
-
-function toSceneOptions(data: unknown): { options: SceneOption[]; defaultId: string } {
-  const root = asRecord(data);
-  const scenes = root?.['scenes'];
-  const options: SceneOption[] = [];
-  if (Array.isArray(scenes)) {
-    for (const entry of scenes) {
-      const rec = asRecord(entry);
-      const sceneId = rec?.['sceneId'];
-      const displayName = rec?.['displayName'];
-      if (typeof sceneId === 'string' && typeof displayName === 'string') {
-        options.push({ sceneId, displayName });
-      }
-    }
-  }
-  const def = root?.['defaultStartupSceneId'];
-  return { options, defaultId: typeof def === 'string' ? def : '' };
-}
-
-function toEnvironmentOptions(data: unknown): { options: EnvironmentOption[]; defaultId: string } {
-  const root = asRecord(data);
-  const assets = root?.['assets'];
-  const options: EnvironmentOption[] = [];
-  if (Array.isArray(assets)) {
-    for (const entry of assets) {
-      const rec = asRecord(entry);
-      const id = rec?.['id'];
-      const desc = rec?.['description'];
-      const status = rec?.['status'];
-      if (typeof id === 'string') {
-        const suffix = typeof status === 'string' && status !== 'available' ? `（${status}）` : '';
-        const label = `${id}${typeof desc === 'string' ? ` — ${desc}` : ''}${suffix}`;
-        options.push({ presetId: id, label });
-      }
-    }
-  }
-  const def = root?.['defaultPresetId'];
-  return { options, defaultId: typeof def === 'string' ? def : '' };
-}
-
-function toVerification(data: unknown): VerificationData {
-  const root = asRecord(data);
-  const readiness: Record<string, string> = {};
-  const ready = asRecord(root?.['readiness']);
-  if (ready) {
-    for (const [key, value] of Object.entries(ready)) {
-      if (typeof value === 'string') readiness[key] = value;
-    }
-  }
-  const rawBlockers = root?.['blockers'];
-  const blockers: BlockerRow[] = [];
-  if (Array.isArray(rawBlockers)) {
-    for (const entry of rawBlockers) {
-      const rec = asRecord(entry);
-      const code = rec?.['code'];
-      const severity = rec?.['severity'];
-      const message = rec?.['message'];
-      blockers.push({
-        code: typeof code === 'string' ? code : '',
-        severity: typeof severity === 'string' ? severity : '',
-        message: typeof message === 'string' ? message : '',
-      });
-    }
-  }
-  return { readiness, blockers };
-}
-
-/** Build a nested patch object from a path, e.g. ['transport','backend'] -> { transport: { backend: v } }. */
-function buildPatch(path: readonly string[], value: unknown): Record<string, unknown> {
-  const result: Record<string, unknown> = {};
-  let cursor: Record<string, unknown> = result;
-  for (let i = 0; i < path.length - 1; i += 1) {
-    const key = path[i]!;
-    const child: Record<string, unknown> = {};
-    cursor[key] = child;
-    cursor = child;
-  }
-  cursor[path[path.length - 1]!] = value;
-  return result;
-}
-
-function featureLabel(status: FeatureStatus): string {
-  switch (status) {
-    case 'supported': return '支持';
-    case 'planned': return '未实现';
-    case 'unsupported': return '不支持';
-    case 'unavailable': return '不可用';
-    default: return status;
-  }
-}
-
-function featureClass(status: FeatureStatus): string {
-  switch (status) {
-    case 'supported': return 'supported';
-    case 'planned': return 'planned';
-    case 'unsupported': return 'unsupported';
-    case 'unavailable': return 'unsupported';
-    default: return '';
-  }
-}
-
-/* ------------------------------------------------------------------ *
- * Presentational components
- * ------------------------------------------------------------------ */
-
-function Card({ title, children }: { title: string; children: ReactNode }) {
+function SbChip({ label, value, tone }: {
+  label: string; value: string; tone?: string | undefined;
+}): ReactElement {
   return (
-    <section className="card">
-      <h2 className="card-title">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-function Badge({ tone, text }: { tone: string; text: string }) {
-  return <span className={`badge ${tone}`}>{text}</span>;
-}
-
-function Stat({ label, value, tone }: { label: string; value: string; tone?: string }) {
-  return (
-    <div className="stat">
-      <span className="stat-label">{label}</span>
-      <span className={tone ? `stat-value ${tone}` : 'stat-value'}>{value}</span>
-    </div>
-  );
-}
-
-/** Custom DOM listbox: a button + an absolutely positioned menu. No native <select>. */
-function Dropdown(props: DropdownProps) {
-  const { id, label, value, options, openMenu, onToggle, onClose, onSelect } = props;
-  const open = openMenu === id;
-  const current = options.find((option) => option.value === value);
-  return (
-    <div className="dropdown">
-      <span className="field-label">{label}</span>
-      <button
-        type="button"
-        className={`dropdown-button ${open ? 'open' : ''}`}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        onClick={() => (open ? onClose() : onToggle(id))}
-      >
-        <span>{current?.label ?? (value || '—')}</span>
-        <span className="caret">▾</span>
-      </button>
-      {open && (
-        <div className="dropdown-menu" role="listbox">
-          {options.map((option) => (
-            <button
-              type="button"
-              key={option.value}
-              role="option"
-              aria-selected={option.value === value}
-              disabled={option.disabled ?? false}
-              className={`dropdown-option ${option.value === value ? 'selected' : ''}`}
-              onClick={() => {
-                onSelect(option.value);
-                onClose();
-              }}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Slider({ label, value, min, max, step, onChange }: {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  step: number;
-  onChange: (next: number) => void;
-}) {
-  return (
-    <div className="control-row">
-      <label className="control-label">
-        {label}<span className="control-value">{value}</span>
-      </label>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(event) => onChange(Number(event.currentTarget.value))}
-      />
-    </div>
-  );
-}
-
-function Toggle({ label, checked, onChange }: {
-  label: string;
-  checked: boolean;
-  onChange: (next: boolean) => void;
-}) {
-  return (
-    <label className="control-row toggle-row">
-      <span className="control-label">{label}</span>
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(event) => onChange(event.currentTarget.checked)}
-      />
-    </label>
-  );
-}
-
-function PassGraphView({ graph }: { graph: CompiledGraph }) {
-  return (
-    <div>
-      <div className="meta-line">
-        pipeline: {graph.pipelineId} · schemaVersion: {graph.schemaVersion} · inputMode: {graph.inputMode} · configHash: {graph.configHash}
-      </div>
-      <div className="table-wrap">
-        <table className="table">
-          <thead>
-            <tr>
-              <th>pass id</th><th>stage</th><th>milestone</th><th>timingGroup</th><th>reads</th><th>writes</th>
-            </tr>
-          </thead>
-          <tbody>
-            {graph.passes.map((pass) => (
-              <tr key={pass.id}>
-                <td className="code">{pass.id}</td>
-                <td>{pass.stage}</td>
-                <td>{pass.milestone}</td>
-                <td>{pass.timingGroup}</td>
-                <td>{pass.reads.join(', ') || '—'}</td>
-                <td>{pass.writes.join(', ') || '—'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div className="sub-title">禁用的 Pass（{graph.disabled.length}）</div>
-      {graph.disabled.length === 0 ? (
-        <p className="muted">无</p>
-      ) : (
-        <ul className="disabled-list">
-          {graph.disabled.map((entry) => (
-            <li key={entry.id}>
-              <span className="code">{entry.id}</span>
-              {' — '}<span className="unsupported">disabled reason</span>: {entry.reason}
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="sub-title">gateNotes</div>
-      {graph.gateNotes.length === 0 ? (
-        <p className="muted">无</p>
-      ) : (
-        <ul className="note-list">
-          {graph.gateNotes.map((note, index) => <li key={index}>{note}</li>)}
-        </ul>
-      )}
-    </div>
-  );
-}
-
-function TimingView({ timing }: { timing: FrameTiming }) {
-  return (
-    <div>
-      <div className="meta-line">
-        frameIndex: {timing.frameIndex} · cpuFrameMs: {timing.cpuFrameMs.toFixed(2)} · gpuTotalMs: {timing.gpuTotalMs === null ? 'N/A' : timing.gpuTotalMs.toFixed(2)}
-      </div>
-      <div className="table-wrap">
-        <table className="table">
-          <thead>
-            <tr><th>passId</th><th>timingGroup</th><th>cpuSubmitMs</th><th>gpuMs</th></tr>
-          </thead>
-          <tbody>
-            {timing.passes.map((pass) => (
-              <tr key={pass.passId}>
-                <td className="code">{pass.passId}</td>
-                <td>{pass.timingGroup}</td>
-                <td>{pass.cpuSubmitMs.toFixed(3)}</td>
-                <td>{pass.gpuMs === null ? 'N/A' : pass.gpuMs.toFixed(3)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
-function FeatureMatrixView({ matrix }: { matrix: FeatureMatrix }) {
-  return (
-    <div>
-      <div className="meta-line">
-        backend: {matrix.backend} · threeRevision: {matrix.threeRevision} · features: {matrix.features.length}
-      </div>
-      <ul className="feature-list">
-        {matrix.features.map((feature) => (
-          <li key={feature.id} className="feature-row">
-            <span className="code">{feature.id}</span>
-            <Badge tone="subtle" text={feature.milestone} />
-            <Badge tone={featureClass(feature.status)} text={featureLabel(feature.status)} />
-            <div className="feature-reason">{feature.reason ?? '—'}</div>
-          </li>
-        ))}
-      </ul>
-      <p className="hint">unsupported = 不支持，planned = 未实现。此表为状态快照，非可用开关。</p>
-    </div>
-  );
-}
-
-function ChannelRow({ name, on }: { name: string; on: boolean }) {
-  return (
-    <li>
-      <span className="code">{name}</span>
-      <span className={on ? 'supported' : 'muted'}>{on ? '开 / on' : '关 / off'}</span>
-    </li>
+    <span className="sb-chip">
+      <i>{label}</i>
+      <b className={tone ? `mono ${tone}` : 'mono'}>{value}</b>
+    </span>
   );
 }
 
@@ -481,7 +58,7 @@ function ChannelRow({ name, on }: { name: string; on: boolean }) {
  * App
  * ------------------------------------------------------------------ */
 
-export function App() {
+export function App(): ReactElement {
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const runtimeRef = useRef<RuntimeApi | null>(null);
 
@@ -505,8 +82,16 @@ export function App() {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [capture, setCapture] = useState<string | null>(null);
 
+  /* HUD chrome state */
+  const [hudVisible, setHudVisible] = useState(true);
+  const [hudMinimized, setHudMinimized] = useState(false);
+  const [statusCollapsed, setStatusCollapsed] = useState(false);
+  const [page, setPage] = useState<PageId>('overview');
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [detail, setDetail] = useState<Detail | null>(null);
+
   /* Runtime owns the render loop and the three scene graph. React only
-   * subscribes to status snapshots and issues commands. */
+   * subscribes to status snapshots and issues commands. No StrictMode. */
   useEffect(() => {
     const host = canvasHostRef.current;
     if (!host) return;
@@ -567,25 +152,36 @@ export function App() {
     return () => { cancelled = true; };
   }, []);
 
-  /* Close any open listbox when clicking outside a dropdown. */
+  /* Close any open listbox when clicking outside a dropdown. The menu is
+   * portaled to <body>, so both .combobox and .combobox-menu must be exempt. */
   useEffect(() => {
     if (openMenu === null) return;
     const onDocumentMouseDown = (event: MouseEvent): void => {
       const target = event.target;
-      if (target instanceof Element && target.closest('.dropdown') !== null) return;
+      if (target instanceof Element
+        && (target.closest('.combobox') !== null || target.closest('.combobox-menu') !== null)) return;
       setOpenMenu(null);
     };
     document.addEventListener('mousedown', onDocumentMouseDown);
     return () => document.removeEventListener('mousedown', onDocumentMouseDown);
   }, [openMenu]);
 
-  const toggleMenu = (id: string): void => setOpenMenu((current) => (current === id ? null : id));
-  const closeMenu = (): void => setOpenMenu(null);
-  const common = (id: string) => ({ id, openMenu, onToggle: toggleMenu, onClose: closeMenu });
+  /* ---------------- commands ---------------- */
 
-  const applyConfigPatch = (path: readonly string[], value: unknown): void => {
-    const patch = buildPatch(path, value);
-    const merged = deepMerge(config, patch);
+  const closeMenu = useCallback((): void => setOpenMenu(null), []);
+  const toggleMenu = useCallback((id: string): void => {
+    setOpenMenu((current) => (current === id ? null : id));
+  }, []);
+
+  const invoke = useCallback((action: () => Promise<unknown>): void => {
+    setActionError(null);
+    void action().catch((err: unknown) => {
+      setActionError(err instanceof Error ? err.message : String(err));
+    });
+  }, []);
+
+  const onConfigPatch = useCallback((path: readonly string[], value: unknown): void => {
+    const merged = deepMerge(config, buildPatch(path, value));
     try {
       const parsed = parseConfig(merged);
       runtimeRef.current?.setConfig(parsed);
@@ -594,66 +190,80 @@ export function App() {
     } catch (err) {
       setConfigError(err instanceof Error ? err.message : String(err));
     }
-  };
+  }, [config]);
 
-  const invoke = (action: () => Promise<unknown>): void => {
-    setActionError(null);
-    void action().catch((err: unknown) => {
-      setActionError(err instanceof Error ? err.message : String(err));
-    });
-  };
+  const onConfigReset = useCallback((): void => {
+    const parsed = parseConfig(DEFAULT_RENDERER_CONFIG);
+    runtimeRef.current?.setConfig(parsed);
+    setConfig(parsed);
+    setConfigError(null);
+  }, []);
 
-  const onSceneSelect = (value: string): void => {
-    setSelectedScene(value);
+  const onTogglePause = useCallback((): void => {
     const runtime = runtimeRef.current;
-    if (runtime) invoke(() => runtime.setScene(value));
-  };
+    if (runtime) runtime.setPaused(!runtime.status().paused);
+  }, []);
 
-  const onPipelineSelect = (value: string): void => {
-    setSelectedPipeline(value);
-    runtimeRef.current?.setPipeline(value);
-  };
-
-  const onInputSourceSelect = (value: string): void => {
-    if (value !== 'live' && value !== 'replay' && value !== 'scripted') return;
-    setSelectedInputSource(value);
-    runtimeRef.current?.setInputMode(value);
-  };
-
-  const onEnvironmentSelect = (value: string): void => {
-    setSelectedEnvironment(value);
-    const runtime = runtimeRef.current;
-    if (runtime) invoke(() => runtime.setEnvironmentPreset(value));
-  };
-
-  const onDebugSelect = (value: string): void => {
-    setSelectedDebug(value);
-    const signal = FRAME_SIGNALS.find((entry) => entry === value);
-    runtimeRef.current?.setDebugSignal(signal ?? null);
-  };
-
-  const onTogglePause = (): void => {
-    runtimeRef.current?.setPaused(!s.paused);
-  };
-
-  const onStep = (): void => {
+  const onStep = useCallback((): void => {
     const runtime = runtimeRef.current;
     if (!runtime) return;
     runtime.setPaused(true);
     runtime.stepFrame();
-  };
+  }, []);
 
-  const onBenchmark = (arm: 'A' | 'B' | 'C' | 'D'): void => {
+  const onSceneSelect = useCallback((value: string): void => {
+    setSelectedScene(value);
+    const runtime = runtimeRef.current;
+    if (runtime) invoke(() => runtime.setScene(value));
+  }, [invoke]);
+
+  const onPipelineSelect = useCallback((value: string): void => {
+    setSelectedPipeline(value);
+    runtimeRef.current?.setPipeline(value);
+  }, []);
+
+  const onInputSourceSelect = useCallback((value: string): void => {
+    if (value !== 'live' && value !== 'replay' && value !== 'scripted') return;
+    setSelectedInputSource(value);
+    runtimeRef.current?.setInputMode(value);
+  }, []);
+
+  const onEnvironmentSelect = useCallback((value: string): void => {
+    setSelectedEnvironment(value);
+    const runtime = runtimeRef.current;
+    if (runtime) invoke(() => runtime.setEnvironmentPreset(value));
+  }, [invoke]);
+
+  const onDebugSelect = useCallback((value: string): void => {
+    setSelectedDebug(value);
+    const signal = FRAME_SIGNALS.find((entry) => entry === value);
+    runtimeRef.current?.setDebugSignal(signal ?? null);
+  }, []);
+
+  const onAntialiasing = useCallback((value: string): void => {
+    if (!isAntialiasingMode(value)) return;
+    runtimeRef.current?.setAntialiasing(value);
+  }, []);
+
+  const onResetCamera = useCallback((): void => {
+    runtimeRef.current?.resetCamera();
+  }, []);
+
+  const onOrbitToggle = useCallback((next: boolean): void => {
+    runtimeRef.current?.setOrbitEnabled(next);
+  }, []);
+
+  const onBenchmark = useCallback((arm: 'A' | 'B' | 'C' | 'D'): void => {
     const runtime = runtimeRef.current;
     if (runtime) invoke(() => runtime.runBenchmark(arm));
-  };
+  }, [invoke]);
 
-  const onExport = (): void => {
+  const onExport = useCallback((): void => {
     const runtime = runtimeRef.current;
     if (runtime) invoke(() => runtime.exportResult());
-  };
+  }, [invoke]);
 
-  const onCapture = (): void => {
+  const onCapture = useCallback((): void => {
     const runtime = runtimeRef.current;
     if (!runtime) return;
     setActionError(null);
@@ -662,172 +272,274 @@ export function App() {
       .catch((err: unknown) => {
         setActionError(err instanceof Error ? err.message : String(err));
       });
-  };
+  }, []);
 
-  const onReset = (): void => {
-    const parsed = parseConfig(DEFAULT_RENDERER_CONFIG);
-    runtimeRef.current?.setConfig(parsed);
-    setConfig(parsed);
-    setConfigError(null);
-  };
+  const gotoPage = useCallback((next: PageId): void => {
+    setPage(next);
+    closeMenu();
+  }, [closeMenu]);
 
-  const sceneOptions: readonly DropdownOption[] = scenes.map((scene) => ({
-    value: scene.sceneId,
-    label: scene.displayName,
+  const hideHud = useCallback((): void => {
+    setHudVisible(false);
+    closeMenu();
+    setHelpOpen(false);
+  }, [closeMenu]);
+
+  /* ---------------- global shortcuts ---------------- */
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') {
+        setDetail(null);
+        setHelpOpen(false);
+        closeMenu();
+        return;
+      }
+      const target = event.target;
+      if (target instanceof HTMLElement) {
+        const tag = target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || target.isContentEditable) return;
+        if (event.key === ' '
+          && (tag === 'BUTTON' || target.getAttribute('role') === 'option')) return;
+      }
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      switch (event.key) {
+        case 'h':
+        case 'H':
+        case '`':
+          setHudVisible((visible) => !visible);
+          closeMenu();
+          break;
+        case '1': gotoPage('overview'); break;
+        case '2': gotoPage('scene'); break;
+        case '3': gotoPage('render'); break;
+        case '4': gotoPage('graph'); break;
+        case '5': gotoPage('diagnostics'); break;
+        case '6': gotoPage('benchmark'); break;
+        case ' ':
+          event.preventDefault();
+          onTogglePause();
+          break;
+        case '.': onStep(); break;
+        case 'g':
+        case 'G': gotoPage('graph'); break;
+        case 'f':
+        case 'F': gotoPage('overview'); break;
+        case '?': setHelpOpen((open) => !open); break;
+        default: break;
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [closeMenu, gotoPage, onTogglePause, onStep]);
+
+  /* ---------------- derived view model ---------------- */
+
+  const matrix: FeatureMatrix = s.featureMatrix ?? FALLBACK_MATRIX;
+  const readiness: Readonly<Record<string, string>> = verification?.readiness ?? s.readiness;
+  const blockers: readonly BlockerRow[] = verification?.blockers ?? s.blockers.map((entry) => ({
+    code: entry.code,
+    severity: entry.severity,
+    message: entry.message,
+    extra: {},
   }));
-  const environmentOptions: readonly DropdownOption[] = environments.map((environment) => ({
-    value: environment.presetId,
-    label: environment.label,
-  }));
-
-  const matrix: FeatureMatrix = s.featureMatrix ?? FEATURE_MATRIX_P1;
-  const readiness: Record<string, string> = verification?.readiness ?? s.readiness;
-  const blockers: ReadonlyArray<{ code: string; severity: string; message: string }> =
-    verification?.blockers ?? s.blockers;
-  const channels = s.environmentChannels;
   const logs = s.log.slice(-80);
+
+  const menu: MenuState = { open: openMenu, toggle: toggleMenu, close: closeMenu };
+  const actions: HudActions = {
+    onSceneSelect,
+    onPipelineSelect,
+    onInputSourceSelect,
+    onEnvironmentSelect,
+    onDebugSelect,
+    onAntialiasing,
+    onResetCamera,
+    onOrbitToggle,
+    onTogglePause,
+    onStep,
+    onConfigPatch,
+    onConfigReset,
+    onBenchmark,
+    onExport,
+    onCapture,
+  };
+  const ctx: PageCtx = {
+    s,
+    config,
+    scenes,
+    environments,
+    verification,
+    matrix,
+    readiness,
+    blockers,
+    logs,
+    selectedScene,
+    selectedPipeline,
+    selectedInputSource,
+    selectedEnvironment,
+    selectedDebug,
+    capture,
+    configError,
+    actionError,
+    actions,
+    menu,
+    openDetail: setDetail,
+  };
+
+  let pageElement: ReactElement;
+  switch (page) {
+    case 'overview': pageElement = <OverviewPage ctx={ctx} />; break;
+    case 'scene': pageElement = <ScenePage ctx={ctx} />; break;
+    case 'render': pageElement = <RenderPage ctx={ctx} />; break;
+    case 'graph': pageElement = <GraphPage ctx={ctx} />; break;
+    case 'diagnostics': pageElement = <DiagnosticsPage ctx={ctx} />; break;
+    case 'benchmark': pageElement = <BenchmarkPage ctx={ctx} />; break;
+    default: pageElement = <OverviewPage ctx={ctx} />; break;
+  }
+  const pageLabel = PAGE_TABS.find((tab) => tab.id === page)?.label ?? '';
+
+  /* ---------------- L0 status bar ---------------- */
+
+  const statusBar = statusCollapsed ? (
+    <div className="status-bar collapsed">
+      <button type="button" className="sb-mini" onClick={() => setStatusCollapsed(false)}>
+        <span className="sb-dot" /> {s.phase} · {s.fps.toFixed(0)} FPS · 展开状态条
+      </button>
+    </div>
+  ) : (
+    <div className="status-bar">
+      <SbChip
+        label="phase"
+        value={s.phase}
+        tone={s.phase === 'error' ? 'unsupported' : s.phase === 'ready' ? 'supported' : 'planned'}
+      />
+      <SbChip label="backend" value={s.backend} />
+      <SbChip label="FPS" value={s.fps.toFixed(1)} />
+      <SbChip label="GPU ms" value={s.gpuFrameMs === null ? 'N/A' : s.gpuFrameMs.toFixed(2)} />
+      <SbChip label="frame" value={String(s.frameIndex)} />
+      <SbChip label="scene" value={s.sceneId} />
+      <SbChip label="input" value={s.inputMode} />
+      <SbChip label="AA" value={s.antialiasing.mode} />
+      <SbChip label="hash" value={s.configHash} />
+      <SbChip label="lost" value={s.deviceLost ? '是' : '否'} tone={s.deviceLost ? 'unsupported' : 'supported'} />
+      {s.error !== null && <span className="sb-chip sb-error"><i>error</i><b>{s.error}</b></span>}
+      {s.sceneLoading && (
+        <span className="sb-chip sb-loading">
+          <i>loading</i><b>{s.sceneLoadMessage ?? '加载场景中…'}</b>
+        </span>
+      )}
+      <button
+        type="button"
+        className="sb-toggle"
+        title="折叠成迷你胶囊"
+        onClick={() => setStatusCollapsed(true)}
+      >
+        －
+      </button>
+    </div>
+  );
+
+  /* ---------------- L1 main HUD ---------------- */
+
+  const tabs = (
+    <header className="hud-tabs">
+      {PAGE_TABS.map((tab) => (
+        <button
+          type="button"
+          key={tab.id}
+          data-hud-tab={tab.id}
+          className={`hud-tab ${page === tab.id ? 'active' : ''}`}
+          title={`快捷键 ${tab.key}`}
+          onClick={() => gotoPage(tab.id)}
+        >
+          <span className="tab-key">{tab.key}</span>{tab.label}
+        </button>
+      ))}
+      <div className="hud-tabs-spacer" />
+      <button
+        type="button"
+        className="icon-btn"
+        title="快捷键帮助（?）"
+        onClick={() => setHelpOpen((open) => !open)}
+      >?</button>
+      <button
+        type="button"
+        className="icon-btn"
+        title="最小化 HUD"
+        onClick={() => { setHudMinimized(true); closeMenu(); }}
+      >▁</button>
+      <button type="button" className="icon-btn" title="隐藏 HUD（H）" onClick={hideHud}>✕</button>
+    </header>
+  );
 
   return (
     <div className="app">
-      <aside className="panel">
-        <header className="panel-header">
-          <h1>Enjin WebGPU</h1>
-          <p className="subtitle">统一屏幕空间渲染 · P2 控制面板</p>
-        </header>
+      <div id="viewport" className="viewport" ref={canvasHostRef} />
+      <div className="hud-root" data-hud-root="">
+        {!hudVisible && (
+          <button type="button" className="hud-restore" onClick={() => setHudVisible(true)}>
+            HUD · 按 H 显示
+          </button>
+        )}
+        {hudVisible && (
+          <>
+            {statusBar}
+            {hudMinimized ? (
+              <button
+                type="button"
+                className="hud-minimized-pill"
+                onClick={() => setHudMinimized(false)}
+              >
+                ▣ 展开 HUD · {pageLabel}
+              </button>
+            ) : (
+              <section className={`hud-panel page-${page}`}>
+                {tabs}
+                <div className="hud-body" key={page}>{pageElement}</div>
+                <footer className="hud-footer">
+                  <span className="hud-footer-page">{pageLabel}</span>
+                  <span>H 隐藏 · 1–6 切页 · Space 暂停 · . 单帧 · G 图 · F 概览 · ? 帮助</span>
+                </footer>
+              </section>
+            )}
 
-        <Card title="运行状态">
-          <div className="status-grid">
-            <Stat label="阶段 phase" value={s.phase} />
-            <Stat label="后端 backend" value={s.backend} />
-            <Stat label="WebGPU" value={s.webgpuAvailable ? '可用' : '不可用'} tone={s.webgpuAvailable ? 'supported' : 'unsupported'} />
-            <Stat label="adapter" value={s.adapter} />
-            <Stat label="FPS" value={s.fps.toFixed(1)} />
-            <Stat label="GPU ms" value={s.gpuFrameMs === null ? 'N/A' : s.gpuFrameMs.toFixed(2)} />
-            <Stat label="frameIndex" value={String(s.frameIndex)} />
-            <Stat label="deviceLost" value={s.deviceLost ? '是' : '否'} tone={s.deviceLost ? 'unsupported' : 'supported'} />
-            <Stat label="paused" value={s.paused ? '是' : '否'} />
-            <Stat label="configHash" value={s.configHash} />
-          </div>
-          {(s.error || actionError || configError) && (
-            <div className="error-box">
-              {s.error && <div>运行时错误：{s.error}</div>}
-              {actionError && <div>操作错误：{actionError}</div>}
-              {configError && <div>配置校验失败（未应用）：{configError}</div>}
-            </div>
-          )}
-          <div className="meta-line">
-            sceneId: {s.sceneId} · pipelineId: {s.pipelineId} · inputMode: {s.inputMode} · debugSignal: {s.debugSignal ?? '最终输出'} · envPreset: {s.environmentPresetId ?? '—'}
-          </div>
-        </Card>
+            {helpOpen && (
+              <div className="help-popover">
+                <header className="detail-header">
+                  <span className="detail-title">快捷键</span>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    aria-label="关闭帮助"
+                    onClick={() => setHelpOpen(false)}
+                  >✕</button>
+                </header>
+                <ul className="shortcut-list">
+                  {SHORTCUTS.map((shortcut) => (
+                    <li key={shortcut.keys}>
+                      <kbd>{shortcut.keys}</kbd><span>{shortcut.label}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Hint>
+                  焦点在 input / textarea / 自定义下拉搜索框内时不会吞按键；Esc 始终可关闭浮层与菜单。
+                </Hint>
+              </div>
+            )}
 
-        <Card title="控制">
-          <Dropdown {...common('scene')} label="场景" value={selectedScene} options={sceneOptions} onSelect={onSceneSelect} />
-          <Dropdown {...common('pipeline')} label="管线" value={selectedPipeline} options={PIPELINE_OPTIONS} onSelect={onPipelineSelect} />
-          <Dropdown {...common('inputSource')} label="输入模式（live / replay / scripted）" value={selectedInputSource} options={INPUT_SOURCE_OPTIONS} onSelect={onInputSourceSelect} />
-          <Dropdown {...common('environment')} label="环境预设" value={selectedEnvironment} options={environmentOptions} onSelect={onEnvironmentSelect} />
-          <Dropdown {...common('debug')} label="Debug View" value={selectedDebug} options={DEBUG_OPTIONS} onSelect={onDebugSelect} />
-
-          <div className="btn-row">
-            <button type="button" className="btn" onClick={onTogglePause}>{s.paused ? '继续' : '暂停'}</button>
-            <button type="button" className="btn" onClick={onStep}>单帧</button>
-          </div>
-          <div className="btn-row">
-            {(['A', 'B', 'C', 'D'] as const).map((arm) => (
-              <button type="button" key={arm} className="btn" onClick={() => onBenchmark(arm)}>Benchmark {arm}</button>
-            ))}
-          </div>
-          <div className="btn-row">
-            <button type="button" className="btn" onClick={onExport}>导出结果</button>
-            <button type="button" className="btn" onClick={onCapture}>截图</button>
-          </div>
-          {capture && (
-            <div className="capture-box">
-              <a href={capture} download="p2-capture.png" target="_blank" rel="noreferrer">下载截图</a>
-              <img className="capture-img" src={capture} alt="截图" />
-            </div>
-          )}
-        </Card>
-
-        <Card title="配置编辑（deepMerge + parseConfig 严格校验）">
-          <Dropdown {...common('cfg-inputMode')} label="inputMode" value={config.inputMode} options={CONFIG_INPUT_MODE_OPTIONS} onSelect={(value) => applyConfigPatch(['inputMode'], value)} />
-          <Dropdown {...common('cfg-comparisonMode')} label="comparisonMode" value={config.comparisonMode} options={COMPARISON_MODE_OPTIONS} onSelect={(value) => applyConfigPatch(['comparisonMode'], value)} />
-          <Dropdown {...common('cfg-transport-backend')} label="transport.backend" value={config.transport.backend} options={TRANSPORT_BACKEND_OPTIONS} onSelect={(value) => applyConfigPatch(['transport', 'backend'], value)} />
-          <Slider label="transport.scale" value={config.transport.scale} min={0.05} max={1} step={0.05} onChange={(next) => applyConfigPatch(['transport', 'scale'], next)} />
-          <Dropdown {...common('cfg-fog-mode')} label="fog.mode" value={config.fog.mode} options={FOG_MODE_OPTIONS} onSelect={(value) => applyConfigPatch(['fog', 'mode'], value)} />
-          <Toggle label="fsss.enabled" checked={config.fsss.enabled} onChange={(next) => applyConfigPatch(['fsss', 'enabled'], next)} />
-          <Toggle label="post.taa" checked={config.post.taa} onChange={(next) => applyConfigPatch(['post', 'taa'], next)} />
-          <Slider label="post.exposureEV" value={config.post.exposureEV} min={-24} max={24} step={0.5} onChange={(next) => applyConfigPatch(['post', 'exposureEV'], next)} />
-          <Dropdown {...common('cfg-ao')} label="lighting.aoBackend" value={config.lighting.aoBackend} options={AO_BACKEND_OPTIONS} onSelect={(value) => applyConfigPatch(['lighting', 'aoBackend'], value)} />
-          <Dropdown {...common('cfg-shadow')} label="lighting.shadowFilter" value={config.lighting.shadowFilter} options={SHADOW_FILTER_OPTIONS} onSelect={(value) => applyConfigPatch(['lighting', 'shadowFilter'], value)} />
-          <div className="btn-row">
-            <button type="button" className="btn" onClick={onReset}>恢复默认</button>
-          </div>
-          {configError && <div className="error-box">解析失败（未应用）：{configError}</div>}
-          <p className="hint">backend: {config.backend} · threeRevision: {config.threeRevision} · schemaVersion: {config.schemaVersion}</p>
-        </Card>
-
-        <Card title="编译后的 Pass 图">
-          {s.graph === null ? <p className="muted">尚无编译图</p> : <PassGraphView graph={s.graph} />}
-        </Card>
-
-        <Card title="逐 Pass Timing">
-          {s.lastTiming === null ? <p className="muted">尚无逐 pass timing</p> : <TimingView timing={s.lastTiming} />}
-        </Card>
-
-        <Card title="Feature Matrix">
-          <FeatureMatrixView matrix={matrix} />
-        </Card>
-
-        <Card title="Readiness & Blockers（/reports/p1/verification.json）">
-          <div className="sub-title">readiness</div>
-          <div className="readiness-row">
-            {Object.entries(readiness).length === 0 ? (
-              <span className="muted">无数据</span>
-            ) : Object.entries(readiness).map(([key, value]) => (
-              <span key={key} className={`badge ${value === 'ready' ? 'supported' : 'planned'}`}>{key}: {value}</span>
-            ))}
-          </div>
-          <div className="sub-title">blockers（{blockers.length}）</div>
-          <ul className="blocker-list">
-            {blockers.length === 0 ? (
-              <li className="muted">无</li>
-            ) : blockers.map((blocker, index) => (
-              <li key={index} className="blocker-row">
-                <span className={`badge ${blocker.severity === 'error' ? 'unsupported' : 'planned'}`}>{blocker.severity}</span>
-                <span className="code">{blocker.code}</span>
-                <span>{blocker.message}</span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-
-        <Card title="环境三路通道状态">
-          <div className="meta-line">当前预设：{s.environmentPresetId ?? '—'}</div>
-          {channels === null ? (
-            <p className="muted">未加载</p>
-          ) : (
-            <ul className="channel-list">
-              <ChannelRow name="background" on={channels.background} />
-              <ChannelRow name="diffuseIrradiance" on={channels.diffuseIrradiance} />
-              <ChannelRow name="specularRadiance" on={channels.specularRadiance} />
-              <ChannelRow name="giMissFallback" on={channels.giMissFallback} />
-            </ul>
-          )}
-        </Card>
-
-        <Card title="运行日志（最多 80 行）">
-          <div className="log">
-            {logs.length === 0 ? (
-              <div className="muted">暂无日志</div>
-            ) : logs.map((line, index) => (
-              <div key={index} className="log-line">{line}</div>
-            ))}
-          </div>
-          <div className="meta-line">共 {s.log.length} 行，显示最后 {logs.length} 行（DOM 上限 80）</div>
-        </Card>
-      </aside>
-
-      <main id="viewport" className="viewport" ref={canvasHostRef} />
+            {detail !== null && (
+              <DetailDrawer
+                detail={detail}
+                graph={s.graph}
+                timing={s.lastTiming}
+                matrix={matrix}
+                blockers={blockers}
+                onClose={() => setDetail(null)}
+              />
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }

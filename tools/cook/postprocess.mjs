@@ -158,7 +158,7 @@ function oetfFor(uri) {
     : 'srgb';
 }
 
-/** Validate the KTX2 header: identifier, 2D dimensions, BasisLZ supercompression. */
+/** Validate the KTX2 header: identifier, 2D BasisLZ dimensions and BC block alignment. */
 async function ktx2Valid(file) {
   let handle;
   try {
@@ -170,9 +170,17 @@ async function ktx2Valid(file) {
     const header = Buffer.alloc(48);
     const { bytesRead } = await handle.read(header, 0, 48, 0);
     if (bytesRead < 48 || !header.subarray(0, 12).equals(KTX2_IDENTIFIER)) return false;
-    return header.readUInt32LE(20) > 0
-      && header.readUInt32LE(24) > 0
-      && header.readUInt32LE(44) === 1;
+    const width = header.readUInt32LE(20);
+    const height = header.readUInt32LE(24);
+    // WebGPU requires the base-level width/height of a BC block-compressed format
+    // (BC7 after BasisLZ/ETC1S transcode) to be a multiple of the 4x4 block size.
+    // A non-aligned texture produces GPUValidationError on real hardware even
+    // though the KTX2 header is otherwise valid.
+    return width > 0
+      && height > 0
+      && width % 4 === 0
+      && height % 4 === 0
+      && header.readUInt32LE(44) === 1; // BasisLZ
   } finally {
     await handle.close();
   }
@@ -200,20 +208,34 @@ async function findSource(job, variantKey) {
   return null;
 }
 
-/** Upscale 1x1 (and other tiny) placeholders to a valid 2D KTX2 input. */
+/**
+ * Produce a valid 2D BC-compressible KTX2 input:
+ *  - tiny placeholders (< MIN_TEXTURE_SIZE) are upscaled,
+ *  - non-4-aligned sources are resized up to the next 4x4 BC block boundary.
+ * The 4-aligned target is computed first, then clamped to at least
+ * MIN_TEXTURE_SIZE, guaranteeing the result is both >=4 and a multiple of 4.
+ * UVs are normalised, so a tiny dimension change preserves texture semantics.
+ * Sources that are already >=4 and 4-aligned are reused as-is (never rewritten).
+ */
 async function encodingInput(source, variantKey) {
   const meta = await sharp(source).metadata();
-  if ((meta.width ?? 0) >= MIN_TEXTURE_SIZE && (meta.height ?? 0) >= MIN_TEXTURE_SIZE) {
-    return { file: source, expanded: false };
+  const width = meta.width ?? 0;
+  const height = meta.height ?? 0;
+  const expanded = width < MIN_TEXTURE_SIZE || height < MIN_TEXTURE_SIZE;
+  const aligned = width % 4 !== 0 || height % 4 !== 0;
+  if (!expanded && !aligned) {
+    return { file: source, expanded: false, aligned: false };
   }
-  const dir = path.join(PNG_ARCHIVE, `${flatKey(variantKey)}__expanded`, 'textures');
+  const targetWidth = Math.max(MIN_TEXTURE_SIZE, Math.ceil(width / 4) * 4);
+  const targetHeight = Math.max(MIN_TEXTURE_SIZE, Math.ceil(height / 4) * 4);
+  const dir = path.join(PNG_ARCHIVE, `${flatKey(variantKey)}__aligned`, 'textures');
   await mkdir(dir, { recursive: true });
   const out = path.join(dir, `${path.basename(source, path.extname(source))}.png`);
   await sharp(source)
-    .resize(MIN_TEXTURE_SIZE, MIN_TEXTURE_SIZE, { fit: 'fill', kernel: 'nearest' })
+    .resize(targetWidth, targetHeight, { fit: 'fill', kernel: 'lanczos3' })
     .png()
     .toFile(out);
-  return { file: out, expanded: true };
+  return { file: out, expanded, aligned };
 }
 
 /**
@@ -237,6 +259,7 @@ async function encodeKtx2(variantDir, variantKey) {
   const failures = [];
   let encoded = 0;
   let expanded = 0;
+  let aligned = 0;
   await Promise.all(Array.from({ length: ENCODE_CONCURRENCY }, async () => {
     while (queue.length > 0) {
       const job = queue.shift();
@@ -255,6 +278,7 @@ async function encodeKtx2(variantDir, variantKey) {
         if (valid && dstInfo && dstInfo.mtimeMs >= srcInfo.mtimeMs) continue;
         const input = await encodingInput(source, variantKey);
         if (input.expanded) expanded += 1;
+        if (input.aligned) aligned += 1;
         await run(TOKTX, [
           '--t2', '--genmipmap', '--bcmp', '--clevel', '2', '--qlevel', '192',
           '--assign_oetf', job.oetf, job.dst, input.file,
@@ -293,7 +317,7 @@ async function encodeKtx2(variantDir, variantKey) {
   const stats = await recountStats(variantDir, {
     textureEncoding: `KTX2 BasisLZ/ETC1S (toktx ${TOKTX_VERSION})`,
   });
-  return { jobs: jobs.length, encoded, expanded, archived, stats };
+  return { jobs: jobs.length, encoded, expanded, aligned, archived, stats };
 }
 
 async function applyLod(variantDir, ratio) {
@@ -331,8 +355,8 @@ export async function postprocess() {
     const gltf = JSON.parse(await readFile(gltfPath(variantDir), 'utf8'));
     const isEncoded = (gltf.extensionsRequired ?? []).includes('KHR_texture_basisu');
     if (ratio && !isEncoded) await applyLod(variantDir, ratio);
-    const { jobs, encoded, expanded, archived, stats } = await encodeKtx2(variantDir, relative);
-    log(`${relative}: ${jobs} KTX2 textures (${encoded} encoded, ${expanded} tiny upscaled), ${archived} PNGs archived, transfer ${(stats.transferBytes / 1024 / 1024).toFixed(2)} MiB, ${stats.triangles.toLocaleString('en-US')} triangles`);
+    const { jobs, encoded, expanded, aligned, archived, stats } = await encodeKtx2(variantDir, relative);
+    log(`${relative}: ${jobs} KTX2 textures (${encoded} encoded, ${expanded} tiny upscaled, ${aligned} BC-aligned), ${archived} PNGs archived, transfer ${(stats.transferBytes / 1024 / 1024).toFixed(2)} MiB, ${stats.triangles.toLocaleString('en-US')} triangles`);
   }
 }
 

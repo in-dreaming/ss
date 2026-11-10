@@ -13,6 +13,33 @@ export interface BlockerSummary {
   message: string;
 }
 
+/**
+ * P3: selectable anti-aliasing modes. TAA is deliberately NOT part of this set.
+ * Note: three r187's WebGPU backend clamps sample counts to 1 or 4
+ * (`WebGPUUtils.getSampleCount`), so a 2x MSAA mode cannot be honoured and is
+ * not offered rather than being silently downgraded.
+ */
+export type AntialiasingMode = 'off' | 'msaa4' | 'fxaa' | 'msaa4+fxaa';
+
+export interface AntialiasingState {
+  mode: AntialiasingMode;
+  msaaSamples: number;
+  fxaaEnabled: boolean;
+  /** Human-readable explanation of why TAA is not offered here. */
+  taaNote: string;
+}
+
+/** P3: live camera state. `orbitEnabled` is true only in `live` input mode. */
+export interface CameraState {
+  position: [number, number, number];
+  target: [number, number, number];
+  fovDegrees: number;
+  near: number;
+  far: number;
+  orbitEnabled: boolean;
+  control: 'orbit';
+}
+
 export interface RuntimeStatus {
   phase: 'idle' | 'initialising' | 'ready' | 'error';
   backend: string;
@@ -41,11 +68,16 @@ export interface RuntimeStatus {
     specularRadiance: boolean;
     giMissFallback: boolean;
   } | null;
+  /** P3 additions. */
+  camera: CameraState;
+  antialiasing: AntialiasingState;
+  sceneLoading: boolean;
+  sceneLoadMessage: string | null;
   log: readonly string[];
 }
 
 /**
- * The single public surface consumed by the React DOM panel. React never owns
+ * The single public surface consumed by the React DOM HUD. React never owns
  * the render loop or the three scene graph: it calls commands and renders the
  * status snapshot emitted by the runtime.
  */
@@ -63,6 +95,10 @@ export interface RuntimeApi {
   runBenchmark(arm: 'A' | 'B' | 'C' | 'D', frames?: number): Promise<ResultRecord>;
   exportResult(): Promise<void>;
   captureImage(): Promise<string>;
+  /** P3 additions. */
+  setAntialiasing(mode: AntialiasingMode): void;
+  resetCamera(): void;
+  setOrbitEnabled(enabled: boolean): void;
   status(): RuntimeStatus;
   subscribe(listener: (status: RuntimeStatus) => void): () => void;
   dispose(): void;

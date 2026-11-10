@@ -10,4 +10,4 @@ doc 9.4 (sky / IBL separation) and doc 12 T15 (constant field, black,
 HDR range, energy conservation). Do not replace them with artist-tuned
 HDRIs in a strict_screen benchmark without declaring the change.
 
-Generated: 2026-11-10T07:19:23.007Z
+Generated: 2026-11-10T12:10:20.942Z

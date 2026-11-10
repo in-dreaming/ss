@@ -6,6 +6,15 @@ import type { RenderPassSpec } from '../graph/types.js';
  * Passes are fused where a separate GPU target would add no semantic value;
  * timing groups remain separable and every declared signal keeps exactly one
  * producer, so the compiled graph is auditable and JSON-serialisable.
+ *
+ * P3 additions (all real GPU passes, all with exactly one producer):
+ *  - P01_Shadow      -> ShadowDepth        (light-space depth map, consumed by PCF in P05a/P05b)
+ *  - P03_Velocity    -> VelocityBuffer    (camera reprojection + object motion, consumed by P15)
+ *  - P11a_Froxel     -> FroxelGrid        (froxel injection + prefix integration, consumed by P11_Medium)
+ *  - P14_Transparency-> TransparentAccum  (independent alpha pass, consumed by P15)
+ *
+ * These four signals are graph vocabulary only; no persisted document shape
+ * changed, so the frozen data contract remains at schemaVersion 4.
  */
 const pass = (
   id: string,
@@ -31,18 +40,21 @@ const pass = (
 });
 
 export const DEFERRED_PASSES: readonly RenderPassSpec[] = [
-  pass('P00_Update', 'P00 Update · replay-driven state', 'update', 'M0', [], [], 'update'),
+  pass('P00_Update', 'P00 Update · replay-driven state + frame matrices', 'update', 'M0', [], [], 'update'),
+  pass('P01_Shadow', 'P01 ShadowDepth · light-space depth map', 'shadow', 'M1', [], ['ShadowDepth'], 'shadow'),
   pass('P02_GBuffer', 'P02 GBuffer · unlit 4-MRT + motion', 'gbuffer', 'M0', [], ['GBufferDepth'], 'gbuffer'),
+  pass('P03_Velocity', 'P03 VelocityBuffer · camera reprojection + object motion', 'velocity', 'M1',
+    ['GBufferDepth'], ['VelocityBuffer'], 'velocity'),
   pass('P04a_AODepth', 'P04a AOFilteredDepth', 'hierarchy', 'M2', ['GBufferDepth'], ['AOFilteredDepth'], 'hierarchy', {
     extent: 'quarter',
   }),
   pass('P04b_HiZ', 'P04b ConservativeHiZ', 'hierarchy', 'M2', ['GBufferDepth'], ['ConservativeHiZ'], 'hierarchy', {
     extent: 'quarter',
   }),
-  pass('P05a_DirectDiffuse', 'P05a Direct diffuse irradiance', 'direct', 'M1',
-    ['GBufferDepth', 'AOFilteredDepth'], ['DirectDiffuseIrradiance'], 'direct'),
-  pass('P05b_DirectSpecular', 'P05b Direct specular radiance', 'direct', 'M1',
-    ['GBufferDepth'], ['DirectSpecularRadiance'], 'direct'),
+  pass('P05a_DirectDiffuse', 'P05a Direct diffuse irradiance + 3x3 shadow PCF', 'direct', 'M1',
+    ['GBufferDepth', 'AOFilteredDepth', 'ShadowDepth'], ['DirectDiffuseIrradiance'], 'direct'),
+  pass('P05b_DirectSpecular', 'P05b Direct specular radiance + 3x3 shadow PCF', 'direct', 'M1',
+    ['GBufferDepth', 'ShadowDepth'], ['DirectSpecularRadiance'], 'direct'),
   pass('P06_Source', 'P06 SourceRadiance (contact before GI)', 'source', 'M2',
     ['DirectDiffuseIrradiance', 'AOFilteredDepth', 'GBufferDepth'], ['SourceRadiance'], 'source'),
   pass('P07a_Transport', 'P07a Shared screen transport (SSILVB)', 'transport', 'M2',
@@ -65,15 +77,18 @@ export const DEFERRED_PASSES: readonly RenderPassSpec[] = [
     ['DirectDiffuseIrradiance', 'DirectSpecularRadiance', 'IndirectDiffuseIrradiance',
       'IndirectSpecularRadiance', 'GBufferDepth'],
     ['ClearOpaqueHDR'], 'compose'),
-  pass('P11_Medium', 'P11 Medium / FogPrefix(S,T)', 'medium', 'M3',
-    ['AOFilteredDepth'], ['FogPrefix'], 'medium'),
+  pass('P11a_Froxel', 'P11a FroxelGrid · injection + depth prefix integration', 'medium', 'M3',
+    ['GBufferDepth'], ['FroxelGrid'], 'froxel', { extent: 'froxel' }),
+  pass('P11_Medium', 'P11 Medium / FogPrefix(S,T) from FroxelGrid', 'medium', 'M3',
+    ['AOFilteredDepth', 'FroxelGrid'], ['FogPrefix'], 'medium'),
   pass('P12_FogCompose', 'P12 FogCompose + fused P13 FSSS-A', 'fog', 'M3',
     ['ClearOpaqueHDR', 'FogPrefix'], ['FoggedHDR'], 'fog'),
-  pass('P15_TemporalOutput', 'P15 TemporalOutput + fused P16 Post', 'temporal', 'M1',
-    ['FoggedHDR', 'FinalHDR'], ['FinalHDR'], 'temporal', { usesHistory: true }),
-  pass('P17_Present', 'P17 Present · one output transform', 'present', 'M1',
+  pass('P14_Transparency', 'P14 TransparentAccum · independent alpha pass', 'transparency', 'M3',
+    ['GBufferDepth', 'FoggedHDR'], ['TransparentAccum'], 'transparency'),
+  pass('P15_TemporalOutput', 'P15 TemporalOutput + velocity reprojection + transparency composite', 'temporal', 'M1',
+    ['FoggedHDR', 'FinalHDR', 'VelocityBuffer', 'TransparentAccum'], ['FinalHDR'], 'temporal', { usesHistory: true }),
+  pass('P17_Present', 'P17 Present · one output transform + optional FXAA', 'present', 'M1',
     ['FinalHDR'], [], 'present'),
   pass('P18_Metrics', 'P18 Metrics · history + timing', 'metrics', 'M0',
     ['FinalHDR'], [], 'metrics'),
 ];
-

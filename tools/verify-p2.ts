@@ -57,13 +57,43 @@ async function main(): Promise<void> {
   const planned = matrix.features.filter((entry) => entry.status === 'planned');
   const unsupported = matrix.features.filter((entry) => entry.status === 'unsupported');
   check('feature matrix declares supported features', supported.length >= 10, `${supported.length} supported`);
-  check('feature matrix keeps planned features visible', planned.length >= 4, `${planned.length} planned`);
+  // P3 implemented several P2 "planned" slots, so their count legitimately shrank.
+  // The invariant is that unfinished work stays VISIBLE, not that a fixed number
+  // of entries stays planned forever.
+  const plannedIds = new Set(planned.map((entry) => entry.id));
+  check('feature matrix keeps planned features visible',
+    planned.length >= 3
+      && planned.every((entry) => entry.reason !== null)
+      && ['motion_contract', 'shared_representation', 'transparent_particles']
+        .every((id) => plannedIds.has(id)),
+    `${planned.length} planned: ${[...plannedIds].join(', ')}`);
   check('unsupported features remain explicit with reasons',
     unsupported.length >= 5 && unsupported.every((entry) => entry.reason !== null), `${unsupported.length} unsupported`);
   check('XeGTAO / PCSS stay unsupported (registered-only)',
     ['xegtao', 'pcss'].every((id) => matrix.features.find((entry) => entry.id === id)?.status === 'unsupported'));
   check('supported features all carry evidence reasons', supported.every((entry) => entry.reason !== null));
   check('P2 gate gaps are explicitly recorded', P2_GATE_NOTES.length >= 4, `${P2_GATE_NOTES.length} notes`);
+
+  // ---- P3 truth table ------------------------------------------------------
+  const statusOf = (id: string) => matrix.features.find((entry) => entry.id === id)?.status;
+  check('P3 quality-gate passes are marked supported',
+    ['velocity_reprojection', 'alpha_mask', 'direct_shadow_pcf', 'fog_froxel', 'independent_transparency']
+      .every((id) => statusOf(id) === 'supported'),
+    'velocity_reprojection, alpha_mask, direct_shadow_pcf, fog_froxel, independent_transparency');
+  check('P3 AA modes are truthful and TAA stays unsupported',
+    statusOf('msaa4') === 'supported' && statusOf('fxaa') === 'supported'
+      && statusOf('temporal_aa') === 'unsupported',
+    `msaa4=${statusOf('msaa4')} fxaa=${statusOf('fxaa')} temporal_aa=${statusOf('temporal_aa')}`);
+  // Scan every HUD source, not just the options array: prose in a Hint can
+  // advertise a mode that the runtime cannot honour just as badly as a menu
+  // entry can. Refer to it as "2x MSAA" in explanatory text instead.
+  const hudSources = await Promise.all([
+    'src/app/hud/constants.ts', 'src/app/hud/pages.tsx', 'src/app/hud/types.ts',
+    'src/app/App.tsx', 'src/app/components/GraphView.tsx', 'src/app/components/Combobox.tsx',
+  ].map((file) => readFile(abs(file), 'utf8')));
+  check('HUD never advertises a 2x MSAA mode that three r187 silently downgrades',
+    hudSources.every((source) => !/msaa2/.test(source)),
+    'no msaa2 in any HUD source');
 
   // ---- RenderGraph ---------------------------------------------------------
   const graph = new RenderGraph('deferred_screen_space', DEFERRED_PASSES);
@@ -101,6 +131,13 @@ async function main(): Promise<void> {
     check('every compiled pass was timed at runtime',
       (runtime.runtime?.lastTiming?.passes.length ?? 0) === (runtime.runtime?.graphPasses ?? -1));
     check('browser reported no console/page errors', runtime.errors.length === 0, runtime.errors.join('; ') || 'clean');
+    check('P3 browser harness covers all P3 features',
+      runtime.checks.length >= 30 && (runtime.runtime?.graphPasses ?? 0) >= 21,
+      `${runtime.checks.length} checks / ${runtime.runtime?.graphPasses ?? 0} passes`);
+    check('P3 browser harness proves HUD, DAG, orbit camera, AA and San Miguel',
+      ['paged tabs', 'DAG', 'orbits the live camera', 'AA off state', 'San Miguel 2.0 loads']
+        .every((needle) => runtime.checks.some((c) => c.name.includes(needle) && c.ok)),
+      'HUD / DAG / camera / AA / heavy scene all exercised');
   } catch (error) {
     check('browser runtime smoke passed', false, `report missing: ${(error as Error).message}`);
   }
@@ -112,12 +149,24 @@ async function main(): Promise<void> {
 
   // ---- P2 readiness / gate honesty ----------------------------------------
   const readiness = await readJson<{
+    phase: string;
     resolvedP1Blockers: Array<{ code: string }>;
+    p3ClosedBlockers: Array<{ code: string; resolution: string }>;
+    userRequests: Array<{ request: string; status: string; evidence: string }>;
     remainingBlockers: Array<{ code: string; severity: string; resolution: string; message: string }>;
     gates: Record<string, { status: string; note: string }>;
     goSignal: boolean;
     m0Decision: { status: string };
   }>('reports/p2/readiness.json');
+  check('readiness document was advanced to P3', readiness.phase === 'P3', `phase=${readiness.phase}`);
+  check('all six P3 user requests are recorded with evidence',
+    readiness.userRequests.length === 6
+      && readiness.userRequests.every((entry) => entry.status === 'done' && entry.evidence.length > 0),
+    `${readiness.userRequests.length} requests`);
+  check('P3 code-side blockers are explicitly closed',
+    ['M1_SHADOW_MAPS_NOT_IMPLEMENTED', 'M3_FROXEL_NOT_IMPLEMENTED', 'SAN_MIGUEL_KTX2_BC_ALIGNMENT']
+      .every((code) => readiness.p3ClosedBlockers.some((entry) => entry.code === code)),
+    `${readiness.p3ClosedBlockers.length} closed`);
   check('P2 runtime blockers are resolved', ['RENDER_RUNTIME_NOT_IMPLEMENTED', 'M0_GRAPH_VALIDATION_DEFERRED', 'ENVIRONMENT_IBL_RUNTIME_DEFERRED']
     .every((code) => readiness.resolvedP1Blockers.some((entry) => entry.code === code)));
   check('remaining blockers all have a reason and resolution class',
@@ -139,7 +188,7 @@ async function main(): Promise<void> {
   const skipped = checks.filter((entry) => entry.status === 'skip').length;
   const report = {
     checkedAtUTC: new Date().toISOString(),
-    phase: 'P2',
+    phase: 'P3',
     passed, failed, skipped, total: checks.length,
     checks,
     gates: readiness.gates,
@@ -147,7 +196,7 @@ async function main(): Promise<void> {
     resolvedP1Blockers: readiness.resolvedP1Blockers.map((entry) => entry.code),
     runtimeSmokeOk: runtimeOk,
     goSignal: false,
-    phaseBoundary: 'P2 delivers a working runtime + M0-M3 pass graph. Doc 15.3 milestone quality gates are NOT passed; no performance or quality claims are made.',
+    phaseBoundary: 'P3 delivers the code-side M1/M3 gates, a 21-pass DAG, paged overlay HUD, live orbit camera, MSAA/FXAA and a fixed San Miguel 2.0. Doc 15.3 milestone quality gates and T01-T15 reference comparisons are NOT passed; no performance or quality claims are made.',
   };
   const { writeFile, mkdir } = await import('node:fs/promises');
   await mkdir(abs('reports/p2'), { recursive: true });

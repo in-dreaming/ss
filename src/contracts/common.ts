@@ -8,6 +8,12 @@ import { z } from 'zod';
  *   replay notes, heavy-scene fixed replays, blocker resolution classes.
  * v4 (P1.6): environment assets/bindings, three-way environment channel
  *   separation, frame-driven environment replay state, strict_screen IBL isolation.
+ *
+ * P3 note: four new FrameSignals (ShadowDepth, VelocityBuffer, FroxelGrid,
+ * TransparentAccum) were added to the RENDER GRAPH vocabulary only. They are
+ * runtime semantic resources, never persisted into a config, manifest, replay
+ * or environment document. No stored document shape changed, so the frozen
+ * data contract stays at v4. Persisting any of these signals WOULD require v5.
  */
 export const SCHEMA_VERSION = 4 as const;
 export const schemaVersion = z.literal(SCHEMA_VERSION);
@@ -52,6 +58,12 @@ export const FRAME_SIGNALS = [
   'AOFilteredDepth',
   'ConservativeHiZ',
   'GBufferDepth',
+  // P3 graph vocabulary (see SCHEMA_VERSION note): real GPU resources that
+  // close the M1/M3 blockers. All have exactly one producer in DEFERRED_PASSES.
+  'ShadowDepth',
+  'VelocityBuffer',
+  'FroxelGrid',
+  'TransparentAccum',
 ] as const;
 export const frameSignal = z.enum(FRAME_SIGNALS);
 

@@ -1,5 +1,5 @@
 {
-  "generatedAtUTC": "2026-11-10T07:19:50.043Z",
+  "generatedAtUTC": "2026-11-10T12:10:46.446Z",
   "phase": "P1.6",
   "transferSetAlgorithm": "sha256-sorted-uri-v1",
   "converterVersions": {
@@ -170,13 +170,13 @@
         },
         {
           "id": "web",
-          "transferBytes": 190674493,
+          "transferBytes": 190592529,
           "triangleTarget": 3771427,
-          "transferSetSha256": "2ba7cd2930ee1275ae377fe29d0201f12dfba1f371e405e081a765c990b51e7d",
+          "transferSetSha256": "52be84a9b128a34d40c3ce37bd3e4b0116086d755350d12f6a382341e03e861f",
           "transferSetFileCount": 270
         }
       ],
-      "primaryTransferBytes": 190674493,
+      "primaryTransferBytes": 190592529,
       "primaryUri": "assets/cooked/san-miguel/web/scene.gltf"
     }
   ],

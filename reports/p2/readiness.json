@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
-  "phase": "P2",
-  "decision": "runtime delivered; doc 15.3 milestone gates NOT declared passed",
+  "phase": "P3",
+  "decision": "P3 closed the code-side M1/M3 quality-gate gaps and all five interaction/asset requests. Doc 15.3 milestone gates are still NOT declared passed: offline path-traced references and convergence criteria are missing.",
   "m0Decision": {
     "status": "GO_THREE_WEBGPU",
     "evidence": "reports/p1/m0-spike.json",
@@ -10,61 +10,129 @@
   "resolvedP1Blockers": [
     {
       "code": "RENDER_RUNTIME_NOT_IMPLEMENTED",
-      "resolution": "Vite + React DOM panel, InputSource(live/replay/scripted), declarative RenderGraph with topological compile, ResourcePool/history, PipelineRegistry, ThreeWebGPU backend adapter, deterministic replay, debug views, per-pass timing and A/B/C/D result export all implemented and exercised by tools/p2/verify-runtime.mjs."
+      "resolution": "Vite + React DOM HUD, InputSource(live/replay/scripted), declarative RenderGraph with topological compile, ResourcePool/history, PipelineRegistry, ThreeWebGPU backend adapter, deterministic replay, debug views, per-pass timing and A/B/C/D result export are implemented and exercised by tools/p2/verify-runtime.mjs."
     },
     {
       "code": "M0_GRAPH_VALIDATION_DEFERRED",
-      "resolution": "RenderGraph.compile() produces a deterministic, serialisable pass plan with producer/consumer ordering, resource lifetimes, alias-group separation and timing groups; verified by src/render/graph/graph.test.ts and the browser runtime."
+      "resolution": "RenderGraph.compile() produces a deterministic, serialisable pass plan with producer/consumer ordering, resource lifetimes, alias-group separation and timing groups; verified by src/render/graph/graph.test.ts and the browser runtime. P3 adds a real DAG visualisation (21 nodes, 21 passes)."
     },
     {
       "code": "ENVIRONMENT_IBL_RUNTIME_DEFERRED",
       "resolution": "background / diffuseIrradiance / specularRadiance / giMissFallback are four independent gated channels fed from the P1.6 replay environment state; strict_screen GI miss stays exactly zero; real CC0 HDRI rebinds stable equirectangular TSL nodes."
     }
   ],
-  "remainingBlockers": [
+  "p3ClosedBlockers": [
     {
       "code": "M1_SHADOW_MAPS_NOT_IMPLEMENTED",
-      "severity": "error",
-      "resolution": "deferred_to_p3",
-      "message": "No shadow map / PCF pass. Only a light depth-based occlusion approximation is applied in P06_Source."
+      "resolution": "P01 renders a real 1024^2 light-space depth map (per-mesh material swap, because three r187 WebGPU ignores scene.overrideMaterial). P05a/P05b apply an unrolled 3x3 PCF kernel. Browser A/B: mean delta 6.40, per-pixel changedFraction 0.144, strongFraction 0.103 - a localised shadow, not a global gain shift."
     },
     {
       "code": "M1_FULL_MOTION_NOT_IMPLEMENTED",
-      "severity": "warning",
-      "resolution": "deferred_to_p3",
-      "message": "G3 carries replay-driven motion only. Previous transforms for skinning / morph / instances are not derived."
-    },
-    {
-      "code": "M2_ESTIMATOR_NOT_VALIDATED",
-      "severity": "error",
-      "resolution": "deferred_to_p3",
-      "message": "SSILVB and SSR are first-order screen-space approximations. T01-T08 gate tests against an offline path-traced reference were not run, so M2 cannot be declared passed."
+      "resolution": "P03_Velocity reconstructs view position from GBuffer depth, reprojects with previous-frame matrices and feeds P15 history sampling. Previous transforms for skinning / morph / instanced meshes remain a separate open blocker."
     },
     {
       "code": "M3_FROXEL_NOT_IMPLEMENTED",
-      "severity": "error",
-      "resolution": "deferred_to_p3",
-      "message": "Only analytic height fog ships. Froxel injection / prefix integration, an independent transparency pass and T09-T12/T15 reference comparisons are missing."
+      "resolution": "P11a injects an 80x45x24 froxel atlas and integrates optical depth along slices with a closed-form geometric-series prefix; P11 blends it with the analytic Beer-Lambert prefix. Browser A/B shows off/analytic/froxel means 148.72 / 155.30 / 165.65."
     },
+    {
+      "code": "M3_TRANSPARENCY_NOT_IMPLEMENTED",
+      "resolution": "P14 renders layer-1 alpha-masked transparent meshes into TransparentAccum with premultiplied-alpha blending; P15 composites over opaque. No particle system or sorted translucent volume yet."
+    },
+    {
+      "code": "SAN_MIGUEL_KTX2_BC_ALIGNMENT",
+      "resolution": "KTX2/BasisLZ base dimensions must be 4-aligned for BC7 transcoding. tools/cook/postprocess.mjs now resizes every non-aligned source to ceil(w/4)*4 and ktx2Valid() rejects misaligned headers. 141 San Miguel textures were re-encoded; all 889 web-variant KTX2 files pass the 4-alignment check in tools/verify-p1.ts."
+    }
+  ],
+  "userRequests": [
+    {
+      "request": "补 P3 质量 gates (shadow / motion / froxel / transparency)",
+      "status": "done",
+      "evidence": "21-pass graph with P01_Shadow / P03_Velocity / P11a_Froxel / P14_Transparency, each with exactly one producer; 33/33 browser checks."
+    },
+    {
+      "request": "左侧面板改为分页分层的 HUD",
+      "status": "done",
+      "evidence": "6 paged tabs, L0 status strip / L1 panel / L2 collapsible sections / L3 detail drawer, dark glass overlay, custom DOM listbox (0 native selects), keyboard shortcuts. Canvas stays full-screen; HUD root is pointer-events:none so empty space still orbits the camera."
+    },
+    {
+      "request": "RenderGraph 以 DAG 图而不是平铺列表呈现",
+      "status": "done",
+      "evidence": "GraphView draws 21 nodes / dependency edges / cross-frame history edges / topological lanes, with zoom, pan, fit and click-to-detail. The runtime executes the compiled topological order linearly; the graph is its dependency semantics, not merely a step list."
+    },
+    {
+      "request": "恢复实时交互，P1 式鼠标拖动旋转",
+      "status": "done",
+      "evidence": "OrbitControls with damping, left-drag orbit / wheel dolly / right-drag pan in live mode; replay/scripted modes stay frameIndex-driven. Browser drag moved the camera 4.802 m; resetCamera returned within 0.054 m."
+    },
+    {
+      "request": "接入易介入的抗锯齿，不接 TAA",
+      "status": "done",
+      "evidence": "off / msaa4 / fxaa / msaa4+fxaa all switch MSAA samples on the GBuffer MRT and the P17 FXAA uniform. 2x MSAA is deliberately absent because three r187 clamps samples to 1 or 4. temporal_aa is marked unsupported in the feature matrix."
+    },
+    {
+      "request": "San Miguel 2.0 无法正常加载",
+      "status": "done",
+      "evidence": "Root cause was non-4-aligned KTX2 causing ~1890 GPUValidationErrors and a flat frame. After re-cook the runtime loads san_miguel_web with 0 GPU validation errors, mean 88.54 / stddev 79.95; reports/p2/san-miguel-check.json."
+    }
+  ],
+  "remainingBlockers": [
     {
       "code": "NO_OFFLINE_REFERENCE",
       "severity": "error",
       "resolution": "external_tool",
-      "message": "Carried over from P1: PBRT/Mitsuba reference HDRs and convergence criteria are required before any quality claim."
+      "message": "PBRT/Mitsuba reference HDRs and convergence criteria are required before any quality claim. No T01-T15 visual/numerical comparison has been run."
+    },
+    {
+      "code": "M2_ESTIMATOR_NOT_VALIDATED",
+      "severity": "error",
+      "resolution": "external_tool",
+      "message": "SSILVB and SSR remain first-order screen-space approximations with no validated reference, so M2 cannot be declared passed."
+    },
+    {
+      "code": "M1_PREVIOUS_TRANSFORMS_MISSING",
+      "severity": "warning",
+      "resolution": "deferred_to_p4",
+      "message": "Velocity covers camera and per-object rigid motion; previous transforms for skinning, morph targets and instanced meshes are still not derived."
+    },
+    {
+      "code": "M3_FROXEL_TEMPORAL_HISTORY",
+      "severity": "warning",
+      "resolution": "deferred_to_p4",
+      "message": "Froxel injection is first-order: no temporal history, no phase function, no particle/sorted translucent volume."
     },
     {
       "code": "PER_PASS_GPU_TIMING_UNAVAILABLE",
       "severity": "warning",
       "resolution": "external_tool",
       "message": "three r187 exposes resolveTimestampsAsync() only as an aggregate; per-pass GPU ms is reported as null rather than fabricated."
+    },
+    {
+      "code": "SHADOW_QUALITY_LIMITS",
+      "severity": "warning",
+      "resolution": "deferred_to_p4",
+      "message": "Single orthographic shadow map, 1024^2, hard / 3x3 PCF only. No cascades, no contact-hardening PCSS, no contact-shadow validation."
+    },
+    {
+      "code": "TAA_DELIBERATELY_EXCLUDED",
+      "severity": "info",
+      "resolution": "deferred_by_decision",
+      "message": "TAA is intentionally not wired in P3 (large change requiring full motion vectors and stable history); config.post.taa is only an existing short-history ablation switch."
     }
   ],
   "gates": {
-    "M0": { "status": "passed", "note": "real WebGPU, 4-MRT, compute ping-pong, timestamp query, deterministic graph, no validation errors" },
-    "M1": { "status": "partial", "note": "opaque/metallic-roughness GBuffer + deferred direct + HDR/output + TAA shipped; shadow maps and full motion missing" },
-    "M2": { "status": "partial", "note": "shared screen transport, short history, ReflectionSourceHDR, SSR and three-way environment channels shipped; no offline quality gate" },
-    "M3": { "status": "partial", "note": "analytic Beer-Lambert fog prefix and fused FSSS-A shipped; froxel volume and independent transparency missing" }
+    "M0": { "status": "passed", "note": "real WebGPU, 4-MRT, compute ping-pong, timestamp query, deterministic graph, zero validation errors" },
+    "M1": { "status": "partial", "note": "opaque/metallic-roughness GBuffer, deferred direct, real shadow map + 3x3 PCF, velocity reprojection, MSAA4/FXAA and HDR output implemented; previous transforms for skinning/morph/instances and offline quality reference still missing" },
+    "M2": { "status": "partial", "note": "shared screen transport, short history, ReflectionSourceHDR, SSR and three-way environment channels implemented; estimators still first-order approximations with no offline quality gate" },
+    "M3": { "status": "partial", "note": "analytic Beer-Lambert fog prefix, froxel injection/prefix integration, fused FSSS-A and independent transparency implemented; froxel temporal history, particle volumes and T09-T12/T15 reference comparisons missing" }
+  },
+  "verification": {
+    "typecheck": "tsc --noEmit exit 0",
+    "unitTests": "55 passed / 0 failed",
+    "p1": "272 passed / 0 failed / 0 skipped",
+    "p2Framework": "50 passed / 0 failed / 1 skipped (skip = offline reference HDRs unavailable)",
+    "p3Browser": "33/33 checks, ok=true, gpuValidationErrors=0, errors=[] (reports/p2/runtime-smoke.json)",
+    "sanMiguel": "ok=true, gpuValidationErrors=0, totalErrors=0 (reports/p2/san-miguel-check.json)"
   },
   "goSignal": false,
-  "phaseBoundary": "P2 delivers a working, extensible runtime and a real M0-M3 pass graph on the selected backend. It does NOT claim that doc 15.3 milestone gates or T01-T15 quality comparisons have passed."
+  "phaseBoundary": "P3 delivers the code-side M1/M3 gates, a real 21-pass DAG, paged overlay HUD, live orbit camera, MSAA/FXAA and a fixed San Miguel 2.0. It does NOT claim that doc 15.3 milestone quality gates or T01-T15 reference comparisons have passed; goSignal stays false."
 }

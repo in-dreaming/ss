@@ -1,27 +1,17 @@
 {
-  "verifiedAtUTC": "2026-11-10T10:04:01.259Z",
+  "verifiedAtUTC": "2026-11-10T12:49:36.880Z",
   "phase": "P1.6",
   "phaseBoundary": "These checks validate frozen contracts, cooked assets (including environment HDRs), replay state and device capability data only. No RenderGraph runtime, three.js renderer, input system, UI, IBL implementation or M0-M3 render pass is exercised. Passing this suite is NOT a go signal for the rendering pipeline.",
-  "passed": 268,
+  "passed": 272,
   "failed": 0,
   "skipped": 0,
-  "total": 268,
+  "total": 272,
   "capabilityIssues": [],
   "featureSupportIssues": [
     {
       "severity": "na",
       "code": "FEATURE_UNIMPLEMENTED",
-      "message": "fog_froxel is enabled but not implemented yet (M3)"
-    },
-    {
-      "severity": "na",
-      "code": "FEATURE_UNIMPLEMENTED",
       "message": "shared_representation is enabled but not implemented yet (M2)"
-    },
-    {
-      "severity": "na",
-      "code": "FEATURE_UNIMPLEMENTED",
-      "message": "direct_shadow_pcf is enabled but not implemented yet (M1)"
     }
   ],
   "blockers": [
@@ -571,9 +561,15 @@
       "status": "pass"
     },
     {
-      "name": "bistro_web/exterior_web: every KTX2 has a valid 2D BasisLZ header",
+      "name": "bistro_web/exterior_web: every KTX2 has a valid 2D BasisLZ header with BC block alignment",
       "ok": true,
       "detail": "405 files",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/exterior_web: every KTX2 base dimension is 4-aligned (BC block requirement)",
+      "ok": true,
+      "detail": "405 files, 0 unaligned",
       "status": "pass"
     },
     {
@@ -673,9 +669,15 @@
       "status": "pass"
     },
     {
-      "name": "bistro_web/interior_web: every KTX2 has a valid 2D BasisLZ header",
+      "name": "bistro_web/interior_web: every KTX2 has a valid 2D BasisLZ header with BC block alignment",
       "ok": true,
       "detail": "144 files",
+      "status": "pass"
+    },
+    {
+      "name": "bistro_web/interior_web: every KTX2 base dimension is 4-aligned (BC block requirement)",
+      "ok": true,
+      "detail": "144 files, 0 unaligned",
       "status": "pass"
     },
     {
@@ -865,9 +867,15 @@
       "status": "pass"
     },
     {
-      "name": "sponza_intel_web/web: every KTX2 has a valid 2D BasisLZ header",
+      "name": "sponza_intel_web/web: every KTX2 has a valid 2D BasisLZ header with BC block alignment",
       "ok": true,
       "detail": "72 files",
+      "status": "pass"
+    },
+    {
+      "name": "sponza_intel_web/web: every KTX2 base dimension is 4-aligned (BC block requirement)",
+      "ok": true,
+      "detail": "72 files, 0 unaligned",
       "status": "pass"
     },
     {
@@ -1017,7 +1025,7 @@
     {
       "name": "san_miguel_web/web: transferSet sha256 matches manifest",
       "ok": true,
-      "detail": "270 files, 190674493 bytes, hash 2ba7cd2930ee…",
+      "detail": "270 files, 190592529 bytes, hash 52be84a9b128…",
       "status": "pass"
     },
     {
@@ -1051,9 +1059,15 @@
       "status": "pass"
     },
     {
-      "name": "san_miguel_web/web: every KTX2 has a valid 2D BasisLZ header",
+      "name": "san_miguel_web/web: every KTX2 has a valid 2D BasisLZ header with BC block alignment",
       "ok": true,
       "detail": "268 files",
+      "status": "pass"
+    },
+    {
+      "name": "san_miguel_web/web: every KTX2 base dimension is 4-aligned (BC block requirement)",
+      "ok": true,
+      "detail": "268 files, 0 unaligned",
       "status": "pass"
     },
     {

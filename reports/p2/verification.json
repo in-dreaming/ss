@@ -1,10 +1,10 @@
 {
-  "checkedAtUTC": "2026-11-10T10:04:03.165Z",
-  "phase": "P2",
-  "passed": 47,
+  "checkedAtUTC": "2026-11-10T12:49:40.059Z",
+  "phase": "P3",
+  "passed": 55,
   "failed": 0,
   "skipped": 1,
-  "total": 48,
+  "total": 56,
   "checks": [
     {
       "name": "framework file index.html",
@@ -135,19 +135,19 @@
     {
       "name": "feature matrix declares supported features",
       "ok": true,
-      "detail": "10 supported",
+      "detail": "17 supported",
       "status": "pass"
     },
     {
       "name": "feature matrix keeps planned features visible",
       "ok": true,
-      "detail": "6 planned",
+      "detail": "3 planned: motion_contract, shared_representation, transparent_particles",
       "status": "pass"
     },
     {
       "name": "unsupported features remain explicit with reasons",
       "ok": true,
-      "detail": "5 unsupported",
+      "detail": "6 unsupported",
       "status": "pass"
     },
     {
@@ -165,7 +165,25 @@
     {
       "name": "P2 gate gaps are explicitly recorded",
       "ok": true,
-      "detail": "5 notes",
+      "detail": "8 notes",
+      "status": "pass"
+    },
+    {
+      "name": "P3 quality-gate passes are marked supported",
+      "ok": true,
+      "detail": "velocity_reprojection, alpha_mask, direct_shadow_pcf, fog_froxel, independent_transparency",
+      "status": "pass"
+    },
+    {
+      "name": "P3 AA modes are truthful and TAA stays unsupported",
+      "ok": true,
+      "detail": "msaa4=supported fxaa=supported temporal_aa=unsupported",
+      "status": "pass"
+    },
+    {
+      "name": "HUD never advertises a 2x MSAA mode that three r187 silently downgrades",
+      "ok": true,
+      "detail": "no msaa2 in any HUD source",
       "status": "pass"
     },
     {
@@ -183,7 +201,7 @@
     {
       "name": "all passes active under default config",
       "ok": true,
-      "detail": "17 passes",
+      "detail": "21 passes",
       "status": "pass"
     },
     {
@@ -225,7 +243,7 @@
     {
       "name": "browser runtime smoke passed",
       "ok": true,
-      "detail": "14/14 checks",
+      "detail": "33/33 checks",
       "status": "pass"
     },
     {
@@ -247,9 +265,39 @@
       "status": "pass"
     },
     {
+      "name": "P3 browser harness covers all P3 features",
+      "ok": true,
+      "detail": "33 checks / 21 passes",
+      "status": "pass"
+    },
+    {
+      "name": "P3 browser harness proves HUD, DAG, orbit camera, AA and San Miguel",
+      "ok": true,
+      "detail": "HUD / DAG / camera / AA / heavy scene all exercised",
+      "status": "pass"
+    },
+    {
       "name": "P1 verification has no regressions",
       "ok": true,
-      "detail": "268/268 passed, 0 skipped",
+      "detail": "272/272 passed, 0 skipped",
+      "status": "pass"
+    },
+    {
+      "name": "readiness document was advanced to P3",
+      "ok": true,
+      "detail": "phase=P3",
+      "status": "pass"
+    },
+    {
+      "name": "all six P3 user requests are recorded with evidence",
+      "ok": true,
+      "detail": "6 requests",
+      "status": "pass"
+    },
+    {
+      "name": "P3 code-side blockers are explicitly closed",
+      "ok": true,
+      "detail": "5 closed",
       "status": "pass"
     },
     {
@@ -298,57 +346,63 @@
   "gates": {
     "M0": {
       "status": "passed",
-      "note": "real WebGPU, 4-MRT, compute ping-pong, timestamp query, deterministic graph, no validation errors"
+      "note": "real WebGPU, 4-MRT, compute ping-pong, timestamp query, deterministic graph, zero validation errors"
     },
     "M1": {
       "status": "partial",
-      "note": "opaque/metallic-roughness GBuffer + deferred direct + HDR/output + TAA shipped; shadow maps and full motion missing"
+      "note": "opaque/metallic-roughness GBuffer, deferred direct, real shadow map + 3x3 PCF, velocity reprojection, MSAA4/FXAA and HDR output implemented; previous transforms for skinning/morph/instances and offline quality reference still missing"
     },
     "M2": {
       "status": "partial",
-      "note": "shared screen transport, short history, ReflectionSourceHDR, SSR and three-way environment channels shipped; no offline quality gate"
+      "note": "shared screen transport, short history, ReflectionSourceHDR, SSR and three-way environment channels implemented; estimators still first-order approximations with no offline quality gate"
     },
     "M3": {
       "status": "partial",
-      "note": "analytic Beer-Lambert fog prefix and fused FSSS-A shipped; froxel volume and independent transparency missing"
+      "note": "analytic Beer-Lambert fog prefix, froxel injection/prefix integration, fused FSSS-A and independent transparency implemented; froxel temporal history, particle volumes and T09-T12/T15 reference comparisons missing"
     }
   },
   "blockers": [
     {
-      "code": "M1_SHADOW_MAPS_NOT_IMPLEMENTED",
+      "code": "NO_OFFLINE_REFERENCE",
       "severity": "error",
-      "resolution": "deferred_to_p3",
-      "message": "No shadow map / PCF pass. Only a light depth-based occlusion approximation is applied in P06_Source."
-    },
-    {
-      "code": "M1_FULL_MOTION_NOT_IMPLEMENTED",
-      "severity": "warning",
-      "resolution": "deferred_to_p3",
-      "message": "G3 carries replay-driven motion only. Previous transforms for skinning / morph / instances are not derived."
+      "resolution": "external_tool",
+      "message": "PBRT/Mitsuba reference HDRs and convergence criteria are required before any quality claim. No T01-T15 visual/numerical comparison has been run."
     },
     {
       "code": "M2_ESTIMATOR_NOT_VALIDATED",
       "severity": "error",
-      "resolution": "deferred_to_p3",
-      "message": "SSILVB and SSR are first-order screen-space approximations. T01-T08 gate tests against an offline path-traced reference were not run, so M2 cannot be declared passed."
-    },
-    {
-      "code": "M3_FROXEL_NOT_IMPLEMENTED",
-      "severity": "error",
-      "resolution": "deferred_to_p3",
-      "message": "Only analytic height fog ships. Froxel injection / prefix integration, an independent transparency pass and T09-T12/T15 reference comparisons are missing."
-    },
-    {
-      "code": "NO_OFFLINE_REFERENCE",
-      "severity": "error",
       "resolution": "external_tool",
-      "message": "Carried over from P1: PBRT/Mitsuba reference HDRs and convergence criteria are required before any quality claim."
+      "message": "SSILVB and SSR remain first-order screen-space approximations with no validated reference, so M2 cannot be declared passed."
+    },
+    {
+      "code": "M1_PREVIOUS_TRANSFORMS_MISSING",
+      "severity": "warning",
+      "resolution": "deferred_to_p4",
+      "message": "Velocity covers camera and per-object rigid motion; previous transforms for skinning, morph targets and instanced meshes are still not derived."
+    },
+    {
+      "code": "M3_FROXEL_TEMPORAL_HISTORY",
+      "severity": "warning",
+      "resolution": "deferred_to_p4",
+      "message": "Froxel injection is first-order: no temporal history, no phase function, no particle/sorted translucent volume."
     },
     {
       "code": "PER_PASS_GPU_TIMING_UNAVAILABLE",
       "severity": "warning",
       "resolution": "external_tool",
       "message": "three r187 exposes resolveTimestampsAsync() only as an aggregate; per-pass GPU ms is reported as null rather than fabricated."
+    },
+    {
+      "code": "SHADOW_QUALITY_LIMITS",
+      "severity": "warning",
+      "resolution": "deferred_to_p4",
+      "message": "Single orthographic shadow map, 1024^2, hard / 3x3 PCF only. No cascades, no contact-hardening PCSS, no contact-shadow validation."
+    },
+    {
+      "code": "TAA_DELIBERATELY_EXCLUDED",
+      "severity": "info",
+      "resolution": "deferred_by_decision",
+      "message": "TAA is intentionally not wired in P3 (large change requiring full motion vectors and stable history); config.post.taa is only an existing short-history ablation switch."
     }
   ],
   "resolvedP1Blockers": [
@@ -358,5 +412,5 @@
   ],
   "runtimeSmokeOk": true,
   "goSignal": false,
-  "phaseBoundary": "P2 delivers a working runtime + M0-M3 pass graph. Doc 15.3 milestone quality gates are NOT passed; no performance or quality claims are made."
+  "phaseBoundary": "P3 delivers the code-side M1/M3 gates, a 21-pass DAG, paged overlay HUD, live orbit camera, MSAA/FXAA and a fixed San Miguel 2.0. Doc 15.3 milestone quality gates and T01-T15 reference comparisons are NOT passed; no performance or quality claims are made."
 }

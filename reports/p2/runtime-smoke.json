@@ -1,15 +1,17 @@
 {
-  "checkedAtUTC": "2026-11-10T09:54:59.446Z",
+  "checkedAtUTC": "2026-11-10T12:50:20.442Z",
   "url": "http://127.0.0.1:5189/",
-  "phase": "P2",
+  "phase": "P3",
   "runtime": {
     "backend": "three-webgpu / WebGPU",
     "adapter": "nvidia / lovelace",
     "frameIndex": 80,
-    "graphPasses": 17,
+    "graphPasses": 21,
     "timingGroups": [
       "update",
+      "shadow",
       "gbuffer",
+      "velocity",
       "hierarchy",
       "direct",
       "source",
@@ -18,29 +20,66 @@
       "reflection_source",
       "specular",
       "compose",
+      "froxel",
       "medium",
       "fog",
+      "transparency",
       "temporal",
       "present",
       "metrics"
     ],
     "disabled": [],
     "gateNotes": [],
+    "antialiasing": {
+      "mode": "fxaa",
+      "msaaSamples": 0,
+      "fxaaEnabled": true,
+      "taaNote": "TAA / 时域抗锯齿本轮明确不接入（改动大且需要完整 motion vector 与 history 稳定性）。当前可选：off / msaa4（GBuffer 4x MSAA）/ fxaa（对比度引导 5-tap 后处理）/ msaa4+fxaa。config.post.taa 只是既有的短历史消融开关，不是 AA 方案。"
+    },
+    "camera": {
+      "position": [
+        0,
+        1.6000000000000003,
+        3.9999999999999996
+      ],
+      "target": [
+        0,
+        1.2,
+        0
+      ],
+      "fovDegrees": 60,
+      "near": 0.05,
+      "far": 1000,
+      "orbitEnabled": true,
+      "control": "orbit"
+    },
     "lastTiming": {
       "frameIndex": 79,
-      "gpuTotalMs": 0.15664,
-      "cpuFrameMs": 1.2000000476837158,
+      "gpuTotalMs": 0.344064,
+      "cpuFrameMs": 1.7999999523162842,
       "passes": [
         {
           "passId": "P00_Update",
           "timingGroup": "update",
-          "cpuSubmitMs": 0.1,
+          "cpuSubmitMs": 0,
+          "gpuMs": null
+        },
+        {
+          "passId": "P01_Shadow",
+          "timingGroup": "shadow",
+          "cpuSubmitMs": 0.4,
           "gpuMs": null
         },
         {
           "passId": "P02_GBuffer",
           "timingGroup": "gbuffer",
-          "cpuSubmitMs": 0.5,
+          "cpuSubmitMs": 0.2,
+          "gpuMs": null
+        },
+        {
+          "passId": "P03_Velocity",
+          "timingGroup": "velocity",
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
@@ -52,13 +91,13 @@
         {
           "passId": "P04b_HiZ",
           "timingGroup": "hierarchy",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
           "passId": "P05b_DirectSpecular",
           "timingGroup": "direct",
-          "cpuSubmitMs": 0.2,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
@@ -70,7 +109,7 @@
         {
           "passId": "P06_Source",
           "timingGroup": "source",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
@@ -104,6 +143,12 @@
           "gpuMs": null
         },
         {
+          "passId": "P11a_Froxel",
+          "timingGroup": "froxel",
+          "cpuSubmitMs": 0.2,
+          "gpuMs": null
+        },
+        {
           "passId": "P11_Medium",
           "timingGroup": "medium",
           "cpuSubmitMs": 0,
@@ -112,25 +157,31 @@
         {
           "passId": "P12_FogCompose",
           "timingGroup": "fog",
-          "cpuSubmitMs": 0.1,
+          "cpuSubmitMs": 0,
+          "gpuMs": null
+        },
+        {
+          "passId": "P14_Transparency",
+          "timingGroup": "transparency",
+          "cpuSubmitMs": 0.2,
           "gpuMs": null
         },
         {
           "passId": "P15_TemporalOutput",
           "timingGroup": "temporal",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
           "passId": "P17_Present",
           "timingGroup": "present",
-          "cpuSubmitMs": 0.2,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
           "passId": "P18_Metrics",
           "timingGroup": "metrics",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         }
       ]
@@ -150,6 +201,7 @@
       "RENDER_RUNTIME_NOT_IMPLEMENTED"
     ]
   },
+  "gpuValidationErrors": 0,
   "checks": [
     {
       "name": "WebGPU backend active",
@@ -157,19 +209,24 @@
       "detail": "three-webgpu / WebGPU"
     },
     {
-      "name": "render graph compiled",
+      "name": "P3 render graph compiled (21 passes)",
       "ok": true,
-      "detail": "17 passes, 15 timing groups"
+      "detail": "21 passes, 19 timing groups"
     },
     {
       "name": "all pass executors timed",
       "ok": true,
-      "detail": "17 / 17"
+      "detail": "21 / 21"
     },
     {
       "name": "no disabled passes in default config",
       "ok": true,
       "detail": "[]"
+    },
+    {
+      "name": "P3 GPU passes present",
+      "ok": true,
+      "detail": "P01_Shadow, P03_Velocity, P11a_Froxel, P14_Transparency"
     },
     {
       "name": "four-MRT GBuffer registered",
@@ -182,14 +239,19 @@
       "detail": "different alias groups"
     },
     {
+      "name": "P3 semantic signals have exactly one producer each",
+      "ok": true,
+      "detail": "4 P3 signals"
+    },
+    {
       "name": "canvas is not black",
       "ok": true,
-      "detail": "{\"mean\":163.21,\"stddev\":67.29,\"nonBlackFraction\":1}"
+      "detail": "{\"mean\":140.43,\"stddev\":69.45,\"nonBlackFraction\":1}"
     },
     {
       "name": "canvas has real image content",
       "ok": true,
-      "detail": "{\"mean\":163.21,\"stddev\":67.29,\"nonBlackFraction\":1}"
+      "detail": "{\"mean\":140.43,\"stddev\":69.45,\"nonBlackFraction\":1}"
     },
     {
       "name": "strict_screen GI miss and IBL channels off",
@@ -199,36 +261,132 @@
     {
       "name": "strict_view still renders",
       "ok": true,
-      "detail": "{\"mean\":162.19,\"stddev\":75.82,\"nonBlackFraction\":1}"
+      "detail": "{\"mean\":119.27,\"stddev\":59.06,\"nonBlackFraction\":1}"
     },
     {
       "name": "strict and presentation differ (three-way channel separation)",
       "ok": true,
-      "detail": "presentation=163.21/67.29 strict=162.19/75.82"
+      "detail": "presentation=140.43/69.45 strict=119.27/59.06"
     },
     {
       "name": "debug view shows a source buffer",
       "ok": true,
-      "detail": "{\"mean\":197.21,\"stddev\":30.47,\"nonBlackFraction\":1}"
+      "detail": "{\"mean\":145.18,\"stddev\":70.08,\"nonBlackFraction\":1}"
     },
     {
       "name": "environment preset switch renders",
       "ok": true,
-      "detail": "{\"mean\":166.94,\"stddev\":64.35,\"nonBlackFraction\":1}"
+      "detail": "{\"mean\":165.66,\"stddev\":74.38,\"nonBlackFraction\":1}"
     },
     {
-      "name": "heavy scene loads through runtime",
+      "name": "real shadow map darkens the frame (localised, not a global gain shift)",
       "ok": true,
-      "detail": "{\"mean\":89.5,\"stddev\":52.62,\"nonBlackFraction\":1}"
+      "detail": "off=172.06 hard=165.65 pcf=165.66 meanDelta=6.40 diff={\"comparable\":true,\"meanAbsDiff\":6.47,\"changedFraction\":0.144,\"strongFraction\":0.103}"
+    },
+    {
+      "name": "hard and PCF filters both produce output",
+      "ok": true,
+      "detail": "hard=74.37 pcf=74.38"
+    },
+    {
+      "name": "PCF kernel changes shadow edge pixels vs a single hard tap",
+      "ok": true,
+      "detail": "hard-vs-pcf={\"comparable\":true,\"meanAbsDiff\":0.05,\"changedFraction\":0.001,\"strongFraction\":0}"
+    },
+    {
+      "name": "fog modes produce distinct images",
+      "ok": true,
+      "detail": "{\"off\":148.72,\"analytic\":155.3,\"froxel\":165.66}"
+    },
+    {
+      "name": "AA off state",
+      "ok": true,
+      "detail": "{\"mode\":\"off\",\"msaaSamples\":0,\"fxaaEnabled\":false,\"taaNote\":\"TAA / 时域抗锯齿本轮明确不接入（改动大且需要完整 motion vector 与 history 稳定性）。当前可选：off / msaa4（GBuffer 4x MSAA）/ fxaa（对比度引导 5-tap 后处理）/ msaa4+fxaa。config.post.taa 只是既有的短历史消融开关，不是 AA 方案。\"}"
+    },
+    {
+      "name": "AA msaa4 state",
+      "ok": true,
+      "detail": "{\"mode\":\"msaa4\",\"msaaSamples\":4,\"fxaaEnabled\":false,\"taaNote\":\"TAA / 时域抗锯齿本轮明确不接入（改动大且需要完整 motion vector 与 history 稳定性）。当前可选：off / msaa4（GBuffer 4x MSAA）/ fxaa（对比度引导 5-tap 后处理）/ msaa4+fxaa。config.post.taa 只是既有的短历史消融开关，不是 AA 方案。\"}"
+    },
+    {
+      "name": "AA fxaa state",
+      "ok": true,
+      "detail": "{\"mode\":\"fxaa\",\"msaaSamples\":0,\"fxaaEnabled\":true,\"taaNote\":\"TAA / 时域抗锯齿本轮明确不接入（改动大且需要完整 motion vector 与 history 稳定性）。当前可选：off / msaa4（GBuffer 4x MSAA）/ fxaa（对比度引导 5-tap 后处理）/ msaa4+fxaa。config.post.taa 只是既有的短历史消融开关，不是 AA 方案。\"}"
+    },
+    {
+      "name": "AA msaa4+fxaa state",
+      "ok": true,
+      "detail": "{\"mode\":\"msaa4+fxaa\",\"msaaSamples\":4,\"fxaaEnabled\":true,\"taaNote\":\"TAA / 时域抗锯齿本轮明确不接入（改动大且需要完整 motion vector 与 history 稳定性）。当前可选：off / msaa4（GBuffer 4x MSAA）/ fxaa（对比度引导 5-tap 后处理）/ msaa4+fxaa。config.post.taa 只是既有的短历史消融开关，不是 AA 方案。\"}"
+    },
+    {
+      "name": "TAA explicitly not offered",
+      "ok": true,
+      "detail": "taaNote documents the exclusion"
+    },
+    {
+      "name": "mouse drag orbits the live camera",
+      "ok": true,
+      "detail": "delta=4.840 m"
+    },
+    {
+      "name": "reset camera restores the scene default",
+      "ok": true,
+      "detail": "delta=0.054 m"
+    },
+    {
+      "name": "orbit control is enabled in live mode",
+      "ok": true,
+      "detail": "orbitEnabled=true"
+    },
+    {
+      "name": "HUD uses no native select",
+      "ok": true,
+      "detail": "0 selects"
+    },
+    {
+      "name": "HUD has paged tabs",
+      "ok": true,
+      "detail": "6 tabs"
+    },
+    {
+      "name": "HUD root + full-screen canvas present",
+      "ok": true,
+      "detail": "{\"nativeSelects\":0,\"tabs\":6,\"root\":true,\"viewport\":true}"
+    },
+    {
+      "name": "RenderGraph is drawn as a DAG, not a flat table",
+      "ok": true,
+      "detail": "21 nodes / 21 passes"
+    },
+    {
+      "name": "San Miguel 2.0 loads through the runtime",
+      "ok": true,
+      "detail": "{\"mean\":90.14,\"stddev\":79.97,\"nonBlackFraction\":1}"
+    },
+    {
+      "name": "San Miguel produces zero GPU validation errors",
+      "ok": true,
+      "detail": "0 errors"
     }
   ],
   "screenshots": {
-    "p2-panel": "reports\\p2\\captures\\p2-panel.png",
-    "p2-presentation": "reports\\p2\\captures\\p2-presentation.png",
-    "p2-strict-screen": "reports\\p2\\captures\\p2-strict-screen.png",
-    "p2-debug-gbuffer": "reports\\p2\\captures\\p2-debug-gbuffer.png",
-    "p2-gradient-sky": "reports\\p2\\captures\\p2-gradient-sky.png",
-    "p2-bistro": "reports\\p2\\captures\\p2-bistro.png"
+    "p3-hud": "reports\\p2\\captures\\p3-hud.png",
+    "p3-presentation": "reports\\p2\\captures\\p3-presentation.png",
+    "p3-strict-screen": "reports\\p2\\captures\\p3-strict-screen.png",
+    "p3-debug-gbuffer": "reports\\p2\\captures\\p3-debug-gbuffer.png",
+    "p3-gradient-sky": "reports\\p2\\captures\\p3-gradient-sky.png",
+    "p3-shadow-off": "reports\\p2\\captures\\p3-shadow-off.png",
+    "p3-shadow-hard": "reports\\p2\\captures\\p3-shadow-hard.png",
+    "p3-shadow-pcf": "reports\\p2\\captures\\p3-shadow-pcf.png",
+    "p3-fog-off": "reports\\p2\\captures\\p3-fog-off.png",
+    "p3-fog-analytic": "reports\\p2\\captures\\p3-fog-analytic.png",
+    "p3-fog-froxel": "reports\\p2\\captures\\p3-fog-froxel.png",
+    "p3-aa-off": "reports\\p2\\captures\\p3-aa-off.png",
+    "p3-aa-msaa4": "reports\\p2\\captures\\p3-aa-msaa4.png",
+    "p3-aa-fxaa": "reports\\p2\\captures\\p3-aa-fxaa.png",
+    "p3-aa-msaa4_fxaa": "reports\\p2\\captures\\p3-aa-msaa4_fxaa.png",
+    "p3-graph": "reports\\p2\\captures\\p3-graph.png",
+    "p3-san-miguel": "reports\\p2\\captures\\p3-san-miguel.png"
   },
   "errors": [],
   "ok": true

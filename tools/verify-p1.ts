@@ -146,24 +146,41 @@ interface VariantGltf {
 
 const KTX2_IDENTIFIER = Buffer.from([0xab, 0x4b, 0x54, 0x58, 0x20, 0x32, 0x30, 0xbb, 0x0d, 0x0a, 0x1a, 0x0a]);
 
-/** A 1x1 source becomes pixelHeight=0 (1D) KTX2, which three's transcoder rejects. */
-async function ktx2HeaderValid(file: string): Promise<boolean> {
+/** Read a KTX2 header (48 bytes) or null if the file is not a KTX2. */
+async function readKtx2Header(file: string): Promise<Buffer | null> {
   let handle;
   try {
     handle = await open(file, 'r');
   } catch {
-    return false;
+    return null;
   }
   try {
     const header = Buffer.alloc(48);
     const { bytesRead } = await handle.read(header, 0, 48, 0);
-    if (bytesRead < 48 || !header.subarray(0, 12).equals(KTX2_IDENTIFIER)) return false;
-    return header.readUInt32LE(20) > 0
-      && header.readUInt32LE(24) > 0
-      && header.readUInt32LE(44) === 1; // BasisLZ
+    if (bytesRead < 48 || !header.subarray(0, 12).equals(KTX2_IDENTIFIER)) return null;
+    return header;
   } finally {
     await handle.close();
   }
+}
+
+/**
+ * A valid 2D BasisLZ KTX2 must also be BC block aligned. WebGPU requires the
+ * base-level width/height of a BC format (BC7 after BasisLZ/ETC1S transcode) to
+ * be a multiple of the 4x4 block size; non-aligned dims trigger GPUValidationError
+ * on real hardware. A 1x1 source becomes pixelHeight=0 (1D), which three's
+ * transcoder rejects.
+ */
+async function ktx2HeaderValid(file: string): Promise<boolean> {
+  const header = await readKtx2Header(file);
+  if (!header) return false;
+  const width = header.readUInt32LE(20);
+  const height = header.readUInt32LE(24);
+  return width > 0
+    && height > 0
+    && width % 4 === 0
+    && height % 4 === 0
+    && header.readUInt32LE(44) === 1; // BasisLZ
 }
 
 /** Web variants must be genuinely GPU-compressed, not just renamed PNGs. */
@@ -190,8 +207,23 @@ async function verifyKtx2Variant(name: string, uri: string): Promise<void> {
     const file = abs(path.posix.join(path.posix.dirname(uri), decodeURIComponent(image.uri)));
     if (!(await ktx2HeaderValid(file))) invalid.push(image.uri);
   }
-  check(`${name}: every KTX2 has a valid 2D BasisLZ header`, invalid.length === 0,
+  check(`${name}: every KTX2 has a valid 2D BasisLZ header with BC block alignment`, invalid.length === 0,
     invalid.length === 0 ? `${images.length} files` : `${invalid.length} invalid: ${invalid.slice(0, 3).join(', ')}`);
+
+  // Dedicated regression guard: BC block formats require 4-aligned base-level
+  // dimensions. Kept as its own check so a future non-aligned cook is reported
+  // explicitly with the offending file count, not folded into the header check.
+  const unaligned: string[] = [];
+  for (const image of images) {
+    if (!image.uri?.endsWith('.ktx2')) continue;
+    const file = abs(path.posix.join(path.posix.dirname(uri), decodeURIComponent(image.uri)));
+    const header = await readKtx2Header(file);
+    if (header && (header.readUInt32LE(20) % 4 !== 0 || header.readUInt32LE(24) % 4 !== 0)) {
+      unaligned.push(image.uri);
+    }
+  }
+  check(`${name}: every KTX2 base dimension is 4-aligned (BC block requirement)`, unaligned.length === 0,
+    unaligned.length === 0 ? `${images.length} files, 0 unaligned` : `${unaligned.length} unaligned of ${images.length}: ${unaligned.slice(0, 3).join(', ')}`);
 }
 
 interface GlbJson {

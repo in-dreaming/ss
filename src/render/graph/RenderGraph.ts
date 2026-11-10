@@ -25,7 +25,7 @@ export function fnv1a32(text: string): string {
 }
 
 const STAGE_ORDER = [
-  'update', 'shadow', 'gbuffer', 'decal', 'hierarchy', 'direct', 'source',
+  'update', 'shadow', 'gbuffer', 'velocity', 'decal', 'hierarchy', 'direct', 'source',
   'transport', 'diffuse', 'reflection', 'specular', 'compose', 'medium',
   'fog', 'fsss', 'transparency', 'temporal', 'post', 'present', 'metrics',
 ] as const;

@@ -22,7 +22,7 @@ export type Usage = 'color' | 'depth' | 'storage' | 'sample';
 export type QualityProfile = 'strict_screen' | 'presentation' | 'both';
 
 export type PassStage =
-  | 'update' | 'shadow' | 'gbuffer' | 'decal' | 'hierarchy' | 'direct' | 'source'
+  | 'update' | 'shadow' | 'gbuffer' | 'velocity' | 'decal' | 'hierarchy' | 'direct' | 'source'
   | 'transport' | 'diffuse' | 'reflection' | 'specular' | 'compose' | 'medium'
   | 'fog' | 'fsss' | 'transparency' | 'temporal' | 'post' | 'present' | 'metrics';
 

@@ -1,0 +1,176 @@
+{
+  "checkedAtUTC": "2026-11-11T07:43:33.478Z",
+  "viewport": "960x540",
+  "static": {
+    "captureImageAnalyse": {
+      "width": 960,
+      "height": 540,
+      "mean": 0,
+      "stddev": 0,
+      "nonBlackFraction": 0
+    },
+    "elementScreenshotAnalyse": {
+      "width": 960,
+      "height": 540,
+      "mean": 14.51,
+      "stddev": 26.59,
+      "nonBlackFraction": 0.461
+    },
+    "gpuReadback": {
+      "signal": "VelocityBuffer",
+      "width": 960,
+      "height": 540,
+      "mean": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "min": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "max": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "nanCount": 0,
+      "infCount": 0,
+      "zeroAlphaFraction": 0
+    },
+    "capVsElemDiff": {
+      "comparable": false,
+      "meanAbsDiff": 0,
+      "changedFraction": 0,
+      "strongFraction": 0
+    },
+    "captureImageIsBlack": true
+  },
+  "finalHDRCaptureImageAnalyse": {
+    "width": 960,
+    "height": 540,
+    "mean": 92.1,
+    "stddev": 55.81,
+    "nonBlackFraction": 0.98
+  },
+  "vbStaticCapVsFinalCap": {
+    "comparable": true,
+    "meanAbsDiff": 92.103,
+    "changedFraction": 0.9796,
+    "strongFraction": 0.9796
+  },
+  "motion": {
+    "samples": [
+      {
+        "step": 3,
+        "gpuMax": 0.00404,
+        "gpuMean": [
+          0.00002,
+          0,
+          0,
+          1
+        ],
+        "captureImageAnalyse": {
+          "width": 960,
+          "height": 540,
+          "mean": 0.1,
+          "stddev": 1.07,
+          "nonBlackFraction": 0.004
+        }
+      },
+      {
+        "step": 4,
+        "gpuMax": 0.01883,
+        "gpuMean": [
+          0.00059,
+          0,
+          0,
+          1
+        ],
+        "captureImageAnalyse": {
+          "width": 960,
+          "height": 540,
+          "mean": 2.25,
+          "stddev": 8.74,
+          "nonBlackFraction": 0.064
+        }
+      },
+      {
+        "step": 5,
+        "gpuMax": 0.03378,
+        "gpuMean": [
+          0.0028,
+          0,
+          0,
+          1
+        ],
+        "captureImageAnalyse": {
+          "width": 960,
+          "height": 540,
+          "mean": 7.44,
+          "stddev": 15.42,
+          "nonBlackFraction": 0.201
+        }
+      },
+      {
+        "step": 6,
+        "gpuMax": 0.01255,
+        "gpuMean": [
+          0.00135,
+          0,
+          0,
+          1
+        ],
+        "captureImageAnalyse": {
+          "width": 960,
+          "height": 540,
+          "mean": 3.63,
+          "stddev": 8.29,
+          "nonBlackFraction": 0.143
+        }
+      },
+      {
+        "step": 7,
+        "gpuMax": 0.00324,
+        "gpuMean": [
+          0.00006,
+          0,
+          0,
+          1
+        ],
+        "captureImageAnalyse": {
+          "width": 960,
+          "height": 540,
+          "mean": 0.03,
+          "stddev": 0.39,
+          "nonBlackFraction": 0
+        }
+      },
+      {
+        "step": 9,
+        "gpuMax": 0.00027,
+        "gpuMean": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "captureImageAnalyse": {
+          "width": 960,
+          "height": 540,
+          "mean": 0,
+          "stddev": 0,
+          "nonBlackFraction": 0
+        }
+      }
+    ],
+    "anyNonZeroFrame": true,
+    "motionViewNonBlack": true
+  },
+  "conclusion": "VelocityBuffer debug view is BLACK on pure canvas; the earlier nonzero mean 9.41 came from the HUD overlay in element screenshot. GPU readback [0,0,0,1] is correct static behavior; NO wrong-signal defect.",
+  "errors": []
+}

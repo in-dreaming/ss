@@ -13,6 +13,7 @@ import {
   FOG_MODE_OPTIONS,
   FOG_TRANSMITTANCE_OPTIONS,
   HISTORY_START_OPTIONS,
+  INERT_CONFIG_NOTE,
   INPUT_SOURCE_OPTIONS,
   MISS_POLICY_OPTIONS,
   PIPELINE_OPTIONS,
@@ -175,7 +176,9 @@ export function OverviewPage({ ctx }: { ctx: PageCtx }): ReactElement {
           <Stat label="deviceLost" value={s.deviceLost ? '是' : '否'} tone={s.deviceLost ? 'unsupported' : 'supported'} />
           <Stat label="sceneId" value={s.sceneId} />
           <Stat label="pipelineId" value={s.pipelineId} />
-          <Stat label="inputMode" value={s.inputMode} />
+          <Stat label="inputMode (loop)" value={s.inputMode} />
+          <Stat label="configInputMode" value={s.configInputMode} />
+          <Stat label="pipeline" value={s.pipelineNote} />
           <Stat label="debugSignal" value={s.debugSignal ?? '最终输出'} />
           <Stat label="configHash" value={s.configHash} />
           <Stat label="AA" value={aa.mode} />
@@ -279,12 +282,23 @@ export function ScenePage({ ctx }: { ctx: PageCtx }): ReactElement {
 export function RenderPage({ ctx }: { ctx: PageCtx }): ReactElement {
   const { config, s, actions } = ctx;
   const patch = actions.onConfigPatch;
-  const dd = (id: string, label: string, value: string, options: readonly DropdownOption[], path: readonly string[]): ReactElement => (
-    <DD ctx={ctx} id={id} label={label} value={value} options={options} onSelect={(v) => patch(path, v)} />
+  // R-01/R-04/R-10: fields with no GPU consumer are rendered disabled with an
+  // "unsupported" tooltip instead of looking adjustable. The frozen schema
+  // keeps them for replay/result compatibility (see wiring-fix.md).
+  const INERT = 'unsupported：本轮无 GPU 消费者，见 reports/p2/reviews/wiring-fix.md';
+  const dd = (
+    id: string, label: string, value: string, options: readonly DropdownOption[],
+    path: readonly string[], inert = false,
+  ): ReactElement => (
+    <DD
+      ctx={ctx} id={id} label={inert ? `${label} · unsupported` : label} value={value}
+      options={inert ? options.map((o) => ({ ...o, disabled: true })) : options}
+      onSelect={(v) => patch(path, v)}
+    />
   );
   const slider = (
     id: string, label: string, value: number, min: number, max: number, step: number,
-    path: readonly string[], format?: ((v: number) => string) | undefined,
+    path: readonly string[], format?: ((v: number) => string) | undefined, inert = false,
   ): ReactElement => (
     <Slider
       key={id}
@@ -294,15 +308,22 @@ export function RenderPage({ ctx }: { ctx: PageCtx }): ReactElement {
       max={max}
       step={step}
       format={format}
+      disabled={inert}
+      title={inert ? INERT : undefined}
       onChange={(next) => patch(path, next)}
     />
   );
-  const toggle = (id: string, label: string, checked: boolean, path: readonly string[], hint?: string | undefined): ReactElement => (
+  const toggle = (
+    id: string, label: string, checked: boolean, path: readonly string[],
+    hint?: string | undefined, inert = false,
+  ): ReactElement => (
     <Toggle
       key={id}
       label={label}
       checked={checked}
       hint={hint}
+      disabled={inert}
+      title={inert ? INERT : undefined}
       onChange={(next) => patch(path, next)}
     />
   );
@@ -313,6 +334,7 @@ export function RenderPage({ ctx }: { ctx: PageCtx }): ReactElement {
     <>
       <Hint>每次编辑都走 deepMerge + buildPatch + parseConfig 严格校验；校验失败会显示错误且不应用（保留上一次合法配置）。</Hint>
       {ctx.configError !== null && <ErrorBox>解析失败（未应用）：{ctx.configError}</ErrorBox>}
+      <Hint>{INERT_CONFIG_NOTE}</Hint>
 
       <Section title="全局 / 输入契约" defaultOpen>
         {dd('cfg-inputMode', 'inputMode', config.inputMode, CONFIG_INPUT_MODE_OPTIONS, ['inputMode'])}
@@ -334,36 +356,36 @@ export function RenderPage({ ctx }: { ctx: PageCtx }): ReactElement {
         {toggle('cfg-envDiffuse', 'environmentDiffuse', config.lighting.environmentDiffuse, ['lighting', 'environmentDiffuse'])}
         {toggle('cfg-envSpecular', 'environmentSpecular', config.lighting.environmentSpecular, ['lighting', 'environmentSpecular'])}
         {toggle('cfg-shadowMaps', 'shadowMaps', config.lighting.shadowMaps, ['lighting', 'shadowMaps'])}
-        {toggle('cfg-contactShadows', 'contactShadows', config.lighting.contactShadows, ['lighting', 'contactShadows'])}
-        {dd('cfg-ao', 'aoBackend', config.lighting.aoBackend, AO_BACKEND_OPTIONS, ['lighting', 'aoBackend'])}
+        {toggle('cfg-contactShadows', 'contactShadows', config.lighting.contactShadows, ['lighting', 'contactShadows'], undefined, true)}
+        {dd('cfg-ao', 'aoBackend', config.lighting.aoBackend, AO_BACKEND_OPTIONS, ['lighting', 'aoBackend'], true)}
         {dd('cfg-shadowFilter', 'shadowFilter', config.lighting.shadowFilter, SHADOW_FILTER_OPTIONS, ['lighting', 'shadowFilter'])}
       </Section>
 
       <Section title="transport" defaultOpen>
         {dd('cfg-transport-backend', 'backend', config.transport.backend, TRANSPORT_BACKEND_OPTIONS, ['transport', 'backend'])}
         {slider('cfg-transport-scale', 'scale', config.transport.scale, 0.05, 1, 0.05, ['transport', 'scale'], two)}
-        {dd('cfg-missPolicy', 'missPolicy', config.transport.missPolicy, MISS_POLICY_OPTIONS, ['transport', 'missPolicy'])}
-        {toggle('cfg-multiBounce', 'multiBounce', config.transport.multiBounce, ['transport', 'multiBounce'])}
-        {toggle('cfg-deepLayer', 'deepLayer', config.transport.deepLayer, ['transport', 'deepLayer'])}
-        {slider('cfg-historyMaxFrames', 'historyMaxFrames', config.transport.historyMaxFrames, 0, 64, 1, ['transport', 'historyMaxFrames'], int)}
-        {slider('cfg-guardBand', 'guardBandPixels', config.transport.guardBandPixels, 0, 64, 1, ['transport', 'guardBandPixels'], int)}
+        {dd('cfg-missPolicy', 'missPolicy', config.transport.missPolicy, MISS_POLICY_OPTIONS, ['transport', 'missPolicy'], true)}
+        {toggle('cfg-multiBounce', 'multiBounce', config.transport.multiBounce, ['transport', 'multiBounce'], undefined, true)}
+        {toggle('cfg-deepLayer', 'deepLayer', config.transport.deepLayer, ['transport', 'deepLayer'], undefined, true)}
+        {slider('cfg-historyMaxFrames', 'historyMaxFrames', config.transport.historyMaxFrames, 0, 64, 1, ['transport', 'historyMaxFrames'], int, true)}
+        {slider('cfg-guardBand', 'guardBandPixels', config.transport.guardBandPixels, 0, 64, 1, ['transport', 'guardBandPixels'], int, true)}
       </Section>
 
       <Section title="reflection" defaultOpen>
         {toggle('cfg-reflection-enabled', 'enabled', config.reflection.enabled, ['reflection', 'enabled'])}
         {slider('cfg-reflection-scale', 'scale', config.reflection.scale, 0.05, 1, 0.05, ['reflection', 'scale'], two)}
         {dd('cfg-reflection-fallback', 'fallback', config.reflection.fallback, REFLECTION_FALLBACK_OPTIONS, ['reflection', 'fallback'])}
-        {slider('cfg-reflection-history', 'historyMaxFrames', config.reflection.historyMaxFrames, 0, 64, 1, ['reflection', 'historyMaxFrames'], int)}
+        {slider('cfg-reflection-history', 'historyMaxFrames', config.reflection.historyMaxFrames, 0, 64, 1, ['reflection', 'historyMaxFrames'], int, true)}
       </Section>
 
       <Section title="fog" defaultOpen>
         {dd('cfg-fog-mode', 'mode', config.fog.mode, FOG_MODE_OPTIONS, ['fog', 'mode'])}
-        {slider('cfg-fog-tile', 'tilePixels', config.fog.tilePixels, 4, 64, 1, ['fog', 'tilePixels'], int)}
-        {slider('cfg-fog-slices', 'depthSlices', config.fog.depthSlices, 8, 128, 1, ['fog', 'depthSlices'], int)}
+        {slider('cfg-fog-tile', 'tilePixels', config.fog.tilePixels, 4, 64, 1, ['fog', 'tilePixels'], int, true)}
+        {slider('cfg-fog-slices', 'depthSlices', config.fog.depthSlices, 8, 128, 1, ['fog', 'depthSlices'], int, true)}
         {slider('cfg-fog-distance', 'maxDistanceMeters', config.fog.maxDistanceMeters, 1, 500, 1, ['fog', 'maxDistanceMeters'], int)}
-        {dd('cfg-fog-transmittance', 'transmittance', config.fog.transmittance, FOG_TRANSMITTANCE_OPTIONS, ['fog', 'transmittance'])}
-        {toggle('cfg-fog-scatter', 'scatterOpticalDepth', config.fog.scatterOpticalDepth, ['fog', 'scatterOpticalDepth'])}
-        {slider('cfg-fog-history', 'historyMaxFrames', config.fog.historyMaxFrames, 0, 64, 1, ['fog', 'historyMaxFrames'], int)}
+        {dd('cfg-fog-transmittance', 'transmittance', config.fog.transmittance, FOG_TRANSMITTANCE_OPTIONS, ['fog', 'transmittance'], true)}
+        {toggle('cfg-fog-scatter', 'scatterOpticalDepth', config.fog.scatterOpticalDepth, ['fog', 'scatterOpticalDepth'], undefined, true)}
+        {slider('cfg-fog-history', 'historyMaxFrames', config.fog.historyMaxFrames, 0, 64, 1, ['fog', 'historyMaxFrames'], int, true)}
       </Section>
 
       <Section title="fsss" defaultOpen>
@@ -374,32 +396,32 @@ export function RenderPage({ ctx }: { ctx: PageCtx }): ReactElement {
         {slider('cfg-fsss-mip', 'mipLevels', config.fsss.mipLevels, 1, 12, 1, ['fsss', 'mipLevels'], int)}
         {slider('cfg-fsss-spread', 'spreadScreenFraction', config.fsss.spreadScreenFraction, 0, 1, 0.01, ['fsss', 'spreadScreenFraction'], two)}
         {slider('cfg-fsss-optical', 'opticalDepthPower', config.fsss.opticalDepthPower, 0.1, 8, 0.1, ['fsss', 'opticalDepthPower'], (v) => v.toFixed(1))}
-        {toggle('cfg-fsss-transparent', 'transparentSources', config.fsss.transparentSources, ['fsss', 'transparentSources'])}
-        {slider('cfg-fsss-history', 'historyMaxFrames', config.fsss.historyMaxFrames, 0, 64, 1, ['fsss', 'historyMaxFrames'], int)}
+        {toggle('cfg-fsss-transparent', 'transparentSources', config.fsss.transparentSources, ['fsss', 'transparentSources'], undefined, true)}
+        {slider('cfg-fsss-history', 'historyMaxFrames', config.fsss.historyMaxFrames, 0, 64, 1, ['fsss', 'historyMaxFrames'], int, true)}
       </Section>
 
       <Section title="post" defaultOpen>
-        {toggle('cfg-post-taa', 'taa', config.post.taa, ['post', 'taa'], 'TAA 不在本次 AA 方案内')}
-        {toggle('cfg-post-bloom', 'bloom', config.post.bloom, ['post', 'bloom'])}
-        {toggle('cfg-post-motionBlur', 'motionBlur', config.post.motionBlur, ['post', 'motionBlur'])}
-        {toggle('cfg-post-dof', 'depthOfField', config.post.depthOfField, ['post', 'depthOfField'])}
-        {toggle('cfg-post-autoExposure', 'autoExposure', config.post.autoExposure, ['post', 'autoExposure'])}
+        {toggle('cfg-post-taa', 'taa', config.post.taa, ['post', 'taa'], 'P15 的 short-history 时域消融开关（非 AA 方案）；按 P3 决策禁用', true)}
+        {toggle('cfg-post-bloom', 'bloom', config.post.bloom, ['post', 'bloom'], undefined, true)}
+        {toggle('cfg-post-motionBlur', 'motionBlur', config.post.motionBlur, ['post', 'motionBlur'], undefined, true)}
+        {toggle('cfg-post-dof', 'depthOfField', config.post.depthOfField, ['post', 'depthOfField'], undefined, true)}
+        {toggle('cfg-post-autoExposure', 'autoExposure', config.post.autoExposure, ['post', 'autoExposure'], undefined, true)}
         {slider('cfg-post-exposure', 'exposureEV', config.post.exposureEV, -24, 24, 0.5, ['post', 'exposureEV'], (v) => v.toFixed(1))}
-        {slider('cfg-post-transforms', 'outputTransformCount', config.post.outputTransformCount, 0, 4, 1, ['post', 'outputTransformCount'], int)}
+        {slider('cfg-post-transforms', 'outputTransformCount', config.post.outputTransformCount, 0, 4, 1, ['post', 'outputTransformCount'], int, true)}
         <Hint>post.taa 只是配置契约中的开关，<b>不属于</b>本次可选的 AA 模式（off/msaa4/fxaa/msaa4+fxaa）；TAA 本轮明确不接入。</Hint>
       </Section>
 
       <Section title="benchmark" defaultOpen={false}>
-        {slider('cfg-bench-tick', 'tickRateHz', config.benchmark.tickRateHz, 1, 1000, 1, ['benchmark', 'tickRateHz'], int)}
-        {slider('cfg-bench-seed', 'seed', config.benchmark.seed, 0, 100000, 1, ['benchmark', 'seed'], int)}
-        {slider('cfg-bench-repeats', 'repeats', config.benchmark.repeats, 1, 16, 1, ['benchmark', 'repeats'], int)}
-        {slider('cfg-bench-capture', 'captureFrames', config.benchmark.captureFrames, 1, 5000, 1, ['benchmark', 'captureFrames'], int)}
-        {slider('cfg-bench-warmup', 'warmupFrames', config.benchmark.warmupFrames, 0, 1000, 1, ['benchmark', 'warmupFrames'], int)}
-        {slider('cfg-bench-preroll', 'historyPreRollFrames', config.benchmark.historyPreRollFrames, 0, 1000, 1, ['benchmark', 'historyPreRollFrames'], int)}
-        {slider('cfg-bench-measure', 'measureStartFrame', config.benchmark.measureStartFrame, 0, 1000, 1, ['benchmark', 'measureStartFrame'], int)}
-        {dd('cfg-bench-ordering', 'ordering', config.benchmark.ordering, BENCHMARK_ORDERING_OPTIONS, ['benchmark', 'ordering'])}
+        {slider('cfg-bench-tick', 'tickRateHz', config.benchmark.tickRateHz, 1, 1000, 1, ['benchmark', 'tickRateHz'], int, true)}
+        {slider('cfg-bench-seed', 'seed', config.benchmark.seed, 0, 100000, 1, ['benchmark', 'seed'], int, true)}
+        {slider('cfg-bench-repeats', 'repeats', config.benchmark.repeats, 1, 16, 1, ['benchmark', 'repeats'], int, true)}
+        {slider('cfg-bench-capture', 'captureFrames', config.benchmark.captureFrames, 1, 5000, 1, ['benchmark', 'captureFrames'], int, true)}
+        {slider('cfg-bench-warmup', 'warmupFrames', config.benchmark.warmupFrames, 0, 1000, 1, ['benchmark', 'warmupFrames'], int, true)}
+        {slider('cfg-bench-preroll', 'historyPreRollFrames', config.benchmark.historyPreRollFrames, 0, 1000, 1, ['benchmark', 'historyPreRollFrames'], int, true)}
+        {slider('cfg-bench-measure', 'measureStartFrame', config.benchmark.measureStartFrame, 0, 1000, 1, ['benchmark', 'measureStartFrame'], int, true)}
+        {dd('cfg-bench-ordering', 'ordering', config.benchmark.ordering, BENCHMARK_ORDERING_OPTIONS, ['benchmark', 'ordering'], true)}
         {dd('cfg-bench-historyStart', 'historyStart', config.benchmark.historyStart, HISTORY_START_OPTIONS, ['benchmark', 'historyStart'])}
-        {toggle('cfg-bench-images', 'captureImagesDuringTiming', config.benchmark.captureImagesDuringTiming, ['benchmark', 'captureImagesDuringTiming'])}
+        {toggle('cfg-bench-images', 'captureImagesDuringTiming', config.benchmark.captureImagesDuringTiming, ['benchmark', 'captureImagesDuringTiming'], undefined, true)}
       </Section>
 
       <BtnRow>

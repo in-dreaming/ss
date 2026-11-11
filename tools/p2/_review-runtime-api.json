@@ -1,0 +1,50 @@
+{
+  "errors": [],
+  "out": {
+    "presetInPresentation": {
+      "maxDelta": 0.89844,
+      "where": "FoggedHDR max[2] 3.125->2.22656"
+    },
+    "presetChannels": {
+      "background": true,
+      "diffuseIrradiance": true,
+      "specularRadiance": true,
+      "giMissFallback": true
+    },
+    "taaUnderMotion": {
+      "maxDelta": 0.04883,
+      "where": "FoggedHDR max[0] 3.12891->3.08008"
+    },
+    "taaOnFinalHDRMean": [
+      0.32483,
+      0.26123,
+      0.26193,
+      1
+    ],
+    "taaOffFinalHDRMean": [
+      0.32483,
+      0.26123,
+      0.26193,
+      1
+    ],
+    "exposureEVInLive": {
+      "maxDelta": 21.54687,
+      "where": "FinalHDR max[2] 3.07813->24.625"
+    },
+    "replayChannels": {
+      "background": true,
+      "diffuseIrradiance": false,
+      "specularRadiance": false,
+      "giMissFallback": false
+    },
+    "replayVsLiveIBL": {
+      "maxDelta": 1.40332,
+      "where": "ClearOpaqueHDR max[2] 3.37891->1.97559"
+    },
+    "exposureEVInReplay": {
+      "maxDelta": 0.00782,
+      "where": "FinalHDR max[2] 1.82813->1.82031"
+    },
+    "replayEnvironmentPresetId": "studio_small_09_1k"
+  }
+}

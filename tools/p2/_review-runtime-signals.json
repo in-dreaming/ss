@@ -1,0 +1,327 @@
+{
+  "errors": [],
+  "cases": {
+    "live": {
+      "VelocityBuffer": {
+        "signal": "VelocityBuffer",
+        "width": 900,
+        "height": 520,
+        "mean": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "min": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "TransparentAccum": {
+        "signal": "TransparentAccum",
+        "width": 900,
+        "height": 520,
+        "mean": [
+          0.01518,
+          0.02125,
+          0.02732,
+          0.03036
+        ],
+        "min": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "max": [
+          0.34863,
+          0.48804,
+          0.62744,
+          0.69727
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0.95646
+      },
+      "FinalHDR": {
+        "signal": "FinalHDR",
+        "width": 900,
+        "height": 520,
+        "mean": [
+          0.2002,
+          0.16018,
+          0.17106,
+          1
+        ],
+        "min": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          1.71094,
+          1.73047,
+          1.75586,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "History": {
+        "signal": "History",
+        "width": 900,
+        "height": 520,
+        "mean": [
+          0.18691,
+          0.14081,
+          0.14605,
+          1
+        ],
+        "min": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          1.71094,
+          1.73047,
+          1.75586,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      }
+    },
+    "scripted": {
+      "VelocityBuffer": {
+        "signal": "VelocityBuffer",
+        "width": 900,
+        "height": 520,
+        "mean": [
+          0.00652,
+          0.00549,
+          0,
+          1
+        ],
+        "min": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          0.03705,
+          0.125,
+          0,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "TransparentAccum": {
+        "signal": "TransparentAccum",
+        "width": 900,
+        "height": 520,
+        "mean": [
+          0.011,
+          0.0154,
+          0.0198,
+          0.022
+        ],
+        "min": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "max": [
+          0.34863,
+          0.48804,
+          0.62744,
+          0.69727
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0.96844
+      },
+      "FinalHDR": {
+        "signal": "FinalHDR",
+        "width": 900,
+        "height": 520,
+        "mean": [
+          0.17212,
+          0.14526,
+          0.15159,
+          1
+        ],
+        "min": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          1.66504,
+          1.68262,
+          1.70508,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "History": {
+        "signal": "History",
+        "width": 900,
+        "height": 520,
+        "mean": [
+          0.18355,
+          0.13935,
+          0.14439,
+          1
+        ],
+        "min": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          1.6875,
+          1.70508,
+          1.72754,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      }
+    },
+    "replay": {
+      "VelocityBuffer": {
+        "signal": "VelocityBuffer",
+        "width": 900,
+        "height": 520,
+        "mean": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "min": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "TransparentAccum": {
+        "signal": "TransparentAccum",
+        "width": 900,
+        "height": 520,
+        "mean": [
+          0.0251,
+          0.03514,
+          0.04517,
+          0.0502
+        ],
+        "min": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "max": [
+          0.34863,
+          0.48804,
+          0.62744,
+          0.69727
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0.928
+      },
+      "FinalHDR": {
+        "signal": "FinalHDR",
+        "width": 900,
+        "height": 520,
+        "mean": [
+          0.18833,
+          0.15242,
+          0.16983,
+          1
+        ],
+        "min": [
+          0.01524,
+          0.01862,
+          0.02303,
+          1
+        ],
+        "max": [
+          1.79102,
+          1.80371,
+          1.82324,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "History": {
+        "signal": "History",
+        "width": 900,
+        "height": 520,
+        "mean": [
+          0.16826,
+          0.12068,
+          0.12873,
+          1
+        ],
+        "min": [
+          0.01523,
+          0.0186,
+          0.02299,
+          1
+        ],
+        "max": [
+          1.79199,
+          1.80566,
+          1.8252,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      }
+    }
+  },
+  "aaState": {
+    "off": 0,
+    "msaa4": 4
+  }
+}

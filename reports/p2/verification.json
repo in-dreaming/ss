@@ -1,10 +1,10 @@
 {
-  "checkedAtUTC": "2026-11-10T18:11:15.180Z",
+  "checkedAtUTC": "2026-11-11T09:19:19.191Z",
   "phase": "P3",
-  "passed": 60,
+  "passed": 75,
   "failed": 0,
   "skipped": 1,
-  "total": 61,
+  "total": 76,
   "checks": [
     {
       "name": "framework file index.html",
@@ -169,15 +169,33 @@
       "status": "pass"
     },
     {
-      "name": "P3 quality-gate passes are marked supported",
+      "name": "GPU evidence backs supported feature velocity_reprojection",
       "ok": true,
-      "detail": "velocity_reprojection, alpha_mask, direct_shadow_pcf, fog_froxel, independent_transparency",
+      "detail": "render-verification.json: require an ok=true assertion naming the feature AND a GPU/pixel/readback/A-B keyword, not a config echo",
       "status": "pass"
     },
     {
-      "name": "P3 AA modes are truthful and TAA stays unsupported",
+      "name": "GPU evidence backs supported feature independent_transparency",
       "ok": true,
-      "detail": "msaa4=supported fxaa=supported temporal_aa=unsupported",
+      "detail": "render-verification.json: require an ok=true assertion naming the feature AND a GPU/pixel/readback/A-B keyword, not a config echo",
+      "status": "pass"
+    },
+    {
+      "name": "GPU evidence backs supported feature msaa4",
+      "ok": true,
+      "detail": "runtime-smoke.json: require an ok=true assertion naming the feature AND a GPU/pixel/readback/A-B keyword, not a config echo",
+      "status": "pass"
+    },
+    {
+      "name": "GPU evidence backs supported feature fxaa",
+      "ok": true,
+      "detail": "runtime-smoke.json: require an ok=true assertion naming the feature AND a GPU/pixel/readback/A-B keyword, not a config echo",
+      "status": "pass"
+    },
+    {
+      "name": "P3 truth table keeps TAA unsupported and planned/unsupported slots honest",
+      "ok": true,
+      "detail": "temporal_aa=unsupported; planned/unsupported slots unchanged",
       "status": "pass"
     },
     {
@@ -243,7 +261,7 @@
     {
       "name": "browser runtime smoke passed",
       "ok": true,
-      "detail": "34/34 checks",
+      "detail": "40/40 checks",
       "status": "pass"
     },
     {
@@ -267,7 +285,7 @@
     {
       "name": "P3 browser harness covers all P3 features",
       "ok": true,
-      "detail": "34 checks / 21 passes",
+      "detail": "40 checks / 21 passes",
       "status": "pass"
     },
     {
@@ -279,7 +297,7 @@
     {
       "name": "render-correctness GPU readback regression passed",
       "ok": true,
-      "detail": "15/15 checks",
+      "detail": "29/29 checks",
       "status": "pass"
     },
     {
@@ -310,6 +328,12 @@
       "name": "all six P3 user requests are recorded with evidence",
       "ok": true,
       "detail": "6 requests",
+      "status": "pass"
+    },
+    {
+      "name": "the P3 quality-gate request stays open (code done, §15.3 gate not passed)",
+      "ok": true,
+      "detail": "status=code_done_gate_open, evidence notes the §15.3 gate is still open",
       "status": "pass"
     },
     {
@@ -364,6 +388,72 @@
       "name": "M0 backend decision matches the go/no-go evidence",
       "ok": true,
       "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "source report reports/p2/runtime-smoke.json carries a parseable checkedAtUTC",
+      "ok": true,
+      "detail": "2026-11-11T09:18:38.263Z",
+      "status": "pass"
+    },
+    {
+      "name": "source report reports/p2/render-verification.json carries a parseable checkedAtUTC",
+      "ok": true,
+      "detail": "2026-11-11T09:18:02.889Z",
+      "status": "pass"
+    },
+    {
+      "name": "source report reports/p2/san-miguel-check.json carries a parseable checkedAtUTC",
+      "ok": true,
+      "detail": "2026-11-11T09:18:48.520Z",
+      "status": "pass"
+    },
+    {
+      "name": "source report reports/p1/verification.json carries a parseable checkedAtUTC",
+      "ok": true,
+      "detail": "2026-11-11T09:19:07.251Z",
+      "status": "pass"
+    },
+    {
+      "name": "source report reports/p2/verification.json carries a parseable checkedAtUTC",
+      "ok": true,
+      "detail": "2026-11-11T09:19:16.512Z",
+      "status": "pass"
+    },
+    {
+      "name": "source reports are all from one <=30 min round",
+      "ok": true,
+      "detail": "stamps=5/5 spread=1.23 min",
+      "status": "pass"
+    },
+    {
+      "name": "readiness.json carries a checkedAtUTC snapshot",
+      "ok": true,
+      "detail": "2026-11-11T09:19:17.738Z",
+      "status": "pass"
+    },
+    {
+      "name": "source reports are not newer than the readiness snapshot (before or same round)",
+      "ok": true,
+      "detail": "readiness=2026-11-11T09:19:17.738Z",
+      "status": "pass"
+    },
+    {
+      "name": "readiness p3Browser count matches runtime-smoke.json passing checks",
+      "ok": true,
+      "detail": "runtime=40 p3Browser=\"40/40 checks, ok=true, gpuValidationErrors=0, errors=[] (reports/p2/runtime-smoke.json)\"",
+      "status": "pass"
+    },
+    {
+      "name": "readiness p2Framework count matches verification.json.passed",
+      "ok": true,
+      "detail": "verification.json.passed=74 p2Framework=\"74 passed / 1 failed / 1 skipped (skip = offline reference HDRs unavailable)\"",
+      "status": "pass"
+    },
+    {
+      "name": "readiness decision defect count matches closedRenderDefects.length",
+      "ok": true,
+      "detail": "decision claims 7, closedRenderDefects=7",
       "status": "pass"
     },
     {
@@ -432,7 +522,13 @@
       "code": "TAA_DELIBERATELY_EXCLUDED",
       "severity": "info",
       "resolution": "deferred_by_decision",
-      "message": "TAA is intentionally not wired in P3 (large change requiring full motion vectors and stable history); config.post.taa is only an existing short-history ablation switch."
+      "message": "TAA is intentionally not wired in P3 (large change requiring full motion vectors and stable history); config.post.taa is only an existing short-history ablation switch, now consumed by P15."
+    },
+    {
+      "code": "TEMPORAL_AB_NOISE_FLOOR",
+      "severity": "warning",
+      "resolution": "deferred_to_p4",
+      "message": "The A2 fix made u.jitter/u.frame live, so same-config captures at different frameIndex are no longer bit-identical (measured repeat meanAbsDelta≈0.8, 2.2% changed pixels). The shadow/PCF A/B is isolated by disabling every jitter-driven estimator for that block; other whole-image A/B comparisons still carry this noise floor. A first-class deterministic-capture runtime mode (freeze jitterUV and the frame uniform while still rendering) is required before any bit-exact A/B claim can be made."
     },
     {
       "code": "HEAVY_SCENE_OUTDOOR_HDRI_MISMATCH",
@@ -454,5 +550,5 @@
   ],
   "runtimeSmokeOk": true,
   "goSignal": false,
-  "phaseBoundary": "P3 delivers the code-side M1/M3 gates, a 21-pass DAG, paged overlay HUD, live orbit camera, MSAA/FXAA and a fixed San Miguel 2.0. Doc 15.3 milestone quality gates and T01-T15 reference comparisons are NOT passed; no performance or quality claims are made."
+  "phaseBoundary": "P3 implements the corresponding M1/M3 GPU passes and closes the code-side blockers; §15.3 milestone quality gates and T01-T15 reference comparisons are NOT passed. Delivered code: a 21-pass DAG, paged overlay HUD, live orbit camera, MSAA/FXAA and a fixed San Miguel 2.0. No performance or quality claims are made."
 }

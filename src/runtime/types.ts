@@ -1,6 +1,7 @@
 import type {
   FeatureMatrix,
   FrameSignal,
+  InputMode,
   RendererConfig,
   ResultRecord,
 } from '../contracts/index.js';
@@ -53,7 +54,12 @@ export interface RuntimeStatus {
   paused: boolean;
   sceneId: string;
   pipelineId: string;
+  /** InputSourceMode of the render loop: live / replay / scripted. */
   inputMode: InputSourceMode;
+  /** RendererConfig.inputMode quality profile: strict_screen / presentation / ... */
+  configInputMode: InputMode;
+  /** Honest note about pipeline switching (single registered pipeline in P3). */
+  pipelineNote: string;
   debugSignal: FrameSignal | null;
   configHash: string;
   graph: CompiledGraph | null;
@@ -129,6 +135,7 @@ export interface RuntimeOptions {
   canvasHost: HTMLElement;
   sceneIndexUrl?: string;
   environmentIndexUrl?: string;
+  capabilityProbeUrl?: string;
   verificationUrl?: string;
   featureMatrix: FeatureMatrix;
   initialConfig: RendererConfig;

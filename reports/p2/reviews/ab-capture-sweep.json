@@ -1,0 +1,353 @@
+{
+  "checkedAtUTC": "2026-11-11T07:41:07.058Z",
+  "viewport": "960x540",
+  "settleMs": 660,
+  "items": [
+    {
+      "feature": "lighting.contactShadows",
+      "from": "false",
+      "to": "true",
+      "group": "no-effect",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0,
+        "changedFraction": 0,
+        "strongFraction": 0
+      },
+      "captureVerdict": "no-effect"
+    },
+    {
+      "feature": "lighting.aoBackend",
+      "from": "none",
+      "to": "shared_ssilvb",
+      "group": "no-effect",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0,
+        "changedFraction": 0,
+        "strongFraction": 0
+      },
+      "captureVerdict": "no-effect"
+    },
+    {
+      "feature": "lighting.aoBackend",
+      "from": "none",
+      "to": "xegtao",
+      "group": "no-effect",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0,
+        "changedFraction": 0,
+        "strongFraction": 0
+      },
+      "captureVerdict": "no-effect"
+    },
+    {
+      "feature": "transport.missPolicy",
+      "from": "zero",
+      "to": "env",
+      "group": "no-effect",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0,
+        "changedFraction": 0,
+        "strongFraction": 0
+      },
+      "captureVerdict": "no-effect"
+    },
+    {
+      "feature": "post.bloom",
+      "from": "false",
+      "to": "true",
+      "group": "no-effect",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0,
+        "changedFraction": 0,
+        "strongFraction": 0
+      },
+      "captureVerdict": "no-effect"
+    },
+    {
+      "feature": "post.motionBlur",
+      "from": "false",
+      "to": "true",
+      "group": "no-effect",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0,
+        "changedFraction": 0,
+        "strongFraction": 0
+      },
+      "captureVerdict": "no-effect"
+    },
+    {
+      "feature": "post.depthOfField",
+      "from": "false",
+      "to": "true",
+      "group": "no-effect",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0,
+        "changedFraction": 0,
+        "strongFraction": 0
+      },
+      "captureVerdict": "no-effect"
+    },
+    {
+      "feature": "post.autoExposure",
+      "from": "false",
+      "to": "true",
+      "group": "no-effect",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0,
+        "changedFraction": 0,
+        "strongFraction": 0
+      },
+      "captureVerdict": "no-effect"
+    },
+    {
+      "feature": "post.taa",
+      "from": "false",
+      "to": "true",
+      "group": "no-effect",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0,
+        "changedFraction": 0,
+        "strongFraction": 0
+      },
+      "captureVerdict": "no-effect"
+    },
+    {
+      "feature": "fsss.variant",
+      "from": "off",
+      "to": "a",
+      "group": "no-effect",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0,
+        "changedFraction": 0,
+        "strongFraction": 0
+      },
+      "captureVerdict": "no-effect"
+    },
+    {
+      "feature": "fsss.variant",
+      "from": "a",
+      "to": "paper_b",
+      "group": "no-effect",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0,
+        "changedFraction": 0,
+        "strongFraction": 0
+      },
+      "captureVerdict": "no-effect"
+    },
+    {
+      "feature": "fog.tilePixels",
+      "from": "8",
+      "to": "32",
+      "group": "no-effect",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0,
+        "changedFraction": 0,
+        "strongFraction": 0
+      },
+      "captureVerdict": "no-effect"
+    },
+    {
+      "feature": "fog.depthSlices",
+      "from": "16",
+      "to": "96",
+      "group": "no-effect",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0,
+        "changedFraction": 0,
+        "strongFraction": 0
+      },
+      "captureVerdict": "no-effect"
+    },
+    {
+      "feature": "fog.historyMaxFrames",
+      "from": "0",
+      "to": "16",
+      "group": "no-effect",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0,
+        "changedFraction": 0,
+        "strongFraction": 0
+      },
+      "captureVerdict": "no-effect"
+    },
+    {
+      "feature": "fog.transmittance",
+      "from": "scalar",
+      "to": "rgb",
+      "group": "no-effect",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0,
+        "changedFraction": 0,
+        "strongFraction": 0
+      },
+      "captureVerdict": "no-effect"
+    },
+    {
+      "feature": "fog.scatterOpticalDepth",
+      "from": "false",
+      "to": "true",
+      "group": "no-effect",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0,
+        "changedFraction": 0,
+        "strongFraction": 0
+      },
+      "captureVerdict": "no-effect"
+    },
+    {
+      "feature": "lighting.shadowFilter",
+      "from": "pcf",
+      "to": "pcss",
+      "group": "no-effect",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.1225,
+        "changedFraction": 0.00526,
+        "strongFraction": 0.00081
+      },
+      "captureVerdict": "weak"
+    },
+    {
+      "feature": "reflection.enabled",
+      "from": "false",
+      "to": "true",
+      "group": "weak",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.161,
+        "changedFraction": 0.0055,
+        "strongFraction": 0
+      },
+      "captureVerdict": "weak"
+    },
+    {
+      "feature": "fsss.enabled",
+      "from": "false",
+      "to": "true",
+      "group": "weak",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.4337,
+        "changedFraction": 0.01816,
+        "strongFraction": 0.00389
+      },
+      "captureVerdict": "weak"
+    },
+    {
+      "feature": "fsss.strength",
+      "from": "0",
+      "to": "1",
+      "group": "weak",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.6558,
+        "changedFraction": 0.02673,
+        "strongFraction": 0.00689
+      },
+      "captureVerdict": "weak"
+    },
+    {
+      "feature": "antialiasing",
+      "from": "off",
+      "to": "msaa4",
+      "group": "weak",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.2103,
+        "changedFraction": 0.00544,
+        "strongFraction": 0.00184
+      },
+      "captureVerdict": "weak"
+    },
+    {
+      "feature": "antialiasing",
+      "from": "off",
+      "to": "fxaa",
+      "group": "weak",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.2552,
+        "changedFraction": 0.00957,
+        "strongFraction": 0.00382
+      },
+      "captureVerdict": "weak"
+    },
+    {
+      "feature": "antialiasing",
+      "from": "off",
+      "to": "msaa4_fxaa",
+      "group": "weak",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.4098,
+        "changedFraction": 0.01343,
+        "strongFraction": 0.00481
+      },
+      "captureVerdict": "weak"
+    },
+    {
+      "feature": "lighting.shadowMaps",
+      "from": "false",
+      "to": "true",
+      "group": "effective",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 24.6922,
+        "changedFraction": 0.27535,
+        "strongFraction": 0.24838
+      },
+      "captureVerdict": "effective"
+    },
+    {
+      "feature": "post.exposureEV",
+      "from": "-3",
+      "to": "+3",
+      "group": "effective",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 169.4331,
+        "changedFraction": 1,
+        "strongFraction": 1
+      },
+      "captureVerdict": "effective"
+    },
+    {
+      "feature": "fog.mode",
+      "from": "off",
+      "to": "froxel",
+      "group": "effective",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 38.8162,
+        "changedFraction": 0.82409,
+        "strongFraction": 0.7069
+      },
+      "captureVerdict": "effective"
+    }
+  ],
+  "errors": [],
+  "agreement": {
+    "agree": 25,
+    "total": 26,
+    "mismatches": [
+      "lighting.shadowFilter(pcf->pcss) element=no-effect capture=weak"
+    ]
+  }
+}

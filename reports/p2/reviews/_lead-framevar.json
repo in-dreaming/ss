@@ -1,0 +1,429 @@
+{
+  "checkedAtUTC": "2026-11-11T09:14:04.448Z",
+  "url": "http://127.0.0.1:5191/",
+  "runs": {
+    "isolated-no-black": {
+      "frameIndices": [
+        1440,
+        1440,
+        1440,
+        1440
+      ],
+      "perSignal": {
+        "GBuffer": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "AOFilteredDepth": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "ConservativeHiZ": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "ShadowDepth": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "VelocityBuffer": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "SourceRadiance": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "DirectionalRadiance": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "IndirectDiffuseIrradiance": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "ReflectionSourceHDR": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "IndirectSpecularRadiance": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "DirectDiffuseIrradiance": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "DirectSpecularRadiance": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "ClearOpaqueHDR": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "FogPrefix": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "FroxelGrid": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "FroxelInject": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "FoggedHDR": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "FinalHDR": {
+          "meanSpread": [
+            0.000130000000000019,
+            0.000060000000000004494,
+            0.00003999999999998449,
+            0
+          ],
+          "maxL1": 0.000130000000000019
+        },
+        "TransparentAccum": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "History": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "GIHistory": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        }
+      },
+      "varying": [
+        {
+          "signal": "FinalHDR",
+          "maxL1": 0.000130000000000019,
+          "meanSpread": [
+            0.000130000000000019,
+            0.000060000000000004494,
+            0.00003999999999998449,
+            0
+          ]
+        }
+      ]
+    },
+    "isolated-black": {
+      "frameIndices": [
+        1440,
+        1440,
+        1440,
+        1440
+      ],
+      "perSignal": {
+        "GBuffer": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "AOFilteredDepth": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "ConservativeHiZ": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "ShadowDepth": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "VelocityBuffer": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "SourceRadiance": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "DirectionalRadiance": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "IndirectDiffuseIrradiance": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "ReflectionSourceHDR": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "IndirectSpecularRadiance": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "DirectDiffuseIrradiance": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "DirectSpecularRadiance": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "ClearOpaqueHDR": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "FogPrefix": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "FroxelGrid": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "FroxelInject": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "FoggedHDR": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "FinalHDR": {
+          "meanSpread": [
+            0.00009000000000000674,
+            0.00006999999999998674,
+            0.00007999999999999674,
+            0
+          ],
+          "maxL1": 0.00009000000000000674
+        },
+        "TransparentAccum": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "History": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        },
+        "GIHistory": {
+          "meanSpread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "maxL1": 0
+        }
+      },
+      "varying": [
+        {
+          "signal": "FinalHDR",
+          "maxL1": 0.00009000000000000674,
+          "meanSpread": [
+            0.00009000000000000674,
+            0.00006999999999998674,
+            0.00007999999999999674,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "errors": []
+}

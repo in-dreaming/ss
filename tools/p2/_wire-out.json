@@ -1,0 +1,381 @@
+{
+  "url": "http://127.0.0.1:5190/",
+  "checks": [
+    {
+      "name": "R-08 strict_screen environmentPresetId === black (t01_strict declaration)",
+      "ok": true,
+      "detail": "\"black\""
+    },
+    {
+      "name": "R-08 strict_screen channels are the declared black baseline",
+      "ok": true,
+      "detail": "{\"background\":true,\"diffuseIrradiance\":false,\"specularRadiance\":false,\"giMissFallback\":false}"
+    },
+    {
+      "name": "R-13 status exposes configInputMode (quality profile)",
+      "ok": true,
+      "detail": "\"strict_screen\""
+    },
+    {
+      "name": "R-13 status.inputMode remains the InputSourceMode (live)",
+      "ok": true,
+      "detail": "\"live\""
+    },
+    {
+      "name": "21 passes still compiled",
+      "ok": true,
+      "detail": "21"
+    },
+    {
+      "name": "WebGPU backend active",
+      "ok": true,
+      "detail": "three-webgpu / WebGPU"
+    },
+    {
+      "name": "setConfig rejects pcss unsupported",
+      "ok": true,
+      "detail": "{\"ok\":false,\"error\":\"CONFIG_REJECTED: FEATURE_UNSUPPORTED: pcss is unsupported on three-webgpu: slot registered only; shadow pass implements hard / 3x3 PCF, not contact-hardening PCSS\"}"
+    },
+    {
+      "name": "setConfig rejects xegtao unsupported",
+      "ok": true,
+      "detail": "{\"ok\":false,\"error\":\"CONFIG_REJECTED: FEATURE_UNSUPPORTED: xegtao is unsupported on three-webgpu: slot registered only; implementation deferred per P1 decision\"}"
+    },
+    {
+      "name": "setConfig rejects radiance_cascades unsupported",
+      "ok": true,
+      "detail": "{\"ok\":false,\"error\":\"CONFIG_REJECTED: FEATURE_UNSUPPORTED: radiance_cascades is unsupported on three-webgpu: experimental backend excluded from first demo\"}"
+    },
+    {
+      "name": "setConfig rejects fsss off + enabled",
+      "ok": true,
+      "detail": "{\"ok\":false,\"error\":\"CONFIG_REJECTED: FSSS_VARIANT_MISSING: fsss.enabled requires an explicit variant\"}"
+    },
+    {
+      "name": "setConfig rejects fsss paper_b + enabled",
+      "ok": true,
+      "detail": "{\"ok\":false,\"error\":\"CONFIG_REJECTED: FSSS_VARIANT_UNSUPPORTED: fsss.variant=paper_b is not implemented; only normalized_multiscale_a has a GPU path\"}"
+    },
+    {
+      "name": "setConfig rejects outputTransformCount=3",
+      "ok": true,
+      "detail": "{\"ok\":false,\"error\":\"CONFIG_REJECTED: POST_OUTPUT_TRANSFORM_UNSUPPORTED: post.outputTransformCount=3: P17 applies exactly one ACES+gamma output transform; other counts are unimplemented and must not be silently ignored\"}"
+    },
+    {
+      "name": "setConfig rejects strict deepLayer",
+      "ok": true,
+      "detail": "{\"ok\":false,\"error\":\"CONFIG_REJECTED: STRICT_SCREEN_VIOLATION: deep layer / guard band cannot be used for indirect light queries in strict_screen\"}"
+    },
+    {
+      "name": "setConfig rejects strict guardBandPixels",
+      "ok": true,
+      "detail": "{\"ok\":false,\"error\":\"CONFIG_REJECTED: STRICT_SCREEN_VIOLATION: deep layer / guard band cannot be used for indirect light queries in strict_screen\"}"
+    },
+    {
+      "name": "setConfig rejects strict expanded_inputs",
+      "ok": true,
+      "detail": "{\"ok\":false,\"error\":\"CONFIG_REJECTED: MISLABELLED_INPUTS: expanded_inputs cannot be recorded as a strict_screen result\"}"
+    },
+    {
+      "name": "setConfig rejects strict IBL diffuse",
+      "ok": true,
+      "detail": "{\"ok\":false,\"error\":\"CONFIG_REJECTED: STRICT_SCREEN_IBL_CONFIG: lighting.environmentDiffuse/Specular must both be false in strict_screen\"}"
+    },
+    {
+      "name": "setConfig rejects strict missPolicy",
+      "ok": true,
+      "detail": "{\"ok\":false,\"error\":\"CONFIG_REJECTED: STRICT_SCREEN_MISS_POLICY: transport.missPolicy=environment_fallback must be zero_with_confidence in strict_screen\"}"
+    },
+    {
+      "name": "setConfig rejects strict reflection fallback",
+      "ok": true,
+      "detail": "{\"ok\":false,\"error\":\"CONFIG_REJECTED: STRICT_SCREEN_REFLECTION_FALLBACK: reflection.fallback=environment is disabled by default in strict_screen (doc feature table)\"}"
+    },
+    {
+      "name": "legal setConfig still accepted",
+      "ok": true,
+      "detail": "{\"ok\":true,\"error\":null}"
+    },
+    {
+      "name": "rejected setConfig did not mutate config",
+      "ok": true,
+      "detail": "4abfd2e5 -> 4abfd2e5"
+    },
+    {
+      "name": "presentation resolves t01_presentation -> studio_small_09_1k",
+      "ok": true,
+      "detail": "\"studio_small_09_1k\""
+    },
+    {
+      "name": "presentation channels enabled",
+      "ok": true,
+      "detail": "{\"background\":true,\"diffuseIrradiance\":true,\"specularRadiance\":true,\"giMissFallback\":true}"
+    },
+    {
+      "name": "configInputMode tracks config after setConfig(inputMode)",
+      "ok": true,
+      "detail": "\"presentation\""
+    },
+    {
+      "name": "strict and presentation backgrounds differ (black vs studio)",
+      "ok": true,
+      "detail": "strict=91.758 presentation=124.208"
+    },
+    {
+      "name": "setEnvironmentPreset explicit override applied",
+      "ok": true,
+      "detail": "\"gradient_sky\""
+    },
+    {
+      "name": "switching back to strict_screen restores declared black baseline",
+      "ok": true,
+      "detail": "\"black\""
+    },
+    {
+      "name": "R-09 replay keeps IBL channels (no wholesale replay override)",
+      "ok": true,
+      "detail": "{\"background\":true,\"diffuseIrradiance\":true,\"specularRadiance\":true,\"giMissFallback\":true}"
+    },
+    {
+      "name": "status.inputMode === replay, configInputMode === presentation",
+      "ok": true,
+      "detail": "replay / presentation"
+    },
+    {
+      "name": "R-09 post.exposureEV=3 changes the replay frame (no silent death)",
+      "ok": true,
+      "detail": "{\"ev0\":120.152,\"ev3\":213.75,\"delta\":93.598}"
+    },
+    {
+      "name": "live post.exposureEV still effective",
+      "ok": true,
+      "detail": "{\"ev0\":121.011,\"ev3\":215.822,\"delta\":94.811}"
+    },
+    {
+      "name": "setPipeline(same id) is an explicit no-op, not a silent lie",
+      "ok": true,
+      "detail": "{\"ok\":true,\"error\":null}"
+    },
+    {
+      "name": "setPipeline(unknown) still rejects",
+      "ok": true,
+      "detail": "{\"ok\":false,\"error\":\"unknown pipeline does_not_exist\"}"
+    },
+    {
+      "name": "replay VelocityBuffer is non-zero (R-17 / A4)",
+      "ok": true,
+      "detail": "{\"maxMeanRg\":0.06556,\"samples\":[[202,0.06556,0.02024],[202,0.00018,0.00001],[202,0.00018,0.00001],[202,0.00018,0.00001],[202,0.00018,0.00001],[202,0.00018,0.00001],[202,0.00018,0.00001],[210,0.00018,0.00001]]}"
+    }
+  ],
+  "evidence": {
+    "startup": {
+      "phase": "ready",
+      "backend": "three-webgpu / WebGPU",
+      "webgpuAvailable": true,
+      "inputMode": "live",
+      "configInputMode": "strict_screen",
+      "pipelineNote": "single registered pipeline; setPipeline() is a no-op",
+      "environmentPresetId": "black",
+      "environmentChannels": {
+        "background": true,
+        "diffuseIrradiance": false,
+        "specularRadiance": false,
+        "giMissFallback": false
+      },
+      "configHash": "4abfd2e5",
+      "passCount": 21
+    },
+    "strictCanvasMean": 91.758,
+    "rejections": [
+      {
+        "name": "pcss unsupported",
+        "ok": false,
+        "error": "CONFIG_REJECTED: FEATURE_UNSUPPORTED: pcss is unsupported on three-webgpu: slot registered only; shadow pass implements hard / 3x3 PCF, not contact-hardening PCSS"
+      },
+      {
+        "name": "xegtao unsupported",
+        "ok": false,
+        "error": "CONFIG_REJECTED: FEATURE_UNSUPPORTED: xegtao is unsupported on three-webgpu: slot registered only; implementation deferred per P1 decision"
+      },
+      {
+        "name": "radiance_cascades unsupported",
+        "ok": false,
+        "error": "CONFIG_REJECTED: FEATURE_UNSUPPORTED: radiance_cascades is unsupported on three-webgpu: experimental backend excluded from first demo"
+      },
+      {
+        "name": "fsss off + enabled",
+        "ok": false,
+        "error": "CONFIG_REJECTED: FSSS_VARIANT_MISSING: fsss.enabled requires an explicit variant"
+      },
+      {
+        "name": "fsss paper_b + enabled",
+        "ok": false,
+        "error": "CONFIG_REJECTED: FSSS_VARIANT_UNSUPPORTED: fsss.variant=paper_b is not implemented; only normalized_multiscale_a has a GPU path"
+      },
+      {
+        "name": "outputTransformCount=3",
+        "ok": false,
+        "error": "CONFIG_REJECTED: POST_OUTPUT_TRANSFORM_UNSUPPORTED: post.outputTransformCount=3: P17 applies exactly one ACES+gamma output transform; other counts are unimplemented and must not be silently ignored"
+      },
+      {
+        "name": "strict deepLayer",
+        "ok": false,
+        "error": "CONFIG_REJECTED: STRICT_SCREEN_VIOLATION: deep layer / guard band cannot be used for indirect light queries in strict_screen"
+      },
+      {
+        "name": "strict guardBandPixels",
+        "ok": false,
+        "error": "CONFIG_REJECTED: STRICT_SCREEN_VIOLATION: deep layer / guard band cannot be used for indirect light queries in strict_screen"
+      },
+      {
+        "name": "strict expanded_inputs",
+        "ok": false,
+        "error": "CONFIG_REJECTED: MISLABELLED_INPUTS: expanded_inputs cannot be recorded as a strict_screen result"
+      },
+      {
+        "name": "strict IBL diffuse",
+        "ok": false,
+        "error": "CONFIG_REJECTED: STRICT_SCREEN_IBL_CONFIG: lighting.environmentDiffuse/Specular must both be false in strict_screen"
+      },
+      {
+        "name": "strict missPolicy",
+        "ok": false,
+        "error": "CONFIG_REJECTED: STRICT_SCREEN_MISS_POLICY: transport.missPolicy=environment_fallback must be zero_with_confidence in strict_screen"
+      },
+      {
+        "name": "strict reflection fallback",
+        "ok": false,
+        "error": "CONFIG_REJECTED: STRICT_SCREEN_REFLECTION_FALLBACK: reflection.fallback=environment is disabled by default in strict_screen (doc feature table)"
+      }
+    ],
+    "presentation": {
+      "phase": "ready",
+      "backend": "three-webgpu / WebGPU",
+      "webgpuAvailable": true,
+      "inputMode": "live",
+      "configInputMode": "presentation",
+      "pipelineNote": "single registered pipeline; setPipeline() is a no-op",
+      "environmentPresetId": "studio_small_09_1k",
+      "environmentChannels": {
+        "background": true,
+        "diffuseIrradiance": true,
+        "specularRadiance": true,
+        "giMissFallback": true
+      },
+      "configHash": "b4d3dc12",
+      "passCount": 21
+    },
+    "presentationCanvasMean": 124.208,
+    "backToStrict": {
+      "phase": "ready",
+      "backend": "three-webgpu / WebGPU",
+      "webgpuAvailable": true,
+      "inputMode": "live",
+      "configInputMode": "strict_screen",
+      "pipelineNote": "single registered pipeline; setPipeline() is a no-op",
+      "environmentPresetId": "black",
+      "environmentChannels": {
+        "background": true,
+        "diffuseIrradiance": false,
+        "specularRadiance": false,
+        "giMissFallback": false
+      },
+      "configHash": "4abfd2e5",
+      "passCount": 21
+    },
+    "replayStatus": {
+      "phase": "ready",
+      "backend": "three-webgpu / WebGPU",
+      "webgpuAvailable": true,
+      "inputMode": "replay",
+      "configInputMode": "presentation",
+      "pipelineNote": "single registered pipeline; setPipeline() is a no-op",
+      "environmentPresetId": "studio_small_09_1k",
+      "environmentChannels": {
+        "background": true,
+        "diffuseIrradiance": true,
+        "specularRadiance": true,
+        "giMissFallback": true
+      },
+      "configHash": "b4d3dc12",
+      "passCount": 21
+    },
+    "replayExposure": {
+      "ev0": 120.152,
+      "ev3": 213.75,
+      "delta": 93.598
+    },
+    "liveExposure": {
+      "ev0": 121.011,
+      "ev3": 215.822,
+      "delta": 94.811
+    },
+    "setPipeline": {
+      "ok": true,
+      "error": null
+    },
+    "replayVelocity": {
+      "maxMeanRg": 0.06556,
+      "samples": [
+        [
+          202,
+          0.06556,
+          0.02024
+        ],
+        [
+          202,
+          0.00018,
+          0.00001
+        ],
+        [
+          202,
+          0.00018,
+          0.00001
+        ],
+        [
+          202,
+          0.00018,
+          0.00001
+        ],
+        [
+          202,
+          0.00018,
+          0.00001
+        ],
+        [
+          202,
+          0.00018,
+          0.00001
+        ],
+        [
+          202,
+          0.00018,
+          0.00001
+        ],
+        [
+          210,
+          0.00018,
+          0.00001
+        ]
+      ]
+    },
+    "finalStatus": {
+      "phase": "ready",
+      "backend": "three-webgpu / WebGPU",
+      "webgpuAvailable": true,
+      "inputMode": "replay",
+      "configInputMode": "presentation",
+      "pipelineNote": "single registered pipeline; setPipeline() is a no-op",
+      "environmentPresetId": "studio_small_09_1k",
+      "environmentChannels": {
+        "background": true,
+        "diffuseIrradiance": true,
+        "specularRadiance": true,
+        "giMissFallback": true
+      },
+      "configHash": "cc277fe9",
+      "passCount": 21
+    }
+  },
+  "errors": []
+}

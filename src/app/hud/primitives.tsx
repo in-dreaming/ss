@@ -54,7 +54,7 @@ export function BigStat({ label, value, sub, tone }: {
   );
 }
 
-export function Slider({ label, value, min, max, step, onChange, format }: {
+export function Slider({ label, value, min, max, step, onChange, format, disabled, title }: {
   label: string;
   value: number;
   min: number;
@@ -62,12 +62,14 @@ export function Slider({ label, value, min, max, step, onChange, format }: {
   step: number;
   onChange: (next: number) => void;
   format?: ((v: number) => string) | undefined;
+  disabled?: boolean | undefined;
+  title?: string | undefined;
 }): ReactElement {
   const shown = format ? format(value) : String(value);
   return (
-    <div className="control-row">
+    <div className="control-row" title={title}>
       <label className="control-label">
-        {label}<span className="control-value mono">{shown}</span>
+        {label}<span className="control-value mono">{disabled ? `${shown} · unsupported` : shown}</span>
       </label>
       <input
         type="range"
@@ -75,20 +77,23 @@ export function Slider({ label, value, min, max, step, onChange, format }: {
         max={max}
         step={step}
         value={value}
+        disabled={disabled}
         onChange={(event) => onChange(Number(event.currentTarget.value))}
       />
     </div>
   );
 }
 
-export function Toggle({ label, checked, onChange, hint }: {
+export function Toggle({ label, checked, onChange, hint, disabled, title }: {
   label: string;
   checked: boolean;
   onChange: (next: boolean) => void;
   hint?: string | undefined;
+  disabled?: boolean | undefined;
+  title?: string | undefined;
 }): ReactElement {
   return (
-    <label className="control-row toggle-row">
+    <label className="control-row toggle-row" title={title}>
       <span className="control-label">
         {label}
         {hint !== undefined && <span className="control-hint">{hint}</span>}
@@ -96,6 +101,7 @@ export function Toggle({ label, checked, onChange, hint }: {
       <input
         type="checkbox"
         checked={checked}
+        disabled={disabled}
         onChange={(event) => onChange(event.currentTarget.checked)}
       />
     </label>

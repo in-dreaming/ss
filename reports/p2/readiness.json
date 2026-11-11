@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "phase": "P3",
-  "decision": "P3 closed the code-side M1/M3 quality-gate gaps and all five interaction/asset requests. A later render-correctness pass fixed six implementation-level defects (sky sentinel, alpha-channel overwrite, camera fit, BRDF energy, GI history, GI miss fallback). Doc 15.3 milestone gates are still NOT declared passed: offline path-traced references and convergence criteria are missing.",
+  "decision": "P3 实现了对应 GPU pass、关闭代码侧 blocker；§15.3 质量 gate 未过（offline path-traced references 与收敛判据缺失，goSignal 保持 false）。Implemented the M1/M3 passes and closed the code-side blockers for all five interaction/asset requests; a later render-correctness pass fixed 7 implementation-level render defects (sky sentinel, alpha-channel overwrite, camera fit, BRDF energy, GI history, GI miss fallback, view/world space mismatch). Doc 15.3 milestone gates are NOT declared passed.",
   "m0Decision": {
     "status": "GO_THREE_WEBGPU",
     "evidence": "reports/p1/m0-spike.json",
@@ -46,8 +46,8 @@
   "userRequests": [
     {
       "request": "补 P3 质量 gates (shadow / motion / froxel / transparency)",
-      "status": "done",
-      "evidence": "21-pass graph with P01_Shadow / P03_Velocity / P11a_Froxel / P14_Transparency, each with exactly one producer; 33/33 browser checks."
+      "status": "code_done_gate_open",
+      "evidence": "实现了对应 GPU pass（21-pass graph：P01_Shadow / P03_Velocity / P11a_Froxel / P14_Transparency，each with exactly one producer；40/40 browser checks），§15.3 质量 gate 仍 open（offline path-traced references / 收敛判据缺失；本项为 code_done_gate_open，非 done）。"
     },
     {
       "request": "左侧面板改为分页分层的 HUD",
@@ -62,7 +62,7 @@
     {
       "request": "恢复实时交互，P1 式鼠标拖动旋转",
       "status": "done",
-      "evidence": "OrbitControls with damping, left-drag orbit / wheel dolly / right-drag pan in live mode; replay/scripted modes stay frameIndex-driven. Browser drag moved the camera 4.802 m; resetCamera returned within 0.054 m."
+      "evidence": "OrbitControls with damping, left-drag orbit / wheel dolly / right-drag pan in live mode; replay/scripted modes stay frameIndex-driven. Browser drag moved the camera 4.831 m; resetCamera returned within 0.063 m."
     },
     {
       "request": "接入易介入的抗锯齿，不接 TAA",
@@ -72,7 +72,7 @@
     {
       "request": "San Miguel 2.0 无法正常加载",
       "status": "done",
-      "evidence": "Root cause was non-4-aligned KTX2 causing ~1890 GPUValidationErrors and a flat frame. After re-cook the runtime loads san_miguel_web with 1722 meshes, 0 GPU validation errors and a GBuffer albedo debug view showing real weathered-plaster/stone texture detail (stddev 46.32, nonBlackFraction 0.392); reports/p2/san-miguel-check.json and the p3-san-miguel-gbuffer capture."
+      "evidence": "Root cause was non-4-aligned KTX2 causing ~1890 GPUValidationErrors and a flat frame. After re-cook the runtime loads san_miguel_web with 1722 meshes, 0 GPU validation errors and a GBuffer albedo debug view showing real weathered-plaster/stone texture detail (stddev 32.68, nonBlackFraction 0.82); reports/p2/san-miguel-check.json and the p3-san-miguel-gbuffer capture."
     }
   ],
   "remainingBlockers": [
@@ -116,7 +116,13 @@
       "code": "TAA_DELIBERATELY_EXCLUDED",
       "severity": "info",
       "resolution": "deferred_by_decision",
-      "message": "TAA is intentionally not wired in P3 (large change requiring full motion vectors and stable history); config.post.taa is only an existing short-history ablation switch."
+      "message": "TAA is intentionally not wired in P3 (large change requiring full motion vectors and stable history); config.post.taa is only an existing short-history ablation switch, now consumed by P15."
+    },
+    {
+      "code": "TEMPORAL_AB_NOISE_FLOOR",
+      "severity": "warning",
+      "resolution": "deferred_to_p4",
+      "message": "The A2 fix made u.jitter/u.frame live, so same-config captures at different frameIndex are no longer bit-identical (measured repeat meanAbsDelta≈0.8, 2.2% changed pixels). The shadow/PCF A/B is isolated by disabling every jitter-driven estimator for that block; other whole-image A/B comparisons still carry this noise floor. A first-class deterministic-capture runtime mode (freeze jitterUV and the frame uniform while still rendering) is required before any bit-exact A/B claim can be made."
     },
     {
       "code": "HEAVY_SCENE_OUTDOOR_HDRI_MISMATCH",
@@ -153,14 +159,14 @@
     "typecheck": "tsc --noEmit exit 0",
     "unitTests": "55 passed / 0 failed",
     "p1": "272 passed / 0 failed / 0 skipped",
-    "p2Framework": "55 passed / 0 failed / 1 skipped (skip = offline reference HDRs unavailable)",
-    "p3Browser": "34/34 checks, ok=true, gpuValidationErrors=0, errors=[] (reports/p2/runtime-smoke.json)",
+    "p2Framework": "75 passed / 0 failed / 1 skipped (skip = offline reference HDRs unavailable)",
+    "p3Browser": "40/40 checks, ok=true, gpuValidationErrors=0, errors=[] (reports/p2/runtime-smoke.json)",
     "sanMiguel": "ok=true, gpuValidationErrors=0, totalErrors=0 (reports/p2/san-miguel-check.json)",
-    "renderCorrectness": "15/15 GPU-readback + image regressions, ok=true (reports/p2/render-verification.json, pnpm verify:render)",
+    "renderCorrectness": "29/29 GPU-readback + image regressions, ok=true (reports/p2/render-verification.json, pnpm verify:render)",
     "build": "vite build exit 0 (only the known 1.4 MB chunk-size warning)"
   },
   "goSignal": false,
-  "phaseBoundary": "P3 delivers the code-side M1/M3 gates, a real 21-pass DAG, paged overlay HUD, live orbit camera, MSAA/FXAA and a fixed San Miguel 2.0. It does NOT claim that doc 15.3 milestone quality gates or T01-T15 reference comparisons have passed; goSignal stays false.",
+  "phaseBoundary": "P3 实现了对应 GPU pass、关闭代码侧 blocker；§15.3 质量 gate 未过。Implemented the M1/M3 passes and closed the code-side blockers, plus a real 21-pass DAG, paged overlay HUD, live orbit camera, MSAA/FXAA and a fixed San Miguel 2.0. §15.3 milestone quality gates and T01-T15 reference comparisons are NOT passed; goSignal stays false.",
   "closedRenderDefects": [
     {
       "code": "GBUFFER_SKY_SENTINEL",
@@ -197,5 +203,59 @@
       "root": "view-space GBuffer normals were dotted with a world-space light vector and used to sample a world-aligned equirectangular HDRI; the visible background used a screen-space direction instead of the camera ray.",
       "fix": "lightDirectionView plus camWorldRow0/1/2 view->world rotation; envMissDirection follows the camera ray; skyLdr uses the same exposure as P15."
     }
-  ]
+  ],
+  "closedFeatureDefects": [
+    {
+      "code": "FSSS_A_NO_OP",
+      "root": "P12 had no independent FSSS-A diffusion; config.fsss.{scale,mipLevels,opticalDepthPower,spreadScreenFraction,variant} had zero GPU consumers, so fsss on/off left FoggedHDR unchanged (audit A1 / S1-4).",
+      "fix": "P12 now applies optical-depth-weighted multi-scale neighbourhood diffusion; radius = spread * odFactor * (0.5 + scale), level count from mipLevels, variant=off disables, strength decoupled from spread. GPU A/B off/on max-channel delta 0.039-0.11 (mean only ~0.00057, a physically weak bright-region effect); strength sweep monotone."
+    },
+    {
+      "code": "TEMPORAL_JITTER_DEAD",
+      "root": "u.jitter / u.frame were written in P00 but sampled by no pass; P07a/P08 sampling was frame-invariant and P07b steady-state resolve collapsed to an identity map (audit A2).",
+      "fix": "InputSource injects halton jitterUV into u.jitter and frameIndex into u.frame; P07a gather, P08 march phase and P07b/P15 history fetch now vary per frame. GPU readback shows DirectionalRadiance spread across consecutive frames and IDI no longer identical to DR."
+    },
+    {
+      "code": "SSR_CONFIDENCE_DEAD",
+      "root": "P08 alpha never tracked ssrStrength, P10 added SSR specular unconditionally on top of envSpecular (double energy), and reflection.fallback drove IBL rather than the SSR miss region (audit A3 / R-03).",
+      "fix": "P08 writes hit confidence to alpha scaled by ssrStrength; P10 uses confidence-weighted specular so a hit replaces the environment term and a miss keeps IBL plus a reflection.fallback-controlled fallback. Environment/probe fallback now distinct."
+    },
+    {
+      "code": "AO_HIZ_PSEUDO",
+      "root": "AOFilteredDepth was a single-point copy of G0.a with no neighbourhood AO, and ConservativeHiZ was a one-level quarter-res max copy with no mip pyramid; P06 read absolute depth as AO (audit A5 / S1-5 / S1-6).",
+      "fix": "P04a 16-tap (2-ring) depth-comparison AO: .rgb carries the neighbourhood-filtered normalised view depth (so P06/P07a/P08/P12 keep depth semantics), .a carries true AO visibility; P04b builds a 3-level max-reduce HiZ pyramid; P06 consumes .a with pow(ao,1.5)."
+    },
+    {
+      "code": "DEBUG_VIEW_TONEMAPPED",
+      "root": "Debug views of numeric FrameSignals passed through ACES+gamma and FXAA, and alpha-bearing signals (FogPrefix transmittance, SSR confidence) could not be inspected (audit A6).",
+      "fix": "debugOn gate forces linear passthrough, disables FXAA for data textures, skips the sky background, and debugShowAlpha renders the alpha channel as grayscale."
+    },
+    {
+      "code": "GLTF_PBR_CHANNELS_LOST",
+      "root": "The GBuffer material ignored normalMap and metallicRoughnessMap; San Miguel had 55 normal textures and 2 metallic-roughness textures with no effect (audit B2).",
+      "fix": "createGBufferMaterial consumes normalMap through a TBN-perturbed view normal (G1.rgb), and metallicRoughnessMap.g -> G1.a roughness / .b -> G2.a metallic; createTransparentMaterial uses the same path."
+    },
+    {
+      "code": "PER_OBJECT_MOTION_UNWIRED",
+      "root": "G3 carried no per-object motion and replay animations had no consumer (audit A4).",
+      "fix": "G3.rg encodes signed per-object screen-UV motion into UNORM8 with MOTION_UV_RANGE, G3.b carries dynamic flags; P03 decodes object motion and suppresses the global camera-velocity term on independently animated geometry."
+    },
+    {
+      "code": "REPLAY_VELOCITY_ZERO",
+      "root": "In replay input mode P03's output folded to [0,0,0,1] even while the authored camera moved ~1.17 mm/frame and crossed the frame-300 camera cut (R-17 = S1-7, deduplicated; NOT a separate defect from the claims audit).",
+      "fix": "updateFrameMatrices computes cameraMotionUV from the world-space frame delta; P03 adds a depth-scaled camera velocity term gated by geometryMask and dynamicMask. GPU readback: raw f16 non-zero pixels 0 -> ~470k-507k / 518400, replay mean ~6e-5..4.6e-4 UV (5-decimal rounding safe)."
+    },
+    {
+      "code": "EXPOSURE_DOUBLE_APPLY",
+      "root": "P00 and P15 both applied exposure in some paths (audit S1).",
+      "fix": "Single owned exposure application; GI history and fog remain scene-linear before the one output transform."
+    },
+    {
+      "code": "DEAD_CONFIG_CLAIMS",
+      "root": "post.* group, lighting.aoBackend / contactShadows, transport.missPolicy, fsss.variant=paper_b, shadowFilter=pcss and reflection.fallback=environment silently degenerated to another behaviour while the HUD and config echoed them as real (R-01 / R-02 / R-04 / R-20).",
+      "fix": "setConfig() now goes through parseConfig + validateFeatureSupport + validateImplementedValues + strictScreenConfigIssues; unsupported enum values are rejected instead of silently ignored, inert fields are labelled unsupported/disabled in the HUD, and pcss stays 'unsupported' in the truth table. PCF itself stays supported (verified by raw-canvas edge ROI)."
+    }
+  ],
+  "checkedAtUTC": "2026-11-11T09:19:20.951Z",
+  "sourcesHash": "e18095fb921499c7e1601ffa3e3660bf7efdee3592a9f0794d36fc20aebc9b45"
 }

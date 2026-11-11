@@ -21,7 +21,8 @@
     "verify:runtime": "node tools/p2/verify-runtime.mjs",
     "verify:sanmiguel": "node tools/p2/verify-sanmiguel.mjs",
     "verify:p2": "node --import tsx tools/verify-p2.ts",
-    "verify:render": "node tools/p2/verify-render.mjs"
+    "verify:render": "node tools/p2/verify-render.mjs",
+    "sync:readiness": "node tools/p2/sync-readiness.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

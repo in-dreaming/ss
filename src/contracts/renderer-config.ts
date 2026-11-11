@@ -18,6 +18,27 @@ import {
  *   - backend 'native-webgpu' (dual-backend decision), pipelineId (multi-pipeline registry)
  *   - lighting.aoBackend / lighting.shadowFilter (pluggable slots from the XeGTAO/PCSS supplement)
  *   - transport 'none', fog 'off'/'analytic', fsss 'off' (explicit ablation states)
+ *
+ * P2 wiring honesty (R-01 / R-04 / R-10): a field may be a valid contract
+ * member yet have NO GPU consumer this round. Such fields are kept (the frozen
+ * schemaVersion 4 shape is used by replays/results) but are marked INERT below,
+ * disabled in the HUD with an "unsupported" tooltip, and — where a value would
+ * silently change nothing — rejected by validateImplementedValues()/setConfig.
+ * Inert groups: post.{bloom,motionBlur,depthOfField,autoExposure,taa} (taa is
+ * read as a short-history ablation switch, NOT an AA scheme), lighting.contactShadows,
+ * lighting.aoBackend, transport.{missPolicy,multiBounce,historyMaxFrames,deepLayer,guardBandPixels},
+ * reflection.{source,historyMaxFrames}, fog.{tilePixels,depthSlices(>24 only
+ * declarative),historyMaxFrames,transmittance,scatterOpticalDepth},
+ * fsss.{historyMaxFrames,transparentSources},
+ * resolution.*, coordinates.* (incl. jitterOwner), benchmark.* (except historyStart).
+ *
+ * Post-audit fix round: P12 now consumes the whole fsss control surface via
+ * ctx.config — variant, enabled, strength, spreadScreenFraction, scale,
+ * mipLevels, opticalDepthPower — and P00 feeds u.jitter/u.frame from
+ * InputSource.jitterUV / frameIndex into P07a, P07b, P08 and P15. Those fields
+ * are therefore NOT inert; the HUD exposes them again. u.jitter/u.frame are
+ * sampled, but coordinates.jitterOwner still names no independent
+ * temporal-output pass, so 'none' remains the honest default.
  */
 export const rendererConfig = z.strictObject({
   schemaVersion,
@@ -36,7 +57,15 @@ export const rendererConfig = z.strictObject({
     units: z.literal('meters'),
     depth: z.enum(['forward_zero_to_one', 'reversed']),
     velocity: z.literal('current_minus_previous_uv'),
-    jitterOwner: z.literal('temporal_output'),
+    /**
+     * R-11 / post-audit fix: u.jitter and u.frame ARE now sampled by P07a,
+     * P07b, P08 and P15; jitterUV comes from InputSource (replay halton_2_3 /
+     * live halton) and frameIndex from the frame counter, not from this field.
+     * No independent temporal-output PASS owns the jitter, so 'none' remains
+     * the truthful default; 'temporal_output' is kept only so frozen
+     * replay/result fixtures that still carry it keep parsing.
+     */
+    jitterOwner: z.enum(['none', 'temporal_output']),
   }),
   lighting: z.strictObject({
     environmentDiffuse: z.boolean(),
@@ -65,6 +94,7 @@ export const rendererConfig = z.strictObject({
   fog: z.strictObject({
     mode: z.enum(['off', 'analytic', 'froxel']),
     tilePixels: z.number().int().min(4).max(64),
+    /** Froxel atlas is a fixed 8x3 = 24 slice grid; 24 is the only real value. */
     depthSlices: z.number().int().min(8).max(128),
     historyMaxFrames: z.number().int().min(0).max(64),
     maxDistanceMeters: z.number().gt(0),
@@ -120,7 +150,7 @@ export const DEFAULT_RENDERER_CONFIG: RendererConfig = {
     units: 'meters',
     depth: 'forward_zero_to_one',
     velocity: 'current_minus_previous_uv',
-    jitterOwner: 'temporal_output',
+    jitterOwner: 'none',
   },
   lighting: {
     environmentDiffuse: false,
@@ -149,7 +179,7 @@ export const DEFAULT_RENDERER_CONFIG: RendererConfig = {
   fog: {
     mode: 'froxel',
     tilePixels: 12,
-    depthSlices: 48,
+    depthSlices: 24,
     historyMaxFrames: 4,
     maxDistanceMeters: 40,
     transmittance: 'scalar',

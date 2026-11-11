@@ -163,6 +163,76 @@ export function validateCapabilities(config: RendererConfig, caps: DeviceCaps): 
   return issues;
 }
 
+/**
+ * Single source of truth for the strict_screen CONFIG-level isolation rules
+ * (doc 9.4). Both `validateEnvironment` and the runtime `setConfig` boundary
+ * call this, so the inline runtime guard and the contract validator can never
+ * drift apart again (R-07). Channel/frame-level strict rules stay in
+ * `validateEnvironment`; this helper only owns config switches.
+ */
+export function strictScreenConfigIssues(config: RendererConfig): CapabilityIssue[] {
+  if (config.inputMode !== 'strict_screen') return [];
+  const issues: CapabilityIssue[] = [];
+  if (config.transport.missPolicy !== 'zero_with_confidence') {
+    issues.push({
+      severity: 'error', code: 'STRICT_SCREEN_MISS_POLICY',
+      message: `transport.missPolicy=${config.transport.missPolicy} must be zero_with_confidence in strict_screen`,
+    });
+  }
+  if (config.reflection.fallback !== 'none') {
+    issues.push({
+      severity: 'error', code: 'STRICT_SCREEN_REFLECTION_FALLBACK',
+      message: `reflection.fallback=${config.reflection.fallback} is disabled by default in strict_screen (doc feature table)`,
+    });
+  }
+  if (config.lighting.environmentDiffuse || config.lighting.environmentSpecular) {
+    issues.push({
+      severity: 'error', code: 'STRICT_SCREEN_IBL_CONFIG',
+      message: 'lighting.environmentDiffuse/Specular must both be false in strict_screen',
+    });
+  }
+  return issues;
+}
+
+/**
+ * R-01 / R-04 / R-10: a handful of enum/count values are declared in the
+ * frozen config but have no GPU consumer this round. The contract-level
+ * `validateCapabilities` only emits a warning for them; the runtime boundary
+ * must refuse values the renderer would silently ignore instead of pretending
+ * to honour them. Dead *scalar* fields (zero GPU read) are documented and
+ * disabled in the HUD rather than rejected, because their legal value range
+ * is still meaningful as contract metadata.
+ */
+export function validateImplementedValues(config: RendererConfig): CapabilityIssue[] {
+  const issues: CapabilityIssue[] = [];
+  if (config.post.outputTransformCount !== 1) {
+    issues.push({
+      severity: 'error', code: 'POST_OUTPUT_TRANSFORM_UNSUPPORTED',
+      message: `post.outputTransformCount=${config.post.outputTransformCount}: P17 applies exactly one ACES+gamma output transform; other counts are unimplemented and must not be silently ignored`,
+    });
+  }
+  if (config.fsss.enabled && config.fsss.variant !== 'normalized_multiscale_a') {
+    // 'off' + enabled is already FSSS_VARIANT_MISSING in validateCapabilities;
+    // 'paper_b' is the remaining unimplemented branch.
+    if (config.fsss.variant !== 'off') {
+      issues.push({
+        severity: 'error', code: 'FSSS_VARIANT_UNSUPPORTED',
+        message: `fsss.variant=${config.fsss.variant} is not implemented; only normalized_multiscale_a has a GPU path`,
+      });
+    }
+  }
+  // The froxel atlas is a fixed 8x3 grid of 24 slices (FROXEL_SLICES in
+  // ThreeBundle.ts). The contract default now declares 24 to match reality;
+  // any other value is accepted as metadata but explicitly reported as inert.
+  if (config.fog.depthSlices !== 24) {
+    issues.push({
+      severity: 'warning', code: 'FOG_DEPTH_SLICES_FIXED',
+      message: `fog.depthSlices=${config.fog.depthSlices}: the froxel atlas has a hardcoded 24 depth slices; this value is declarative only`,
+    });
+  }
+  return issues;
+}
+
 /** Maps config switches onto FeatureMatrix ids. Any enabled switch must exist in the truth table. */
 const FEATURE_BINDINGS: ReadonlyArray<{ id: string; enabled: (config: RendererConfig) => boolean }> = [
   { id: 'xegtao', enabled: (c) => c.lighting.aoBackend === 'xegtao' },
@@ -303,24 +373,10 @@ export function validateEnvironment(
         });
       }
     }
-    if (config.transport.missPolicy !== 'zero_with_confidence') {
-      issues.push({
-        severity: 'error', code: 'STRICT_SCREEN_MISS_POLICY',
-        message: `transport.missPolicy=${config.transport.missPolicy} must be zero_with_confidence in strict_screen`,
-      });
-    }
-    if (config.reflection.fallback !== 'none') {
-      issues.push({
-        severity: 'error', code: 'STRICT_SCREEN_REFLECTION_FALLBACK',
-        message: `reflection.fallback=${config.reflection.fallback} is disabled by default in strict_screen (doc feature table)`,
-      });
-    }
-    if (config.lighting.environmentDiffuse || config.lighting.environmentSpecular) {
-      issues.push({
-        severity: 'error', code: 'STRICT_SCREEN_IBL_CONFIG',
-        message: 'lighting.environmentDiffuse/Specular must both be false in strict_screen',
-      });
-    }
+    // Config-level strict rules live in one place (strictScreenConfigIssues),
+    // shared with the runtime setConfig boundary. Only binding/frame-level
+    // channel rules remain below.
+    issues.push(...strictScreenConfigIssues(config));
   }
   if (frame && frame.presetId !== binding.presetId) {
     // Environment A/B scans intentionally switch presets; only a mismatch with

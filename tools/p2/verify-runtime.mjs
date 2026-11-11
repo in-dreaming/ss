@@ -98,6 +98,89 @@ async function patch(page, part, value) {
   }, [part, value]);
 }
 
+/**
+ * Raw-canvas capture through the runtime API (renderer.domElement.toDataURL).
+ * Unlike locator('#viewport canvas').screenshot() this has NO HUD overlay, so
+ * same-config repeats are bit-identical. Used for the PCF A/B + A6 debug view.
+ *
+ * WebGPU canvases are not created with preserveDrawingBuffer, and captureImage()
+ * can return an EMPTY dataURL when called right after a rAF buffer swap
+ * (shader-audit measured the 2nd consecutive capture returning no dataURL).
+ * Wait two animation frames before each attempt so a fresh render lands, and
+ * retry up to 5 times; NEVER hand an empty buffer to canvasDiff()/sharp (it
+ * would compute a fake diff or throw). A single valid capture is still
+ * bit-identical across same-config repeats, so determinism is preserved.
+ */
+async function captureCanvas(page, name) {
+  let buf = null;
+  let lastUrl = '';
+  for (let attempt = 1; attempt <= 5; attempt += 1) {
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const url = await page.evaluate(() => window.__P2_RUNTIME.captureImage());
+    lastUrl = typeof url === 'string' ? url : '';
+    if (lastUrl.startsWith('data:image/png;base64,') && (lastUrl.split(',')[1]?.length ?? 0) > 100) {
+      buf = Buffer.from(lastUrl.split(',')[1], 'base64');
+      break;
+    }
+  }
+  if (!buf) {
+    throw new Error(`captureImage() returned no valid PNG dataURL after 5 retries (last="${lastUrl.slice(0, 64)}") for ${name}`);
+  }
+  const file = path.join(CAPTURES, `${name}.png`);
+  await sharp(buf).png().toFile(file);
+  screenshots[name] = path.relative(ROOT, file);
+  return sharp(buf).raw().toBuffer({ resolveWithObject: true });
+}
+
+/**
+ * Per-pixel diff on raw canvases in sum-RGB units (|ΣRGB_a - ΣRGB_b|).
+ * `maxAbsDiff` is the largest single-pixel delta: a thin PCF shadow-edge band
+ * barely moves the global mean, so the localised edge transition is what must
+ * be asserted. A same-config repeat being bit-identical proves the delta comes
+ * from the shadow filter, not from noise / HUD / temporal jitter.
+ */
+function canvasDiff(a, b) {
+  const ch = a.info.channels;
+  const px = a.info.width * a.info.height;
+  if (a.info.width !== b.info.width || a.info.height !== b.info.height
+    || a.info.channels !== b.info.channels) {
+    return { comparable: false, meanAbsDelta: 0, changedFraction: 0, maxAbsDiff: 0 };
+  }
+  let sum = 0;
+  let changed = 0;
+  let maxAbs = 0;
+  for (let i = 0; i < px; i += 1) {
+    const q = i * ch;
+    const d = Math.abs((a.data[q] + a.data[q + 1] + a.data[q + 2])
+      - (b.data[q] + b.data[q + 1] + b.data[q + 2]));
+    sum += d;
+    if (d > 6) changed += 1;
+    if (d > maxAbs) maxAbs = d;
+  }
+  return {
+    comparable: true,
+    meanAbsDelta: Math.round(sum / px * 1000) / 1000,
+    changedFraction: Math.round(changed / px * 100000) / 100000,
+    maxAbsDiff: maxAbs,
+  };
+}
+
+/**
+ * Mean normalised (0..1) luma of a raw sharp buffer, in linear canvas units.
+ * Used to check that a data-signal debug view is a linear passthrough rather
+ * than an ACES+gamma tone-mapped image (shader-audit A6).
+ */
+function rawLuma(a) {
+  const ch = a.info.channels;
+  const px = a.info.width * a.info.height;
+  let sum = 0;
+  for (let i = 0; i < px; i += 1) {
+    const q = i * ch;
+    sum += (a.data[q] + a.data[q + 1] + a.data[q + 2]) / 3;
+  }
+  return sum / px / 255;
+}
+
 const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: FLAGS });
 let status = null;
 let gpuValidationErrors = 0;
@@ -189,9 +272,13 @@ try {
       && strictStatus.environmentChannels?.diffuseIrradiance === false,
     JSON.stringify(strictStatus.environmentChannels));
   check('strict_view still renders', strict.mean > 8 && strict.stddev > 5, JSON.stringify(strict));
+  const strictDiff = await diffStats(
+    path.join(CAPTURES, 'p3-presentation.png'),
+    path.join(CAPTURES, 'p3-strict-screen.png'),
+  );
   check('strict and presentation differ (three-way channel separation)',
-    Math.abs(strict.mean - presentation.mean) > 0.4 || Math.abs(strict.stddev - presentation.stddev) > 0.4,
-    `presentation=${presentation.mean}/${presentation.stddev} strict=${strict.mean}/${strict.stddev}`);
+    strictDiff.comparable && strictDiff.meanAbsDiff > 1,
+    `perPixel=${JSON.stringify(strictDiff)} presentation=${presentation.mean}/${presentation.stddev} strict=${strict.mean}/${strict.stddev}`);
 
   await page.evaluate(() => window.__P2_RUNTIME.setDebugSignal('GBufferDepth'));
   await page.waitForTimeout(900);
@@ -199,13 +286,58 @@ try {
   check('debug view shows a source buffer', debug.mean > 4 && debug.stddev > 3, JSON.stringify(debug));
   await page.evaluate(() => window.__P2_RUNTIME.setDebugSignal(null));
 
+  // A6: the debug path applies acesGamma (ACES + pow(1/2.2)) to DATA signals,
+  // lifting a linear depth of ~0.18 to a bright ~0.40 gray, and leaves FXAA
+  // on. A linear passthrough must show the signal's actual linear value. Use
+  // captureImage() raw canvas so HUD overlay noise does not contaminate luma.
+  await page.evaluate(() => window.__P2_RUNTIME.setDebugSignal('AOFilteredDepth'));
+  await page.waitForTimeout(700);
+  const dbgCanvas = await captureCanvas(page, 'p3-debug-aodepth-linear');
+  const aoLinear = await page.evaluate(() => window.__P2_RUNTIME.readSignalStats('AOFilteredDepth'));
+  const dbgLuma = rawLuma(dbgCanvas);
+  check('debug view is a linear passthrough, not ACES tone-mapped (A6)',
+    Math.abs(dbgLuma - aoLinear.mean[0]) < 0.08,
+    `debug canvas normalised luma=${dbgLuma.toFixed(4)} AOFilteredDepth GPU linear mean=${aoLinear.mean[0]}; A6 acesGamma lifts ~0.18 -> ~0.40, FXAA still on data textures`);
+  await page.evaluate(() => window.__P2_RUNTIME.setDebugSignal(null));
+
   await setMode('presentation');
+  await page.waitForTimeout(1500);
+  const presetBaseline = await shot(page, 'p3-preset-baseline');
   await page.evaluate(() => window.__P2_RUNTIME.setEnvironmentPreset('gradient_sky'));
   await page.waitForTimeout(1500);
   const gradient = await shot(page, 'p3-gradient-sky');
   check('environment preset switch renders', gradient.mean > 8 && gradient.stddev > 5, JSON.stringify(gradient));
+  const presetDiff = await diffStats(
+    path.join(CAPTURES, 'p3-preset-baseline.png'),
+    path.join(CAPTURES, 'p3-gradient-sky.png'),
+  );
+  check('environment preset switch changes pixels per-pixel (A/B)',
+    presetDiff.comparable && presetDiff.meanAbsDiff > 2 && presetDiff.changedFraction > 0.05,
+    `presetA/B=${JSON.stringify(presetDiff)} baseline=${JSON.stringify(presetBaseline)} gradient=${JSON.stringify(gradient)}`);
 
   // ---- P3: shadow map / PCF ----------------------------------------------
+  // A2 made u.jitter/u.frame live, so the final image now varies between frames
+  // at a FIXED config (measured same-config repeat meanAbsDelta≈0.8 / 2.2%
+  // changed pixels). Without isolation hard-vs-pcf would pass on TEMPORAL NOISE
+  // rather than the shadow filter. Isolate the variable under test by disabling
+  // every jitter-driven estimator for this block, then restore the exact prior
+  // values. This is a controlled A/B, NOT a threshold relaxation:
+  //   P07a/P07b GI -> transport.backend='none' (u.giStrength=0)
+  //   P08 SSR      -> reflection.enabled=false (u.ssrStrength=0)
+  //   P15 history  -> post.taa=false (temporal = fogged)
+  //   P12 FSSS     -> fsss.enabled=false
+  //   GI MISS fallback -> black environment preset. P07a's `miss` term is NOT
+  //   multiplied by u.giStrength, and missFraction comes from jittered taps, so
+  //   disabling transport alone leaves a ~0.147 residual frame delta. With a
+  //   black HDRI both envMiss and envAvg are 0, killing that last jitter path.
+  const cfgBeforeShadow = await page.evaluate(() => window.__P2_RUNTIME.getConfig());
+  const presetBeforeShadow = await page.evaluate(() => window.__P2_RUNTIME.status().environmentPresetId);
+  await patch(page, 'transport', { backend: 'none' });
+  await patch(page, 'reflection', { enabled: false });
+  await patch(page, 'post', { taa: false });
+  await patch(page, 'fsss', { enabled: false });
+  await page.evaluate(async () => { await window.__P2_RUNTIME.setEnvironmentPreset('black'); });
+  await page.waitForTimeout(500);
   let shadowOff = null, shadowHard = null, shadowPcf = null;
   await patch(page, 'lighting', { shadowMaps: false });
   await page.waitForTimeout(650);
@@ -220,10 +352,6 @@ try {
     path.join(CAPTURES, 'p3-shadow-off.png'),
     path.join(CAPTURES, 'p3-shadow-pcf.png'),
   );
-  const pcfDiff = await diffStats(
-    path.join(CAPTURES, 'p3-shadow-hard.png'),
-    path.join(CAPTURES, 'p3-shadow-pcf.png'),
-  );
   check('real shadow map darkens the frame (localised, not a global gain shift)',
     shadowOff.mean - shadowPcf.mean > 2
       && shadowDiff.comparable
@@ -234,9 +362,62 @@ try {
       + `meanDelta=${(shadowOff.mean - shadowPcf.mean).toFixed(2)} diff=${JSON.stringify(shadowDiff)}`);
   check('hard and PCF filters both produce output', shadowHard.stddev > 5 && shadowPcf.stddev > 5,
     `hard=${shadowHard.stddev} pcf=${shadowPcf.stddev}`);
-  check('PCF kernel changes shadow edge pixels vs a single hard tap',
-    pcfDiff.comparable && pcfDiff.changedFraction > 0.0005,
-    `hard-vs-pcf=${JSON.stringify(pcfDiff)}`);
+
+  // PCF A/B uses the raw canvas (captureImage), NOT the HUD-contaminated
+  // element screenshot. A 3x3 PCF kernel changes only a thin shadow-edge band,
+  // so the old page-crop global-mean thresholds (meanAbsDiff>0.5 /
+  // changedFraction>0.01) were the wrong metric and produced a FALSE failure:
+  // PCF IS effective (~1.4% edge pixels, maxAbsDiff 240). Assert localised
+  // edge transitions (changedFraction + maxAbsDiff) plus GPU determinism.
+  // The genuine defect is pcss≡hard: the pcss enum silently degrades to a
+  // hard tap (contract-wiring now makes setConfig reject it), NOT a broken
+  // PCF kernel. Determinism is measured on the SAME rendered frame (see
+  // below), not across two different frames — that distinction is the whole
+  // point now that A2 made jitter live.
+  // After A2, frame N and frame N+1 LEGITIMATELY differ (jitter is live), so
+  // "two captures at different times" is no longer a determinism test. The
+  // correct criterion is: the SAME rendered frame captured twice is bit-exact.
+  // Freeze the loop, render exactly one known frame with stepFrame(), and do
+  // NOT step between the two hard captures. captureCanvas()'s rAF waits then
+  // render nothing, so the WebGPU drawing buffer stays identical.
+  await page.evaluate(() => window.__P2_RUNTIME.setPaused(true));
+  const stepCapture = async (filter, name) => {
+    await patch(page, 'lighting', { shadowMaps: true, shadowFilter: filter });
+    const before = await page.evaluate(() => {
+      const a = window.__P2_RUNTIME; a.setPaused(true); return a.status().frameIndex;
+    });
+    await page.evaluate(() => window.__P2_RUNTIME.stepFrame());
+    await page.waitForFunction((prev) => {
+      const a = window.__P2_RUNTIME; a.setPaused(true); return a.status().frameIndex > prev;
+    }, before, { timeout: 15000 });
+    return captureCanvas(page, `p3-shadow-canvas-${name}`);
+  };
+  const canvasHard = await stepCapture('hard', 'hard');
+  const canvasHardRepeat = await captureCanvas(page, 'p3-shadow-canvas-hard-repeat');
+  const canvasPcf = await stepCapture('pcf', 'pcf');
+  await page.evaluate(() => window.__P2_RUNTIME.setPaused(false));
+  const pcfEdge = canvasDiff(canvasHard, canvasPcf);
+  const pcfRepeat = canvasDiff(canvasHard, canvasHardRepeat);
+  check('PCF kernel produces localised edge transitions + deterministic same-frame captures (raw canvas)',
+    pcfEdge.comparable && pcfEdge.changedFraction > 0.003 && pcfEdge.maxAbsDiff > 40
+      && pcfRepeat.comparable && pcfRepeat.meanAbsDelta === 0 && pcfRepeat.maxAbsDiff === 0,
+    `hard-vs-pcf=${JSON.stringify(pcfEdge)} same-frame-repeat=${JSON.stringify(pcfRepeat)}; `
+      + 'isolation removes all jitter-driven estimators so hard/pcf frames differ ONLY by the shadow filter; '
+      + 'pcss≡hard is the real defect (pcss enum rejected by setConfig), PCF itself is effective');
+  check('PCF same rendered frame captured twice is bit-identical (GPU/capture determinism)',
+    pcfRepeat.comparable && pcfRepeat.meanAbsDelta === 0 && pcfRepeat.maxAbsDiff === 0,
+    `hard-vs-hardRepeat=${JSON.stringify(pcfRepeat)}; setPaused(true)+stepFrame() renders exactly one frame and no frame is advanced between the two captures — after A2 a CROSS-frame repeat would legitimately differ`);
+  await patch(page, 'lighting', { shadowMaps: true, shadowFilter: 'pcf' });
+  // Restore ONLY the four isolation keys (a whole-config setConfig would undo
+  // AA / preset state established by earlier blocks).
+  await patch(page, 'transport', { backend: cfgBeforeShadow.transport.backend });
+  await patch(page, 'reflection', { enabled: cfgBeforeShadow.reflection.enabled });
+  await patch(page, 'post', { taa: cfgBeforeShadow.post.taa });
+  await patch(page, 'fsss', { enabled: cfgBeforeShadow.fsss.enabled });
+  if (presetBeforeShadow) {
+    await page.evaluate(async (id) => { await window.__P2_RUNTIME.setEnvironmentPreset(id); }, presetBeforeShadow);
+  }
+  await page.waitForTimeout(500);
 
   // ---- P3: froxel fog -----------------------------------------------------
   const fogResults = {};
@@ -276,6 +457,18 @@ try {
     check(`AA ${mode} state`, st.mode === mode && st.msaaSamples === (mode.includes('msaa4') ? 4 : 0),
       JSON.stringify(st));
   }
+  // The "state" checks above only echo config. The captured screenshots were
+  // never asserted on: compare them per-pixel so MSAA/FXAA must visibly change
+  // the frame to count as a working effect (not just a toggled uniform).
+  const aaOffPath = path.join(CAPTURES, 'p3-aa-off.png');
+  const aaMsaaDiff = await diffStats(aaOffPath, path.join(CAPTURES, 'p3-aa-msaa4.png'));
+  const aaFxaaDiff = await diffStats(aaOffPath, path.join(CAPTURES, 'p3-aa-fxaa.png'));
+  check('AA msaa4 per-pixel A/B differs from off',
+    aaMsaaDiff.comparable && aaMsaaDiff.meanAbsDiff > 0.05,
+    `off-vs-msaa4=${JSON.stringify(aaMsaaDiff)}`);
+  check('AA fxaa per-pixel A/B differs from off',
+    aaFxaaDiff.comparable && aaFxaaDiff.meanAbsDiff > 0.05,
+    `off-vs-fxaa=${JSON.stringify(aaFxaaDiff)}`);
   check('TAA explicitly not offered', await page.evaluate(() => {
     const note = window.__P2_RUNTIME.status().antialiasing.taaNote;
     return /TAA/.test(note) && /不接入/.test(note);
@@ -354,6 +547,18 @@ try {
     check('San Miguel GBuffer albedo shows real KTX2 texture detail',
       albedo.stddev > 25 && albedo.nonBlackFraction > 0.2,
       JSON.stringify(albedo));
+    // A high stddev on the debug screenshot can come from geometry shading,
+    // not textures. Read the raw G0.rgb albedo back from the GPU: a wide
+    // per-channel max-min range proves bound albedo textures, not just depth.
+    const gbufferStats = await page.evaluate(() => window.__P2_RUNTIME.readSignalStats('GBuffer'));
+    const albedoRange = Math.max(
+      gbufferStats.max[0] - gbufferStats.min[0],
+      gbufferStats.max[1] - gbufferStats.min[1],
+      gbufferStats.max[2] - gbufferStats.min[2],
+    );
+    check('San Miguel GBuffer GPU readback shows KTX2 texture variation',
+      albedoRange > 0.3,
+      `G0.rgb max-min=${albedoRange.toFixed(4)} mean=${gbufferStats.mean.slice(0, 3)} max=${gbufferStats.max.slice(0, 3)}`);
     await page.evaluate(() => window.__P2_RUNTIME.setDebugSignal(null));
     check('San Miguel produces zero GPU validation errors', gpuValidationErrors === 0,
       `${gpuValidationErrors} errors`);

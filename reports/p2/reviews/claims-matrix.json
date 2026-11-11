@@ -1,0 +1,151 @@
+{
+  "audit": "claims-audit",
+  "scope": [
+    "src/contracts/feature-matrix.ts",
+    "reports/p2/readiness.json",
+    "tools/verify-p2.ts",
+    "tools/p2/verify-runtime.mjs",
+    "tools/p2/verify-render.mjs",
+    "tools/p2/verify-sanmiguel.mjs",
+    "tools/verify-p1.ts",
+    "src/render/pipelines/passSpecs.ts",
+    "src/render/three/ThreeBundle.ts",
+    "docs/Enjin WebGPU 统一屏幕空间渲染方案.md §15.3 / §5.1"
+  ],
+  "constraints": "未修改 src/、tools/、package.json；未运行 pnpm verify:*；未 git commit；与主对话初始隔离，后续收到 shader-audit / runtime-audit 的 GPU 回读结论用于定级",
+  "lineNumberBaseline": "所有 文件:行号 基于 2026-11-10 23:23 之前的工作树；此后 verification-hardening 修改了 verify-p2.ts / verify-render.mjs / verify-runtime.mjs / feature-matrix.ts / readiness.json / package.json，部分行号已偏移（例：verify-p2.ts 'M0-M3 milestones are covered' 由 :106 移至 :132）。请按断言名称定位。实现层 ThreeBundle.ts / passSpecs.ts 完全未改。",
+  "headline": "代码侧各特性大体都有真实 GPU pass，但 supported 标签绝大多数不靠验收真测 GPU 效果支撑，而是靠 pass 声明存在 / config 状态回显 / 图像方差 / 读另一份 JSON 的 ok 字段。verify:p2 只做报告自述一致性检查，不重新验证，readiness.json 一批过期数字无人发现。shader-audit 的 GPU 回读证实 3 个 supported 特性实现层就是 no-op / 数值恒等 / 空壳，属确凿虚假声称。runtime-audit 另证实 AA 实现有效(不升级)，但发现基准输入模式 replay 下 VelocityBuffer 恒零、velocity reprojection 完全退化(S1-7)。【审计后更正】verification-hardening / shader-fix / contract-wiring 随后已落地大量验收脚本与实现层修复，真值表 reason 已改为如实记录缺口；但三个验证报告从未重跑，修复有效性在磁盘上零证据——详见 postAuditRepairStatus 与 claims-audit.md §6。",
+  "legend": {
+    "assertionKind": {
+      "gpuReadback": "读取 readSignalStats GPU 信号数值",
+      "abPixelDiff": "逐像素 A/B 差异",
+      "configEcho": "只检查 config/status 字符串或数字回显",
+      "passDeclared": "只检查 pass id 存在 / producer 数 / 图结构",
+      "imageVariance": "只检查截图 mean/stddev/nonBlackFraction 非空",
+      "reportRelay": "只读另一份 JSON 的 ok/passed/布尔字段",
+      "stringPresence": "只检查字符串非空 / 子串存在"
+    },
+    "gpuEffectTested": "yes=有逐特性 GPU 回读且阈值能区分有无效果; partial=有回读但阈值宽松或非逐特性; no=零覆盖",
+    "confirmedFalseClaim": "status=supported 且 reason 给出具体技术承诺，但 GPU 回读证明 no-op / 恒等 / 空壳",
+    "implementationIncomplete": "实现在部分输入模式下有效、但在基准模式下完全退化; 程度轻于 confirmedFalseClaim"
+  },
+  "featureMatrix": [
+    {"id":"four_mrt_gbuffer","milestone":"M0","status":"supported","claim":"feature-matrix.ts:41","implementation":"passSpecs.ts:45 P02_GBuffer; ThreeBundle.ts:252","verification":"tools/verify-p1.ts:418-420 读 capability-probe.json mrt4ReadbackOk","assertionKind":"reportRelay","gpuEffectTested":"no","note":"P3 现场未重验，转述 P1 探针报告"},
+    {"id":"compute_mip_pingpong","milestone":"M0","status":"supported","claim":"feature-matrix.ts:42","implementation":"M0 spike","verification":"tools/verify-p1.ts:422-424 读 computeReadbackOk/mipStorageViewOk","assertionKind":"reportRelay","gpuEffectTested":"no"},
+    {"id":"gpu_timestamp_query","milestone":"M0","status":"supported","claim":"feature-matrix.ts:43","implementation":"M0 spike","verification":"tools/verify-p1.ts:425 读 timestampQueryValid","assertionKind":"reportRelay","gpuEffectTested":"no"},
+    {"id":"velocity_reprojection","milestone":"M1","status":"supported","claim":"feature-matrix.ts:45","implementation":"passSpecs.ts:46 P03_Velocity; ThreeBundle.ts:895-933,1212-1216","verification":"verify-runtime.mjs:163-165 ids.has('P03_Velocity'); :171-175 one producer","assertionKind":"passDeclared","gpuEffectTested":"no","note":"验收零覆盖。shader-audit: scripted 运动相机 47% 像素非零 / max 0.127 UV；runtime-audit: live 静止全零(符合)、scripted mean [0.0065,0.0055,0,1] 非零、但 replay 模式恒 [0,0,0,1] 且相机确实在动并已过 camera cut frame 300 → 基准模式完全退化","confirmedFalseClaim":false,"implementationIncomplete":true,"openIssue":"S1-7"},
+    {"id":"opaque_pbr","milestone":"M1","status":"supported","claim":"feature-matrix.ts:46","implementation":"ThreeBundle.ts:935-977","verification":"无针对性断言；verify-runtime.mjs:180 通用 stddev>8","assertionKind":"imageVariance","gpuEffectTested":"no"},
+    {"id":"alpha_mask","milestone":"M1","status":"supported","claim":"feature-matrix.ts:47","implementation":"ThreeBundle.ts:588-590,615-617 alphaTest/alphaTestNode","verification":"无专门断言；San Miguel albedo stddev 间接带过","assertionKind":"imageVariance","gpuEffectTested":"no"},
+    {"id":"direct_shadow_pcf","milestone":"M1","status":"supported","claim":"feature-matrix.ts:48","implementation":"passSpecs.ts:44,54-57; ThreeBundle.ts:786-818 3x3 PCF","verification":"verify-runtime.mjs:227-234 shadow off/pcf A/B; :235 stddev>5; :237-239 PCF vs hard changedFraction>0.0005","assertionKind":"abPixelDiff","gpuEffectTested":"partial","note":"PCF 阈值噪声级；实测 meanAbsDiff 0.09 / changedFraction 0.002；hard 与 pcf 的 stddev 同为 60.36。shader-audit 确认 shadow/PCF 代码真效果，不判虚假声称","confirmedFalseClaim":false},
+    {"id":"msaa4","milestone":"M1","status":"supported","claim":"feature-matrix.ts:49","implementation":"ThreeBundle.ts:526-531 setSampleCount","verification":"verify-runtime.mjs:271-278 AA msaa4 state: st.mode==='msaa4' && st.msaaSamples===4","assertionKind":"configEcho","gpuEffectTested":"no","note":"runtime-audit 用 captureImage() 逐像素确认实现有效：off↔msaa4 meanAbsDelta 0.54 / changedFraction 0.00862，噪声底仅 0.056-0.135 / 0.00018-0.00048 → 不升级为虚假声称。验收只能断言状态回显，因 window.__P2_RUNTIME 不暴露 gbuffer.samples、readSignalStats('GBuffer') 不返回采样数(GBuffer.mean 仅差 4e-5)：属 runtime API 能力限制而非脚本偷懒","confirmedFalseClaim":false},
+    {"id":"fxaa","milestone":"M1","status":"supported","claim":"feature-matrix.ts:50","implementation":"ThreeBundle.ts:734-776 5-tap FXAA","verification":"verify-runtime.mjs:271-278 AA fxaa state: st.fxaaEnabled===true","assertionKind":"configEcho","gpuEffectTested":"no","note":"runtime-audit 逐像素 off↔fxaa 0.783 / 0.02001、msaa4↔msaa4+fxaa 0.656 / 0.0206，远高于噪声底 → 实现有效，不升级为虚假声称","confirmedFalseClaim":false},
+    {"id":"environment_hdri_baseline","milestone":"M1","status":"supported","claim":"feature-matrix.ts:52","implementation":"ThreeBundle.ts:850-854, env preset","verification":"verify-runtime.mjs:202-206 environment preset switch renders mean>8 && stddev>5","assertionKind":"imageVariance","gpuEffectTested":"no","note":"未比较切换前后，近乎恒真"},
+    {"id":"environment_channel_separation","milestone":"M2","status":"supported","claim":"feature-matrix.ts:53","implementation":"ThreeBundle.ts:850-854 通道 uniform","verification":"verify-runtime.mjs:187-190 environmentChannels 布尔; :192-194 |dMean|>0.4 || |dStddev|>0.4","assertionKind":"configEcho","gpuEffectTested":"no"},
+    {"id":"ssilvb_ao_diffuse","milestone":"M2","status":"supported","claim":"feature-matrix.ts:54","implementation":"ThreeBundle.ts:1017-1024 P07b mix(noisy,previous,0.6)","verification":"verify-render.mjs:102-105 仅 GI mean<2 上界","assertionKind":"gpuReadback","gpuEffectTested":"no","note":"确凿虚假声称(S1-5)：DirectionalRadiance == IndirectDiffuseIrradiance == GIHistory 三者全等(0.07587/0.05073/0.0482)，mix 无增益，u.jitter/u.frame 死开关；断言名『GI history is separate』只查上界","confirmedFalseClaim":true},
+    {"id":"screen_space_reflection","milestone":"M2","status":"supported","claim":"feature-matrix.ts:55","implementation":"passSpecs.ts:71-75 P08; ThreeBundle.ts:921-933 HiZ","verification":"无针对性断言","assertionKind":"none","gpuEffectTested":"no","note":"严重夸大(S1-6)：ConservativeHiZ 无 mip 链、min/max 与 AOFilteredDepth 相同；AOFilteredDepth 是 G0.a 点采样拷贝；P06 把线性深度当 AO。但 P07a/P08 的 rgb 是真效果，非完全 no-op","confirmedFalseClaim":true,"severityNote":"严重夸大(非完全 no-op)"},
+    {"id":"fog_analytic","milestone":"M3","status":"supported","claim":"feature-matrix.ts:57","implementation":"ThreeBundle.ts:1157-1196","verification":"verify-render.mjs:87-89 FogPrefix.a in (0.5,0.999)","assertionKind":"gpuReadback","gpuEffectTested":"partial"},
+    {"id":"fog_froxel","milestone":"M3","status":"supported","claim":"feature-matrix.ts:58","implementation":"passSpecs.ts:80-83; ThreeBundle.ts:1110-1155","verification":"verify-render.mjs:90-98 FroxelGrid.a/FroxelInject.a/FroxelGrid.b 回读","assertionKind":"gpuReadback","gpuEffectTested":"partial","note":"相对最实，但阈值宽松"},
+    {"id":"fsss_a","milestone":"M3","status":"supported","claim":"feature-matrix.ts:59","implementation":"passSpecs.ts 无 P13 pass (!); ThreeBundle.ts:1186-1196 融合代码","verification":"所有脚本对 FSSS 零断言","assertionKind":"none","gpuEffectTested":"no","note":"确凿虚假声称(S1-4)：fsss=true/strength=0.9 时 FinalHDR.mean 完全不变(0.2056/0.1677/0.1804)、FoggedHDR 仅变 1e-4；config.fsss 的 scale/mipLevels/spreadScreenFraction 全死参数；passSpecs.ts:84 仅在 P12 label 写『fused P13 FSSS-A』","confirmedFalseClaim":true},
+    {"id":"independent_transparency","milestone":"M3","status":"supported","claim":"feature-matrix.ts:60","implementation":"passSpecs.ts:86 P14; ThreeBundle.ts:1199-1210,1233-1234","verification":"verify-runtime.mjs:163-165 ids.has('P14_Transparency'); :171-175 one producer","assertionKind":"passDeclared","gpuEffectTested":"no","note":"验收零覆盖；shader-audit 确认 TransparentAccum 非零；runtime-audit 给出 live mean [0.0152,0.0213,0.0273,0.0304]、max [0.349,0.488,0.627,0.697]、zeroAlphaFraction 0.956(约 4.4% 像素)、scripted/replay 同样非零、NaN/Inf 全 0 → 实现真有效果，不升级为虚假声称","confirmedFalseClaim":false}
+  ],
+  "deduplicationNotes": "S1-7 与 runtime-audit 的 R-17 是同一条发现(replay 下 VelocityBuffer 恒零)，团队合并报告应写成一条并互相引用编号，不要把同一发现按多份报告累加缺陷计数；本文件 findings:22 仅指 claims-audit 自身条目数，非团队合并后的缺陷总数。另：ab-matrix 的「debug view 非零 vs 回读全零 = present 层绑定问题」经 runtime-audit §8.5 受控同帧对照证伪(OrbitControls damping 残余运动时序假象)，本报告不引用该矛盾作为佐证。S2-8/S2-9 是度量口径错，S2-10 是实现层修复改变被测不变量、性质不同单列不合并累加。",
+  "supportedCount": 17,
+  "gpuEffectTestedYes": 0,
+  "gpuEffectTestedPartial": 3,
+  "gpuEffectTestedNo": 14,
+  "confirmedFalseClaims": 3,
+  "confirmedFalseClaimIds": ["fsss_a", "ssilvb_ao_diffuse", "screen_space_reflection"],
+  "implementationIncomplete": 1,
+  "implementationIncompleteIds": ["velocity_reprojection"],
+  "findings": [
+    {"id":"S1-1","severity":"S1","title":"msaa4/fxaa 标 supported，验收只检查 config 状态回显(实现有效，不升级为虚假声称)","evidence":["feature-matrix.ts:49-50","tools/p2/verify-runtime.mjs:271-278","readiness.json:70","runtime-audit: captureImage() off↔msaa4 0.54/0.00862、off↔fxaa 0.783/0.02001、msaa4↔msaa4+fxaa 0.656/0.0206，噪声底 0.056-0.135/0.00018-0.00048","runtime-audit: window.__P2_RUNTIME 不暴露 gbuffer.samples、readSignalStats('GBuffer') 不返回采样数"],"recommendation":"先在 runtime API 暴露 sampleCount，或改用 captureImage() 原始画布逐像素 A/B(避开 HUD 叠加)；不要简单要求回读 GBuffer sampleCount(当前 API 不支持)。保持『验收未覆盖』，不升级为虚假声称"},
+    {"id":"S1-2","severity":"S1","title":"verify:p2 的核心 P3 gate 断言是自我指涉恒真","evidence":["tools/verify-p2.ts:79-86","tools/verify-p2.ts:55,78","tools/verify-p2.ts:59,74,106"],"recommendation":"改为核对逐特性 GPU 回读证据存在且数值达标，而非复读真值表标签 / pass 计数；:106 的 milestone-covered 恒真断言是 P13 缺失的掩护"},
+    {"id":"S1-3","severity":"S1","title":"velocity_reprojection / independent_transparency 零 GPU 覆盖(independent_transparency 不升级；velocity 的 replay 退化见 S1-7)","evidence":["tools/p2/verify-runtime.mjs:163-165,171-175","tools/p2/verify-render.mjs:33-37","src/render/three/ThreeBundle.ts:119,139","runtime-audit: TransparentAccum live mean [0.0152,0.0213,0.0273,0.0304] / zeroAlphaFraction 0.956，确认 SIGNALS 漏列成立"],"recommendation":"把 VelocityBuffer/TransparentAccum 加入 SIGNALS 并断言非零/随运动变化；对三种输入模式分别验证"},
+    {"id":"S1-4","severity":"S1","title":"【确凿虚假声称】fsss_a 标 supported，但 P13 pass 不存在、融合代码 no-op、config 全死参数、零验收断言","evidence":["feature-matrix.ts:59","readiness.json:149","src/render/pipelines/passSpecs.ts:42-94(无 P13),:84","src/render/three/ThreeBundle.ts:1186-1196","shader-audit: fsss=true/strength=0.9 时 FinalHDR.mean 完全不变 / FoggedHDR 仅 1e-4"],"recommendation":"降级 fsss_a 为 planned/unsupported 或补真实 P13 pass；去掉 passSpecs.ts:84 label 里的 fused P13；补 FSSS A/B 断言"},
+    {"id":"S1-5","severity":"S1","title":"【确凿虚假声称 + 断言错误行为】P07b short-history resolve 数值恒等；GI history is separate 断言只查上界","evidence":["feature-matrix.ts:54","passSpecs.ts:64-67 usesHistory:true","src/render/three/ThreeBundle.ts:1017-1024","shader-audit: DirectionalRadiance == IndirectDiffuseIrradiance == GIHistory 全等 0.07587/0.05073/0.0482","tools/p2/verify-render.mjs:102-105","reports/p2/render-verification.json:44","readiness.json:186-189"],"recommendation":"断言改为比较相邻帧 GIHistory 与当前 resolve 差异 / 检查 jitter 生效；若恒等则改 usesHistory 与 reason 措辞或降级"},
+    {"id":"S1-6","severity":"S1","title":"【严重夸大】screen_space_reflection / ssilvb_ao_diffuse 依赖的 ConservativeHiZ / AOFilteredDepth 是空壳","evidence":["feature-matrix.ts:54-55","src/render/three/ThreeBundle.ts:915-918,921-933,975-977","tools/verify-p2.ts:108-110","tools/p2/verify-runtime.mjs:167-170","shader-audit: P07a/P08 rgb 真效果，非完全 no-op"],"recommendation":"reason 改为 quarter-res single-tap depth copy / no HiZ mip pyramid；补 HiZ mip 链与 8-tap gather 回读断言，否则降级"},
+    {"id":"S1-7","severity":"S1","title":"【实现不完整 / 基准模式虚假声称】velocity_reprojection 在 replay 基准输入模式下完全退化","evidence":["feature-matrix.ts:45","readiness.json:13,84,48-50","tools/p2/_review-runtime-signals.json","reports/p2/reviews/runtime-audit.md §8","runtime-audit: live 静止 VelocityBuffer 全 [0,0,0,1]；scripted mean [0.0065,0.0055,0,1]/max [0.037,0.125,0,1] 仅相机分量；replay 恒 [0,0,0,1]，相机 frame 20→70 0.0222→0.0808 单调推进且已过 authored camera cut frame 300","runtime-audit §8.5 逐帧补强: replay 连续 4 帧 309→312 相机 x 每帧 Δ0.00134 确实在动，VelocityBuffer 四帧均逐位 [0,0,0,1]；受控同帧对照静态 live RT 全零+debug 画布纯黑、scripted 运动两者均非零","ab-matrix 的「debug view 非零 vs 回读全零 = present 层绑定问题」不成立(OrbitControls damping 残余运动时序假象)，本条不引用该 debug-view 矛盾","机理: updateFrameMatrices 的 previousCameraWorld/prevRow* 在 replay 路径未产生差分(未定)","tools/p2/verify-render.mjs:33-37"],"recommendation":"SIGNALS 加 VelocityBuffer 并对 live/scripted/replay 三种模式分别断言运动相机非零；修复 replay 路径 previous-matrix 差分；reason 注明 replay 未生效或降级。scripted 下非零故不是完全虚假，程度轻于 S1-4/5/6","deduplication":"与 runtime-audit 的 R-17【中，确认现象/机理未定】是同一条发现，合并报告写成一条并互相引用编号，不要把同一发现按多份报告累加缺陷计数；findings:22 仅为 claims-audit 自身条目数"},
+    {"id":"S2-1","severity":"S2","title":"PCF 断言阈值是噪声级，hard/pcf stddev 完全相同","evidence":["tools/p2/verify-runtime.mjs:235,237-239","reports/p2/runtime-smoke.json:289,294"],"recommendation":"提高阈值到 shadow A/B 同量级并断言 pcf 边缘过渡带宽"},
+    {"id":"S2-2","severity":"S2","title":"environment preset switch renders 近乎恒真","evidence":["tools/p2/verify-runtime.mjs:202-206","reports/p2/runtime-smoke.json:279"],"recommendation":"与切换前截图做 per-pixel diff 并断言 changedFraction 显著"},
+    {"id":"S2-3","severity":"S2","title":"strict and presentation differ 用 OR + 0.4 阈值","evidence":["tools/p2/verify-runtime.mjs:192-194"],"recommendation":"逐通道开关并各自 A/B diff 断言"},
+    {"id":"S2-4","severity":"S2","title":"断言名称称 KTX2 纹理细节，实际只测图像方差","evidence":["tools/p2/verify-runtime.mjs:354-356"],"recommendation":"回读 G0.rgb 断言高频纹理能量或做纹理未绑定 baseline A/B"},
+    {"id":"S2-5","severity":"S2","title":"fog 一致性断言阈值宽松且仍有全局均值差旧模式","evidence":["tools/p2/verify-runtime.mjs:258-267","tools/p2/verify-render.mjs:130-132"],"recommendation":"补 §693 数值不变量断言(T 不增/零密度 Iout=Iin/纯吸收不模糊)"},
+    {"id":"S2-6","severity":"S2","title":"injection scatter.b reaches alpha 断言名实为查 alpha","evidence":["tools/p2/verify-render.mjs:93-95","readiness.json:173"],"recommendation":"改名并对 b 通道设基于修复前后数值的紧阈值"},
+    {"id":"S2-7","severity":"S2","title":"大量 mean>8 && stddev>5 型有图像断言被当作特性证据","evidence":["tools/p2/verify-runtime.mjs:179-181,191,199,206,235,345","tools/p2/verify-sanmiguel.mjs:120-125","tools/p2/verify-render.mjs:160-161"],"recommendation":"标注为存在性 smoke，不得作为 supported 支撑"},
+    {"id":"S2-8","severity":"S2","title":"【断言错误行为·假阴性】R-17 新断言的 camMotion>0 判据测的是 status() 缓存快照，会确定性误报失败","evidence":["tools/p2/verify-render.mjs:351-356,374","createRuntime.ts 约 :735 渲染循环只在 frameIndex%10===0 emit，status() 为 emit 缓存快照","shader-audit 探针 tools/p2/_review-shader-statuslag.mjs: 16 步内 frameIndex 只有 [11,20]、camera 只有 2 个不同值、4 样本 camMotion=0，而 GPU VelocityBuffer.mean=[0.00046,0.00001,0,1] 真实非零","同断言两个 velocity 判据 velReplayMeanMax>1e-5 / velReplayPixelMax>5e-5 都能过，唯独 camMotion>0 假阴性"],"recommendation":"删掉 camMotion>0 判据或改用 raw f16 / u.cameraMotionUV 等真实每帧量；不要依赖 status() 缓存快照判定运动。shader-audit 已直接发 verification-hardening 修法","note":"与 S1-2 恒真 / S2 系列弱断言同类但方向相反：不是放宽到恒真，而是测量通道错误导致确定性失败，会把已生效的修复误判为失败。属审计后新增断言的残留风险(§6.1)，不改变实现层已修结论","deduplication":"与 shader-audit 发给 verification-hardening / team-lead 的是同一条，合并为一条互相引用编号，不累加缺陷计数"},
+    {"id":"S2-9","severity":"S2","title":"【断言错误行为·假阴性·已实测确认】FSSS 新断言 fsssL1>0.002 用 mean 阈值，实测 0.00057 确定性失败","evidence":["tools/p2/verify-render.mjs:233,237-246 FSSS GPU A/B 断言用 l1(FoggedHDR.mean 3 通道)>0.002","shader-audit 探针 tools/p2/_review-shader-fsssl1.mjs 精确复刻(结论 shader-audit.md §7 附 2)：fsss {enabled:false,strength:0} vs {enabled:true,strength:1} 的 FoggedHDR.mean 3 通道 max 差=0.00057 < 0.002 → 确定性失败；FinalHDR.mean 差 0.00008；FoggedHDR.max 通道差=0.03906(激进参数集 0.13769)，余量 ~20×","§6.5 A1 边界：效应集中在极亮像素，mean 仅 ~5e-4 级"],"recommendation":"把判据改为 FoggedHDR.max / 极亮 ROI 的 per-pixel diff，不要用 mean；shader-audit 已直接发 verification-hardening","note":"与 S2-8/S2-10 同属审计后新增断言的三条确定性假阴性(均已实测确认)，方向与我此前找的恒真/弱断言相反；S2-10 性质不同(实现层修复改变被测不变量)单列不合并累加；不改变实现层已修结论","deduplication":"与 shader-audit 发给 verification-hardening 的是同一条，合并为一条互相引用编号，不累加缺陷计数"},
+    {"id":"S2-10","severity":"S2","title":"【断言错误行为·假阴性·性质不同】A2 修复改变被测不变量，pcfRepeat===0 确定性失败","evidence":["tools/p2/verify-runtime.mjs:363-365,368-370 两条 PCF 断言都要求 pcfRepeat.meanAbsDelta===0 && maxAbsDiff===0(同配置位恒等)","ThreeBundle.ts:913-914 A2 修复把 u.frame/u.jitter 真正写入 shader 后，同配置不同帧输出不再位恒等","shader-audit 只读 gate 预检(报告 §8)：repeat 1.776/5.3%/166(无 double-rAF 基线 1.823/5.6%/155，与 captureCanvas 改动无关)、冻结帧 0/0/0、相机恒 [0,1.6,4] 已排除相机运动/HUD/截图时序","附带：pcfEdge 1.759/5.65%/140 与 repeat 量级相当，该 gate 现靠时域噪声通过、意图已失真，但形式上仍过，不必升级为 PCF 未实现(P01/P05a/P05b 是真效果)"],"recommendation":"把位恒等判据改为冻结帧/固定 jitter 下恒等或容差阈值；shader-audit 已把细节发 verification-hardening","note":"性质不同于 S2-8/S2-9 的度量口径错：这是实现层修复改变了被测不变量(同配置位恒等前提被正确修复打破)。去重时单列，不要与 S2-8/S2-9 合并累加。以上均为只读 gate 预检、非验收，三个 verify:* 报告仍未重跑，§6.3 核心风险不变","deduplication":"与 shader-audit 发给 verification-hardening / team-lead 的是同一条，合并为一条互相引用编号，不累加缺陷计数"},
+    {"id":"S3-1","severity":"S3","title":"verify:p2 全程 readJson 不重验，报告过期不受控","evidence":["tools/verify-p2.ts:113,122,151,160,175,176,180","tools/verify-p2.ts:129","package.json verify:p2"],"recommendation":"校验 checkedAtUTC 新鲜度与相互一致性；CI 中串在三个 produce 脚本之后"},
+    {"id":"S3-2","severity":"S3","title":"readiness.json evidence 数字与最终报告大面积不符(旧快照)","evidence":["readiness.json:27,35,50,65,75,4,156,154","runtime-smoke.json:284,299,329,334,369","san-miguel-check.json:12","verification.json:4-7","stat mtime readiness 10:05:42 < 报告 10:08-10:11"],"recommendation":"evidence 引用报告字段而非硬编码数字；verify:p2 交叉校验关键数值"},
+    {"id":"S3-3","severity":"S3","title":"readiness.json 无 checkedAtUTC 且 mtime 早于全部验证报告","evidence":["readiness.json 无该字段","stat: readiness 10:05:42; san-miguel 10:08:28; runtime 10:10:53; render 10:11:13; verification 10:11:15"],"recommendation":"加 checkedAtUTC / sourcesHash，由生成脚本写入"},
+    {"id":"S4-1","severity":"S4","title":"userRequests 把代码侧 pass 接线标成质量 gates done","evidence":["readiness.json:48-50","docs §15.3:877-879,883","readiness.json:80-83,135-150,162"],"recommendation":"status 改为 code_done_gate_open 或注明质量 gate 仍 open"},
+    {"id":"S4-2","severity":"S4","title":"decision/phaseBoundary/gateNotes 中 quality-gate gaps closed / delivers gates 措辞","evidence":["readiness.json:4,163","feature-matrix.ts:78"],"recommendation":"统一改为实现了对应 pass，§15.3 质量 gate 未过，并列出 FSSS/short-history/HiZ/replay-velocity 未闭合项"}
+  ],
+  "honestyBoundary": {
+    "verdict": "自洽，应肯定，非问题",
+    "evidence": ["readiness.json:135-150 gates M1/M2/M3=partial","readiness.json:162 goSignal=false","readiness.json:80-89 NO_OFFLINE_REFERENCE / M2_ESTIMATOR_NOT_VALIDATED severity=error","readiness.json:163 明确不声称 §15.3 gates 通过","tools/verify-p2.ts:215-219,224 skip 显式记录","docs §15.3:883 报告保留 skipped 与原因"],
+    "note": "未发现把 M1/M2/M3 标 passed 或 goSignal=true；M2 gate 层诚实(partial)不能豁免真值表条目级 reason 的虚假技术声称(S1-6)"
+  },
+  "clarificationsNoFalsePositive": [
+    {"item":"旧 fog modes distinct images 要求 analytic vs froxel 均值差>5 实为断言 alpha bug","status":"已修复无残留","evidence":["tools/p2/verify-runtime.mjs:248-267 改为要求接近并加注释","tools/p2/verify-render.mjs:87-98 GPU 回读取代","tools/verify-p1.ts grep 无该断言"],"note":"同类全局均值差模式仍见于 verify-render.mjs:130-132 (S2-5)"},
+    {"item":"max(x,min(x,y)) 恒等式","status":"已修复无残留","evidence":["src/render/three/ThreeBundle.ts:1218-1231 改为真实 4-tap 邻域 clamp","readiness.json:188 如实记录","shader-audit 确认非恒等式、请勿误报"],"note":"验收脚本与工具链未发现同类恒等式残留"},
+    {"item":"msaa4 / fxaa 实现有效性","status":"实现有效，非虚假声称","evidence":["runtime-audit: captureImage() 逐像素 off↔msaa4 0.54/0.00862、off↔fxaa 0.783/0.02001、msaa4↔msaa4+fxaa 0.656/0.0206，噪声底 0.056-0.135/0.00018-0.00048","status().antialiasing.msaaSamples 回显 off→0 / msaa4→4 正确"],"note":"S1-1 保持『验收未覆盖(缺逐像素断言)』，明确不升级为确凿虚假声称；验收受限因 runtime API 未暴露 gbuffer.samples"},
+    {"item":"velocity_reprojection / independent_transparency / direct_shadow_pcf / fog 类","status":"independent_transparency 及多数项实现真有效果，非虚假声称","evidence":["shader-audit: P03 相机 reprojection 真生效、P14 TransparentAccum 非零、P01/P05a/P05b shadow+PCF 真效果、P07a/P07c/P08(rgb)/P11/P12 fog/P02/P17/P18 真效果","runtime-audit: TransparentAccum live mean [0.0152,0.0213,0.0273,0.0304]、zeroAlphaFraction 0.956、NaN/Inf 全 0"],"note":"velocity_reprojection 的 replay 退化例外见 S1-7；其余项问题在验收漏测或阈值过松，不要误报"},
+    {"item":"G3 motion 写入 (0,0)、u.objectMotion 死开关","status":"诚实，非虚假声称","evidence":["feature-matrix.ts:44 motion_contract=planned","readiness.json:92-95 M1_PREVIOUS_TRANSFORMS_MISSING","readiness.json:31"],"note":"与 planned / open blocker 标注一致"}
+  ],
+  "teammateGpuFindings": {
+    "shaderAudit": {
+      "source": "shader-audit (reports/p2/reviews/shader-audit.md A1-A6 + 第四节)",
+      "confirmedFalseClaims": ["fsss_a: passSpecs 无 P13 / FinalHDR 不变 / config 死参数", "ssilvb_ao_diffuse: P07b 数值恒等 / 每帧 GI 采样相同 / u.jitter 死开关", "screen_space_reflection: HiZ 无 mip 链 / AOFilteredDepth 为深度拷贝(严重夸大, P07a/P08 rgb 真效果)"],
+      "confirmedRealEffects": ["P03_Velocity 相机 reprojection (运动相机 47% 像素非零, max 0.127 UV)", "P14_Transparency TransparentAccum 非零", "P01_Shadow/P05a/P05b/P06/P07a/P07c/P08(rgb)/P11/P12/P02/P17/P18", "P15 静止场景 temporal mix 为条件性 no-op，动态相机真生效，不判完全 no-op", "旧 max/min 恒等式已修为真实 4-tap clamp"]
+    },
+    "runtimeAudit": {
+      "source": "runtime-audit (reports/p2/reviews/runtime-audit.md §8; 探针 tools/p2/_review-runtime-signals.mjs / _review-runtime-replay-vel.mjs / _review-runtime-replay-cut2.mjs; 数据 tools/p2/_review-runtime-signals.json)",
+      "aaConfirmedEffective": "captureImage() 逐像素 A/B 远高于噪声底 → msaa4/fxaa 实现有效，S1-1 不升级",
+      "aaApiLimitation": "window.__P2_RUNTIME 不暴露 gbuffer.samples；readSignalStats('GBuffer') 不返回采样数；GBuffer.mean 仅差 4e-5 → 验收只能断言状态回显",
+      "transparentAccumNonZero": "live mean [0.0152,0.0213,0.0273,0.0304] / max [0.349,0.488,0.627,0.697] / zeroAlphaFraction 0.956；scripted/replay 同样非零；NaN/Inf 全 0 → independent_transparency 不升级",
+      "velocityReplayDegenerate": "live 静止全 [0,0,0,1]；scripted mean [0.0065,0.0055,0,1]/max [0.037,0.125,0,1] 仅相机分量；replay 恒 [0,0,0,1]，相机 frame 20→70 0.0222→0.0808 单调推进且已过 camera cut frame 300 → S1-7(≡ R-17，同一发现不重复计数)。§8.5 逐帧补强：replay 309→312 相机 x 每帧 Δ0.00134 确实在动、VelocityBuffer 四帧均逐位全零；受控同帧对照证伪了 ab-matrix 的 debug-view 矛盾(OrbitControls damping 残余运动时序假象)",
+      "signalsOmissionConfirmed": "verify-render.mjs SIGNALS 漏列 VelocityBuffer/TransparentAccum 成立"
+    },
+    "pending": "无。runtime-audit 的 AA 与 signal 回读结论已收到并定级；velocity replay 机理(updateFrameMatrices previousCameraWorld/prevRow* 在 replay 路径未产生差分)未定，已由 runtime-audit 同步 shader-audit 结合其 A4 排查。"
+  },
+  "postAuditRepairStatus": {
+    "note": "verification-hardening 于 23:23-23:27 修改了 verify-p2.ts / verify-render.mjs / verify-runtime.mjs / feature-matrix.ts / readiness.json / package.json；行号已偏移，按断言名称定位",
+    "supersedesEarlierClaim": "更正此前发给 team-lead 的『实现层完全未改、S1-4/5/6 依旧成立』：不再成立。本节为滚动复核最终版，早期(约 23:30)结论已过期",
+    "acceptanceLayerFixed": {
+      "S1-1": "关闭：verify-runtime.mjs:397-402 新增 AA msaa4/fxaa per-pixel A/B differs from off；runtime-audit(0.54/0.783) 与 shader-audit(0.112/0.241/0.337) 两路独立逐像素数据证实 AA 实现有效",
+      "S1-2": "大幅缓解：verify-p2.ts:78-112 改为逐特性交叉核对报告匹配 check；:255-324 新增 checkedAtUTC 新鲜度与跨报告一致性校验",
+      "S1-3": "验收层已修：verify-render.mjs:80-85 SIGNALS 补 VelocityBuffer/TransparentAccum/ShadowDepth；:165-178 新增三信号 GPU 回读断言",
+      "S2-1_S2-2_S2-3_S2-6": "已修：verify-runtime.mjs:324-344 PCF raw canvas+收紧阈值、:290-295 preset 前后 diff、:255-260 strict diff>1；verify-render.mjs:144-150 命名修正+b<0.6",
+      "S3-1_S3-2_S3-3": "已修：verify-p2.ts:255-324 新鲜度 + readiness checkedAtUTC + p3Browser/verification 计数交叉校验",
+      "S4-1": "已修：verify-p2.ts:224 the P3 quality-gate request stays open (code done, §15.3 gate not passed)",
+      "newImplementationProbes": "verify-render.mjs:235-308 新增 FSSS A/B(L244)、SSR confidence(L257)、GI temporal(L269/L275)、AO/HiZ(L295-303)、velocity 三模式(L308, 注释 R-17≡S1-7)，注释直接引用 A1-A6/S1-4/5/6/R-17"
+    },
+    "implementationLayerFixed": {
+      "gitStatus": "现显示 M src/render/three/ThreeBundle.ts(23:30 复核时无此改动)",
+      "S1-5": "ThreeBundle.ts:280-281,913-914 u.frame/u.jitter 真正写入(原 A2 死开关)",
+      "S1-4": "ThreeBundle.ts:286-291,919-927 FSSS 真实参数 spread/scale/mipLevels/opticalDepthPower/strength 接线",
+      "S1-7": "ThreeBundle.ts:312-315,443-485 previousCameraWorld/prevRow0-3 + 显式每帧相机平移(注释点名 R-17 慢速 replay ~1e-3 m/frame 低于 f16/readback 舍入下限)",
+      "S1-6": "ThreeBundle.ts:1041-1077 P04a AOFilteredDepth / P04b ConservativeHiZ 重写",
+      "motionContract": "ThreeBundle.ts:1017-1028 G3 per-object motion 编码"
+    },
+    "truthTableFixed": "feature-matrix.ts 17 项仍全为 supported(status 未变)，但 ssilvb_ao_diffuse(:54)/screen_space_reflection(:55)/fsss_a(:59) 的 reason 已被 contract-wiring 从『承诺具体技术』改写为『如实记录实现缺口』(逐条列出 A2/A5/S1-5、A3/A5/S1-6、A1/S1-4 缺陷与 first-order 限定；如 fsss_a 明写无独立 P13、config.fsss 参数未被读取、on/off 下 FinalHDR 不变、效果实质 no-op)。故 S1-4/5/6 的『虚假声称』声称层面已修正——重要更正",
+    "stillUnchanged": "passSpecs.ts 仍无独立 P13 pass，:84 label 仍写 'P12 FogCompose + fused P13 FSSS-A' → S1-4 的 pass 不存在子项仍在；17 项 status 仍全 supported",
+    "unverifiedCoreRisk": "【定性已精确化】reports/p2/runtime-smoke.json / render-verification.json / verification.json 的 checkedAtUTC 仍为 18:08-18:11Z(本地 10:08-10:11)、mtime 未变，修复后从未重新生成；修复后的代码从未被验收脚本实际执行验证；磁盘上仍是旧实现的 ok=true 报告(verification.json 60 passed 为旧快照)；新增 FSSS/GI/AO-HiZ/velocity 断言没有任何运行结果。verify-p2.ts 新增的 checkedAtUTC 新鲜度校验若运行恰会因报告陈旧失败，设计意图正确但反证报告不代表修复后状态。shader-audit 随后补了独立 GPU 快照证明实现层生效(见 intermediateGpuSnapshot)，故风险从『修复有效性零证据』精确化为『实现层有效性有独立中间证据，但正式验收产物仍未刷新』——核心风险依然成立，不改变『尚未正式验收』的定性。审计员未运行 pnpm verify:*，不对『正式验收通过』下断言(以上均为 git status/grep/stat 静态核对)",
+    "intermediateGpuSnapshot": {
+      "source": "shader-audit 只读 GPU 回读探针 tools/p2/_review-shader-fixcheck.mjs / _review-shader-r17d.mjs，结论 shader-audit.md §7；未跑 verify:*、未改 src、未写共享报告",
+      "A2_S1-5": "生效：8 帧 DirectionalRadiance.mean(R) 0.07124/0.07187/0.07126/0.07177/0.07132/0.07176/0.07088/0.07133 逐帧变化(HEAD 6 帧逐位相同)",
+      "A3_S1-6": "生效：IndirectSpecularRadiance.alpha off=0 / on=0.27342(HEAD 恒 0.16298 与开关无关)；ClearOpaqueHDR 0.15572→0.15724",
+      "A5_S1-6": "生效：AOFilteredDepth.alpha.mean=0.9728(真 AO)、ConservativeHiZ 0.18458 vs AO 0.172 不再相同；源码已是 16-tap AO + 3 级 HiZ",
+      "A6": "生效：debug 视图 meanLum=43.86 / max=77(线性 0.3×255≈77)，不再是 ~103 亮灰",
+      "A1_S1-4": "生效但整体影响仍弱：FinalHDR on/off 0.1968/0.15792/0.16806 → 0.19649/0.15741/0.16757，FoggedHDR.max 1.744→1.632；mean 仅 ~0.2% 级，断言别用 mean 阈值",
+      "R-17_S1-7": "生效：raw f16 nonZero≈510957/518400、maxAbs=4.49e-4，8 个 stepFrame 全非零；捕获 u.cameraMotionUV 每帧赋值 [0.0011899,0.0001982](≈1.19mm，与 0.35m/299 帧吻合)",
+      "boundary1": "这是独立 GPU 快照，不是 verify:* 正式验收；三个验证报告 checkedAtUTC 仍旧、仍需 verification-hardening 重跑；unverifiedCoreRisk 依然成立，本节只补中间证据",
+      "boundary2": "fixcheck 第一版 R-17 一度读到 [0,0,0,1]，经 r17d 三重印证(raw f16 + 单帧 stepFrame + cameraMotionUV 赋值捕获)确认为 setInputMode 后未等帧稳定的测量时序伪影，不是修复失败；setConfig 复测仍非零(nonZero=510554)。不得写成修复无效",
+      "assertionLayerWarnings": ["verify-render.mjs:245 的 FSSS 断言用 fsssL1 > 0.002(FoggedHDR mean L1)，而 A1 mean 差异仅 ~0.2% 级 → 阈值可能过高导致修复生效仍误报失败，建议改用 FoggedHDR.max 或 per-pixel diff", "captureImage() 连续第二次调用返回空 dataURL(疑 WebGPU canvas 未 preserveDrawingBuffer / rAF 交换时序)，verify-runtime.mjs:107 用它取原始画布，断言需注意调用时序或重试", "setInputMode 时序伪影同样适用于 verify-render.mjs:308 的 velocity 三模式断言，切换模式后需等帧稳定再回读"]
+    },
+    "gatePrecheckNotAcceptance": "S2-8/S2-9 的修正方向已落地且只读 gate 预检通过：R-17 gate live 0 / scripted 0.13115 / replay mean 0.00033 / pixelMax 0.00364(余量 33×/73×)、强制 emit 8 步 8 个 frameIndex(不强制仅 2 个)；FSSS 新 max-channel gate 0.04102/0.05079>0.02 通过(旧 mean L1 0.00039≤0.002 仍会失败)。但这是只读预检、非验收：三个 verify:* 报告仍未重跑，unverifiedCoreRisk 不变，不得据此关闭风险。S2-10 新增：pcfRepeat===0 被 A2 修复打破(性质不同单列)。",
+    "threeLayerSummary": "汇总请分三层：① 审计时确认的问题(§1-§2)；② 已落地的代码/脚本修复(本节)；③ 尚未重跑验证(unverifiedCoreRisk)。不得把 ② 等同于『已修复并通过』",
+    "deduplicationUnchanged": "S1-7 仍与 runtime-audit R-17 同一条，去重计数不变"
+  }
+}

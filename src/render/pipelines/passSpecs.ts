@@ -15,6 +15,21 @@ import type { RenderPassSpec } from '../graph/types.js';
  *
  * These four signals are graph vocabulary only; no persisted document shape
  * changed, so the frozen data contract remains at schemaVersion 4.
+ *
+ * P2 known architecture debt (R-05 / R-06 / R-11 — deliberately NOT rewritten
+ * this round; see reports/p2/reviews/wiring-fix.md):
+ *  - Conditional compilation is ineffective: disabling a feature only zeroes
+ *    its strength uniform in P00; every one of the 21 passes is still executed
+ *    each frame. Rewriting `condition` here would break the frozen 21-pass
+ *    graph and could read uninitialised render targets.
+ *  - ResourcePool.current/previous/swap are never called: the executors render
+ *    into stable targets directly. `pool.advance()` in the runtime is the only
+ *    remaining call and does not move any GPU resource.
+ *  - `coordinates.jitterOwner` claimed 'temporal_output', but no independent
+ *    temporal-output pass owns the jitter: u.jitter/u.frame are now sampled by
+ *    P07a/P07b/P08/P15 and injected by InputSource.jitterUV + frameIndex.
+ *    The contract default stays 'none' as an honest description of ownership.
+ * The ID set below and its 1:1 executor mapping are intentionally unchanged.
  */
 const pass = (
   id: string,

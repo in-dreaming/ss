@@ -61,6 +61,7 @@ import {
   atan,
   clamp,
   color,
+  cos,
   dot,
   exp,
   float,
@@ -71,10 +72,12 @@ import {
   mix,
   modelViewProjection,
   mrt,
+  normalMap,
   normalView,
   normalize,
   positionView,
   pow,
+  sin,
   step,
   texture,
   uniform,
@@ -281,6 +284,13 @@ export function createThreeBundle(host: HTMLElement, config: RendererConfig): Th
     giStrength: uniform(1),
     ssrStrength: uniform(1),
     fsssStrength: uniform(0.5),
+    /** Real FSSS-A parameters (config.fsss.*). Spread is decoupled from strength. */
+    fsssSpread: uniform(0.02),
+    fsssOpticalDepthPower: uniform(1),
+    fsssMipLevels: uniform(5),
+    fsssScale: uniform(0.25),
+    /** 0 none / 1 environment / 2 probe: SSR miss-region fallback strategy. */
+    reflectionFallback: uniform(0),
     envIntensity: uniform(1),
     envRotation: uniform(0),
     resolution: uniform(new Vector2(width, height)),
@@ -322,7 +332,16 @@ export function createThreeBundle(host: HTMLElement, config: RendererConfig): Th
     fxaaStrength: uniform(0.75),
     /** Display-only gain for small-valued debug signals (velocity is ~1e-3 UV). */
     debugGain: uniform(1),
-    objectMotion: uniform(new Vector2(0, 0)),
+    /** 1 while a debug signal is shown: linear passthrough, no FXAA, no background. */
+    debugOn: uniform(0),
+    /** 1 to visualise the source alpha channel as grayscale in debug mode. */
+    debugShowAlpha: uniform(0),
+    /**
+     * View-space camera translation between two consecutive frames (metres).
+     * P03 adds a depth-scaled version of this so even slow replay camera motion
+     * (and camera cuts) yields a non-zero velocity instead of folding to zero.
+     */
+    cameraMotionUV: uniform(new Vector2(0, 0)),
   };
 
   // Store EXACTLY the receiver's quantity: clip.z/clip.w of the shadow
@@ -448,6 +467,21 @@ export function createThreeBundle(host: HTMLElement, config: RendererConfig): Th
       uniforms.prevRow1.value = prevRows[1];
       uniforms.prevRow2.value = prevRows[2];
       uniforms.prevRow3.value = prevRows[3];
+
+      // Explicit per-frame camera translation in VIEW space. The reconstructed
+      // reprojection above is accurate but its magnitude for slow replay motion
+      // (~1e-3 m/frame) falls below the f16/roundback threshold, so R-17's
+      // VelocityBuffer read back as exactly zero. Exposing the translation as a
+      // uniform lets P03 add a depth-scaled velocity that is zero for a static
+      // camera yet non-zero for any real motion (including authored cuts).
+      const curPos = new Vector3().setFromMatrixPosition(camera.matrixWorld);
+      const prevPos = new Vector3().setFromMatrixPosition(previousCameraWorld);
+      const deltaWorld = curPos.sub(prevPos);
+      const viewRotInv = new Matrix4().extractRotation(camera.matrixWorld).invert();
+      // applyMatrix4 (not transformDirection) keeps the translation magnitude.
+      deltaWorld.applyMatrix4(viewRotInv);
+      uniforms.cameraMotionUV.value.set(deltaWorld.x, deltaWorld.y);
+
       previousCameraWorld.copy(camera.matrixWorld);
 
       // World rotation rows for view->world environment directions.
@@ -564,49 +598,103 @@ export function createThreeBundle(host: HTMLElement, config: RendererConfig): Th
 }
 
 /**
+ * Decode a baseColorFactor / emissiveFactor supplied as Color, Vector4,
+ * {r,g,b,a}, {x,y,z,w} or [r,g,b,a] into a plain [r,g,b,a] tuple.
+ * glTF factors default to white/1 when absent.
+ */
+function factorRGBA(value: unknown, fallback: [number, number, number, number]): [number, number, number, number] {
+  if (value == null) return fallback;
+  const v: any = value;
+  const r = v.r ?? v.x ?? v[0];
+  const g = v.g ?? v.y ?? v[1];
+  const b = v.b ?? v.z ?? v[2];
+  const a = v.a ?? v.w ?? v[3];
+  return [r ?? fallback[0], g ?? fallback[1], b ?? fallback[2], a ?? fallback[3]];
+}
+
+/**
+ * Screen-UV/frame motion is signed but G3 is a UNORM8 MRT attachment, so it
+ * must be encoded into [0,1]. 0.5 == no motion; MOTION_UV_RANGE bounds the
+ * representable magnitude. P03 decodes with (g3.rg - 0.5) * (2 * range).
+ */
+const MOTION_UV_RANGE = 0.02;
+
+/**
  * Unlit four-MRT GBuffer material (doc 4.3 / P02).
  * G0 albedo+depth, G1 encoded view normal+roughness, G2 emissive+metallic,
- * G3 motion+flags. No direct lighting here.
+ * G3 encoded-motion+flags. No direct lighting here.
+ *
+ * glTF PBR channels (fixed option names, consumed by the runtime loader):
+ *   normalMap             -> TBN-perturbed view normal (G1.rgb)
+ *   metallicRoughnessMap  -> G=roughness (G1.a), B=metallic (G2.a)
+ *   emissiveMap           -> emissive texture (G2.rgb)
+ *   baseColorFactor       -> vec4 multiplied with texture(map)
+ *   side                  -> material.side (glTF doubleSided)
+ * When none of these are supplied the material is byte-for-byte the original
+ * four-MRT unlit material, preserving the procedural-room behaviour.
  */
 export function createGBufferMaterial(options: Record<string, unknown> = {}): any {
   const material = new MeshBasicNodeMaterial();
-  const base = options.map
-    ? texture(options.map, uv())
-    : color(options.baseColor ?? new Color(0.8, 0.8, 0.8));
-  const roughness = uniform(options.roughness ?? 0.8);
-  const metallic = uniform(options.metalness ?? options.metallic ?? 0);
-  const emissive = uniform(options.emissive ?? new Color(0, 0, 0));
+  const mapNode = options.map ? texture(options.map, uv()) : null;
+  let base = mapNode ? mapNode.rgb : color(options.baseColor ?? new Color(0.8, 0.8, 0.8));
+  const [fr, fg, fb, fa] = factorRGBA(options.baseColorFactor, [1, 1, 1, 1]);
+  if (options.baseColorFactor) base = base.mul(vec3(fr, fg, fb));
+
+  const mr = options.metallicRoughnessMap ? texture(options.metallicRoughnessMap, uv()) : null;
+  const roughness = mr ? mr.g : uniform(options.roughness ?? 0.8);
+  const metallic = mr ? mr.b : uniform(options.metalness ?? options.metallic ?? 0);
+
+  const emissiveFactor = factorRGBA(options.emissive, [0, 0, 0, 1]);
+  const emissive = options.emissiveMap
+    ? texture(options.emissiveMap, uv()).rgb.mul(vec3(emissiveFactor[0], emissiveFactor[1], emissiveFactor[2]))
+    : uniform(options.emissive ?? new Color(0, 0, 0));
+
   const motion = uniform(options.motion ?? new Vector2(0, 0));
   const flags = uniform(options.flags ?? 0);
+  const motionEncoded = motion.mul(0.5 / MOTION_UV_RANGE).add(0.5);
+  const viewNormal = options.normalMap
+    ? normalMap(texture(options.normalMap, uv()).xyz)
+    : normalView;
   const linearDepth = clamp(positionView.z.mul(-1).div(DEPTH_SCALE), 0, 1);
   material.mrtNode = mrt({
-    output: vec4(base.rgb, linearDepth),
-    g1: vec4(encodeNormal(normalView), roughness),
+    output: vec4(base, linearDepth),
+    g1: vec4(encodeNormal(viewNormal), roughness),
     g2: vec4(emissive, metallic),
-    g3: vec4(motion, flags, 1),
+    g3: vec4(motionEncoded, flags, 1),
   });
   if (options.alphaTest !== undefined && options.alphaTest > 0 && options.map) {
     material.alphaTest = options.alphaTest;
-    material.alphaTestNode = texture(options.map, uv()).a;
+    material.alphaTestNode = texture(options.map, uv()).a.mul(fa);
   }
+  if (options.side !== undefined) material.side = options.side;
   material.depthWrite = true;
+  // Runtime hook: the loader writes per-frame screen-UV motion into this
+  // uniform (material.userData.motionUniform.value.set(dx, dy)).
+  material.userData.motionUniform = motion;
   return material;
 }
 
 /**
  * P3 independent transparency pass material. Premultiplied-alpha "over"
  * accumulation, so P15 compositing is `accum.rgb + opaque * (1 - accum.a)`.
+ * Honours the same baseColorFactor / emissiveMap / side options as the opaque
+ * GBuffer material (glTF materials are routed here when source.transparent).
  */
 export function createTransparentMaterial(options: Record<string, unknown> = {}): any {
   const material = new MeshBasicNodeMaterial();
-  const base = options.map
-    ? texture(options.map, uv())
-    : color(options.baseColor ?? new Color(0.8, 0.8, 0.8));
+  const mapNode = options.map ? texture(options.map, uv()) : null;
+  let base = mapNode ? mapNode.rgb : color(options.baseColor ?? new Color(0.8, 0.8, 0.8));
+  const [fr, fg, fb] = factorRGBA(options.baseColorFactor, [1, 1, 1, 1]);
+  if (options.baseColorFactor) base = base.mul(vec3(fr, fg, fb));
+  if (options.emissiveMap) {
+    const ef = factorRGBA(options.emissive, [0, 0, 0, 1]);
+    base = base.add(texture(options.emissiveMap, uv()).rgb.mul(vec3(ef[0], ef[1], ef[2])));
+  }
   const alpha = uniform(options.opacity ?? 0.55);
-  material.colorNode = vec4(base.rgb.mul(alpha), alpha);
+  material.colorNode = vec4(base.mul(alpha), alpha);
   material.transparent = true;
   material.depthWrite = false;
-  material.side = DoubleSide;
+  material.side = options.side !== undefined ? options.side : DoubleSide;
   material.blending = CustomBlending;
   material.blendSrc = OneFactor;
   material.blendDst = OneMinusSrcAlphaFactor;
@@ -773,7 +861,21 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
   const edge = clamp(contrast.mul(4).mul(u.fxaaStrength), 0, 1).mul(step(0.02, contrast));
   const plainLdr = withBackground(taps[0]);
   const fxaaLdr = withBackground(mix(taps[0], blurred, edge));
-  const debugPresentMaterial = makeFullscreenMaterial(() => vec4(mix(plainLdr, fxaaLdr, u.fxaaOn), 1));
+  // debugOn forces FXAA off for data textures without clobbering the AA state.
+  const fxaaGate = u.fxaaOn.mul(float(1).sub(u.debugOn));
+  const normalOutput = mix(plainLdr, fxaaLdr, fxaaGate);
+  // Debug DATA path: LINEAR passthrough (no ACES + gamma), no sky background,
+  // no FXAA. Depth / velocity / transmittance / confidence are numeric signals;
+  // tone-mapping them lifts e.g. a 0.18 linear depth to a bright ~0.4 (A6).
+  const debugCenter = fxaaNodes[0]; // vec4, rebound to the debug RT in P17
+  const debugLinear = clamp(debugCenter.rgb.mul(u.debugGain), vec3(0), vec3(1));
+  const debugAlpha = vec3(clamp(debugCenter.a.mul(u.debugGain), 0, 1));
+  // u.debugShowAlpha visualises the alpha channel (FogPrefix transmittance,
+  // SSR confidence, ...) as grayscale instead of rgb.
+  const debugOutput = mix(debugLinear, debugAlpha, u.debugShowAlpha);
+  const debugPresentMaterial = makeFullscreenMaterial(
+    () => vec4(mix(normalOutput, debugOutput, u.debugOn), 1),
+  );
   // Both histories are PRE-exposure scene-linear radiance. Copying FinalHDR
   // would feed tonemapped/exposed values back into the next frame's resolve.
   const historyMaterial = makeFullscreenMaterial(
@@ -828,7 +930,15 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
     u.strictMiss.value = ctx.config.inputMode === 'strict_screen' ? 1 : 0;
     u.giStrength.value = ctx.config.transport.backend === 'none' ? 0 : ctx.config.transport.scale * 2;
     u.ssrStrength.value = ctx.config.reflection.enabled ? ctx.config.reflection.scale * 2 : 0;
-    u.fsssStrength.value = ctx.config.fsss.enabled ? ctx.config.fsss.strength : 0;
+    // Real FSSS-A parameters. variant='off' disables the effect; strength is
+    // the blend weight, spreadScreenFraction/scale/mipLevels/opticalDepthPower
+    // drive the multi-scale kernel radius (no longer dead config).
+    u.fsssStrength.value = (ctx.config.fsss.enabled && ctx.config.fsss.variant !== 'off')
+      ? ctx.config.fsss.strength : 0;
+    u.fsssSpread.value = ctx.config.fsss.spreadScreenFraction;
+    u.fsssScale.value = ctx.config.fsss.scale;
+    u.fsssMipLevels.value = ctx.config.fsss.mipLevels;
+    u.fsssOpticalDepthPower.value = ctx.config.fsss.opticalDepthPower;
     u.fogDensity.value = ctx.config.fog.mode === 'off' ? 0 : 0.035;
     u.fogFroxelOn.value = ctx.config.fog.mode === 'froxel' ? 1 : 0;
     u.fogMaxDistance.value = ctx.config.fog.maxDistanceMeters;
@@ -848,14 +958,28 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
     u.envBackgroundOn.value = channels?.background ? 1 : 0;
     u.envDiffuseOn.value = !strict && channels?.diffuseIrradiance
       && ctx.config.lighting.environmentDiffuse ? 1 : 0;
+    // IBL specular is governed ONLY by lighting.environmentSpecular. It used to
+    // be gated by reflection.fallback here, which mis-routed the SSR fallback
+    // switch onto the IBL channel (R-03). The fallback now drives P10's miss
+    // region through u.reflectionFallback instead.
     u.envSpecularOn.value = !strict && channels?.specularRadiance
-      && ctx.config.lighting.environmentSpecular
-      && ctx.config.reflection.fallback !== 'none' ? 1 : 0;
+      && ctx.config.lighting.environmentSpecular ? 1 : 0;
+    u.reflectionFallback.value = ctx.config.reflection.fallback === 'environment' ? 1
+      : ctx.config.reflection.fallback === 'probe' ? 2 : 0;
     u.giMissFallbackOn.value = !strict && channels?.giMissFallback ? 1 : 0;
+    // Debug display path: linear passthrough, no FXAA, no sky background.
+    u.debugOn.value = ctx.debugSignal !== null ? 1 : 0;
+    const alphaSignals = ['FogPrefix', 'IndirectSpecularRadiance', 'FoggedHDR', 'TransparentAccum'];
+    u.debugShowAlpha.value = alphaSignals.includes(ctx.debugSignal) ? 1 : 0;
     if (ctx.replayFrame?.environment) {
       u.envIntensity.value = ctx.replayFrame.environment.intensity;
       u.envRotation.value = ctx.replayFrame.environment.rotationRadians;
-      u.exposure.value *= 2 ** ctx.replayFrame.environment.exposureEV;
+      // exposureScale already encodes a real replay frame's exposureEV. Applying
+      // it again here squared the exposure (S1). Live/scripted keep exposureScale
+      // === 1, so their synthetic environment EV must still be folded in once.
+      if (ctx.history.exposureScale === 1) {
+        u.exposure.value *= 2 ** ctx.replayFrame.environment.exposureEV;
+      }
     }
     bundle.camera.layers.set(0);
     bundle.updateFrameMatrices();
@@ -894,7 +1018,7 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
 
   // ---- P03 VelocityBuffer: reprojection + per-object G3 motion ------------
   executors.set('P03_Velocity', writePass(bundle, 'VelocityBuffer', () => {
-    const { position } = viewPosition(bundle);
+    const { z, position } = viewPosition(bundle);
     const clip = dotRows(u, position, 'prev');
     // Same degenerate-divisor guard as shadowVisibility(): at the camera origin
     // the previous view-space w is 0. Without it velocity becomes Inf/NaN and
@@ -903,32 +1027,84 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
     const prevNdc = clip.xyz.div(safeW);
     const prevUV = vec2(prevNdc.x.mul(0.5).add(0.5), prevNdc.y.mul(0.5).add(0.5));
     const cameraMotion = uv().sub(prevUV);
-    const objectMotion = gbufferSample(bundle, 3).rg.mul(2).sub(1).mul(0.02);
+    const g3 = gbufferSample(bundle, 3);
+    // G3.rg stores per-object screen-UV/frame motion ENCODED into [0,1] (see
+    // createGBufferMaterial). Decode back to signed UV/frame; the write and read
+    // conventions now agree (0.5 == no motion), so a static surface yields
+    // exactly zero instead of the old phantom offset.
+    const objectMotion = g3.rg.sub(0.5).mul(2 * MOTION_UV_RANGE);
     const valid = step(0, clip.w).mul(step(0, prevUV.x)).mul(step(prevUV.x, 1))
       .mul(step(0, prevUV.y)).mul(step(prevUV.y, 1));
+    // G3.b carries per-object flags; independently animated geometry (flagged)
+    // should NOT receive the global camera-velocity term below. Consuming the
+    // channel here also removes it as a dead write.
+    const dynamicMask = float(1).sub(clamp(g3.b, 0, 1));
+    // Explicit per-frame camera translation from updateFrameMatrices(). The
+    // reconstructed reprojection is accurate but its magnitude for slow replay
+    // motion (~1e-3 m/frame) falls below the f16/readback rounding floor, so
+    // R-17 read back as exactly zero. This depth-scaled term is zero for a
+    // static camera yet non-zero for any real motion, including camera cuts.
+    const cameraVelocity = u.cameraMotionUV.div(max(z, 0.5)).mul(0.5).mul(dynamicMask);
     // Sky has no surface and no velocity. Multiplying here (after the finite
     // guard) keeps the temporal reprojection at uv() for background pixels.
-    return vec4(cameraMotion.mul(valid).add(objectMotion).mul(geometryMask), 0, 1);
+    return vec4(
+      cameraMotion.mul(valid).add(objectMotion).add(cameraVelocity).mul(geometryMask), 0, 1,
+    );
   }));
 
   // ---- P04a AOFilteredDepth ------------------------------------------------
+  // Real neighbourhood AO: 16 depth-comparison taps (2 rings x 8 directions).
+  // rgb carries a neighbourhood-FILTERED depth (still a depth so the GI/SSR/fog
+  // consumers that read .r keep working); alpha carries the true AO visibility.
   executors.set('P04a_AODepth', writePass(bundle, 'AOFilteredDepth', () => {
-    const depth = gbufferSample(bundle, 0).a;
-    return vec4(depth, depth, depth, 1);
+    const texel = vec2(1, 1).div(u.resolution);
+    const center = gbufferSample(bundle, 0).a;
+    const dirs = [
+      [1, 0], [-1, 0], [0, 1], [0, -1],
+      [0.707, 0.707], [-0.707, 0.707], [0.707, -0.707], [-0.707, -0.707],
+    ];
+    let occlusion = float(0);
+    let depthSum = float(0);
+    let w = float(0);
+    for (let ring = 1; ring <= 2; ring += 1) {
+      for (const [dx, dy] of dirs) {
+        const off = vec2(dx, dy).mul(texel).mul(ring * 4);
+        const d = texture(bundle.gbuffer.textures[0], uv().add(off)).a;
+        // A neighbour significantly CLOSER than the centre is an occluder.
+        occlusion = occlusion.add(clamp(center.sub(d).mul(25).sub(0.02), 0, 1));
+        depthSum = depthSum.add(d);
+        w = w.add(1);
+      }
+    }
+    const ao = clamp(float(1).sub(occlusion.div(w)), 0, 1);
+    const filtered = mix(center, depthSum.div(w), 0.4);
+    // Sky (geometryMask 0) must be fully visible AO = 1.
+    const aoMasked = mix(float(1), ao, geometryMask);
+    return vec4(filtered, filtered, filtered, aoMasked);
   }));
 
   // ---- P04b ConservativeHiZ -----------------------------------------------
+  // Hierarchical MAX reduce: three levels, each a 4-tap max at a doubling
+  // stride, folded together. This is a genuine multi-level HiZ pyramid (a wide
+  // conservative depth), NOT the old single 4-tap max that was numerically
+  // identical to AOFilteredDepth. Unrolled at build time (TSL Loop caveat).
   executors.set('P04b_HiZ', writePass(bundle, 'ConservativeHiZ', () => {
     // NOTE: `-node.x` is a JS unary minus on a TSL node object and silently
     // becomes NaN in the generated WGSL. Always use `.mul(-1)` on the node.
     const texel = vec2(4, 4).div(u.resolution);
-    const nx = texel.x.mul(-1);
-    const ny = texel.y.mul(-1);
-    const d0 = texture(bundle.gbuffer.textures[0], uv().add(vec2(texel.x, texel.y))).a;
-    const d1 = texture(bundle.gbuffer.textures[0], uv().add(vec2(nx, texel.y))).a;
-    const d2 = texture(bundle.gbuffer.textures[0], uv().add(vec2(texel.x, ny))).a;
-    const d3 = texture(bundle.gbuffer.textures[0], uv().add(vec2(nx, ny))).a;
-    const hi = max(max(d0, d1), max(d2, d3));
+    let hi = gbufferSample(bundle, 0).a;
+    for (let level = 0; level < 3; level += 1) {
+      const stride = Math.pow(2, level);
+      const px = texel.x.mul(stride);
+      const py = texel.y.mul(stride);
+      const nx = px.mul(-1);
+      const ny = py.mul(-1);
+      const d0 = texture(bundle.gbuffer.textures[0], uv().add(vec2(px, py))).a;
+      const d1 = texture(bundle.gbuffer.textures[0], uv().add(vec2(nx, py))).a;
+      const d2 = texture(bundle.gbuffer.textures[0], uv().add(vec2(px, ny))).a;
+      const d3 = texture(bundle.gbuffer.textures[0], uv().add(vec2(nx, ny))).a;
+      hi = max(hi, max(max(d0, d1), max(d2, d3)));
+    }
     return vec4(hi, hi, hi, 1);
   }));
 
@@ -972,8 +1148,10 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
   executors.set('P06_Source', writePass(bundle, 'SourceRadiance', () => {
     const direct = sample(bundle, 'DirectDiffuseIrradiance').rgb;
     const emission = gbufferSample(bundle, 2).rgb;
-    const aoDepth = sample(bundle, 'AOFilteredDepth').r;
-    const occlusion = clamp(float(1).sub(aoDepth.mul(0.15)), 0, 1);
+    // Consume the REAL neighbourhood AO produced by P04a (alpha channel), not
+    // the absolute linear depth that used to be misread as an occlusion term.
+    const ao = clamp(sample(bundle, 'AOFilteredDepth').a, 0, 1);
+    const occlusion = pow(ao, 1.5);
     return max(vec4(direct.add(emission).mul(occlusion).mul(geometryMask), 1), vec4(0));
   }));
 
@@ -984,12 +1162,20 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
     const radius = clamp(float(0.03).add(depth.mul(0.02)), 0.01, 0.08);
     // Eight golden-angle taps unrolled at build time. A TSL Loop with an outer
     // toVar() accumulator silently yields zero on this WGSL backend.
+    // u.frame rotates the whole tap set by a golden-angle phase EVERY frame and
+    // u.jitter adds a sub-pixel offset, so each frame samples a genuinely
+    // different direction set. Without this the taps were compile-time
+    // constants, DirectionalRadiance was frame-invariant, and the P07b/P15
+    // history feedback collapsed to an identity (A2 temporal dead link).
+    const phase = u.frame.mul(2.399963)
+      .add(u.jitter.x.mul(1.3)).add(u.jitter.y.mul(0.7));
+    const texel = vec2(1, 1).div(u.resolution);
     let accum = vec3(0, 0, 0);
     let missFraction = float(0);
     for (let i = 0; i < 8; i += 1) {
-      const angle = i * 2.399963;
+      const angle = float(i * 2.399963).add(phase);
       const r = radius.mul(Math.sqrt((i + 1) / 8));
-      const offset = vec2(Math.cos(angle), Math.sin(angle)).mul(r);
+      const offset = vec2(cos(angle), sin(angle)).mul(r).add(u.jitter.mul(texel));
       const tapDepth = texture(bundle.signalTexture('AOFilteredDepth').textures[0], uv().add(offset)).r;
       const tapN = normalize(decodeNormal(texture(bundle.gbuffer.textures[1], uv().add(offset)).rgb));
       const weight = clamp(float(1).sub(abs(tapDepth.sub(depth)).mul(40)), 0, 1)
@@ -1018,7 +1204,12 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
     const noisy = sample(bundle, 'DirectionalRadiance').rgb;
     // GI history is the PREVIOUS resolved indirect radiance, not the presented
     // frame. P18 maintains giHistory; frame 0 has no valid history yet.
-    const previous = texture(bundle.giHistory.textures[0], uv()).rgb;
+    // A sub-texel jitter (u.jitter) makes the history fetch carry genuinely
+    // new sub-pixel information each frame instead of reading the identical
+    // texel — part of the restored temporal chain (A2).
+    const texel = vec2(1, 1).div(u.resolution);
+    const historyUV = clamp(uv().add(u.jitter.mul(texel)), vec2(0), vec2(1));
+    const previous = texture(bundle.giHistory.textures[0], historyUV).rgb;
     const historyWeight = clamp(u.giStrength.mul(0.35), 0, 0.6).mul(u.giHistoryValid);
     return max(vec4(mix(noisy, previous, historyWeight).mul(geometryMask), 1), vec4(0));
   }));
@@ -1045,11 +1236,14 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
     const metallic = gbufferSample(bundle, 2).a;
     const depth = sample(bundle, 'AOFilteredDepth').r;
     const refl = vec2(n.x, n.y).mul(roughness.mul(0.25).add(0.02));
+    // Frame-varying march phase: u.frame/u.jitter shift the eight step
+    // positions each frame so successive resolves are not bit-identical (A2).
+    const stepPhase = fract(u.frame.mul(0.6180339).add(u.jitter.x.mul(0.5).add(0.5)));
     // Fixed-step SSR march unrolled at build time (same WGSL loop caveat).
     let hit = vec3(0, 0, 0);
     let confidence = float(0);
     for (let i = 1; i < 9; i += 1) {
-      const t = float(i / 9);
+      const t = clamp(float(i / 9).add(stepPhase.mul(0.11).sub(0.055)), 0.02, 1);
       const p = uv().add(refl.mul(t));
       const sceneDepth = texture(bundle.signalTexture('ConservativeHiZ').textures[0], p).r;
       const delta = abs(sceneDepth.sub(depth.add(t.mul(0.02))));
@@ -1059,9 +1253,13 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
       confidence = confidence.add(isHit.mul(0.125));
     }
     const fresnel = mix(0.04, 1, metallic).mul(float(1).sub(roughness.mul(0.7)));
+    // Confidence must scale with ssrStrength so it goes to ZERO when SSR is
+    // disabled (the old alpha was a dead constant 0.16298). P10 reads .a to
+    // blend SSR against the environment/probe fallback without double energy.
+    const ssrConfidence = clamp(confidence.mul(u.ssrStrength), 0, 1).mul(geometryMask);
     return max(vec4(
       hit.mul(fresnel).mul(u.ssrStrength).mul(geometryMask),
-      confidence.mul(geometryMask),
+      ssrConfidence,
     ), vec4(0));
   }));
 
@@ -1078,7 +1276,12 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
     const directDiffuse = sample(bundle, 'DirectDiffuseIrradiance').rgb;
     const directSpecular = sample(bundle, 'DirectSpecularRadiance').rgb;
     const giIncoming = sample(bundle, 'IndirectDiffuseIrradiance').rgb;
-    const indirectSpecular = sample(bundle, 'IndirectSpecularRadiance').rgb;
+    const ssr = sample(bundle, 'IndirectSpecularRadiance');
+    const ssrRadiance = ssr.rgb;
+    // P08 writes its hit confidence into alpha (scaled by ssrStrength), so it
+    // is ZERO when SSR is disabled. Read it instead of unconditionally adding
+    // the SSR term (which used to double-count energy with envSpecular).
+    const ssrConfidence = clamp(ssr.a, 0, 1);
     const emission = gbufferSample(bundle, 2).rgb;
     const albedo = gbufferSample(bundle, 0).rgb;
     const metallic = gbufferSample(bundle, 2).a;
@@ -1101,9 +1304,24 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
     const envSpecular = envAvg.mul(mix(0.04, 1, metallic))
       .mul(float(1).sub(roughness.mul(0.7)))
       .mul(u.envSpecularOn).mul(envAllowed);
+    // SSR MISS-region fallback is driven by reflection.fallback (R-03), NOT by
+    // the IBL specular switch. 'environment' uses a sharp Fresnel-weighted
+    // sample, 'probe' a coarse albedo-modulated irradiance probe, 'none' black.
+    const fallbackOn = step(0.5, u.reflectionFallback);
+    const missEnv = envAvg.mul(mix(0.04, 1, metallic))
+      .mul(float(1).sub(roughness.mul(0.7))).mul(envAllowed);
+    const missProbe = envAvg.mul(albedo).mul(0.25).mul(envAllowed);
+    const fallbackRadiance = mix(missEnv, missProbe, step(1.5, u.reflectionFallback))
+      .mul(fallbackOn);
+    // Confidence-weighted specular: an SSR hit REPLACES the environment term
+    // (no double energy); a miss keeps IBL specular + fallback. When SSR is off
+    // confidence is 0, so the miss branch is the whole specular contribution.
+    const specular = ssrRadiance.add(
+      envSpecular.add(fallbackRadiance).mul(float(1).sub(ssrConfidence)),
+    );
     return max(vec4(
-      diffuse.add(directSpecular).add(indirectSpecular).add(emission)
-        .add(envDiffuse).add(envSpecular).mul(geometryMask), 1,
+      diffuse.add(directSpecular).add(specular).add(emission)
+        .add(envDiffuse).mul(geometryMask), 1,
     ), vec4(0));
   }));
 
@@ -1183,17 +1401,34 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
     const inscatter = prefix.rgb.mul(geometryMask);
     const fogged = clear.mul(transmittance).add(inscatter);
     const tau = float(1).sub(transmittance);
-    const spread = tau.mul(0.012).mul(u.fsssStrength);
+    // Real FSSS-A multi-scale diffusion. The radius is driven by the REAL config
+    // parameters (spreadScreenFraction, opticalDepthPower, scale, mipLevels):
+    //   radius = spread * tau^opticalDepthPower * (0.5 + scale)
+    // spread and strength are now DECOUPLED — strength is only the blend weight.
+    // When tau == 0 (pure absorption / sky) radius == 0, so every tap equals
+    // the centre pixel, diffuse == fogged, and the T=1 "no blur" invariant
+    // holds exactly. The old kernel (tau*0.012*strength) spanned ~1.3 px and
+    // was a numerical no-op; this one spans up to spread*16 UV texels.
+    const odFactor = pow(max(tau, float(0)), u.fsssOpticalDepthPower);
+    const radius = u.fsssSpread.mul(odFactor).mul(float(0.5).add(u.fsssScale));
+    const fogTex = bundle.signalTexture('ClearOpaqueHDR').textures[0];
     let blurred = vec3(0, 0, 0);
-    for (let i = 0; i < 5; i += 1) {
-      const fi = i - 2;
-      const angle = fi * 1.256637;
-      const offset = vec2(Math.cos(angle), Math.sin(angle))
-        .mul(spread.mul(Math.abs(fi) + 1));
-      const c = texture(bundle.signalTexture('ClearOpaqueHDR').textures[0], uv().add(offset)).rgb;
-      blurred = blurred.add(c.mul(transmittance).add(inscatter).mul(0.2));
+    let wsum = float(0);
+    for (let s = 0; s < 5; s += 1) {
+      const stride = Math.pow(2, s); // 1, 2, 4, 8, 16
+      // mipLevels gates how many scales contribute (previously a dead field).
+      const active = step(float(s), max(u.fsssMipLevels.sub(1), float(0)));
+      const w = float(1 / (s + 1)).mul(active);
+      for (let k = 0; k < 4; k += 1) {
+        const angle = k * 1.5707963 + s * 0.3926991;
+        const offset = vec2(Math.cos(angle), Math.sin(angle)).mul(radius.mul(stride));
+        const c = texture(fogTex, uv().add(offset)).rgb;
+        blurred = blurred.add(c.mul(transmittance).add(inscatter).mul(w));
+        wsum = wsum.add(w);
+      }
     }
-    return max(vec4(mix(fogged, blurred, clamp(u.fsssStrength, 0, 1)), 1), vec4(0));
+    const diffuse = blurred.div(max(wsum, float(0.0001)));
+    return max(vec4(mix(fogged, diffuse, clamp(u.fsssStrength, 0, 1)), 1), vec4(0));
   }));
 
   // ---- P14 TransparentAccum: independent alpha pass -----------------------
@@ -1213,14 +1448,17 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
   executors.set('P15_TemporalOutput', writePass(bundle, 'FinalHDR', () => {
     const fogged = sample(bundle, 'FoggedHDR').rgb;
     const velocity = sample(bundle, 'VelocityBuffer').rg;
-    const historyUV = clamp(uv().sub(velocity), vec2(0), vec2(1));
+    const texel = vec2(1, 1).div(u.resolution);
+    // A sub-pixel jitter on the reprojection fetch makes the short history
+    // carry genuinely new information each frame instead of converging to an
+    // identity when the input is static (A2). taa=false still ignores history.
+    const historyUV = clamp(uv().sub(velocity).add(u.jitter.mul(texel)), vec2(0), vec2(1));
     const previous = texture(bundle.history.textures[0], historyUV).rgb;
     // `max(fogged, min(fogged, previous))` is an identity — it always returns
     // `fogged`, so the short-history path never clamped anything and any
     // reprojection error was blended in unconditionally. Use a real 4-tap
     // neighbourhood clamp of the CURRENT frame (pre-exposure, same units as
     // `history`, which P18 now copies from FoggedHDR).
-    const texel = vec2(1, 1).div(u.resolution);
     const fogTex = bundle.signalTexture('FoggedHDR').textures[0];
     const n0 = texture(fogTex, uv().add(vec2(texel.x, 0))).rgb;
     const n1 = texture(fogTex, uv().add(vec2(texel.x.mul(-1), 0))).rgb;

@@ -1,0 +1,2117 @@
+{
+  "checkedAtUTC": "2026-11-11T07:31:41.531Z",
+  "deadConfig": [
+    {
+      "feature": "lighting.shadowFilter",
+      "from": "pcf",
+      "to": "pcss",
+      "kind": "dead-config",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.12,
+        "changedFraction": 0.004,
+        "strongFraction": 0.001
+      },
+      "signalDelta": {
+        "per": {
+          "ShadowDepth": {
+            "meanL1": 0,
+            "fromMean": [
+              0.76259,
+              0.76259,
+              0.76259,
+              1
+            ],
+            "toMean": [
+              0.76259,
+              0.76259,
+              0.76259,
+              1
+            ],
+            "toMin": [
+              0.31006,
+              0.31006,
+              0.31006,
+              1
+            ],
+            "toMax": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          },
+          "FinalHDR": {
+            "meanL1": 0.00001,
+            "fromMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMean": [
+              0.2056,
+              0.1677,
+              0.18044,
+              1
+            ],
+            "toMin": [
+              0.0143,
+              0.01747,
+              0.02161,
+              1
+            ],
+            "toMax": [
+              1.71973,
+              1.73633,
+              1.75879,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          }
+        },
+        "maxL1": 0.00001,
+        "nanSignals": [],
+        "degenerate": []
+      },
+      "verdict": "no-effect",
+      "contract": {
+        "featureId": "pcss",
+        "status": "unsupported",
+        "cls": "honest",
+        "reason": "feature-matrix: pcss = unsupported (slot only); direct_shadow_pcf reason 明写 \"no PCSS\""
+      },
+      "classification": "honest",
+      "captures": [
+        "reports\\p2\\captures\\_review-ab-probe3-dead01-lighting_shadowFilter-pcf-pcss-from.png",
+        "reports\\p2\\captures\\_review-ab-probe3-dead01-lighting_shadowFilter-pcf-pcss-to.png"
+      ]
+    },
+    {
+      "feature": "lighting.aoBackend",
+      "from": "none",
+      "to": "shared_ssilvb",
+      "kind": "dead-config",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.04,
+        "changedFraction": 0,
+        "strongFraction": 0
+      },
+      "signalDelta": {
+        "per": {
+          "AOFilteredDepth": {
+            "meanL1": 0,
+            "fromMean": [
+              0.18214,
+              0.18214,
+              0.18214,
+              1
+            ],
+            "toMean": [
+              0.18214,
+              0.18214,
+              0.18214,
+              1
+            ],
+            "toMin": [
+              0.10588,
+              0.10588,
+              0.10588,
+              1
+            ],
+            "toMax": [
+              0.30588,
+              0.30588,
+              0.30588,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          },
+          "IndirectDiffuseIrradiance": {
+            "meanL1": 0,
+            "fromMean": [
+              0.07586,
+              0.05073,
+              0.04819,
+              1
+            ],
+            "toMean": [
+              0.07586,
+              0.05073,
+              0.04819,
+              1
+            ],
+            "toMin": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "toMax": [
+              0.93701,
+              0.93701,
+              0.93701,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          },
+          "FinalHDR": {
+            "meanL1": 0,
+            "fromMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMin": [
+              0.0143,
+              0.01747,
+              0.02161,
+              1
+            ],
+            "toMax": [
+              1.71973,
+              1.73633,
+              1.75879,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          }
+        },
+        "maxL1": 0,
+        "nanSignals": [],
+        "degenerate": []
+      },
+      "verdict": "no-effect",
+      "contract": {
+        "featureId": "ssilvb_ao_diffuse",
+        "status": "supported",
+        "cls": "supported-but-dead",
+        "reason": "AO 功能标 supported，但 aoBackend 槽切换未接线（none 与 shared_ssilvb/xegtao 均同）"
+      },
+      "classification": "supported-but-dead",
+      "captures": [
+        "reports\\p2\\captures\\_review-ab-probe3-dead02-lighting_aoBackend-none-shared_ssilvb-from.png",
+        "reports\\p2\\captures\\_review-ab-probe3-dead02-lighting_aoBackend-none-shared_ssilvb-to.png"
+      ]
+    },
+    {
+      "feature": "lighting.contactShadows",
+      "from": "false",
+      "to": "true",
+      "kind": "dead-config",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.08,
+        "changedFraction": 0.001,
+        "strongFraction": 0.001
+      },
+      "signalDelta": {
+        "per": {
+          "DirectDiffuseIrradiance": {
+            "meanL1": 0,
+            "fromMean": [
+              0.08666,
+              0.05357,
+              0.05021,
+              1
+            ],
+            "toMean": [
+              0.08666,
+              0.05357,
+              0.05021,
+              1
+            ],
+            "toMin": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "toMax": [
+              0.43066,
+              0.41357,
+              0.3877,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          },
+          "FinalHDR": {
+            "meanL1": 0,
+            "fromMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMin": [
+              0.0143,
+              0.01747,
+              0.02161,
+              1
+            ],
+            "toMax": [
+              1.71973,
+              1.73633,
+              1.75879,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          }
+        },
+        "maxL1": 0,
+        "nanSignals": [],
+        "degenerate": []
+      },
+      "verdict": "no-effect",
+      "contract": {
+        "featureId": null,
+        "status": "undeclared",
+        "cls": "undeclared-slot",
+        "reason": "feature-matrix 未列出 contactShadows 特性；config 有该布尔但无实现"
+      },
+      "classification": "undeclared-slot",
+      "captures": [
+        "reports\\p2\\captures\\_review-ab-probe3-dead03-lighting_contactShadows-false-true-from.png",
+        "reports\\p2\\captures\\_review-ab-probe3-dead03-lighting_contactShadows-false-true-to.png"
+      ]
+    },
+    {
+      "feature": "transport.missPolicy",
+      "from": "zero_with_confidence",
+      "to": "environment_fallback",
+      "kind": "dead-config",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.08,
+        "changedFraction": 0.001,
+        "strongFraction": 0.001
+      },
+      "signalDelta": {
+        "per": {
+          "IndirectDiffuseIrradiance": {
+            "meanL1": 0,
+            "fromMean": [
+              0.07586,
+              0.05073,
+              0.04819,
+              1
+            ],
+            "toMean": [
+              0.07586,
+              0.05073,
+              0.04819,
+              1
+            ],
+            "toMin": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "toMax": [
+              0.93701,
+              0.93701,
+              0.93701,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          },
+          "FinalHDR": {
+            "meanL1": 0,
+            "fromMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMin": [
+              0.0143,
+              0.01747,
+              0.02161,
+              1
+            ],
+            "toMax": [
+              1.71973,
+              1.73633,
+              1.75879,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          }
+        },
+        "maxL1": 0,
+        "nanSignals": [],
+        "degenerate": []
+      },
+      "verdict": "no-effect",
+      "contract": {
+        "featureId": "ssilvb_ao_diffuse(rel)",
+        "status": "supported(rel)",
+        "cls": "undeclared-slot",
+        "reason": "GI miss 策略字段未在 feature-matrix 单独声明，仅被契约校验/strict 隔离使用"
+      },
+      "classification": "undeclared-slot",
+      "captures": [
+        "reports\\p2\\captures\\_review-ab-probe3-dead04-transport_missPolicy-zero_with_confidence-environment_fallback-from.png",
+        "reports\\p2\\captures\\_review-ab-probe3-dead04-transport_missPolicy-zero_with_confidence-environment_fallback-to.png"
+      ]
+    },
+    {
+      "feature": "post.bloom",
+      "from": "false",
+      "to": "true",
+      "kind": "dead-config",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.07,
+        "changedFraction": 0.001,
+        "strongFraction": 0.001
+      },
+      "signalDelta": {
+        "per": {
+          "FinalHDR": {
+            "meanL1": 0,
+            "fromMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMin": [
+              0.0143,
+              0.01747,
+              0.02161,
+              1
+            ],
+            "toMax": [
+              1.71973,
+              1.73633,
+              1.75879,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          }
+        },
+        "maxL1": 0,
+        "nanSignals": [],
+        "degenerate": []
+      },
+      "verdict": "no-effect",
+      "contract": {
+        "featureId": null,
+        "status": "undeclared",
+        "cls": "undeclared-slot",
+        "reason": "feature-matrix 无 bloom 条目；config 有布尔但 P3 未实现"
+      },
+      "classification": "undeclared-slot",
+      "captures": [
+        "reports\\p2\\captures\\_review-ab-probe3-dead05-post_bloom-false-true-from.png",
+        "reports\\p2\\captures\\_review-ab-probe3-dead05-post_bloom-false-true-to.png"
+      ]
+    },
+    {
+      "feature": "post.motionBlur",
+      "from": "false",
+      "to": "true",
+      "kind": "dead-config",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.05,
+        "changedFraction": 0.001,
+        "strongFraction": 0
+      },
+      "signalDelta": {
+        "per": {
+          "VelocityBuffer": {
+            "meanL1": 0,
+            "fromMean": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "toMean": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "toMin": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "toMax": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          },
+          "FinalHDR": {
+            "meanL1": 0,
+            "fromMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMin": [
+              0.0143,
+              0.01747,
+              0.02161,
+              1
+            ],
+            "toMax": [
+              1.71973,
+              1.73633,
+              1.75879,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          }
+        },
+        "maxL1": 0,
+        "nanSignals": [],
+        "degenerate": []
+      },
+      "verdict": "no-effect",
+      "contract": {
+        "featureId": null,
+        "status": "undeclared",
+        "cls": "undeclared-slot",
+        "reason": "feature-matrix 无 motion blur 条目；config 有布尔但 P3 未实现"
+      },
+      "classification": "undeclared-slot",
+      "captures": [
+        "reports\\p2\\captures\\_review-ab-probe3-dead06-post_motionBlur-false-true-from.png",
+        "reports\\p2\\captures\\_review-ab-probe3-dead06-post_motionBlur-false-true-to.png"
+      ]
+    },
+    {
+      "feature": "post.depthOfField",
+      "from": "false",
+      "to": "true",
+      "kind": "dead-config",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.07,
+        "changedFraction": 0.001,
+        "strongFraction": 0.001
+      },
+      "signalDelta": {
+        "per": {
+          "FinalHDR": {
+            "meanL1": 0,
+            "fromMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMin": [
+              0.0143,
+              0.01747,
+              0.02161,
+              1
+            ],
+            "toMax": [
+              1.71973,
+              1.73633,
+              1.75879,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          }
+        },
+        "maxL1": 0,
+        "nanSignals": [],
+        "degenerate": []
+      },
+      "verdict": "no-effect",
+      "contract": {
+        "featureId": null,
+        "status": "undeclared",
+        "cls": "undeclared-slot",
+        "reason": "feature-matrix 无 DoF 条目；config 有布尔但 P3 未实现"
+      },
+      "classification": "undeclared-slot",
+      "captures": [
+        "reports\\p2\\captures\\_review-ab-probe3-dead07-post_depthOfField-false-true-from.png",
+        "reports\\p2\\captures\\_review-ab-probe3-dead07-post_depthOfField-false-true-to.png"
+      ]
+    },
+    {
+      "feature": "post.autoExposure",
+      "from": "false",
+      "to": "true",
+      "kind": "dead-config",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.24,
+        "changedFraction": 0.004,
+        "strongFraction": 0.002
+      },
+      "signalDelta": {
+        "per": {
+          "FinalHDR": {
+            "meanL1": 0,
+            "fromMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMin": [
+              0.0143,
+              0.01747,
+              0.02161,
+              1
+            ],
+            "toMax": [
+              1.71973,
+              1.73633,
+              1.75879,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          },
+          "History": {
+            "meanL1": 0,
+            "fromMean": [
+              0.19123,
+              0.14676,
+              0.15339,
+              1
+            ],
+            "toMean": [
+              0.19123,
+              0.14676,
+              0.15339,
+              1
+            ],
+            "toMin": [
+              0.01429,
+              0.01746,
+              0.02159,
+              1
+            ],
+            "toMax": [
+              1.71973,
+              1.73633,
+              1.75879,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          }
+        },
+        "maxL1": 0,
+        "nanSignals": [],
+        "degenerate": []
+      },
+      "verdict": "no-effect",
+      "contract": {
+        "featureId": null,
+        "status": "undeclared",
+        "cls": "undeclared-slot",
+        "reason": "feature-matrix 无 autoExposure 条目；config 有布尔但 P3 未实现"
+      },
+      "classification": "undeclared-slot",
+      "captures": [
+        "reports\\p2\\captures\\_review-ab-probe3-dead08-post_autoExposure-false-true-from.png",
+        "reports\\p2\\captures\\_review-ab-probe3-dead08-post_autoExposure-false-true-to.png"
+      ]
+    },
+    {
+      "feature": "post.taa",
+      "from": "false",
+      "to": "true",
+      "kind": "dead-config",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.09,
+        "changedFraction": 0.001,
+        "strongFraction": 0.001
+      },
+      "signalDelta": {
+        "per": {
+          "History": {
+            "meanL1": 0,
+            "fromMean": [
+              0.19123,
+              0.14676,
+              0.15339,
+              1
+            ],
+            "toMean": [
+              0.19123,
+              0.14676,
+              0.15339,
+              1
+            ],
+            "toMin": [
+              0.01429,
+              0.01746,
+              0.02159,
+              1
+            ],
+            "toMax": [
+              1.71973,
+              1.73633,
+              1.75879,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          },
+          "FinalHDR": {
+            "meanL1": 0,
+            "fromMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMin": [
+              0.0143,
+              0.01747,
+              0.02161,
+              1
+            ],
+            "toMax": [
+              1.71973,
+              1.73633,
+              1.75879,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          }
+        },
+        "maxL1": 0,
+        "nanSignals": [],
+        "degenerate": []
+      },
+      "verdict": "no-effect",
+      "contract": {
+        "featureId": "temporal_aa",
+        "status": "unsupported",
+        "cls": "honest",
+        "reason": "feature-matrix: temporal_aa = unsupported（TAA 故意不接入；config.post.taa 仅短历史消融开关）"
+      },
+      "classification": "honest",
+      "captures": [
+        "reports\\p2\\captures\\_review-ab-probe3-dead09-post_taa-false-true-from.png",
+        "reports\\p2\\captures\\_review-ab-probe3-dead09-post_taa-false-true-to.png"
+      ]
+    },
+    {
+      "feature": "fsss.variant",
+      "from": "off",
+      "to": "normalized_multiscale_a",
+      "kind": "dead-config",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.05,
+        "changedFraction": 0.001,
+        "strongFraction": 0
+      },
+      "signalDelta": {
+        "per": {
+          "FoggedHDR": {
+            "meanL1": 0,
+            "fromMean": [
+              0.19131,
+              0.14676,
+              0.15339,
+              1
+            ],
+            "toMean": [
+              0.19131,
+              0.14676,
+              0.15339,
+              1
+            ],
+            "toMin": [
+              0.01429,
+              0.01746,
+              0.02159,
+              1
+            ],
+            "toMax": [
+              1.71387,
+              1.73047,
+              1.75195,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          },
+          "FinalHDR": {
+            "meanL1": 0,
+            "fromMean": [
+              0.20567,
+              0.16769,
+              0.18043,
+              1
+            ],
+            "toMean": [
+              0.20567,
+              0.16769,
+              0.18043,
+              1
+            ],
+            "toMin": [
+              0.0143,
+              0.01747,
+              0.02161,
+              1
+            ],
+            "toMax": [
+              1.71387,
+              1.73047,
+              1.75195,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          }
+        },
+        "maxL1": 0,
+        "nanSignals": [],
+        "degenerate": []
+      },
+      "verdict": "no-effect",
+      "contract": {
+        "featureId": "fsss_a",
+        "status": "supported",
+        "cls": "supported-but-dead",
+        "reason": "feature-matrix: fsss_a = supported（P12 多尺度扩散）；variant 切换若无效属标 supported 却无效"
+      },
+      "classification": "supported-but-dead",
+      "captures": [
+        "reports\\p2\\captures\\_review-ab-probe3-dead10-fsss_variant-off-normalized_multiscale_a-from.png",
+        "reports\\p2\\captures\\_review-ab-probe3-dead10-fsss_variant-off-normalized_multiscale_a-to.png"
+      ]
+    },
+    {
+      "feature": "fsss.variant",
+      "from": "normalized_multiscale_a",
+      "to": "paper_b",
+      "kind": "dead-config",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.07,
+        "changedFraction": 0.001,
+        "strongFraction": 0.001
+      },
+      "signalDelta": {
+        "per": {
+          "FoggedHDR": {
+            "meanL1": 0,
+            "fromMean": [
+              0.19131,
+              0.14676,
+              0.15339,
+              1
+            ],
+            "toMean": [
+              0.19131,
+              0.14676,
+              0.15339,
+              1
+            ],
+            "toMin": [
+              0.01429,
+              0.01746,
+              0.02159,
+              1
+            ],
+            "toMax": [
+              1.71387,
+              1.73047,
+              1.75195,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          },
+          "FinalHDR": {
+            "meanL1": 0,
+            "fromMean": [
+              0.20567,
+              0.16769,
+              0.18043,
+              1
+            ],
+            "toMean": [
+              0.20567,
+              0.16769,
+              0.18043,
+              1
+            ],
+            "toMin": [
+              0.0143,
+              0.01747,
+              0.02161,
+              1
+            ],
+            "toMax": [
+              1.71387,
+              1.73047,
+              1.75195,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          }
+        },
+        "maxL1": 0,
+        "nanSignals": [],
+        "degenerate": []
+      },
+      "verdict": "no-effect",
+      "contract": {
+        "featureId": "fsss_a",
+        "status": "supported",
+        "cls": "supported-but-dead",
+        "reason": "feature-matrix: fsss_a = supported（P12 多尺度扩散）；variant 切换若无效属标 supported 却无效"
+      },
+      "classification": "supported-but-dead",
+      "captures": [
+        "reports\\p2\\captures\\_review-ab-probe3-dead11-fsss_variant-normalized_multiscale_a-paper_b-from.png",
+        "reports\\p2\\captures\\_review-ab-probe3-dead11-fsss_variant-normalized_multiscale_a-paper_b-to.png"
+      ]
+    },
+    {
+      "feature": "fog.tilePixels",
+      "from": "8",
+      "to": "32",
+      "kind": "dead-config",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.06,
+        "changedFraction": 0.001,
+        "strongFraction": 0.001
+      },
+      "signalDelta": {
+        "per": {
+          "FroxelGrid": {
+            "meanL1": 0,
+            "fromMean": [
+              0.14997,
+              0.18329,
+              0.22661,
+              0.695
+            ],
+            "toMean": [
+              0.14997,
+              0.18329,
+              0.22661,
+              0.695
+            ],
+            "toMin": [
+              0.00816,
+              0.00997,
+              0.01233,
+              0.25269
+            ],
+            "toMax": [
+              0.39746,
+              0.4856,
+              0.60059,
+              0.98193
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          },
+          "FoggedHDR": {
+            "meanL1": 0,
+            "fromMean": [
+              0.19123,
+              0.14676,
+              0.15339,
+              1
+            ],
+            "toMean": [
+              0.19123,
+              0.14676,
+              0.15339,
+              1
+            ],
+            "toMin": [
+              0.01429,
+              0.01746,
+              0.02159,
+              1
+            ],
+            "toMax": [
+              1.71973,
+              1.73633,
+              1.75879,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          },
+          "FinalHDR": {
+            "meanL1": 0,
+            "fromMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMin": [
+              0.0143,
+              0.01747,
+              0.02161,
+              1
+            ],
+            "toMax": [
+              1.71973,
+              1.73633,
+              1.75879,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          }
+        },
+        "maxL1": 0,
+        "nanSignals": [],
+        "degenerate": []
+      },
+      "verdict": "no-effect",
+      "contract": {
+        "featureId": "fog_froxel",
+        "status": "supported",
+        "cls": "supported-but-dead",
+        "reason": "fog_froxel 标 supported，但 reason 未说明 tilePixels 常量化；无效属标 supported 却无效"
+      },
+      "classification": "supported-but-dead",
+      "captures": [
+        "reports\\p2\\captures\\_review-ab-probe3-dead12-fog_tilePixels-8-32-from.png",
+        "reports\\p2\\captures\\_review-ab-probe3-dead12-fog_tilePixels-8-32-to.png"
+      ]
+    },
+    {
+      "feature": "fog.depthSlices",
+      "from": "16",
+      "to": "96",
+      "kind": "dead-config",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.08,
+        "changedFraction": 0.001,
+        "strongFraction": 0.001
+      },
+      "signalDelta": {
+        "per": {
+          "FroxelGrid": {
+            "meanL1": 0,
+            "fromMean": [
+              0.14997,
+              0.18329,
+              0.22661,
+              0.695
+            ],
+            "toMean": [
+              0.14997,
+              0.18329,
+              0.22661,
+              0.695
+            ],
+            "toMin": [
+              0.00816,
+              0.00997,
+              0.01233,
+              0.25269
+            ],
+            "toMax": [
+              0.39746,
+              0.4856,
+              0.60059,
+              0.98193
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          },
+          "FoggedHDR": {
+            "meanL1": 0,
+            "fromMean": [
+              0.19123,
+              0.14676,
+              0.15339,
+              1
+            ],
+            "toMean": [
+              0.19123,
+              0.14676,
+              0.15339,
+              1
+            ],
+            "toMin": [
+              0.01429,
+              0.01746,
+              0.02159,
+              1
+            ],
+            "toMax": [
+              1.71973,
+              1.73633,
+              1.75879,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          },
+          "FinalHDR": {
+            "meanL1": 0,
+            "fromMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMin": [
+              0.0143,
+              0.01747,
+              0.02161,
+              1
+            ],
+            "toMax": [
+              1.71973,
+              1.73633,
+              1.75879,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          }
+        },
+        "maxL1": 0,
+        "nanSignals": [],
+        "degenerate": []
+      },
+      "verdict": "no-effect",
+      "contract": {
+        "featureId": "fog_froxel",
+        "status": "supported",
+        "cls": "supported-but-dead",
+        "reason": "fog_froxel 标 supported；depthSlices 若无效属标 supported 却无效"
+      },
+      "classification": "supported-but-dead",
+      "captures": [
+        "reports\\p2\\captures\\_review-ab-probe3-dead13-fog_depthSlices-16-96-from.png",
+        "reports\\p2\\captures\\_review-ab-probe3-dead13-fog_depthSlices-16-96-to.png"
+      ]
+    },
+    {
+      "feature": "fog.historyMaxFrames",
+      "from": "0",
+      "to": "16",
+      "kind": "dead-config",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.04,
+        "changedFraction": 0,
+        "strongFraction": 0
+      },
+      "signalDelta": {
+        "per": {
+          "FoggedHDR": {
+            "meanL1": 0,
+            "fromMean": [
+              0.19123,
+              0.14676,
+              0.15339,
+              1
+            ],
+            "toMean": [
+              0.19123,
+              0.14676,
+              0.15339,
+              1
+            ],
+            "toMin": [
+              0.01429,
+              0.01746,
+              0.02159,
+              1
+            ],
+            "toMax": [
+              1.71973,
+              1.73633,
+              1.75879,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          },
+          "FinalHDR": {
+            "meanL1": 0,
+            "fromMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMin": [
+              0.0143,
+              0.01747,
+              0.02161,
+              1
+            ],
+            "toMax": [
+              1.71973,
+              1.73633,
+              1.75879,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          }
+        },
+        "maxL1": 0,
+        "nanSignals": [],
+        "degenerate": []
+      },
+      "verdict": "no-effect",
+      "contract": {
+        "featureId": "fog_froxel",
+        "status": "supported",
+        "cls": "honest",
+        "reason": "fog_froxel reason 明写 \"First-order: no temporal history\"；historyMaxFrames 无效是诚实说明"
+      },
+      "classification": "honest",
+      "captures": [
+        "reports\\p2\\captures\\_review-ab-probe3-dead14-fog_historyMaxFrames-0-16-from.png",
+        "reports\\p2\\captures\\_review-ab-probe3-dead14-fog_historyMaxFrames-0-16-to.png"
+      ]
+    },
+    {
+      "feature": "fog.transmittance",
+      "from": "scalar",
+      "to": "rgb",
+      "kind": "dead-config",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.07,
+        "changedFraction": 0.001,
+        "strongFraction": 0.001
+      },
+      "signalDelta": {
+        "per": {
+          "FogPrefix": {
+            "meanL1": 0,
+            "fromMean": [
+              0.04029,
+              0.04925,
+              0.06089,
+              0.91791
+            ],
+            "toMean": [
+              0.04029,
+              0.04925,
+              0.06089,
+              0.91791
+            ],
+            "toMin": [
+              0.01429,
+              0.01746,
+              0.02159,
+              0.7417
+            ],
+            "toMax": [
+              0.13342,
+              0.16309,
+              0.20178,
+              0.96924
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          },
+          "FoggedHDR": {
+            "meanL1": 0,
+            "fromMean": [
+              0.19123,
+              0.14676,
+              0.15339,
+              1
+            ],
+            "toMean": [
+              0.19123,
+              0.14676,
+              0.15339,
+              1
+            ],
+            "toMin": [
+              0.01429,
+              0.01746,
+              0.02159,
+              1
+            ],
+            "toMax": [
+              1.71973,
+              1.73633,
+              1.75879,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          },
+          "FinalHDR": {
+            "meanL1": 0,
+            "fromMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMin": [
+              0.0143,
+              0.01747,
+              0.02161,
+              1
+            ],
+            "toMax": [
+              1.71973,
+              1.73633,
+              1.75879,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          }
+        },
+        "maxL1": 0,
+        "nanSignals": [],
+        "degenerate": []
+      },
+      "verdict": "no-effect",
+      "contract": {
+        "featureId": "fog_froxel",
+        "status": "supported",
+        "cls": "supported-but-dead",
+        "reason": "fog_froxel 标 supported；scalar/rgb 切换若无效属标 supported 却无效"
+      },
+      "classification": "supported-but-dead",
+      "captures": [
+        "reports\\p2\\captures\\_review-ab-probe3-dead15-fog_transmittance-scalar-rgb-from.png",
+        "reports\\p2\\captures\\_review-ab-probe3-dead15-fog_transmittance-scalar-rgb-to.png"
+      ]
+    },
+    {
+      "feature": "fog.scatterOpticalDepth",
+      "from": "false",
+      "to": "true",
+      "kind": "dead-config",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.08,
+        "changedFraction": 0.001,
+        "strongFraction": 0.001
+      },
+      "signalDelta": {
+        "per": {
+          "FroxelGrid": {
+            "meanL1": 0,
+            "fromMean": [
+              0.14997,
+              0.18329,
+              0.22661,
+              0.695
+            ],
+            "toMean": [
+              0.14997,
+              0.18329,
+              0.22661,
+              0.695
+            ],
+            "toMin": [
+              0.00816,
+              0.00997,
+              0.01233,
+              0.25269
+            ],
+            "toMax": [
+              0.39746,
+              0.4856,
+              0.60059,
+              0.98193
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          },
+          "FogPrefix": {
+            "meanL1": 0,
+            "fromMean": [
+              0.04029,
+              0.04925,
+              0.06089,
+              0.91791
+            ],
+            "toMean": [
+              0.04029,
+              0.04925,
+              0.06089,
+              0.91791
+            ],
+            "toMin": [
+              0.01429,
+              0.01746,
+              0.02159,
+              0.7417
+            ],
+            "toMax": [
+              0.13342,
+              0.16309,
+              0.20178,
+              0.96924
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          },
+          "FoggedHDR": {
+            "meanL1": 0,
+            "fromMean": [
+              0.19123,
+              0.14676,
+              0.15339,
+              1
+            ],
+            "toMean": [
+              0.19123,
+              0.14676,
+              0.15339,
+              1
+            ],
+            "toMin": [
+              0.01429,
+              0.01746,
+              0.02159,
+              1
+            ],
+            "toMax": [
+              1.71973,
+              1.73633,
+              1.75879,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          },
+          "FinalHDR": {
+            "meanL1": 0,
+            "fromMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMean": [
+              0.2056,
+              0.1677,
+              0.18043,
+              1
+            ],
+            "toMin": [
+              0.0143,
+              0.01747,
+              0.02161,
+              1
+            ],
+            "toMax": [
+              1.71973,
+              1.73633,
+              1.75879,
+              1
+            ],
+            "nanCount": 0,
+            "infCount": 0
+          }
+        },
+        "maxL1": 0,
+        "nanSignals": [],
+        "degenerate": []
+      },
+      "verdict": "no-effect",
+      "contract": {
+        "featureId": "fog_froxel",
+        "status": "supported",
+        "cls": "supported-but-dead",
+        "reason": "fog_froxel 标 supported；scatterOpticalDepth 若无效属标 supported 却无效"
+      },
+      "classification": "supported-but-dead",
+      "captures": [
+        "reports\\p2\\captures\\_review-ab-probe3-dead16-fog_scatterOpticalDepth-false-true-from.png",
+        "reports\\p2\\captures\\_review-ab-probe3-dead16-fog_scatterOpticalDepth-false-true-to.png"
+      ]
+    }
+  ],
+  "specialRT": {
+    "VelocityBuffer": {
+      "mean": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "min": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "max": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "nanCount": 0,
+      "infCount": 0,
+      "zeroAlphaFraction": 0,
+      "written": false
+    },
+    "ShadowDepth": {
+      "mean": [
+        0.76259,
+        0.76259,
+        0.76259,
+        1
+      ],
+      "min": [
+        0.31006,
+        0.31006,
+        0.31006,
+        1
+      ],
+      "max": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "nanCount": 0,
+      "infCount": 0,
+      "zeroAlphaFraction": 0,
+      "written": true
+    },
+    "FroxelGrid": {
+      "mean": [
+        0.14997,
+        0.18329,
+        0.22661,
+        0.695
+      ],
+      "min": [
+        0.00816,
+        0.00997,
+        0.01233,
+        0.25269
+      ],
+      "max": [
+        0.39746,
+        0.4856,
+        0.60059,
+        0.98193
+      ],
+      "nanCount": 0,
+      "infCount": 0,
+      "zeroAlphaFraction": 0,
+      "written": true
+    },
+    "TransparentAccum": {
+      "mean": [
+        0.01641,
+        0.02297,
+        0.02953,
+        0.03282
+      ],
+      "min": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "max": [
+        0.34863,
+        0.48804,
+        0.62744,
+        0.69727
+      ],
+      "nanCount": 0,
+      "infCount": 0,
+      "zeroAlphaFraction": 0.95294,
+      "written": true
+    },
+    "GBuffer": {
+      "mean": [
+        0.6383,
+        0.61864,
+        0.48128,
+        0.18228
+      ],
+      "min": [
+        0.09804,
+        0.12157,
+        0.12157,
+        0.10588
+      ],
+      "max": [
+        1,
+        1,
+        1,
+        0.30588
+      ],
+      "nanCount": 0,
+      "infCount": 0,
+      "zeroAlphaFraction": 0,
+      "written": true
+    },
+    "FroxelInject": {
+      "mean": [
+        0.03183,
+        0.0154,
+        0.01882,
+        0.02327
+      ],
+      "min": [
+        0.01811,
+        0.00816,
+        0.00997,
+        0.01233
+      ],
+      "max": [
+        0.05728,
+        0.02963,
+        0.03619,
+        0.04477
+      ],
+      "nanCount": 0,
+      "infCount": 0,
+      "zeroAlphaFraction": 0,
+      "written": true
+    },
+    "History": {
+      "mean": [
+        0.19123,
+        0.14676,
+        0.15339,
+        1
+      ],
+      "min": [
+        0.01429,
+        0.01746,
+        0.02159,
+        1
+      ],
+      "max": [
+        1.71973,
+        1.73633,
+        1.75879,
+        1
+      ],
+      "nanCount": 0,
+      "infCount": 0,
+      "zeroAlphaFraction": 0,
+      "written": true
+    },
+    "GIHistory": {
+      "mean": [
+        0.07586,
+        0.05073,
+        0.04819,
+        1
+      ],
+      "min": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "max": [
+        0.93701,
+        0.93701,
+        0.93701,
+        1
+      ],
+      "nanCount": 0,
+      "infCount": 0,
+      "zeroAlphaFraction": 0,
+      "written": true
+    },
+    "FinalHDR": {
+      "mean": [
+        0.2056,
+        0.1677,
+        0.18043,
+        1
+      ],
+      "min": [
+        0.0143,
+        0.01747,
+        0.02161,
+        1
+      ],
+      "max": [
+        1.71973,
+        1.73633,
+        1.75879,
+        1
+      ],
+      "nanCount": 0,
+      "infCount": 0,
+      "zeroAlphaFraction": 0,
+      "written": true
+    }
+  },
+  "velocityMotion": {
+    "camBefore": [
+      0,
+      1.6000000000000003,
+      3.9999999999999996
+    ],
+    "camAfter": [
+      -3.2961408183902323,
+      3.40791467523733,
+      0.648512522788382
+    ],
+    "camMoved": 5.0364,
+    "orbitEnabled": true,
+    "anyNonZeroDuringMotion": true,
+    "samples": [
+      {
+        "step": 1,
+        "mean": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "zeroAlphaFraction": 0
+      },
+      {
+        "step": 2,
+        "mean": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "zeroAlphaFraction": 0
+      },
+      {
+        "step": 3,
+        "mean": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "zeroAlphaFraction": 0
+      },
+      {
+        "step": 4,
+        "mean": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "zeroAlphaFraction": 0
+      },
+      {
+        "step": 5,
+        "mean": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          0.00179,
+          0,
+          0,
+          1
+        ],
+        "zeroAlphaFraction": 0
+      },
+      {
+        "step": 6,
+        "mean": [
+          0.00014,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          0.00814,
+          0,
+          0,
+          1
+        ],
+        "zeroAlphaFraction": 0
+      },
+      {
+        "step": 7,
+        "mean": [
+          0.00061,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          0.01389,
+          0,
+          0,
+          1
+        ],
+        "zeroAlphaFraction": 0
+      },
+      {
+        "step": 8,
+        "mean": [
+          0.00108,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          0.0168,
+          0,
+          0,
+          1
+        ],
+        "zeroAlphaFraction": 0
+      },
+      {
+        "step": 9,
+        "mean": [
+          0.00022,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          0.00578,
+          0,
+          0,
+          1
+        ],
+        "zeroAlphaFraction": 0
+      },
+      {
+        "step": 10,
+        "mean": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "zeroAlphaFraction": 0
+      }
+    ],
+    "interpretation": "velocity pass writes real motion vectors; static-camera zero is correct"
+  },
+  "debugVsFinalHDR": [
+    {
+      "signal": "GBufferDepth",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 72.17,
+        "changedFraction": 0.773,
+        "strongFraction": 0.614
+      },
+      "identicalToFinalHDR": false
+    },
+    {
+      "signal": "SourceRadiance",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 44.65,
+        "changedFraction": 0.787,
+        "strongFraction": 0.685
+      },
+      "identicalToFinalHDR": false
+    },
+    {
+      "signal": "DirectionalRadiance",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 43.76,
+        "changedFraction": 0.802,
+        "strongFraction": 0.685
+      },
+      "identicalToFinalHDR": false
+    },
+    {
+      "signal": "IndirectDiffuseIrradiance",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 43.75,
+        "changedFraction": 0.801,
+        "strongFraction": 0.685
+      },
+      "identicalToFinalHDR": false
+    },
+    {
+      "signal": "IndirectSpecularRadiance",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 63.64,
+        "changedFraction": 0.966,
+        "strongFraction": 0.735
+      },
+      "identicalToFinalHDR": false
+    },
+    {
+      "signal": "FogPrefix",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 23.59,
+        "changedFraction": 0.365,
+        "strongFraction": 0.178
+      },
+      "identicalToFinalHDR": false
+    },
+    {
+      "signal": "FoggedHDR",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 4.43,
+        "changedFraction": 0.048,
+        "strongFraction": 0.035
+      },
+      "identicalToFinalHDR": false
+    },
+    {
+      "signal": "FinalHDR",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.05,
+        "changedFraction": 0.001,
+        "strongFraction": 0
+      },
+      "identicalToFinalHDR": true
+    },
+    {
+      "signal": "VelocityBuffer",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 65.05,
+        "changedFraction": 0.966,
+        "strongFraction": 0.741
+      },
+      "identicalToFinalHDR": false
+    },
+    {
+      "signal": "ShadowDepth",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 84.78,
+        "changedFraction": 0.938,
+        "strongFraction": 0.607
+      },
+      "identicalToFinalHDR": false
+    },
+    {
+      "signal": "FroxelGrid",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 46.56,
+        "changedFraction": 0.729,
+        "strongFraction": 0.602
+      },
+      "identicalToFinalHDR": false
+    },
+    {
+      "signal": "TransparentAccum",
+      "imageDiff": {
+        "comparable": true,
+        "meanAbsDiff": 58.39,
+        "changedFraction": 0.919,
+        "strongFraction": 0.699
+      },
+      "identicalToFinalHDR": false
+    }
+  ],
+  "velocityDebugContradiction": {
+    "viewAnalyse": {
+      "mean": 9.41,
+      "stddev": 21.98
+    },
+    "gpuReadback": {
+      "signal": "VelocityBuffer",
+      "width": 1440,
+      "height": 900,
+      "mean": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "min": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "max": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "nanCount": 0,
+      "infCount": 0,
+      "zeroAlphaFraction": 0
+    },
+    "debugViewVs": {
+      "FinalHDR": {
+        "comparable": true,
+        "meanAbsDiff": 65.05,
+        "changedFraction": 0.966,
+        "strongFraction": 0.741
+      },
+      "GBufferDepth": {
+        "comparable": true,
+        "meanAbsDiff": 135.79,
+        "changedFraction": 0.991,
+        "strongFraction": 0.768
+      },
+      "SourceRadiance": {
+        "comparable": true,
+        "meanAbsDiff": 20.44,
+        "changedFraction": 0.281,
+        "strongFraction": 0.126
+      }
+    },
+    "contradiction": true
+  },
+  "errors": []
+}

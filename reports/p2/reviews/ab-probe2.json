@@ -1,0 +1,1098 @@
+{
+  "checkedAtUTC": "2026-11-11T07:21:59.234Z",
+  "debugPairwise": {
+    "totalPairs": 66,
+    "similarPairs": [
+      {
+        "a": "DirectionalRadiance",
+        "b": "IndirectDiffuseIrradiance",
+        "comparable": true,
+        "meanAbsDiff": 0.03,
+        "changedFraction": 0,
+        "strongFraction": 0
+      }
+    ],
+    "pairDiffs": [
+      {
+        "a": "GBufferDepth",
+        "b": "SourceRadiance",
+        "comparable": true,
+        "meanAbsDiff": 115.4,
+        "changedFraction": 0.942,
+        "strongFraction": 0.725
+      },
+      {
+        "a": "GBufferDepth",
+        "b": "DirectionalRadiance",
+        "comparable": true,
+        "meanAbsDiff": 114.48,
+        "changedFraction": 0.965,
+        "strongFraction": 0.73
+      },
+      {
+        "a": "GBufferDepth",
+        "b": "IndirectDiffuseIrradiance",
+        "comparable": true,
+        "meanAbsDiff": 114.48,
+        "changedFraction": 0.965,
+        "strongFraction": 0.73
+      },
+      {
+        "a": "GBufferDepth",
+        "b": "IndirectSpecularRadiance",
+        "comparable": true,
+        "meanAbsDiff": 134.38,
+        "changedFraction": 0.991,
+        "strongFraction": 0.761
+      },
+      {
+        "a": "GBufferDepth",
+        "b": "FogPrefix",
+        "comparable": true,
+        "meanAbsDiff": 94.35,
+        "changedFraction": 0.989,
+        "strongFraction": 0.716
+      },
+      {
+        "a": "GBufferDepth",
+        "b": "FoggedHDR",
+        "comparable": true,
+        "meanAbsDiff": 75.42,
+        "changedFraction": 0.788,
+        "strongFraction": 0.615
+      },
+      {
+        "a": "GBufferDepth",
+        "b": "FinalHDR",
+        "comparable": true,
+        "meanAbsDiff": 72.19,
+        "changedFraction": 0.774,
+        "strongFraction": 0.614
+      },
+      {
+        "a": "GBufferDepth",
+        "b": "VelocityBuffer",
+        "comparable": true,
+        "meanAbsDiff": 135.79,
+        "changedFraction": 0.991,
+        "strongFraction": 0.768
+      },
+      {
+        "a": "GBufferDepth",
+        "b": "ShadowDepth",
+        "comparable": true,
+        "meanAbsDiff": 29.02,
+        "changedFraction": 0.884,
+        "strongFraction": 0.486
+      },
+      {
+        "a": "GBufferDepth",
+        "b": "FroxelGrid",
+        "comparable": true,
+        "meanAbsDiff": 48.13,
+        "changedFraction": 0.804,
+        "strongFraction": 0.6
+      },
+      {
+        "a": "GBufferDepth",
+        "b": "TransparentAccum",
+        "comparable": true,
+        "meanAbsDiff": 130.2,
+        "changedFraction": 0.978,
+        "strongFraction": 0.768
+      },
+      {
+        "a": "SourceRadiance",
+        "b": "DirectionalRadiance",
+        "comparable": true,
+        "meanAbsDiff": 6.1,
+        "changedFraction": 0.146,
+        "strongFraction": 0.083
+      },
+      {
+        "a": "SourceRadiance",
+        "b": "IndirectDiffuseIrradiance",
+        "comparable": true,
+        "meanAbsDiff": 6.12,
+        "changedFraction": 0.146,
+        "strongFraction": 0.083
+      },
+      {
+        "a": "SourceRadiance",
+        "b": "IndirectSpecularRadiance",
+        "comparable": true,
+        "meanAbsDiff": 19.99,
+        "changedFraction": 0.306,
+        "strongFraction": 0.125
+      },
+      {
+        "a": "SourceRadiance",
+        "b": "FogPrefix",
+        "comparable": true,
+        "meanAbsDiff": 49.25,
+        "changedFraction": 0.806,
+        "strongFraction": 0.703
+      },
+      {
+        "a": "SourceRadiance",
+        "b": "FoggedHDR",
+        "comparable": true,
+        "meanAbsDiff": 40.28,
+        "changedFraction": 0.782,
+        "strongFraction": 0.679
+      },
+      {
+        "a": "SourceRadiance",
+        "b": "FinalHDR",
+        "comparable": true,
+        "meanAbsDiff": 44.66,
+        "changedFraction": 0.792,
+        "strongFraction": 0.685
+      },
+      {
+        "a": "SourceRadiance",
+        "b": "VelocityBuffer",
+        "comparable": true,
+        "meanAbsDiff": 20.44,
+        "changedFraction": 0.282,
+        "strongFraction": 0.126
+      },
+      {
+        "a": "SourceRadiance",
+        "b": "ShadowDepth",
+        "comparable": true,
+        "meanAbsDiff": 128.33,
+        "changedFraction": 0.964,
+        "strongFraction": 0.801
+      },
+      {
+        "a": "SourceRadiance",
+        "b": "FroxelGrid",
+        "comparable": true,
+        "meanAbsDiff": 79.8,
+        "changedFraction": 0.827,
+        "strongFraction": 0.691
+      },
+      {
+        "a": "SourceRadiance",
+        "b": "TransparentAccum",
+        "comparable": true,
+        "meanAbsDiff": 26.93,
+        "changedFraction": 0.324,
+        "strongFraction": 0.165
+      },
+      {
+        "a": "DirectionalRadiance",
+        "b": "IndirectDiffuseIrradiance",
+        "comparable": true,
+        "meanAbsDiff": 0.03,
+        "changedFraction": 0,
+        "strongFraction": 0
+      },
+      {
+        "a": "DirectionalRadiance",
+        "b": "IndirectSpecularRadiance",
+        "comparable": true,
+        "meanAbsDiff": 20.37,
+        "changedFraction": 0.331,
+        "strongFraction": 0.148
+      },
+      {
+        "a": "DirectionalRadiance",
+        "b": "FogPrefix",
+        "comparable": true,
+        "meanAbsDiff": 45.66,
+        "changedFraction": 0.792,
+        "strongFraction": 0.686
+      },
+      {
+        "a": "DirectionalRadiance",
+        "b": "FoggedHDR",
+        "comparable": true,
+        "meanAbsDiff": 39.37,
+        "changedFraction": 0.798,
+        "strongFraction": 0.68
+      },
+      {
+        "a": "DirectionalRadiance",
+        "b": "FinalHDR",
+        "comparable": true,
+        "meanAbsDiff": 43.74,
+        "changedFraction": 0.805,
+        "strongFraction": 0.685
+      },
+      {
+        "a": "DirectionalRadiance",
+        "b": "VelocityBuffer",
+        "comparable": true,
+        "meanAbsDiff": 21.35,
+        "changedFraction": 0.327,
+        "strongFraction": 0.157
+      },
+      {
+        "a": "DirectionalRadiance",
+        "b": "ShadowDepth",
+        "comparable": true,
+        "meanAbsDiff": 127.04,
+        "changedFraction": 0.978,
+        "strongFraction": 0.799
+      },
+      {
+        "a": "DirectionalRadiance",
+        "b": "FroxelGrid",
+        "comparable": true,
+        "meanAbsDiff": 76.27,
+        "changedFraction": 0.833,
+        "strongFraction": 0.664
+      },
+      {
+        "a": "DirectionalRadiance",
+        "b": "TransparentAccum",
+        "comparable": true,
+        "meanAbsDiff": 27.87,
+        "changedFraction": 0.371,
+        "strongFraction": 0.196
+      },
+      {
+        "a": "IndirectDiffuseIrradiance",
+        "b": "IndirectSpecularRadiance",
+        "comparable": true,
+        "meanAbsDiff": 20.35,
+        "changedFraction": 0.331,
+        "strongFraction": 0.148
+      },
+      {
+        "a": "IndirectDiffuseIrradiance",
+        "b": "FogPrefix",
+        "comparable": true,
+        "meanAbsDiff": 45.64,
+        "changedFraction": 0.792,
+        "strongFraction": 0.685
+      },
+      {
+        "a": "IndirectDiffuseIrradiance",
+        "b": "FoggedHDR",
+        "comparable": true,
+        "meanAbsDiff": 39.36,
+        "changedFraction": 0.798,
+        "strongFraction": 0.68
+      },
+      {
+        "a": "IndirectDiffuseIrradiance",
+        "b": "FinalHDR",
+        "comparable": true,
+        "meanAbsDiff": 43.75,
+        "changedFraction": 0.805,
+        "strongFraction": 0.685
+      },
+      {
+        "a": "IndirectDiffuseIrradiance",
+        "b": "VelocityBuffer",
+        "comparable": true,
+        "meanAbsDiff": 21.36,
+        "changedFraction": 0.327,
+        "strongFraction": 0.157
+      },
+      {
+        "a": "IndirectDiffuseIrradiance",
+        "b": "ShadowDepth",
+        "comparable": true,
+        "meanAbsDiff": 127.03,
+        "changedFraction": 0.978,
+        "strongFraction": 0.8
+      },
+      {
+        "a": "IndirectDiffuseIrradiance",
+        "b": "FroxelGrid",
+        "comparable": true,
+        "meanAbsDiff": 76.27,
+        "changedFraction": 0.833,
+        "strongFraction": 0.664
+      },
+      {
+        "a": "IndirectDiffuseIrradiance",
+        "b": "TransparentAccum",
+        "comparable": true,
+        "meanAbsDiff": 27.87,
+        "changedFraction": 0.371,
+        "strongFraction": 0.196
+      },
+      {
+        "a": "IndirectSpecularRadiance",
+        "b": "FogPrefix",
+        "comparable": true,
+        "meanAbsDiff": 40.09,
+        "changedFraction": 0.82,
+        "strongFraction": 0.693
+      },
+      {
+        "a": "IndirectSpecularRadiance",
+        "b": "FoggedHDR",
+        "comparable": true,
+        "meanAbsDiff": 59.25,
+        "changedFraction": 0.969,
+        "strongFraction": 0.727
+      },
+      {
+        "a": "IndirectSpecularRadiance",
+        "b": "FinalHDR",
+        "comparable": true,
+        "meanAbsDiff": 63.64,
+        "changedFraction": 0.97,
+        "strongFraction": 0.735
+      },
+      {
+        "a": "IndirectSpecularRadiance",
+        "b": "VelocityBuffer",
+        "comparable": true,
+        "meanAbsDiff": 1.45,
+        "changedFraction": 0.076,
+        "strongFraction": 0.01
+      },
+      {
+        "a": "IndirectSpecularRadiance",
+        "b": "ShadowDepth",
+        "comparable": true,
+        "meanAbsDiff": 146.44,
+        "changedFraction": 0.993,
+        "strongFraction": 0.98
+      },
+      {
+        "a": "IndirectSpecularRadiance",
+        "b": "FroxelGrid",
+        "comparable": true,
+        "meanAbsDiff": 90.59,
+        "changedFraction": 0.924,
+        "strongFraction": 0.707
+      },
+      {
+        "a": "IndirectSpecularRadiance",
+        "b": "TransparentAccum",
+        "comparable": true,
+        "meanAbsDiff": 8.08,
+        "changedFraction": 0.126,
+        "strongFraction": 0.049
+      },
+      {
+        "a": "FogPrefix",
+        "b": "FoggedHDR",
+        "comparable": true,
+        "meanAbsDiff": 19.2,
+        "changedFraction": 0.316,
+        "strongFraction": 0.144
+      },
+      {
+        "a": "FogPrefix",
+        "b": "FinalHDR",
+        "comparable": true,
+        "meanAbsDiff": 23.58,
+        "changedFraction": 0.366,
+        "strongFraction": 0.178
+      },
+      {
+        "a": "FogPrefix",
+        "b": "VelocityBuffer",
+        "comparable": true,
+        "meanAbsDiff": 41.48,
+        "changedFraction": 0.824,
+        "strongFraction": 0.705
+      },
+      {
+        "a": "FogPrefix",
+        "b": "ShadowDepth",
+        "comparable": true,
+        "meanAbsDiff": 106.4,
+        "changedFraction": 0.992,
+        "strongFraction": 0.783
+      },
+      {
+        "a": "FogPrefix",
+        "b": "FroxelGrid",
+        "comparable": true,
+        "meanAbsDiff": 51.19,
+        "changedFraction": 0.851,
+        "strongFraction": 0.602
+      },
+      {
+        "a": "FogPrefix",
+        "b": "TransparentAccum",
+        "comparable": true,
+        "meanAbsDiff": 43.41,
+        "changedFraction": 0.822,
+        "strongFraction": 0.705
+      },
+      {
+        "a": "FoggedHDR",
+        "b": "FinalHDR",
+        "comparable": true,
+        "meanAbsDiff": 4.42,
+        "changedFraction": 0.048,
+        "strongFraction": 0.035
+      },
+      {
+        "a": "FoggedHDR",
+        "b": "VelocityBuffer",
+        "comparable": true,
+        "meanAbsDiff": 60.65,
+        "changedFraction": 0.969,
+        "strongFraction": 0.733
+      },
+      {
+        "a": "FoggedHDR",
+        "b": "ShadowDepth",
+        "comparable": true,
+        "meanAbsDiff": 88.4,
+        "changedFraction": 0.953,
+        "strongFraction": 0.64
+      },
+      {
+        "a": "FoggedHDR",
+        "b": "FroxelGrid",
+        "comparable": true,
+        "meanAbsDiff": 46.02,
+        "changedFraction": 0.731,
+        "strongFraction": 0.602
+      },
+      {
+        "a": "FoggedHDR",
+        "b": "TransparentAccum",
+        "comparable": true,
+        "meanAbsDiff": 62.47,
+        "changedFraction": 0.963,
+        "strongFraction": 0.733
+      },
+      {
+        "a": "FinalHDR",
+        "b": "VelocityBuffer",
+        "comparable": true,
+        "meanAbsDiff": 65,
+        "changedFraction": 0.969,
+        "strongFraction": 0.74
+      },
+      {
+        "a": "FinalHDR",
+        "b": "ShadowDepth",
+        "comparable": true,
+        "meanAbsDiff": 84.78,
+        "changedFraction": 0.938,
+        "strongFraction": 0.607
+      },
+      {
+        "a": "FinalHDR",
+        "b": "FroxelGrid",
+        "comparable": true,
+        "meanAbsDiff": 46.54,
+        "changedFraction": 0.729,
+        "strongFraction": 0.602
+      },
+      {
+        "a": "FinalHDR",
+        "b": "TransparentAccum",
+        "comparable": true,
+        "meanAbsDiff": 58.36,
+        "changedFraction": 0.923,
+        "strongFraction": 0.698
+      },
+      {
+        "a": "VelocityBuffer",
+        "b": "ShadowDepth",
+        "comparable": true,
+        "meanAbsDiff": 147.85,
+        "changedFraction": 0.993,
+        "strongFraction": 0.981
+      },
+      {
+        "a": "VelocityBuffer",
+        "b": "FroxelGrid",
+        "comparable": true,
+        "meanAbsDiff": 91.98,
+        "changedFraction": 0.925,
+        "strongFraction": 0.707
+      },
+      {
+        "a": "VelocityBuffer",
+        "b": "TransparentAccum",
+        "comparable": true,
+        "meanAbsDiff": 6.69,
+        "changedFraction": 0.051,
+        "strongFraction": 0.04
+      },
+      {
+        "a": "ShadowDepth",
+        "b": "FroxelGrid",
+        "comparable": true,
+        "meanAbsDiff": 56.07,
+        "changedFraction": 0.951,
+        "strongFraction": 0.704
+      },
+      {
+        "a": "ShadowDepth",
+        "b": "TransparentAccum",
+        "comparable": true,
+        "meanAbsDiff": 141.81,
+        "changedFraction": 0.984,
+        "strongFraction": 0.927
+      },
+      {
+        "a": "FroxelGrid",
+        "b": "TransparentAccum",
+        "comparable": true,
+        "meanAbsDiff": 90.04,
+        "changedFraction": 0.916,
+        "strongFraction": 0.706
+      }
+    ]
+  },
+  "presetMaxIBL": {
+    "statusLog": {
+      "black": {
+        "environmentPresetId": "black",
+        "environmentChannels": {
+          "background": true,
+          "diffuseIrradiance": true,
+          "specularRadiance": true,
+          "giMissFallback": true
+        },
+        "tailLog": [
+          "environment applied: studio_small_09_1k (strict_screen)",
+          "environment applied: black (presentation)"
+        ]
+      },
+      "constant_1": {
+        "environmentPresetId": "constant_1",
+        "environmentChannels": {
+          "background": true,
+          "diffuseIrradiance": true,
+          "specularRadiance": true,
+          "giMissFallback": true
+        },
+        "tailLog": [
+          "environment applied: studio_small_09_1k (strict_screen)",
+          "environment applied: black (presentation)",
+          "environment applied: constant_1 (presentation)"
+        ]
+      },
+      "gradient_sky": {
+        "environmentPresetId": "gradient_sky",
+        "environmentChannels": {
+          "background": true,
+          "diffuseIrradiance": true,
+          "specularRadiance": true,
+          "giMissFallback": true
+        },
+        "tailLog": [
+          "environment applied: black (presentation)",
+          "environment applied: constant_1 (presentation)",
+          "environment applied: gradient_sky (presentation)"
+        ]
+      },
+      "studio_small_09_1k": {
+        "environmentPresetId": "studio_small_09_1k",
+        "environmentChannels": {
+          "background": true,
+          "diffuseIrradiance": true,
+          "specularRadiance": true,
+          "giMissFallback": true
+        },
+        "tailLog": [
+          "environment applied: constant_1 (presentation)",
+          "environment applied: gradient_sky (presentation)",
+          "environment applied: studio_small_09_1k (presentation)"
+        ]
+      }
+    },
+    "pairs": [
+      {
+        "from": "black",
+        "to": "constant_1",
+        "imageDiff": {
+          "comparable": true,
+          "meanAbsDiff": 100.8,
+          "changedFraction": 0.924,
+          "strongFraction": 0.682
+        },
+        "signalMeanL1": {
+          "IndirectDiffuseIrradiance": 0,
+          "IndirectSpecularRadiance": 0,
+          "ClearOpaqueHDR": 1.43611,
+          "FinalHDR": 1.38666
+        }
+      },
+      {
+        "from": "black",
+        "to": "gradient_sky",
+        "imageDiff": {
+          "comparable": true,
+          "meanAbsDiff": 76.76,
+          "changedFraction": 0.8,
+          "strongFraction": 0.58
+        },
+        "signalMeanL1": {
+          "IndirectDiffuseIrradiance": 0,
+          "IndirectSpecularRadiance": 0,
+          "ClearOpaqueHDR": 0.78014,
+          "FinalHDR": 0.74553
+        }
+      },
+      {
+        "from": "black",
+        "to": "studio_small_09_1k",
+        "imageDiff": {
+          "comparable": true,
+          "meanAbsDiff": 34.68,
+          "changedFraction": 0.713,
+          "strongFraction": 0.465
+        },
+        "signalMeanL1": {
+          "IndirectDiffuseIrradiance": 0,
+          "IndirectSpecularRadiance": 0,
+          "ClearOpaqueHDR": 0.47252,
+          "FinalHDR": 0.4622
+        }
+      },
+      {
+        "from": "constant_1",
+        "to": "gradient_sky",
+        "imageDiff": {
+          "comparable": true,
+          "meanAbsDiff": 24.1,
+          "changedFraction": 0.676,
+          "strongFraction": 0.212
+        },
+        "signalMeanL1": {
+          "IndirectDiffuseIrradiance": 0,
+          "IndirectSpecularRadiance": 0,
+          "ClearOpaqueHDR": 0.65597,
+          "FinalHDR": 0.64113
+        }
+      }
+    ],
+    "signals": {
+      "black": {
+        "IndirectDiffuseIrradiance": {
+          "signal": "IndirectDiffuseIrradiance",
+          "width": 1440,
+          "height": 900,
+          "mean": [
+            0.07587,
+            0.05073,
+            0.0482,
+            1
+          ],
+          "min": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "max": [
+            0.93701,
+            0.93701,
+            0.93701,
+            1
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0
+        },
+        "IndirectSpecularRadiance": {
+          "signal": "IndirectSpecularRadiance",
+          "width": 1440,
+          "height": 900,
+          "mean": [
+            0.00069,
+            0.00059,
+            0.00056,
+            0.16298
+          ],
+          "min": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0.0186,
+            0.0186,
+            0.0186,
+            0.8584
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0.11782
+        },
+        "ClearOpaqueHDR": {
+          "signal": "ClearOpaqueHDR",
+          "width": 1440,
+          "height": 900,
+          "mean": [
+            0.1631,
+            0.1059,
+            0.10059,
+            1
+          ],
+          "min": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "max": [
+            1.9502,
+            1.9502,
+            1.9502,
+            1
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0
+        },
+        "FinalHDR": {
+          "signal": "FinalHDR",
+          "width": 1440,
+          "height": 900,
+          "mean": [
+            0.17904,
+            0.12879,
+            0.13004,
+            1
+          ],
+          "min": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "max": [
+            1.9502,
+            1.9502,
+            1.9502,
+            1
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0
+        }
+      },
+      "constant_1": {
+        "IndirectDiffuseIrradiance": {
+          "signal": "IndirectDiffuseIrradiance",
+          "width": 1440,
+          "height": 900,
+          "mean": [
+            0.07587,
+            0.05073,
+            0.0482,
+            1
+          ],
+          "min": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "max": [
+            0.93701,
+            0.93701,
+            0.93701,
+            1
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0
+        },
+        "IndirectSpecularRadiance": {
+          "signal": "IndirectSpecularRadiance",
+          "width": 1440,
+          "height": 900,
+          "mean": [
+            0.00069,
+            0.00059,
+            0.00056,
+            0.16298
+          ],
+          "min": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0.0186,
+            0.0186,
+            0.0186,
+            0.8584
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0.11782
+        },
+        "ClearOpaqueHDR": {
+          "signal": "ClearOpaqueHDR",
+          "width": 1440,
+          "height": 900,
+          "mean": [
+            0.68921,
+            0.61619,
+            0.5003,
+            1
+          ],
+          "min": [
+            0.09277,
+            0.11163,
+            0.11163,
+            1
+          ],
+          "max": [
+            2.76563,
+            2.76563,
+            2.76563,
+            1
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0
+        },
+        "FinalHDR": {
+          "signal": "FinalHDR",
+          "width": 1440,
+          "height": 900,
+          "mean": [
+            0.6822,
+            0.62582,
+            0.51651,
+            1
+          ],
+          "min": [
+            0.09277,
+            0.11163,
+            0.11163,
+            1
+          ],
+          "max": [
+            2.76563,
+            2.76563,
+            2.76563,
+            1
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0
+        }
+      },
+      "gradient_sky": {
+        "IndirectDiffuseIrradiance": {
+          "signal": "IndirectDiffuseIrradiance",
+          "width": 1440,
+          "height": 900,
+          "mean": [
+            0.07587,
+            0.05073,
+            0.0482,
+            1
+          ],
+          "min": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "max": [
+            0.93701,
+            0.93701,
+            0.93701,
+            1
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0
+        },
+        "IndirectSpecularRadiance": {
+          "signal": "IndirectSpecularRadiance",
+          "width": 1440,
+          "height": 900,
+          "mean": [
+            0.00069,
+            0.00059,
+            0.00056,
+            0.16298
+          ],
+          "min": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0.0186,
+            0.0186,
+            0.0186,
+            0.8584
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0.11782
+        },
+        "ClearOpaqueHDR": {
+          "signal": "ClearOpaqueHDR",
+          "width": 1440,
+          "height": 900,
+          "mean": [
+            0.45689,
+            0.38401,
+            0.30883,
+            1
+          ],
+          "min": [
+            0.07819,
+            0.08771,
+            0.07819,
+            1
+          ],
+          "max": [
+            2.64453,
+            2.59766,
+            2.51563,
+            1
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0
+        },
+        "FinalHDR": {
+          "signal": "FinalHDR",
+          "width": 1440,
+          "height": 900,
+          "mean": [
+            0.45512,
+            0.39798,
+            0.3303,
+            1
+          ],
+          "min": [
+            0.07819,
+            0.08771,
+            0.07819,
+            1
+          ],
+          "max": [
+            2.64453,
+            2.59766,
+            2.51563,
+            1
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0
+        }
+      },
+      "studio_small_09_1k": {
+        "IndirectDiffuseIrradiance": {
+          "signal": "IndirectDiffuseIrradiance",
+          "width": 1440,
+          "height": 900,
+          "mean": [
+            0.07587,
+            0.05073,
+            0.0482,
+            1
+          ],
+          "min": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "max": [
+            0.93701,
+            0.93701,
+            0.93701,
+            1
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0
+        },
+        "IndirectSpecularRadiance": {
+          "signal": "IndirectSpecularRadiance",
+          "width": 1440,
+          "height": 900,
+          "mean": [
+            0.00069,
+            0.00059,
+            0.00056,
+            0.16298
+          ],
+          "min": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0.0186,
+            0.0186,
+            0.0186,
+            0.8584
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0.11782
+        },
+        "ClearOpaqueHDR": {
+          "signal": "ClearOpaqueHDR",
+          "width": 1440,
+          "height": 900,
+          "mean": [
+            0.35393,
+            0.24953,
+            0.23865,
+            1
+          ],
+          "min": [
+            0.00094,
+            0.00149,
+            0.00161,
+            1
+          ],
+          "max": [
+            3.42383,
+            3.42188,
+            3.43164,
+            1
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0
+        },
+        "FinalHDR": {
+          "signal": "FinalHDR",
+          "width": 1440,
+          "height": 900,
+          "mean": [
+            0.36419,
+            0.27008,
+            0.2658,
+            1
+          ],
+          "min": [
+            0.00133,
+            0.00153,
+            0.00165,
+            1
+          ],
+          "max": [
+            3.41797,
+            3.41602,
+            3.42578,
+            1
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0
+        }
+      }
+    }
+  },
+  "errors": []
+}

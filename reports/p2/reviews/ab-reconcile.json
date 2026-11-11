@@ -1,0 +1,607 @@
+{
+  "checkedAtUTC": "2026-11-11T07:38:37.940Z",
+  "viewport": "960x540",
+  "note": "independent verification; captureImage() = renderer.domElement.toDataURL (pure canvas pixels)",
+  "inputMode": {
+    "statusInputMode": "live",
+    "configInputMode": "strict_screen",
+    "harnessCalledSetInputMode": false
+  },
+  "E1_noise": {
+    "elementScreenshot": {
+      "comparable": true,
+      "meanAbsDiff": 0.411,
+      "changedFraction": 0.00571,
+      "strongFraction": 0.00361
+    },
+    "captureImage": {
+      "comparable": true,
+      "meanAbsDiff": 0,
+      "changedFraction": 0,
+      "strongFraction": 0
+    },
+    "elementAnalyse": {
+      "width": 960,
+      "height": 540,
+      "mean": 65.47,
+      "stddev": 51.76
+    },
+    "captureImageAnalyse": {
+      "width": 960,
+      "height": 540,
+      "mean": 96.62,
+      "stddev": 57.12
+    },
+    "captureImageValid": true
+  },
+  "E2_shadowFilter": {
+    "hard_vs_pcf": {
+      "comparable": true,
+      "meanAbsDiff": 0.122,
+      "changedFraction": 0.00525,
+      "strongFraction": 0.00081
+    },
+    "hard_vs_pcss": {
+      "comparable": true,
+      "meanAbsDiff": 0,
+      "changedFraction": 0,
+      "strongFraction": 0
+    },
+    "pcf_vs_pcss": {
+      "comparable": true,
+      "meanAbsDiff": 0.122,
+      "changedFraction": 0.00525,
+      "strongFraction": 0.00081
+    },
+    "signalMeans": {
+      "hard": {
+        "ShadowDepth": [
+          0.76259,
+          0.76259,
+          0.76259,
+          1
+        ],
+        "FinalHDR": [
+          0.19813,
+          0.15856,
+          0.16798,
+          1
+        ]
+      },
+      "pcf": {
+        "ShadowDepth": [
+          0.76259,
+          0.76259,
+          0.76259,
+          1
+        ],
+        "FinalHDR": [
+          0.19813,
+          0.15856,
+          0.16798,
+          1
+        ]
+      },
+      "pcss": {
+        "ShadowDepth": [
+          0.76259,
+          0.76259,
+          0.76259,
+          1
+        ],
+        "FinalHDR": [
+          0.19813,
+          0.15856,
+          0.16798,
+          1
+        ]
+      }
+    }
+  },
+  "E3_coupling": {
+    "A_vs_B_singleEnvSpec": {
+      "comparable": true,
+      "meanAbsDiff": 0,
+      "changedFraction": 0,
+      "strongFraction": 0
+    },
+    "A_vs_C_singleFallback": {
+      "comparable": true,
+      "meanAbsDiff": 0,
+      "changedFraction": 0,
+      "strongFraction": 0
+    },
+    "A_vs_D_bothOn": {
+      "comparable": true,
+      "meanAbsDiff": 2.289,
+      "changedFraction": 0.08612,
+      "strongFraction": 0.00702
+    },
+    "D_vs_E_envVsProbe": {
+      "comparable": true,
+      "meanAbsDiff": 0,
+      "changedFraction": 0,
+      "strongFraction": 0
+    },
+    "signalMeans": {
+      "A_off_none": {
+        "ClearOpaqueHDR": [
+          0.15805,
+          0.10005,
+          0.09229,
+          1
+        ],
+        "ClearOpaqueHDRMax": [
+          1.94434,
+          1.94434,
+          1.94434,
+          1
+        ],
+        "IndirectSpecularRadiance": [
+          0.00066,
+          0.00058,
+          0.00053,
+          0.1603
+        ],
+        "FinalHDR": [
+          0.19813,
+          0.15856,
+          0.16798,
+          1
+        ]
+      },
+      "B_on_none": {
+        "ClearOpaqueHDR": [
+          0.15805,
+          0.10005,
+          0.09229,
+          1
+        ],
+        "ClearOpaqueHDRMax": [
+          1.94434,
+          1.94434,
+          1.94434,
+          1
+        ],
+        "IndirectSpecularRadiance": [
+          0.00066,
+          0.00058,
+          0.00053,
+          0.1603
+        ],
+        "FinalHDR": [
+          0.19813,
+          0.15856,
+          0.16798,
+          1
+        ]
+      },
+      "C_off_env": {
+        "ClearOpaqueHDR": [
+          0.15805,
+          0.10005,
+          0.09229,
+          1
+        ],
+        "ClearOpaqueHDRMax": [
+          1.94434,
+          1.94434,
+          1.94434,
+          1
+        ],
+        "IndirectSpecularRadiance": [
+          0.00066,
+          0.00058,
+          0.00053,
+          0.1603
+        ],
+        "FinalHDR": [
+          0.19813,
+          0.15856,
+          0.16798,
+          1
+        ]
+      },
+      "D_on_env": {
+        "ClearOpaqueHDR": [
+          0.16591,
+          0.10777,
+          0.09995,
+          1
+        ],
+        "ClearOpaqueHDRMax": [
+          3.4375,
+          3.43164,
+          3.43945,
+          1
+        ],
+        "IndirectSpecularRadiance": [
+          0.00066,
+          0.00058,
+          0.00053,
+          0.1603
+        ],
+        "FinalHDR": [
+          0.20476,
+          0.16509,
+          0.17448,
+          1
+        ]
+      },
+      "E_on_probe": {
+        "ClearOpaqueHDR": [
+          0.16591,
+          0.10777,
+          0.09995,
+          1
+        ],
+        "ClearOpaqueHDRMax": [
+          3.4375,
+          3.43164,
+          3.43945,
+          1
+        ],
+        "IndirectSpecularRadiance": [
+          0.00066,
+          0.00058,
+          0.00053,
+          0.1603
+        ],
+        "FinalHDR": [
+          0.20476,
+          0.16509,
+          0.17448,
+          1
+        ]
+      }
+    }
+  },
+  "E4_transient": {
+    "samples": [
+      {
+        "phase": "steady",
+        "i": 0,
+        "dr": [
+          0.07415,
+          0.04963,
+          0.04673
+        ],
+        "idi": [
+          0.07415,
+          0.04962,
+          0.04673
+        ],
+        "gh": [
+          0.07415,
+          0.04962,
+          0.04673
+        ],
+        "l1": 0.00001
+      },
+      {
+        "phase": "steady",
+        "i": 1,
+        "dr": [
+          0.07415,
+          0.04963,
+          0.04673
+        ],
+        "idi": [
+          0.07415,
+          0.04962,
+          0.04673
+        ],
+        "gh": [
+          0.07415,
+          0.04962,
+          0.04673
+        ],
+        "l1": 0.00001
+      },
+      {
+        "phase": "steady",
+        "i": 2,
+        "dr": [
+          0.07415,
+          0.04963,
+          0.04673
+        ],
+        "idi": [
+          0.07415,
+          0.04962,
+          0.04673
+        ],
+        "gh": [
+          0.07415,
+          0.04962,
+          0.04673
+        ],
+        "l1": 0.00001
+      },
+      {
+        "phase": "scale_1.0",
+        "i": 0,
+        "dr": [
+          0.14531,
+          0.09628,
+          0.09048
+        ],
+        "idi": [
+          0.10258,
+          0.06827,
+          0.06421
+        ],
+        "gh": [
+          0.10258,
+          0.06827,
+          0.06421
+        ],
+        "l1": 0.09701
+      },
+      {
+        "phase": "scale_1.0",
+        "i": 1,
+        "dr": [
+          0.14531,
+          0.09628,
+          0.09048
+        ],
+        "idi": [
+          0.11963,
+          0.07945,
+          0.0747
+        ],
+        "gh": [
+          0.11963,
+          0.07945,
+          0.0747
+        ],
+        "l1": 0.05829
+      },
+      {
+        "phase": "scale_1.0",
+        "i": 2,
+        "dr": [
+          0.14531,
+          0.09628,
+          0.09048
+        ],
+        "idi": [
+          0.12987,
+          0.08616,
+          0.08098
+        ],
+        "gh": [
+          0.12987,
+          0.08616,
+          0.08098
+        ],
+        "l1": 0.03506
+      },
+      {
+        "phase": "scale_1.0",
+        "i": 3,
+        "dr": [
+          0.14531,
+          0.09628,
+          0.09048
+        ],
+        "idi": [
+          0.136,
+          0.09018,
+          0.08475
+        ],
+        "gh": [
+          0.136,
+          0.09018,
+          0.08475
+        ],
+        "l1": 0.02114
+      },
+      {
+        "phase": "scale_1.0",
+        "i": 4,
+        "dr": [
+          0.14531,
+          0.09628,
+          0.09048
+        ],
+        "idi": [
+          0.13969,
+          0.0926,
+          0.08702
+        ],
+        "gh": [
+          0.13969,
+          0.0926,
+          0.08702
+        ],
+        "l1": 0.01276
+      },
+      {
+        "phase": "scale_1.0",
+        "i": 5,
+        "dr": [
+          0.14531,
+          0.09628,
+          0.09048
+        ],
+        "idi": [
+          0.14189,
+          0.09404,
+          0.08838
+        ],
+        "gh": [
+          0.14189,
+          0.09404,
+          0.08838
+        ],
+        "l1": 0.00776
+      },
+      {
+        "phase": "scale_1.0",
+        "i": 6,
+        "dr": [
+          0.14531,
+          0.09628,
+          0.09048
+        ],
+        "idi": [
+          0.14322,
+          0.09491,
+          0.08919
+        ],
+        "gh": [
+          0.14322,
+          0.09491,
+          0.08919
+        ],
+        "l1": 0.00475
+      },
+      {
+        "phase": "scale_1.0",
+        "i": 7,
+        "dr": [
+          0.14531,
+          0.09628,
+          0.09048
+        ],
+        "idi": [
+          0.14401,
+          0.09544,
+          0.08968
+        ],
+        "gh": [
+          0.14401,
+          0.09544,
+          0.08968
+        ],
+        "l1": 0.00294
+      },
+      {
+        "phase": "backend_none",
+        "i": 0,
+        "dr": [
+          0.003,
+          0.00297,
+          0.00299
+        ],
+        "idi": [
+          0.003,
+          0.00297,
+          0.00299
+        ],
+        "gh": [
+          0.003,
+          0.00297,
+          0.00299
+        ],
+        "l1": 0
+      },
+      {
+        "phase": "backend_none",
+        "i": 1,
+        "dr": [
+          0.003,
+          0.00297,
+          0.00299
+        ],
+        "idi": [
+          0.003,
+          0.00297,
+          0.00299
+        ],
+        "gh": [
+          0.003,
+          0.00297,
+          0.00299
+        ],
+        "l1": 0
+      },
+      {
+        "phase": "backend_none",
+        "i": 2,
+        "dr": [
+          0.003,
+          0.00297,
+          0.00299
+        ],
+        "idi": [
+          0.003,
+          0.00297,
+          0.00299
+        ],
+        "gh": [
+          0.003,
+          0.00297,
+          0.00299
+        ],
+        "l1": 0
+      },
+      {
+        "phase": "backend_none",
+        "i": 3,
+        "dr": [
+          0.003,
+          0.00297,
+          0.00299
+        ],
+        "idi": [
+          0.003,
+          0.00297,
+          0.00299
+        ],
+        "gh": [
+          0.003,
+          0.00297,
+          0.00299
+        ],
+        "l1": 0
+      },
+      {
+        "phase": "backend_none",
+        "i": 4,
+        "dr": [
+          0.003,
+          0.00297,
+          0.00299
+        ],
+        "idi": [
+          0.003,
+          0.00297,
+          0.00299
+        ],
+        "gh": [
+          0.003,
+          0.00297,
+          0.00299
+        ],
+        "l1": 0
+      },
+      {
+        "phase": "backend_none",
+        "i": 5,
+        "dr": [
+          0.003,
+          0.00297,
+          0.00299
+        ],
+        "idi": [
+          0.003,
+          0.00297,
+          0.00299
+        ],
+        "gh": [
+          0.003,
+          0.00297,
+          0.00299
+        ],
+        "l1": 0
+      }
+    ],
+    "maxL1": 0.09701,
+    "divergedDuringStep": true,
+    "interpretation": "DR and IDI diverge transiently after a step change -> two INDEPENDENT RTs; steady-state equality is P07b temporal convergence, NOT RT reuse / wrong-signal"
+  },
+  "errors": []
+}

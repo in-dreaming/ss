@@ -29,6 +29,8 @@ export const EMPTY_STATUS: RuntimeStatus = {
   sceneId: 't01_color_bounce_box',
   pipelineId: 'deferred_screen_space',
   inputMode: 'live',
+  configInputMode: 'strict_screen',
+  pipelineNote: 'single registered pipeline; setPipeline() is a no-op',
   debugSignal: null,
   configHash: '—',
   graph: null,
@@ -91,7 +93,7 @@ export const COMPARISON_MODE_OPTIONS: readonly DropdownOption[] = [
 export const TRANSPORT_BACKEND_OPTIONS: readonly DropdownOption[] = [
   { value: 'none', label: 'none' },
   { value: 'ssilvb', label: 'ssilvb' },
-  { value: 'radiance_cascades', label: 'radiance_cascades' },
+  { value: 'radiance_cascades', label: 'radiance_cascades（unsupported）', disabled: true },
 ];
 
 export const MISS_POLICY_OPTIONS: readonly DropdownOption[] = [
@@ -113,14 +115,14 @@ export const FOG_TRANSMITTANCE_OPTIONS: readonly DropdownOption[] = [
 
 export const AO_BACKEND_OPTIONS: readonly DropdownOption[] = [
   { value: 'none', label: 'none' },
-  { value: 'xegtao', label: 'xegtao' },
+  { value: 'xegtao', label: 'xegtao（unsupported）', disabled: true },
   { value: 'shared_ssilvb', label: 'shared_ssilvb' },
 ];
 
 export const SHADOW_FILTER_OPTIONS: readonly DropdownOption[] = [
   { value: 'hard', label: 'hard' },
   { value: 'pcf', label: 'pcf' },
-  { value: 'pcss', label: 'pcss' },
+  { value: 'pcss', label: 'pcss（unsupported）', disabled: true },
 ];
 
 export const REFLECTION_FALLBACK_OPTIONS: readonly DropdownOption[] = [
@@ -132,7 +134,7 @@ export const REFLECTION_FALLBACK_OPTIONS: readonly DropdownOption[] = [
 export const FSSS_VARIANT_OPTIONS: readonly DropdownOption[] = [
   { value: 'off', label: 'off' },
   { value: 'normalized_multiscale_a', label: 'normalized_multiscale_a' },
-  { value: 'paper_b', label: 'paper_b' },
+  { value: 'paper_b', label: 'paper_b（unsupported）', disabled: true },
 ];
 
 export const BENCHMARK_ORDERING_OPTIONS: readonly DropdownOption[] = [
@@ -157,6 +159,28 @@ export const DEBUG_OPTIONS: readonly DropdownOption[] = [
   { value: '__final__', label: '最终输出（Final）' },
   ...FRAME_SIGNALS.map((signal): DropdownOption => ({ value: signal, label: signal })),
 ];
+
+/**
+ * R-01 / R-04 / R-10 contract honesty: these RendererConfig fields have NO
+ * GPU consumer in P3. They are kept in the frozen schemaVersion-4 shape (used
+ * by replays/results) but the HUD labels them unsupported. See
+ * reports/p2/reviews/wiring-fix.md for the full audit.
+ *
+ * post.taa is NOT in this list: P15 consumes it as a short-history temporal
+ * ablation switch. It stays disabled in the HUD because P3 deliberately does
+ * not ship a TAA scheme — that is a scope decision, not a missing consumer.
+ */
+export const INERT_CONFIG_NOTE = 'unsupported（本轮无 GPU 消费者，见 wiring-fix.md）：'
+  + 'post.bloom / motionBlur / depthOfField / autoExposure、'
+  + 'lighting.contactShadows / aoBackend、'
+  + 'transport.missPolicy / multiBounce / historyMaxFrames / deepLayer / guardBandPixels、'
+  + 'reflection.source / historyMaxFrames、'
+  + 'fog.tilePixels / depthSlices(仅 24 生效) / historyMaxFrames / transmittance / scatterOpticalDepth、'
+  + 'fsss.historyMaxFrames / transparentSources、'
+  + 'resolution.* / coordinates.* / benchmark.*（除 historyStart）。'
+  + '已恢复可用：P12 现在消费 fsss.variant / enabled / strength / spreadScreenFraction / scale / mipLevels / opticalDepthPower（多尺度雾中扩散）。'
+  + 'post.taa 由 P15 消费（short-history 时域消融，不是 AA 方案），按 P3 决策仍在 HUD 禁用。'
+  + 'post.outputTransformCount≠1 与 fsss.variant=paper_b(enabled) 会被 setConfig 直接拒绝。';
 
 /** three r187 only honours 1 or 4 samples; 2x would be silently downgraded. */
 export const ANTIALIASING_MODES: readonly AntialiasingMode[] = [

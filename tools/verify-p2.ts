@@ -74,16 +74,42 @@ async function main(): Promise<void> {
   check('supported features all carry evidence reasons', supported.every((entry) => entry.reason !== null));
   check('P2 gate gaps are explicitly recorded', P2_GATE_NOTES.length >= 4, `${P2_GATE_NOTES.length} notes`);
 
-  // ---- P3 truth table ------------------------------------------------------
+  // ---- P3 truth table: labels must be backed by same-round GPU evidence ----
+  // statusOf() reads FEATURE_MATRIX_P1 itself, so asserting a label equals
+  // 'supported' is a tautology (it just re-reads the truth table). The real
+  // acceptance question is whether the browser harnesses emitted per-feature
+  // GPU readback / A-B pixel evidence. A config echo such as "AA msaa4 state"
+  // is NOT evidence: it carries no GPU / pixel / readback keyword.
   const statusOf = (id: string) => matrix.features.find((entry) => entry.id === id)?.status;
-  check('P3 quality-gate passes are marked supported',
-    ['velocity_reprojection', 'alpha_mask', 'direct_shadow_pcf', 'fog_froxel', 'independent_transparency']
-      .every((id) => statusOf(id) === 'supported'),
-    'velocity_reprojection, alpha_mask, direct_shadow_pcf, fog_froxel, independent_transparency');
-  check('P3 AA modes are truthful and TAA stays unsupported',
-    statusOf('msaa4') === 'supported' && statusOf('fxaa') === 'supported'
-      && statusOf('temporal_aa') === 'unsupported',
-    `msaa4=${statusOf('msaa4')} fxaa=${statusOf('fxaa')} temporal_aa=${statusOf('temporal_aa')}`);
+  const evidenceWord = /GPU|readback|per-pixel|pixel|diffStats|A\/B|signal|mean|changedFraction/i;
+  const configEcho = /\bstate\b|\bconfig\b/i;
+  let renderChecks: Array<{ name: string; ok: boolean }> = [];
+  let runtimeChecks: Array<{ name: string; ok: boolean }> = [];
+  try {
+    renderChecks = (await readJson<{ checks: Array<{ name: string; ok: boolean }> }>('reports/p2/render-verification.json')).checks ?? [];
+    runtimeChecks = (await readJson<{ checks: Array<{ name: string; ok: boolean }> }>('reports/p2/runtime-smoke.json')).checks ?? [];
+  } catch {
+    // Missing/unparseable reports leave pools empty -> every evidence check fails.
+  }
+  const hasGpuEvidence = (pool: Array<{ name: string; ok: boolean }>, feature: RegExp): boolean =>
+    pool.some((entry) => entry.ok && feature.test(entry.name)
+      && evidenceWord.test(entry.name) && !configEcho.test(entry.name));
+  const evidenceMatrix: Array<[string, RegExp, Array<{ name: string; ok: boolean }>, string]> = [
+    ['velocity_reprojection', /velocity/i, renderChecks, 'render-verification.json'],
+    ['independent_transparency', /transparen/i, renderChecks, 'render-verification.json'],
+    ['msaa4', /msaa4/i, runtimeChecks, 'runtime-smoke.json'],
+    ['fxaa', /fxaa/i, runtimeChecks, 'runtime-smoke.json'],
+  ];
+  for (const [id, feature, pool, source] of evidenceMatrix) {
+    check(`GPU evidence backs supported feature ${id}`,
+      hasGpuEvidence(pool, feature),
+      `${source}: require an ok=true assertion naming the feature AND a GPU/pixel/readback/A-B keyword, not a config echo`);
+  }
+  check('P3 truth table keeps TAA unsupported and planned/unsupported slots honest',
+    statusOf('temporal_aa') === 'unsupported'
+      && ['motion_contract', 'shared_representation', 'transparent_particles'].every((id) => statusOf(id) === 'planned')
+      && ['xegtao', 'pcss'].every((id) => statusOf(id) === 'unsupported'),
+    `temporal_aa=${statusOf('temporal_aa')}; planned/unsupported slots unchanged`);
   // Scan every HUD source, not just the options array: prose in a Hint can
   // advertise a mode that the runtime cannot honour just as badly as a menu
   // entry can. Refer to it as "2x MSAA" in explanatory text instead.
@@ -189,10 +215,17 @@ async function main(): Promise<void> {
     m0Decision: { status: string };
   }>('reports/p2/readiness.json');
   check('readiness document was advanced to P3', readiness.phase === 'P3', `phase=${readiness.phase}`);
+  const requestStatuses = new Set(['done', 'code_done_gate_open']);
   check('all six P3 user requests are recorded with evidence',
     readiness.userRequests.length === 6
-      && readiness.userRequests.every((entry) => entry.status === 'done' && entry.evidence.length > 0),
+      && readiness.userRequests.every((entry) => requestStatuses.has(entry.status) && entry.evidence.length > 0),
     `${readiness.userRequests.length} requests`);
+  const gateRequest = readiness.userRequests.find((entry) => entry.request.includes('质量 gates'));
+  check('the P3 quality-gate request stays open (code done, §15.3 gate not passed)',
+    gateRequest?.status === 'code_done_gate_open'
+      && /质量 gate/.test(gateRequest?.evidence ?? '')
+      && /open/i.test(gateRequest?.evidence ?? ''),
+    `status=${gateRequest?.status ?? 'missing'}, evidence notes the §15.3 gate is still open`);
   check('P3 code-side blockers are explicitly closed',
     ['M1_SHADOW_MAPS_NOT_IMPLEMENTED', 'M3_FROXEL_NOT_IMPLEMENTED', 'SAN_MIGUEL_KTX2_BC_ALIGNMENT']
       .every((code) => readiness.p3ClosedBlockers.some((entry) => entry.code === code)),
@@ -219,6 +252,78 @@ async function main(): Promise<void> {
   check('P2 does not emit a render-pipeline go signal', readiness.goSignal === false);
   check('M0 backend decision matches the go/no-go evidence', readiness.m0Decision.status === 'GO_THREE_WEBGPU');
 
+  // ---- Report freshness & cross-report consistency ------------------------
+  // The acceptance layer must prove (a) every source report is from one recent
+  // round not newer than the readiness snapshot, and (b) readiness.json's
+  // headline numbers still match those reports (no stale hardcoded counts).
+  try {
+    type Timestamped = { checkedAtUTC?: string; verifiedAtUTC?: string };
+    const stampOf = (report: Timestamped): number | null => {
+      const raw = report.checkedAtUTC ?? report.verifiedAtUTC;
+      if (!raw) return null;
+      const ms = Date.parse(raw);
+      return Number.isNaN(ms) ? null : ms;
+    };
+    const sourcePaths = [
+      'reports/p2/runtime-smoke.json',
+      'reports/p2/render-verification.json',
+      'reports/p2/san-miguel-check.json',
+      'reports/p1/verification.json',
+      'reports/p2/verification.json',
+    ];
+    const loaded = await Promise.all(sourcePaths.map(async (p) => ({ p, report: await readJson<Timestamped>(p) })));
+    const stamps: number[] = [];
+    for (const { p, report } of loaded) {
+      const ms = stampOf(report);
+      check(`source report ${p} carries a parseable checkedAtUTC`, ms !== null,
+        String(report.checkedAtUTC ?? report.verifiedAtUTC ?? 'missing'));
+      if (ms !== null) stamps.push(ms);
+    }
+    const spread = stamps.length ? (Math.max(...stamps) - Math.min(...stamps)) : Infinity;
+    check('source reports are all from one <=30 min round',
+      stamps.length === sourcePaths.length && spread <= 30 * 60_000,
+      `stamps=${stamps.length}/${sourcePaths.length} spread=${(spread / 60_000).toFixed(2)} min`);
+
+    const readinessFull = await readJson<{
+      checkedAtUTC?: string;
+      decision: string;
+      verification: Record<string, string>;
+      closedRenderDefects: unknown[];
+    }>('reports/p2/readiness.json');
+    const readinessStamp = stampOf(readinessFull);
+    check('readiness.json carries a checkedAtUTC snapshot', readinessStamp !== null,
+      String(readinessFull.checkedAtUTC ?? 'missing'));
+    check('source reports are not newer than the readiness snapshot (before or same round)',
+      readinessStamp !== null && stamps.length === sourcePaths.length
+        && stamps.every((ms) => ms <= readinessStamp + 30 * 60_000),
+      `readiness=${String(readinessFull.checkedAtUTC ?? 'missing')}`);
+
+    const runtimeFull = await readJson<{ checks: Array<{ ok: boolean }> }>('reports/p2/runtime-smoke.json');
+    const runtimePassed = runtimeFull.checks.filter((c) => c.ok).length;
+    const p3Browser = readinessFull.verification.p3Browser ?? '';
+    const p3Num = /(\d+)\s*\/\s*(\d+)\s*checks/.exec(p3Browser);
+    check('readiness p3Browser count matches runtime-smoke.json passing checks',
+      p3Num !== null && Number(p3Num[1]) === runtimePassed,
+      `runtime=${runtimePassed} p3Browser="${p3Browser}"`);
+
+    // verification.json is written by this very harness at the end of main(),
+    // so re-reading anything beyond `passed` would be a self-referential loop.
+    // Aligning just `passed` keeps the cross-check honest without a cycle.
+    const verificationFull = await readJson<{ passed: number }>('reports/p2/verification.json');
+    const p2Framework = readinessFull.verification.p2Framework ?? '';
+    const p2Num = /(\d+)\s+passed/.exec(p2Framework);
+    check('readiness p2Framework count matches verification.json.passed',
+      p2Num !== null && Number(p2Num[1]) === verificationFull.passed,
+      `verification.json.passed=${verificationFull.passed} p2Framework="${p2Framework}"`);
+
+    const defectCount = /(\d+)\s+(?:implementation-level\s+)?(?:render\s+)?defects/i.exec(readinessFull.decision);
+    check('readiness decision defect count matches closedRenderDefects.length',
+      defectCount !== null && Number(defectCount[1]) === readinessFull.closedRenderDefects.length,
+      `decision claims ${defectCount?.[1] ?? 'none'}, closedRenderDefects=${readinessFull.closedRenderDefects.length}`);
+  } catch (error) {
+    check('report freshness / cross-report consistency is verifiable', false, (error as Error).message);
+  }
+
   // Offline path-traced references are an external-tool blocker from P1. They
   // are recorded as an expected skip, never a silent omission.
   skip('T01-T15 quality comparisons', 'offline path-traced reference HDRs are unavailable (NO_OFFLINE_REFERENCE, external_tool)');
@@ -236,7 +341,7 @@ async function main(): Promise<void> {
     resolvedP1Blockers: readiness.resolvedP1Blockers.map((entry) => entry.code),
     runtimeSmokeOk: runtimeOk,
     goSignal: false,
-    phaseBoundary: 'P3 delivers the code-side M1/M3 gates, a 21-pass DAG, paged overlay HUD, live orbit camera, MSAA/FXAA and a fixed San Miguel 2.0. Doc 15.3 milestone quality gates and T01-T15 reference comparisons are NOT passed; no performance or quality claims are made.',
+    phaseBoundary: 'P3 implements the corresponding M1/M3 GPU passes and closes the code-side blockers; §15.3 milestone quality gates and T01-T15 reference comparisons are NOT passed. Delivered code: a 21-pass DAG, paged overlay HUD, live orbit camera, MSAA/FXAA and a fixed San Miguel 2.0. No performance or quality claims are made.',
   };
   const { writeFile, mkdir } = await import('node:fs/promises');
   await mkdir(abs('reports/p2'), { recursive: true });

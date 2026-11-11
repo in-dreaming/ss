@@ -1,0 +1,31 @@
+{
+  "errors": [],
+  "shots": {
+    "hard": {
+      "file": "reports/p2/captures/_review-runtime-shadow-hard.png",
+      "mean": 63.33
+    },
+    "pcf": {
+      "file": "reports/p2/captures/_review-runtime-shadow-pcf.png",
+      "mean": 63.34
+    },
+    "pcss": {
+      "file": "reports/p2/captures/_review-runtime-shadow-pcss.png",
+      "mean": 63.34
+    }
+  },
+  "diffs": {
+    "hard-vs-pcf": {
+      "meanAbsDelta": 0.337,
+      "changedFraction": 0.0048
+    },
+    "hard-vs-pcss": {
+      "meanAbsDelta": 1.845,
+      "changedFraction": 0.00965
+    },
+    "pcf-vs-pcss": {
+      "meanAbsDelta": 1.916,
+      "changedFraction": 0.0134
+    }
+  }
+}

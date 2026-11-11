@@ -1,8 +1,18 @@
 import {
   DEFAULT_RENDERER_CONFIG,
+  deviceCaps,
   parseConfig,
   stableStringify,
+  strictScreenConfigIssues,
+  validateCapabilities,
+  validateEnvironment,
+  validateFeatureSupport,
+  validateImplementedValues,
+  type CapabilityIssue,
+  type DeviceCaps,
+  type EnvironmentBinding,
   type EnvironmentChannels,
+  type EnvironmentIndex,
   type FrameSignal,
   type RendererConfig,
   type Replay,
@@ -41,7 +51,7 @@ import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { Box3, Color, Vector3 } from 'three/webgpu';
+import { Box3, Color, Matrix4, Vector3 } from 'three/webgpu';
 
 const STRICT_CHANNELS: EnvironmentChannels = {
   background: true, diffuseIrradiance: false, specularRadiance: false, giMissFallback: false,
@@ -112,7 +122,19 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
   let pipelineId = 'deferred_screen_space';
   let environmentPresetId = 'black';
   let sceneIndex: SceneIndex | null = null;
-  let environmentIndex: { assets: Array<{ id: string; uri: string | null; status: string }>; bindings: Array<{ inputMode: string; sceneId: string | null; presetId: string; channels: EnvironmentChannels }> } | null = null;
+  let environmentIndex: EnvironmentIndex | null = null;
+  /** Resolved (inputMode, sceneId) binding: the single source of preset / channels / frame params. */
+  let activeBinding: EnvironmentBinding | null = null;
+  /** Last (inputMode|sceneId) the binding was resolved for. */
+  let appliedEnvironmentKey = '';
+  /** Captured device capability probe, used by setConfig's validateCapabilities(). */
+  let caps: DeviceCaps | null = null;
+  /** Meshes driven by replay animations (A4). */
+  let animatedMeshes: Array<{ id: string; mesh: any; baseX: number; prevX: number }> = [];
+  /** Previous frame's camera world matrix, handed to ThreeBundle for P03 (R-17). */
+  let previousCameraWorld: Matrix4 | null = null;
+  /** Monotonic token so a slow HDR load cannot overwrite a newer preset choice. */
+  let presetLoadToken = 0;
   let replayJson: unknown = null;
   let sceneJson: unknown = null;
   let blockers: BlockerSummary[] = [];
@@ -174,6 +196,10 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
       sceneId,
       pipelineId,
       inputMode,
+      configInputMode: config.inputMode,
+      pipelineNote: registry.list().length === 1
+        ? 'single registered pipeline; setPipeline() is a no-op'
+        : `${registry.list().length} pipelines registered`,
       debugSignal,
       configHash: fnv1a32(stableStringify(config)),
       graph: compiled,
@@ -197,12 +223,81 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
     for (const listener of listeners) listener(status);
   };
 
+  /** Fallback channel mask when no binding is registered (heavy + strict scenes). */
+  function channelsFallback(): EnvironmentChannels {
+    return config.inputMode === 'strict_screen' ? { ...STRICT_CHANNELS } : { ...PRESENTATION_CHANNELS };
+  }
+
   function channelsFor(): EnvironmentChannels {
-    if (config.inputMode === 'strict_screen') return { ...STRICT_CHANNELS };
-    const binding = environmentIndex?.bindings.find(
-      (entry) => entry.inputMode === 'presentation' && (entry.sceneId === null || entry.sceneId === sceneId),
+    return activeBinding ? { ...activeBinding.channels } : channelsFallback();
+  }
+
+  /**
+   * Device capability baseline for setConfig's validateCapabilities() call.
+   * The real captured probe is loaded at start(); if it is unavailable we do
+   * NOT fabricate GPU limits — we supply a neutral baseline whose only effect
+   * is to let the CONFIG-level gates (strict isolation / FSSS variant / output
+   * transform) run, with a log line making the missing probe explicit.
+   */
+  function effectiveCaps(): DeviceCaps {
+    if (caps) return caps;
+    log('capability probe unavailable; setConfig enforces config-level gates only');
+    return deviceCaps.parse({
+      schemaVersion: 4,
+      capturedAtUTC: new Date().toISOString(),
+      browser: navigator.userAgent,
+      userAgent: navigator.userAgent,
+      OS: navigator.platform || 'unknown',
+      webgpuAvailable: device.webgpu,
+      adapterInfo: null,
+      features: [],
+      limits: {},
+      maxColorAttachments: 4,
+      maxColorAttachmentBytesPerSample: 128,
+      maxStorageTexturesPerShaderStage: 8,
+      timestampQuery: true,
+      shaderF16: false,
+      float32Filterable: false,
+      mrt4PipelineCreated: true,
+      computeStorageTextureOk: true,
+      errors: [],
+    });
+  }
+
+  /**
+   * R-08: the ONE source of environment truth. Resolve the declared binding
+   * for (config.inputMode, sceneId) from environments/index.json. Bindings are
+   * ordered; an exact scene match wins over a null-scene fallback, and the
+   * first match wins — so strict_screen on T01 resolves to `t01_strict`
+   * (black, the all-zero baseline) rather than `t15_constant_strict`.
+   * `screen_projection` / `reference` have no own binding and use presentation.
+   */
+  function resolveBinding(mode: RendererConfig['inputMode'], id: string): EnvironmentBinding | null {
+    if (!environmentIndex) return null;
+    const wanted = mode === 'strict_screen' ? 'strict_screen' : 'presentation';
+    const candidates = environmentIndex.bindings.filter(
+      (entry) => entry.inputMode === wanted && (entry.sceneId === null || entry.sceneId === id),
     );
-    return { ...(binding?.channels ?? PRESENTATION_CHANNELS) };
+    return candidates.find((entry) => entry.sceneId === id) ?? candidates[0] ?? null;
+  }
+
+  /**
+   * Re-resolve and apply the environment. Called by start / setScene /
+   * setConfig(inputMode); setEnvironmentPreset() bypasses it to apply an
+   * explicit texture-only override, which simply stays in place because this
+   * function early-returns while (inputMode, sceneId) is unchanged.
+   * No hardcoded preset anywhere: a mode/scene change re-applies the binding,
+   * so strict_screen always lands on the declared black baseline (R-08).
+   */
+  async function refreshEnvironment(force = false): Promise<void> {
+    const key = `${config.inputMode}|${sceneId}`;
+    if (!force && key === appliedEnvironmentKey) return;
+    appliedEnvironmentKey = key;
+    const binding = resolveBinding(config.inputMode, sceneId);
+    activeBinding = binding;
+    environmentChannels = binding ? { ...binding.channels } : channelsFallback();
+    const presetId = binding?.presetId ?? environmentIndex?.defaultPresetId ?? 'black';
+    await setEnvironmentPreset(presetId);
   }
 
   function compile(): void {
@@ -272,6 +367,7 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
     sceneLoadMessage = `正在加载 ${entry.displayName}…`;
     emit();
     clearScene();
+    animatedMeshes = [];
 
     // Load the versioned replay FIRST. Its frame-0 camera is the authored,
     // fixed viewpoint for the scene; the naive bounding-box fit used to place
@@ -289,6 +385,16 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
         const room = buildProceduralRoom();
         for (const child of [...room.scene.children]) bundle.scene.add(child);
         bundle.transparentObjects.push(...room.transparent);
+        // A4: the replay's `emissive_panel_moving` animation must reach a real
+        // mesh transform + per-object motionUniform. buildProceduralRoom only
+        // returns an ordered `animated` array, so bind the first entry to the
+        // authored objectId here (no ThreeBundle.ts change needed).
+        animatedMeshes = room.animated.map((mesh, i) => ({
+          id: i === 0 ? 'emissive_panel_moving' : `animated_${i}`,
+          mesh,
+          baseX: mesh.position.x,
+          prevX: mesh.position.x,
+        }));
         setDepthScale(20);
         defaultCamera = {
           position: [0, 1.6, 4], target: [0, 1.2, 0], fovDegrees: 60, near: 0.05, far: 1000,
@@ -322,24 +428,40 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
           // translucent one. Routing every alpha-tested San Miguel material to
           // layer 1 removed most of its geometry from P02's GBuffer.
           const isTransparent = source?.transparent === true;
+          // PBR channel wiring: GLTFLoader already decoded these maps/factors;
+          // hand them to the shader agent's createGBufferMaterial options.
+          // baseColorFactor is the glTF factor multiplied with texture(map);
+          // pass a WHITE baseColor (not source.color) so the untextured case
+          // stays byte-identical to the old behaviour instead of squaring it.
+          const hasColor = !!source?.color;
+          const pbr = {
+            normalMap: source?.normalMap ?? null,
+            metallicRoughnessMap: source?.roughnessMap ?? source?.metalnessMap ?? null,
+            emissiveMap: source?.emissiveMap ?? null,
+            baseColorFactor: hasColor
+              ? [source.color.r, source.color.g, source.color.b, source?.opacity ?? 1] as [number, number, number, number]
+              : undefined,
+            baseColor: hasColor ? new Color(1, 1, 1) : undefined,
+            side: source?.side,
+          };
           if (isTransparent) {
             object.material = createTransparentMaterial({
-              baseColor: source?.color ? new Color(source.color.r, source.color.g, source.color.b) : undefined,
               map: source?.map ?? null,
               opacity: source?.opacity ?? 0.6,
               alphaTest: source?.alphaTest ?? 0,
+              ...pbr,
             });
             object.layers.set(1);
             activeBundle.transparentObjects.push(object);
             transparent += 1;
           } else {
             object.material = createGBufferMaterial({
-              baseColor: source?.color ? new Color(source.color.r, source.color.g, source.color.b) : undefined,
               map: source?.map ?? null,
               roughness: source?.roughness ?? 0.8,
               metallic: source?.metalness ?? 0,
               emissive: source?.emissive ? new Color(source.emissive.r, source.emissive.g, source.emissive.b) : undefined,
               alphaTest: source?.alphaTest ?? 0,
+              ...pbr,
             });
             object.layers.set(0);
           }
@@ -393,6 +515,8 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
       }
       sceneLoadMessage = null;
       log(`scene ready: ${id}`);
+      // R-08: a scene change re-resolves (inputMode, sceneId) -> binding.
+      await refreshEnvironment(true);
     } catch (error) {
       const message = (error as Error).message;
       sceneLoadMessage = `加载失败：${message}`;
@@ -413,32 +537,111 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
       return;
     }
     const rgbe = new RGBELoader();
+    const token = ++presetLoadToken;
     const texture = await rgbe.loadAsync(`/${asset.uri}`);
+    if (token !== presetLoadToken) return; // a newer preset superseded this load
     bundle.setEnvironmentTexture(texture);
     environmentPresetId = presetId;
+    // Explicit preset switch is a texture-only override; channels / intensity /
+    // rotation / exposureEV still come from the resolved binding (R-08/R-09).
     environmentChannels = channelsFor();
-    log(`environment applied: ${presetId} (${config.inputMode})`);
+    log(`environment applied: ${presetId} (${config.inputMode}, binding ${activeBinding?.id ?? 'none'})`);
     emit();
+  }
+
+  /**
+   * A4: drive the replay's `emissive_panel_moving` sweep onto a real mesh and
+   * its material.userData.motionUniform (screen UV / frame). Only replay mode
+   * drives animation, so live/static frames stay bit-identical for the
+   * determinism A/B checks. Phase is interpolated across the authored
+   * keyframes (sampleReplay folds to a step-wise latest state), which yields a
+   * genuine per-frame displacement instead of a jump every 100 frames.
+   */
+  function driveReplayAnimations(replayFrame: ReplayFrame, index: number, active: boolean): void {
+    if (animatedMeshes.length === 0) return;
+    const spec = replayJson && typeof replayJson === 'object' && 'animations' in replayJson
+      ? replayJson as Replay : null;
+    const frameCount = spec?.frameCount ?? 1;
+    const localFrame = index % frameCount;
+    for (const entry of animatedMeshes) {
+      const state = replayFrame.animations.find((a) => a.objectId === entry.id);
+      const motion = entry.mesh.material?.userData?.motionUniform;
+      if (!active || state?.paused) {
+        entry.mesh.position.x = entry.baseX;
+        entry.prevX = entry.baseX;
+        motion?.value?.set?.(0, 0);
+        continue;
+      }
+      let phase = state?.phase ?? 0;
+      if (spec) {
+        const keys = spec.animations
+          .filter((a) => a.objectId === entry.id)
+          .sort((a, b) => a.frame - b.frame);
+        if (keys.length > 0) {
+          let lower = keys[0]!;
+          let upper = lower;
+          for (const key of keys) {
+            if (key.frame <= localFrame) lower = key;
+            if (key.frame > localFrame) { upper = key; break; }
+            upper = key;
+          }
+          const span = upper.frame - lower.frame;
+          const t = span > 0 ? (localFrame - lower.frame) / span : 0;
+          phase = lower.phase + (upper.phase - lower.phase) * t;
+        }
+      }
+      const x = entry.baseX + Math.sin(phase * Math.PI * 2) * 0.8;
+      entry.mesh.position.x = x;
+      const dx = x - entry.prevX;
+      entry.prevX = x;
+      // Screen-UV/frame displacement. The shader-side MOTION_UV_RANGE is 0.02;
+      // a world dx at the panel's depth maps to ~dx*0.35 UV. createGBufferMaterial
+      // encodes this into G3.rg (0.5 == no motion) for P03's object component.
+      const uvDx = Math.max(-0.02, Math.min(0.02, dx * 0.35));
+      motion?.value?.set?.(uvDx, 0);
+    }
   }
 
   function frameContext(index: number): FrameContext<ThreeBundle> | null {
     if (!bundle) return null;
+
+    // R-17: capture the PREVIOUS frame's camera world matrix before this
+    // frame overwrites the camera, and hand it to ThreeBundle (P00's
+    // updateFrameMatrices consumes bundle.runtimePreviousCameraWorld when
+    // building the previous VP, so replay/scripted cuts produce velocity).
+    previousCameraWorld = bundle.camera.matrixWorld.clone();
+    (bundle as unknown as Record<string, unknown>).runtimePreviousCameraWorld = previousCameraWorld;
+
     const sampled = input.sample(index);
-    let replayFrame = sampled.replayFrame ?? syntheticReplayFrame(index);
-    if (sampled.mode !== 'replay') {
-      replayFrame = {
-        ...replayFrame,
-        environment: {
-          presetId: environmentPresetId,
-          rotationRadians: 0,
-          intensity: 1,
-          exposureEV: config.post.exposureEV,
-          channels: channelsFor(),
-        },
-      };
-    } else {
-      environmentChannels = replayFrame.environment?.channels ?? channelsFor();
-    }
+    const replayFrame = sampled.replayFrame ?? syntheticReplayFrame(index);
+
+    // ---- R-08 + R-09: explicit environment composition -------------------
+    // Priority (chosen deliberately, documented in wiring-fix.md):
+    //  * presetId / channels / intensity / rotationRadians come from the
+    //    (config.inputMode, sceneId) binding — the SINGLE resolution path used
+    //    by start / setScene / setConfig / setEnvironmentPreset.
+    //  * exposureEV = config.post.exposureEV (renderer control; MUST stay
+    //    effective in EVERY InputSourceMode) + binding.exposureEV. The replay's
+    //    OWN authored exposure is carried separately by history.exposureScale
+    //    (InputSource); all shipped replays declare 0, so P00 applies the
+    //    composed EV exactly once instead of squaring it.
+    //  * The replay frame's own environment.channels / exposureEV are NOT
+    //    allowed to wholesale-replace the config: that replacement is exactly
+    //    R-09 (presentation IBL + exposureEV silently died on replay). The
+    //    replay's environmentRevision still feeds lightingRevision, and
+    //    config IBL switches remain the final gate in P00.
+    const binding = activeBinding;
+    const channels: EnvironmentChannels = { ...(binding?.channels ?? channelsFallback()) };
+    const exposureEV = config.post.exposureEV + (binding?.exposureEV ?? 0);
+    const composedEnvironment = {
+      presetId: environmentPresetId ?? binding?.presetId ?? 'black',
+      rotationRadians: binding?.rotationRadians ?? replayFrame.environment?.rotationRadians ?? 0,
+      intensity: binding?.intensity ?? replayFrame.environment?.intensity ?? 1,
+      exposureEV,
+      channels,
+    };
+    environmentChannels = { ...channels };
+    driveReplayAnimations(replayFrame, index, sampled.mode === 'replay');
 
     if (sampled.mode === 'live' && controls?.enabled) {
       // LIVE: the orbit controller owns the camera. Do NOT overwrite it from a
@@ -473,7 +676,7 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
       frameIndex: index,
       history: sampled.history,
       config,
-      replayFrame,
+      replayFrame: { ...replayFrame, environment: composedEnvironment },
       debugSignal,
       resources: bundle,
       timing: timingRecorder,
@@ -553,7 +756,14 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
     try {
       emit('initialising');
       sceneIndex = await getJson<SceneIndex>(options.sceneIndexUrl ?? '/scenes/index.json');
-      environmentIndex = await getJson(options.environmentIndexUrl ?? '/environments/index.json');
+      environmentIndex = await getJson<EnvironmentIndex>(options.environmentIndexUrl ?? '/environments/index.json');
+      try {
+        const probe = deviceCaps.safeParse(await getJson<unknown>(
+          options.capabilityProbeUrl ?? '/reports/p1/capability-probe.json',
+        ));
+        if (probe.success) caps = probe.data;
+        else log('capability probe failed schema validation');
+      } catch { /* capability probe is optional */ }
       try {
         const verification = await getJson<{ blockers?: BlockerSummary[]; readiness?: Record<string, string> }>(
           options.verificationUrl ?? '/reports/p1/verification.json',
@@ -599,8 +809,11 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
       controls.maxDistance = 100000;
       controls.enabled = orbitEnabled;
 
+      // loadScene() ends with refreshEnvironment(true), which resolves the
+      // (config.inputMode, sceneId) binding from environments/index.json.
+      // There is deliberately no hardcoded 'studio_small_09_1k' here any more:
+      // strict_screen must start on the declared black baseline (R-08).
       await loadScene(sceneIndex.defaultStartupSceneId);
-      await setEnvironmentPreset('studio_small_09_1k');
       applyAntialiasing();
 
       let lastWidth = options.canvasHost.clientWidth;
@@ -662,17 +875,51 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
     start,
     setConfig(next) {
       const parsed = parseConfig(next);
-      // P1.6 strict_screen isolation is enforced at the runtime boundary too,
-      // not only in the contract validator: no IBL and no reflection fallback
-      // may leak into a strict screen-space result.
-      if (parsed.inputMode === 'strict_screen'
-        && (parsed.lighting.environmentDiffuse
-          || parsed.lighting.environmentSpecular
-          || parsed.reflection.fallback !== 'none'
-          || parsed.transport.missPolicy !== 'zero_with_confidence')) {
-        throw new Error('STRICT_SCREEN_ENV_ISOLATION: strict_screen forbids IBL, reflection fallback and non-zero GI miss');
+
+      // R-07: setConfig used to call parseConfig only, so pcss / xegtao /
+      // radiance_cascades / fsss(off+enabled) / strict deepLayer all slipped
+      // through. Wire the three contract validators at the runtime boundary.
+      // The old inline STRICT_SCREEN_ENV_ISOLATION guard is GONE: its rules now
+      // live in strictScreenConfigIssues(), which validateEnvironment also
+      // calls — one rule set, no drift. deepLayer / guardBandPixels /
+      // expanded_inputs+strict are covered by validateCapabilities.
+      const binding = resolveBinding(parsed.inputMode, sceneId);
+      const issues: CapabilityIssue[] = [
+        ...validateCapabilities(parsed, effectiveCaps()),
+        ...validateFeatureSupport(parsed, options.featureMatrix),
+        ...validateImplementedValues(parsed),
+        ...strictScreenConfigIssues(parsed),
+        ...(environmentIndex && binding
+          ? validateEnvironment(parsed, environmentIndex, binding)
+          : []),
+      ];
+      // validateEnvironment delegates the strict config rules to the same
+      // helper we call above, so dedupe identical (code, message) pairs.
+      const seen = new Set<string>();
+      const unique = issues.filter((issue) => {
+        const key = `${issue.code}|${issue.message}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      // Enforce strict_screen isolation + unsupported features / values.
+      // ENV_* binding<->config channel-agreement errors are advisory here:
+      // turning IBL channels OFF in presentation is a legitimate A/B ablation,
+      // and that agreement is a DATA-contract check done at index parse time.
+      const fatal = unique.filter(
+        (issue) => issue.severity === 'error' && !issue.code.startsWith('ENV_'),
+      );
+      if (fatal.length > 0) {
+        throw new Error(`CONFIG_REJECTED: ${fatal.map((i) => `${i.code}: ${i.message}`).join('; ')}`);
       }
+      for (const advisory of unique.filter((i) => i.severity === 'error')) {
+        log(`config advisory ${advisory.code}: ${advisory.message}`);
+      }
+
       config = parsed;
+      // A config.inputMode change re-resolves (inputMode, sceneId) -> binding
+      // so strict_screen lands on the declared black baseline (R-08).
+      void refreshEnvironment().catch((error) => log(`env refresh failed: ${(error as Error).message}`));
       applyConfigUniforms();
       compile();
       log(`config applied (${fnv1a32(stableStringify(config))})`);
@@ -697,7 +944,33 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
     },
     setPipeline(id) {
       if (!registry.has(id)) throw new Error(`unknown pipeline ${id}`);
+      if (id === pipelineId) {
+        // R-13: with a single registered pipeline there is nothing to switch
+        // to. Say so explicitly instead of silently changing a status field.
+        log(`setPipeline(${id}): already active; no other pipeline registered — no-op`);
+        emit();
+        return;
+      }
+      // A real switch rebuilds the graph, executors, compiled plan and pool —
+      // not just the status label. Unreachable in P3 (one pipeline), but kept
+      // so setPipeline is honest if a second definition is ever registered.
+      const definition = registry.get<ThreeBundle>(id);
+      const nextGraph = new RenderGraph(id);
+      for (const spec of definition.passes) nextGraph.register(spec);
+      const issues = nextGraph.validate();
+      if (issues.length > 0) {
+        throw new Error(`PIPELINE_INVALID: ${issues.map((i) => `${i.code}:${i.passId}`).join(', ')}`);
+      }
+      graph = nextGraph;
+      executors = definition.executors();
       pipelineId = id;
+      compile();
+      pool = new ResourcePool<unknown>();
+      for (const resource of compiled?.resources ?? []) {
+        pool.register(resource.signal, resource.aliasGroup, `${resource.aliasGroup}:previous`);
+      }
+      applyConfigUniforms();
+      log(`pipeline rebuilt: ${id} (${compiled?.passes.length} passes)`);
       emit();
     },
     setDebugSignal(signal) {

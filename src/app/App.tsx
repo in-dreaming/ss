@@ -152,6 +152,19 @@ export function App(): ReactElement {
     return () => { cancelled = true; };
   }, []);
 
+  /* The runtime owns these values. setScene / setInputMode / setEnvironmentPreset
+   * are also invoked by replay, benchmarks and the headless harness, so the
+   * comboboxes must follow status() rather than being purely local UI state;
+   * otherwise the HUD keeps showing e.g. T01 while the renderer draws San
+   * Miguel. Selection handlers still set the local value first for instant
+   * feedback, and status() corrects it if a command fails or is overridden. */
+  useEffect(() => {
+    if (!status) return;
+    if (status.sceneId) setSelectedScene(status.sceneId);
+    if (status.inputMode) setSelectedInputSource(status.inputMode);
+    if (status.environmentPresetId) setSelectedEnvironment(status.environmentPresetId);
+  }, [status]);
+
   /* Close any open listbox when clicking outside a dropdown. The menu is
    * portaled to <body>, so both .combobox and .combobox-menu must be exempt. */
   useEffect(() => {

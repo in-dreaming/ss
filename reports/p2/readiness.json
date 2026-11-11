@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "phase": "P3",
-  "decision": "P3 实现了对应 GPU pass、关闭代码侧 blocker；§15.3 质量 gate 未过（offline path-traced references 与收敛判据缺失，goSignal 保持 false）。Implemented the M1/M3 passes and closed the code-side blockers for all five interaction/asset requests; a later render-correctness pass fixed 7 implementation-level render defects (sky sentinel, alpha-channel overwrite, camera fit, BRDF energy, GI history, GI miss fallback, view/world space mismatch). Doc 15.3 milestone gates are NOT declared passed.",
+  "decision": "P3 实现了对应 GPU pass、关闭代码侧 blocker；§15.3 质量 gate 未过（offline path-traced references 与收敛判据缺失，goSignal 保持 false）。Implemented the M1/M3 passes and closed the code-side blockers for all five interaction/asset requests; a later render-correctness pass fixed 8 implementation-level render defects (sky sentinel, alpha-channel overwrite, camera fit, BRDF energy, GI history, GI miss fallback, view/world space mismatch). Doc 15.3 milestone gates are NOT declared passed.",
   "m0Decision": {
     "status": "GO_THREE_WEBGPU",
     "evidence": "reports/p1/m0-spike.json",
@@ -47,7 +47,7 @@
     {
       "request": "补 P3 质量 gates (shadow / motion / froxel / transparency)",
       "status": "code_done_gate_open",
-      "evidence": "实现了对应 GPU pass（21-pass graph：P01_Shadow / P03_Velocity / P11a_Froxel / P14_Transparency，each with exactly one producer；40/40 browser checks），§15.3 质量 gate 仍 open（offline path-traced references / 收敛判据缺失；本项为 code_done_gate_open，非 done）。"
+      "evidence": "实现了对应 GPU pass（21-pass graph：P01_Shadow / P03_Velocity / P11a_Froxel / P14_Transparency，each with exactly one producer；41/41 browser checks），§15.3 质量 gate 仍 open（offline path-traced references / 收敛判据缺失；本项为 code_done_gate_open，非 done）。"
     },
     {
       "request": "左侧面板改为分页分层的 HUD",
@@ -62,7 +62,7 @@
     {
       "request": "恢复实时交互，P1 式鼠标拖动旋转",
       "status": "done",
-      "evidence": "OrbitControls with damping, left-drag orbit / wheel dolly / right-drag pan in live mode; replay/scripted modes stay frameIndex-driven. Browser drag moved the camera 4.831 m; resetCamera returned within 0.063 m."
+      "evidence": "OrbitControls with damping, left-drag orbit / wheel dolly / right-drag pan in live mode; replay/scripted modes stay frameIndex-driven. Browser drag moved the camera 4.826 m; resetCamera returned within 0.052 m."
     },
     {
       "request": "接入易介入的抗锯齿，不接 TAA",
@@ -72,7 +72,7 @@
     {
       "request": "San Miguel 2.0 无法正常加载",
       "status": "done",
-      "evidence": "Root cause was non-4-aligned KTX2 causing ~1890 GPUValidationErrors and a flat frame. After re-cook the runtime loads san_miguel_web with 1722 meshes, 0 GPU validation errors and a GBuffer albedo debug view showing real weathered-plaster/stone texture detail (stddev 32.68, nonBlackFraction 0.82); reports/p2/san-miguel-check.json and the p3-san-miguel-gbuffer capture."
+      "evidence": "Root cause was non-4-aligned KTX2 causing ~1890 GPUValidationErrors and a flat frame. After re-cook the runtime loads san_miguel_web with 1722 meshes, 0 GPU validation errors and a GBuffer albedo debug view showing real weathered-plaster/stone texture detail (stddev 32.46, nonBlackFraction 0.82); reports/p2/san-miguel-check.json and the p3-san-miguel-gbuffer capture."
     }
   ],
   "remainingBlockers": [
@@ -125,16 +125,10 @@
       "message": "The A2 fix made u.jitter/u.frame live, so same-config captures at different frameIndex are no longer bit-identical (measured repeat meanAbsDelta≈0.8, 2.2% changed pixels). The shadow/PCF A/B is isolated by disabling every jitter-driven estimator for that block; other whole-image A/B comparisons still carry this noise floor. A first-class deterministic-capture runtime mode (freeze jitterUV and the frame uniform while still rendering) is required before any bit-exact A/B claim can be made."
     },
     {
-      "code": "HEAVY_SCENE_OUTDOOR_HDRI_MISMATCH",
-      "severity": "warning",
-      "resolution": "deferred_to_p4",
-      "message": "The presentation binding uses an indoor studio HDRI as the visible background for outdoor heavy scenes (San Miguel). ~26% of the frame is genuine sky, so bright studio light panels read as angular white shards between foliage. This is an environment-asset / background-channel choice, not a geometry or texture defect: GBuffer readback proves those pixels have no surface and the same regions turn black with the black preset."
-    },
-    {
       "code": "GBUFFER_UNORM8_DEPTH_PRECISION",
       "severity": "warning",
       "resolution": "deferred_to_p4",
-      "message": "G0.a is UNORM8 normalised by the camera far plane. At San Miguel far=286 m a 10 m surface quantises to ~9/255. DEPTH_SCALE now follows the authored far plane rather than the bounding radius, but fog / SSR / GI depth reconstruction still needs an fp16 depth attachment or a non-linear encoding."
+      "message": "G0.a is UNORM8 normalised by the camera far plane. At San Miguel far=286 m one code point is ~1.12 m, so a 10 m surface quantises to ~9/255. The sky-sentinel collision caused by this quantisation was fixed by reserving code point 0 for the clear (closedRenderDefects.GBUFFER_SKY_SENTINEL_DEPTH_COLLISION), but fog / SSR / GI depth reconstruction still needs an fp16 depth attachment or a non-linear encoding before precision claims can be made."
     }
   ],
   "gates": {
@@ -160,9 +154,9 @@
     "unitTests": "55 passed / 0 failed",
     "p1": "272 passed / 0 failed / 0 skipped",
     "p2Framework": "75 passed / 0 failed / 1 skipped (skip = offline reference HDRs unavailable)",
-    "p3Browser": "40/40 checks, ok=true, gpuValidationErrors=0, errors=[] (reports/p2/runtime-smoke.json)",
+    "p3Browser": "41/41 checks, ok=true, gpuValidationErrors=0, errors=[] (reports/p2/runtime-smoke.json)",
     "sanMiguel": "ok=true, gpuValidationErrors=0, totalErrors=0 (reports/p2/san-miguel-check.json)",
-    "renderCorrectness": "29/29 GPU-readback + image regressions, ok=true (reports/p2/render-verification.json, pnpm verify:render)",
+    "renderCorrectness": "30/30 GPU-readback + image regressions, ok=true (reports/p2/render-verification.json, pnpm verify:render)",
     "build": "vite build exit 0 (only the known 1.4 MB chunk-size warning)"
   },
   "goSignal": false,
@@ -202,6 +196,11 @@
       "code": "VIEW_WORLD_SPACE_MISMATCH",
       "root": "view-space GBuffer normals were dotted with a world-space light vector and used to sample a world-aligned equirectangular HDRI; the visible background used a screen-space direction instead of the camera ray.",
       "fix": "lightDirectionView plus camWorldRow0/1/2 view->world rotation; envMissDirection follows the camera ray; skyLdr uses the same exposure as P15."
+    },
+    {
+      "code": "GBUFFER_SKY_SENTINEL_DEPTH_COLLISION",
+      "root": "G0.a is UNORM8 normalised by DEPTH_SCALE (= authored camera far, 286 m for San Miguel) AND doubles as the sky sentinel (P02 clears alpha to 0). Any surface nearer than ~0.56 m quantised to 0, so geometryMask=0 made every fullscreen lighting pass skip near-camera leaf quads and P17 filled them with the bright environment background, producing the large flat white angular shards. The earlier HEAVY_SCENE_OUTDOOR_HDRI_MISMATCH blocker misdiagnosed these as HDRI light-panel sky gaps; 4-attachment GPU readback showed G3.a=1 everywhere (no sky at all) and G0.a zero on 26.8% of pixels.",
+      "fix": "createGBufferMaterial reserves the first UNORM8 code point for sky: linearDepth = max(clamp(-viewZ / DEPTH_SCALE, 0, 1), 1/255). Measured on real Chrome/WebGPU: G0.a zero-alpha 0.268 -> 0.030 (genuine sky only), flat near-white fraction 0.235 -> 0.021 with studio HDRI / 0.000 with gradient_sky. New per-scene GPU + raw-image assertions in verify-render.mjs and verify-sanmiguel.mjs guard the invariant."
     }
   ],
   "closedFeatureDefects": [
@@ -254,8 +253,18 @@
       "code": "DEAD_CONFIG_CLAIMS",
       "root": "post.* group, lighting.aoBackend / contactShadows, transport.missPolicy, fsss.variant=paper_b, shadowFilter=pcss and reflection.fallback=environment silently degenerated to another behaviour while the HUD and config echoed them as real (R-01 / R-02 / R-04 / R-20).",
       "fix": "setConfig() now goes through parseConfig + validateFeatureSupport + validateImplementedValues + strictScreenConfigIssues; unsupported enum values are rejected instead of silently ignored, inert fields are labelled unsupported/disabled in the HUD, and pcss stays 'unsupported' in the truth table. PCF itself stays supported (verified by raw-canvas edge ROI)."
+    },
+    {
+      "code": "HEAVY_SCENE_OUTDOOR_HDRI_MISMATCH",
+      "root": "The presentation binding used the indoor studio_small_09_1k HDRI for outdoor heavy scenes. Its directional softboxes leave near-camera foliage almost black under presentation lighting (measured whole-frame mean 82.6 vs 106.7 with gradient_sky). The white-shard symptom previously attributed to this binding was a separate GBuffer depth-sentinel defect and is closed separately.",
+      "fix": "environments/index.json heavy_presentation now binds gradient_sky (deterministic analytic sky, already an available environment asset); t01_presentation keeps studio_small_09_1k so the doc 9.4 fixed-HDRI M1 boundary condition is unchanged. verify-sanmiguel.mjs switched to the same preset and now asserts the near-white-shard fraction plus the G0.a sky-sentinel invariant."
+    },
+    {
+      "code": "HUD_SELECTION_STATE_DESYNC",
+      "root": "selectedScene / selectedInputSource / selectedEnvironment were purely local React state. setScene(), setInputMode() and setEnvironmentPreset() issued by replay, benchmarks and headless harnesses changed the renderer while the HUD kept showing the old selection (e.g. T01 while San Miguel was drawn).",
+      "fix": "App.tsx syncs all three comboboxes from status() on every emitted snapshot, Combobox exposes data-combobox-id, and verify-runtime.mjs asserts the DOM label matches runtime status after a programmatic setScene."
     }
   ],
-  "checkedAtUTC": "2026-11-11T09:19:20.951Z",
-  "sourcesHash": "e18095fb921499c7e1601ffa3e3660bf7efdee3592a9f0794d36fc20aebc9b45"
+  "checkedAtUTC": "2026-11-11T09:53:08.875Z",
+  "sourcesHash": "9c75e4e49aeea25749e9d10deb5d3f443246682d603eb9435bd34341a5a45647"
 }

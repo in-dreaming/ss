@@ -37,11 +37,17 @@ async function analyse(file) {
   let sumSq = 0;
   let count = 0;
   let nonBlack = 0;
+  let nearWhite = 0;
   for (let i = 0; i < data.length; i += channels) {
-    const l = (data[i] + data[i + 1] + data[i + 2]) / 3;
+    const r = data[i], g = data[i + 1], b = data[i + 2];
+    const l = (r + g + b) / 3;
     sum += l;
     sumSq += l * l;
     if (l > 12) nonBlack += 1;
+    // Flat near-white polygons are the signature of near-camera geometry
+    // whose UNORM8 G0.a depth quantised to 0 and collided with the sky
+    // sentinel: P17 then filled the whole leaf quad with the background.
+    if (l > 205 && Math.max(r, g, b) - Math.min(r, g, b) < 18) nearWhite += 1;
     count += 1;
   }
   const mean = sum / count;
@@ -49,6 +55,7 @@ async function analyse(file) {
     mean: Math.round(mean * 100) / 100,
     stddev: Math.round(Math.sqrt(Math.max(0, sumSq / count - mean * mean)) * 100) / 100,
     nonBlackFraction: Math.round(nonBlack / count * 1000) / 1000,
+    nearWhiteFraction: Math.round(nearWhite / count * 1000) / 1000,
   };
 }
 
@@ -56,6 +63,7 @@ const browser = await chromium.launch({ executablePath: CHROME, headless: true, 
 let status = null;
 let image = null;
 let setSceneOk = false;
+let g0ZeroAlphaFraction = null;
 try {
   await mkdir(CAPTURES, { recursive: true });
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
@@ -104,12 +112,23 @@ try {
       lighting: { ...c.lighting, environmentDiffuse: true, environmentSpecular: true },
       reflection: { ...c.reflection, fallback: 'environment' },
     });
-    api.setEnvironmentPreset('studio_small_09_1k');
+    // Outdoor heavy scenes use the analytic sky, not the indoor studio HDRI
+    // (whose directional softboxes leave near-camera foliage almost black).
+    api.setEnvironmentPreset('gradient_sky');
   });
   await page.waitForTimeout(3000);
 
   await page.locator('#viewport canvas').screenshot({ path: SHOT });
   image = await analyse(SHOT);
+  // GPU invariant behind the near-white assertion: code point 0 of G0.a is
+  // reserved for sky. Before the fix 26.8% of San Miguel pixels were zero
+  // (near geometry quantised to 0); after it only genuine sky remains (~3%).
+  try {
+    const g0 = await page.evaluate(() => window.__P2_RUNTIME.readSignalStats('GBuffer'));
+    g0ZeroAlphaFraction = g0.zeroAlphaFraction;
+  } catch (error) {
+    pushError(`GBuffer readback: ${String(error)}`);
+  }
   status = await page.evaluate(() => window.__P2_RUNTIME.status());
 } catch (error) {
   pushError(`harness: ${error.stack ?? error.message}`);
@@ -119,10 +138,16 @@ try {
 
 const meanOk = image !== null && image.mean > 5 && image.mean < 250;
 const stddevOk = image !== null && image.stddev > 5;
+// Regression for GBUFFER_SKY_SENTINEL_DEPTH_COLLISION: the old render had
+// ~23.5% of the frame as flat near-white leaf quads; the fixed render ~0%.
+const noWhiteShards = image !== null && image.nearWhiteFraction < 0.05;
+const skySentinelClean = g0ZeroAlphaFraction !== null && g0ZeroAlphaFraction < 0.08;
 const ok = setSceneOk
   && gpuValidationErrors.length === 0
   && stddevOk
-  && meanOk;
+  && meanOk
+  && noWhiteShards
+  && skySentinelClean;
 
 const report = {
   checkedAtUTC: new Date().toISOString(),
@@ -134,11 +159,15 @@ const report = {
     totalErrors: errors.length,
   },
   image,
+  g0ZeroAlphaFraction,
+  environmentPresetId: status?.environmentPresetId ?? null,
   assertions: {
     setSceneOk,
     gpuValidationErrorsZero: gpuValidationErrors.length === 0,
     stddevGreaterThan5: stddevOk,
     meanInRange: meanOk,
+    noFlatWhiteShards: noWhiteShards,
+    skySentinelNotCollidingWithGeometry: skySentinelClean,
   },
   runtime: status ? {
     phase: status.phase,

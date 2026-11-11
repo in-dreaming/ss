@@ -1,6 +1,6 @@
 {
-  "checkedAtUTC": "2026-11-11T09:18:48.520Z",
-  "url": "http://127.0.0.1:5191/",
+  "checkedAtUTC": "2026-11-11T09:52:52.473Z",
+  "url": "http://127.0.0.1:5189/",
   "scene": "san_miguel_web",
   "capture": "reports/p2/captures/san-miguel-fixed.png",
   "counts": {
@@ -8,20 +8,25 @@
     "totalErrors": 0
   },
   "image": {
-    "mean": 102.26,
-    "stddev": 65.48,
-    "nonBlackFraction": 1
+    "mean": 88.38,
+    "stddev": 52.8,
+    "nonBlackFraction": 1,
+    "nearWhiteFraction": 0.002
   },
+  "g0ZeroAlphaFraction": 0.03039,
+  "environmentPresetId": "gradient_sky",
   "assertions": {
     "setSceneOk": true,
     "gpuValidationErrorsZero": true,
     "stddevGreaterThan5": true,
-    "meanInRange": true
+    "meanInRange": true,
+    "noFlatWhiteShards": true,
+    "skySentinelNotCollidingWithGeometry": true
   },
   "runtime": {
     "phase": "ready",
     "backend": "three-webgpu / WebGPU",
-    "frameIndex": 200,
+    "frameIndex": 220,
     "deviceLost": false,
     "error": null
   },

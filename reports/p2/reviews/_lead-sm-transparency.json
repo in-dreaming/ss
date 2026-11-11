@@ -1,0 +1,207 @@
+{
+  "files": {
+    "final": "g:\\work\\tech\\tools\\ss\\reports\\p2\\captures\\_lead-sm-final.png",
+    "GBuffer": "g:\\work\\tech\\tools\\ss\\reports\\p2\\captures\\_lead-sm-GBuffer.png",
+    "ShadowDepth": "g:\\work\\tech\\tools\\ss\\reports\\p2\\captures\\_lead-sm-ShadowDepth.png",
+    "DirectDiffuseIrradiance": "g:\\work\\tech\\tools\\ss\\reports\\p2\\captures\\_lead-sm-DirectDiffuseIrradiance.png",
+    "DirectSpecularRadiance": "g:\\work\\tech\\tools\\ss\\reports\\p2\\captures\\_lead-sm-DirectSpecularRadiance.png",
+    "SourceRadiance": "g:\\work\\tech\\tools\\ss\\reports\\p2\\captures\\_lead-sm-SourceRadiance.png",
+    "IndirectDiffuseIrradiance": "g:\\work\\tech\\tools\\ss\\reports\\p2\\captures\\_lead-sm-IndirectDiffuseIrradiance.png",
+    "ReflectionSourceHDR": "g:\\work\\tech\\tools\\ss\\reports\\p2\\captures\\_lead-sm-ReflectionSourceHDR.png",
+    "IndirectSpecularRadiance": "g:\\work\\tech\\tools\\ss\\reports\\p2\\captures\\_lead-sm-IndirectSpecularRadiance.png",
+    "ClearOpaqueHDR": "g:\\work\\tech\\tools\\ss\\reports\\p2\\captures\\_lead-sm-ClearOpaqueHDR.png",
+    "FogPrefix": "g:\\work\\tech\\tools\\ss\\reports\\p2\\captures\\_lead-sm-FogPrefix.png",
+    "FoggedHDR": "g:\\work\\tech\\tools\\ss\\reports\\p2\\captures\\_lead-sm-FoggedHDR.png",
+    "FinalHDR": "g:\\work\\tech\\tools\\ss\\reports\\p2\\captures\\_lead-sm-FinalHDR.png",
+    "TransparentAccum": "g:\\work\\tech\\tools\\ss\\reports\\p2\\captures\\_lead-sm-TransparentAccum.png",
+    "VelocityBuffer": "g:\\work\\tech\\tools\\ss\\reports\\p2\\captures\\_lead-sm-VelocityBuffer.png",
+    "gradientSky": "g:\\work\\tech\\tools\\ss\\reports\\p2\\captures\\_lead-sm-final-gradient-sky.png"
+  },
+  "stats": {
+    "TransparentAccum": {
+      "signal": "TransparentAccum",
+      "width": 1440,
+      "height": 900,
+      "mean": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "min": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "max": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "nanCount": 0,
+      "infCount": 0,
+      "zeroAlphaFraction": 1
+    },
+    "GBuffer": {
+      "signal": "GBuffer",
+      "width": 1440,
+      "height": 900,
+      "mean": [
+        0.15463,
+        0.14791,
+        0.13575,
+        0.01722
+      ],
+      "min": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "max": [
+        0.98824,
+        0.83137,
+        0.80392,
+        0.07059
+      ],
+      "nanCount": 0,
+      "infCount": 0,
+      "zeroAlphaFraction": 0.03039
+    },
+    "FoggedHDR": {
+      "signal": "FoggedHDR",
+      "width": 1440,
+      "height": 900,
+      "mean": [
+        0.0861,
+        0.09248,
+        0.10179,
+        1
+      ],
+      "min": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "max": [
+        2.43555,
+        1.9541,
+        1.51563,
+        1
+      ],
+      "nanCount": 0,
+      "infCount": 0,
+      "zeroAlphaFraction": 0
+    }
+  },
+  "attachments": {
+    "g0": {
+      "signal": "GBuffer",
+      "width": 1440,
+      "height": 900,
+      "mean": [
+        0.15463,
+        0.14791,
+        0.13575,
+        0.01722
+      ],
+      "min": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "max": [
+        0.98824,
+        0.83137,
+        0.80392,
+        0.07059
+      ],
+      "nanCount": 0,
+      "infCount": 0,
+      "zeroAlphaFraction": 0.03039
+    },
+    "g1": {
+      "signal": "GBuffer",
+      "width": 1440,
+      "height": 900,
+      "mean": [
+        0.49199,
+        0.31448,
+        0.72338,
+        0.94129
+      ],
+      "min": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "max": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "nanCount": 0,
+      "infCount": 0,
+      "zeroAlphaFraction": 0.00775
+    },
+    "g2": {
+      "signal": "GBuffer",
+      "width": 1440,
+      "height": 900,
+      "mean": [
+        0,
+        0,
+        0,
+        0.03242
+      ],
+      "min": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "max": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "nanCount": 0,
+      "infCount": 0,
+      "zeroAlphaFraction": 0.95265
+    },
+    "g3": {
+      "signal": "GBuffer",
+      "width": 1440,
+      "height": 900,
+      "mean": [
+        0.4829,
+        0.4829,
+        0,
+        1
+      ],
+      "min": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "max": [
+        0.49804,
+        0.49804,
+        0,
+        1
+      ],
+      "nanCount": 0,
+      "infCount": 0,
+      "zeroAlphaFraction": 0
+    }
+  },
+  "status": "san_miguel_web"
+}

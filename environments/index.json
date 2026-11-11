@@ -348,7 +348,7 @@
       "id": "heavy_presentation",
       "sceneId": null,
       "inputMode": "presentation",
-      "presetId": "studio_small_09_1k",
+      "presetId": "gradient_sky",
       "channels": {
         "background": true,
         "diffuseIrradiance": true,

@@ -1,6 +1,6 @@
 {
-  "checkedAtUTC": "2026-11-11T09:18:02.889Z",
-  "url": "http://127.0.0.1:5191/",
+  "checkedAtUTC": "2026-11-11T09:52:08.768Z",
+  "url": "http://127.0.0.1:5189/",
   "phase": "P3-render-correctness",
   "checks": [
     {
@@ -46,7 +46,7 @@
     {
       "name": "GI resolve is bounded and GI history is separate from FinalHDR",
       "ok": true,
-      "detail": "GI mean=0.0769,0.0516,0.04903,1 GIHistory mean=0.07648,0.05178,0.04921,1"
+      "detail": "GI mean=0.07685,0.05153,0.04897,1 GIHistory mean=0.07715,0.052,0.04941,1"
     },
     {
       "name": "VelocityBuffer GPU readback: static camera stays near zero",
@@ -66,37 +66,37 @@
     {
       "name": "froxel fog does not introduce a blue cast",
       "ok": true,
-      "detail": "froxel=69.74,73.26,80.76 analytic=76.03,80.62,89.23 blueExcess=9.3"
+      "detail": "froxel=69.68,73.19,80.7 analytic=76.05,80.65,89.25 blueExcess=9.3"
     },
     {
       "name": "fog modes still produce distinct brightness",
       "ok": true,
-      "detail": "froxel=69.74,73.26,80.76 off=42.92,41.52,43.77"
+      "detail": "froxel=69.68,73.19,80.7 off=42.92,41.52,43.77"
     },
     {
       "name": "no temporal feedback divergence over 6 frames",
       "ok": true,
-      "detail": "FinalHDR.r spread=0.00052 means=0.20622,0.20637,0.20646,0.20629,0.20616,0.20668"
+      "detail": "FinalHDR.r spread=0.00064 means=0.20618,0.20626,0.20616,0.20659,0.20613,0.20595"
     },
     {
       "name": "FSSS GPU A/B: enabled/strength changes FoggedHDR (not a no-op)",
       "ok": true,
-      "detail": "FoggedHDR mean L1(off->on)=0.00043 max-channel Δ=0.02930 off.max=1.75195,1.76855,1.79004 on.max=1.72266,1.73926,1.76074; FSSS-A 是边缘/高亮局部的弱效果，mean 判据不适用（mean L1≈5e-4~1.7e-3 < 0.002 会假阴性）；用 max 通道差证明非 no-op（实测 0.039~0.112，为 0.002 阈值 ~20x 余量、随 strength 单调，no-op 在 ~1e-4 噪声底）；阈值不放宽、未放大参数、非恒真"
+      "detail": "FoggedHDR mean L1(off->on)=0.00073 max-channel Δ=0.03906 off.max=1.75586,1.77246,1.79492 on.max=1.7168,1.7334,1.75586; FSSS-A 是边缘/高亮局部的弱效果，mean 判据不适用（mean L1≈5e-4~1.7e-3 < 0.002 会假阴性）；用 max 通道差证明非 no-op（实测 0.039~0.112，为 0.002 阈值 ~20x 余量、随 strength 单调，no-op 在 ~1e-4 噪声底）；阈值不放宽、未放大参数、非恒真"
     },
     {
       "name": "SSR GPU A/B: confidence channel tracks ssrStrength and zeroes when SSR is off",
       "ok": true,
-      "detail": "IndirectSpecularRadiance.a hi=0.27376 off=0; A3 dead confidence channel"
+      "detail": "IndirectSpecularRadiance.a hi=0.26941 off=0; A3 dead confidence channel"
     },
     {
       "name": "GI temporal: DirectionalRadiance is not identical across 6 frames (jitter/frame active)",
       "ok": true,
-      "detail": "DirectionalRadiance.r spread=0.00106 means=0.07623,0.0766,0.07675,0.07729,0.07709,0.07671; A2 dead temporal jitter"
+      "detail": "DirectionalRadiance.r spread=0.00121 means=0.07676,0.077,0.07694,0.07656,0.07709,0.07777; A2 dead temporal jitter"
     },
     {
       "name": "GI temporal: P07b lags a transport step (real short-history mixing, not identity)",
       "ok": true,
-      "detail": "L1(DR,IDI) f0..f3=[0.04655,0.02652,0.01632,0.01016]; reference 0.0997->0.05799->0.03619->0.02353; steady-state IDI~=DR is CORRECT physics, only the transient proves P07b; dead u.jitter/u.frame would leave every frame flat near 0"
+      "detail": "L1(DR,IDI) f0..f3=[0.04611,0.02684,0.01770,0.00974]; reference 0.0997->0.05799->0.03619->0.02353; steady-state IDI~=DR is CORRECT physics, only the transient proves P07b; dead u.jitter/u.frame would leave every frame flat near 0"
     },
     {
       "name": "AO/HiZ GPU readback: AOFilteredDepth.a carries a non-trivial AO occlusion field",
@@ -116,12 +116,17 @@
     {
       "name": "VelocityBuffer GPU readback (R-17≡S1-7): live static≈0, scripted motion≠0, replay scripted camera motion≠0",
       "ok": true,
-      "detail": "live.rg=0,0 scripted.rg=0,0.01324 replay frames=[901(mod 301),902(mod 302),903(mod 303),904(mod 304)] inputMode=replay:true camMotion=0.00171[RECORD ONLY] velReplayMeanMax=0.029600 velReplayPixelMax=0.180660; GATE = GPU velocity only (live<0.01, scripted>0.001, replay mean>1e-5 & max>5e-5); replay \"camera motion≠0\" means GPU VelocityBuffer non-zero, NOT a JS status().camera delta — camera motion is proven directly by the GPU readback, status().camera is a HUD cache (RECORD-ONLY, never a gate); 5-decimal readback keeps 6e-5 verbatim; after cameraMotionUV fix replay mean≈1e-4~5e-4 UV; HEAD tree read [0,0,0,1] — see shader-audit.md §6-C1"
+      "detail": "live.rg=0,0 scripted.rg=0,0.01324 replay frames=[923(mod 323),924(mod 324),925(mod 325),926(mod 326)] inputMode=replay:true camMotion=0.00171[RECORD ONLY] velReplayMeanMax=0.000290 velReplayPixelMax=0.001790; GATE = GPU velocity only (live<0.01, scripted>0.001, replay mean>1e-5 & max>5e-5); replay \"camera motion≠0\" means GPU VelocityBuffer non-zero, NOT a JS status().camera delta — camera motion is proven directly by the GPU readback, status().camera is a HUD cache (RECORD-ONLY, never a gate); 5-decimal readback keeps 6e-5 verbatim; after cameraMotionUV fix replay mean≈1e-4~5e-4 UV; HEAD tree read [0,0,0,1] — see shader-audit.md §6-C1"
     },
     {
       "name": "San Miguel authored camera renders geometry, not mostly sky",
       "ok": true,
-      "detail": "GBuffer sky fraction=0.26816"
+      "detail": "GBuffer sky fraction=0.03039"
+    },
+    {
+      "name": "San Miguel GBuffer reserves code point 0 for sky (no near-geometry depth collision)",
+      "ok": true,
+      "detail": "GBuffer zero-alpha fraction=0.03039 (pre-fix 0.268)"
     },
     {
       "name": "San Miguel GBuffer albedo carries real texture variation",
@@ -131,7 +136,7 @@
     {
       "name": "San Miguel fog transmittance is also valid",
       "ok": true,
-      "detail": "FogPrefix.a=0.90407"
+      "detail": "FogPrefix.a=0.90369"
     },
     {
       "name": "San Miguel scene-linear signals contain no NaN/Inf",
@@ -261,9 +266,9 @@
         "width": 1440,
         "height": 900,
         "mean": [
-          0.07695,
-          0.05143,
-          0.04888,
+          0.07708,
+          0.05211,
+          0.04952,
           1
         ],
         "min": [
@@ -273,9 +278,9 @@
           1
         ],
         "max": [
-          0.97363,
-          0.97363,
-          0.97363,
+          0.98926,
+          0.98926,
+          0.98926,
           1
         ],
         "nanCount": 0,
@@ -287,9 +292,9 @@
         "width": 1440,
         "height": 900,
         "mean": [
-          0.0769,
-          0.0516,
-          0.04903,
+          0.07685,
+          0.05153,
+          0.04897,
           1
         ],
         "min": [
@@ -299,9 +304,9 @@
           1
         ],
         "max": [
-          0.96973,
-          0.96973,
-          0.96973,
+          0.97412,
+          0.97412,
+          0.97412,
           1
         ],
         "nanCount": 0,
@@ -313,9 +318,9 @@
         "width": 1440,
         "height": 900,
         "mean": [
-          0.16417,
-          0.10715,
-          0.10179,
+          0.16372,
+          0.10709,
+          0.10174,
           1
         ],
         "min": [
@@ -325,9 +330,9 @@
           1
         ],
         "max": [
-          1.98926,
-          1.98926,
-          1.98926,
+          2,
+          2,
+          2,
           1
         ],
         "nanCount": 0,
@@ -336,58 +341,6 @@
       },
       "FoggedHDR": {
         "signal": "FoggedHDR",
-        "width": 1440,
-        "height": 900,
-        "mean": [
-          0.19218,
-          0.14764,
-          0.15423,
-          1
-        ],
-        "min": [
-          0.01429,
-          0.01746,
-          0.02159,
-          1
-        ],
-        "max": [
-          1.75488,
-          1.77148,
-          1.79297,
-          1
-        ],
-        "nanCount": 0,
-        "infCount": 0,
-        "zeroAlphaFraction": 0
-      },
-      "FinalHDR": {
-        "signal": "FinalHDR",
-        "width": 1440,
-        "height": 900,
-        "mean": [
-          0.20605,
-          0.16864,
-          0.18133,
-          1
-        ],
-        "min": [
-          0.0145,
-          0.01772,
-          0.02191,
-          1
-        ],
-        "max": [
-          1.75586,
-          1.77246,
-          1.79785,
-          1
-        ],
-        "nanCount": 0,
-        "infCount": 0,
-        "zeroAlphaFraction": 0
-      },
-      "History": {
-        "signal": "History",
         "width": 1440,
         "height": 900,
         "mean": [
@@ -412,14 +365,66 @@
         "infCount": 0,
         "zeroAlphaFraction": 0
       },
+      "FinalHDR": {
+        "signal": "FinalHDR",
+        "width": 1440,
+        "height": 900,
+        "mean": [
+          0.20602,
+          0.16837,
+          0.18108,
+          1
+        ],
+        "min": [
+          0.01462,
+          0.01785,
+          0.02209,
+          1
+        ],
+        "max": [
+          1.75195,
+          1.76855,
+          1.79199,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "History": {
+        "signal": "History",
+        "width": 1440,
+        "height": 900,
+        "mean": [
+          0.1919,
+          0.1476,
+          0.1542,
+          1
+        ],
+        "min": [
+          0.01429,
+          0.01746,
+          0.02159,
+          1
+        ],
+        "max": [
+          1.75586,
+          1.77246,
+          1.79395,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
       "GIHistory": {
         "signal": "GIHistory",
         "width": 1440,
         "height": 900,
         "mean": [
-          0.07648,
-          0.05178,
-          0.04921,
+          0.07715,
+          0.052,
+          0.04941,
           1
         ],
         "min": [
@@ -519,14 +524,14 @@
     },
     "fogRgb": {
       "froxel": [
-        69.74,
-        73.26,
-        80.76
+        69.68,
+        73.19,
+        80.7
       ],
       "analytic": [
-        76.03,
-        80.62,
-        89.23
+        76.05,
+        80.65,
+        89.25
       ],
       "off": [
         42.92,
@@ -535,12 +540,12 @@
       ]
     },
     "stability": [
-      0.20622,
-      0.20637,
-      0.20646,
-      0.20629,
+      0.20618,
+      0.20626,
       0.20616,
-      0.20668
+      0.20659,
+      0.20613,
+      0.20595
     ],
     "sanMiguel": {
       "GBuffer": {
@@ -551,7 +556,7 @@
           0.15463,
           0.14791,
           0.13575,
-          0.01629
+          0.01722
         ],
         "min": [
           0,
@@ -567,17 +572,17 @@
         ],
         "nanCount": 0,
         "infCount": 0,
-        "zeroAlphaFraction": 0.26816
+        "zeroAlphaFraction": 0.03039
       },
       "FogPrefix": {
         "signal": "FogPrefix",
         "width": 1440,
         "height": 900,
         "mean": [
-          0.04708,
-          0.05754,
-          0.07114,
-          0.90407
+          0.04727,
+          0.05777,
+          0.07143,
+          0.90369
         ],
         "min": [
           0.00816,
@@ -652,9 +657,9 @@
         "width": 1440,
         "height": 900,
         "mean": [
-          0.00756,
-          0.00681,
-          0.00688,
+          0.00798,
+          0.00717,
+          0.00718,
           1
         ],
         "min": [
@@ -664,9 +669,9 @@
           1
         ],
         "max": [
-          0.14404,
-          0.12225,
-          0.09918,
+          0.15466,
+          0.11774,
+          0.10297,
           1
         ],
         "nanCount": 0,
@@ -678,9 +683,9 @@
         "width": 1440,
         "height": 900,
         "mean": [
-          0.00758,
-          0.00682,
-          0.00688,
+          0.00807,
+          0.00725,
+          0.00725,
           1
         ],
         "min": [
@@ -690,9 +695,9 @@
           1
         ],
         "max": [
-          0.13232,
-          0.09949,
-          0.10028,
+          0.1344,
+          0.10291,
+          0.09314,
           1
         ],
         "nanCount": 0,
@@ -704,9 +709,9 @@
         "width": 1440,
         "height": 900,
         "mean": [
-          0.01959,
-          0.01725,
-          0.01702,
+          0.02088,
+          0.01836,
+          0.01792,
           1
         ],
         "min": [
@@ -716,9 +721,9 @@
           1
         ],
         "max": [
-          0.42847,
-          0.41211,
-          0.33838,
+          0.43945,
+          0.42358,
+          0.33691,
           1
         ],
         "nanCount": 0,
@@ -730,9 +735,9 @@
         "width": 1440,
         "height": 900,
         "mean": [
-          0.059,
-          0.06638,
-          0.07836,
+          0.06468,
+          0.07285,
+          0.0859,
           1
         ],
         "min": [
@@ -742,8 +747,8 @@
           1
         ],
         "max": [
-          0.43726,
-          0.45337,
+          0.43408,
+          0.45459,
           0.45215,
           1
         ],
@@ -756,9 +761,9 @@
         "width": 1440,
         "height": 900,
         "mean": [
-          0.05895,
-          0.06632,
-          0.0783,
+          0.06462,
+          0.07279,
+          0.08584,
           1
         ],
         "min": [
@@ -768,9 +773,9 @@
           1
         ],
         "max": [
-          0.43115,
-          0.43774,
-          0.43848,
+          0.43091,
+          0.43018,
+          0.43262,
           1
         ],
         "nanCount": 0,
@@ -782,9 +787,9 @@
         "width": 1440,
         "height": 900,
         "mean": [
-          0.05902,
-          0.06639,
-          0.07837,
+          0.06468,
+          0.07285,
+          0.0859,
           1
         ],
         "min": [
@@ -794,9 +799,9 @@
           1
         ],
         "max": [
-          0.43604,
-          0.45581,
-          0.45361,
+          0.43408,
+          0.45435,
+          0.45215,
           1
         ],
         "nanCount": 0,
@@ -808,9 +813,9 @@
         "width": 1440,
         "height": 900,
         "mean": [
-          0.00756,
-          0.00681,
-          0.00688,
+          0.008,
+          0.00719,
+          0.0072,
           1
         ],
         "min": [
@@ -820,9 +825,9 @@
           1
         ],
         "max": [
-          0.13416,
-          0.10156,
-          0.09491,
+          0.1311,
+          0.10022,
+          0.10199,
           1
         ],
         "nanCount": 0,

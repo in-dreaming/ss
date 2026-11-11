@@ -537,6 +537,17 @@ try {
     const heavy = await shot(page, 'p3-san-miguel');
     check('San Miguel 2.0 loads through the runtime', heavy.mean > 5 && heavy.stddev > 3,
       JSON.stringify(heavy));
+    // HUD selection must follow the runtime, not just the last mouse click:
+    // setScene() is also issued by replay/benchmarks/headless harnesses. Before
+    // the fix the overview combobox stayed on "T01" while the renderer drew
+    // San Miguel. This reads the DOM, not a status echo.
+    const hudScene = await page.evaluate(() => document
+      .querySelector('[data-combobox-id="ov-scene"] .combobox-button-label')
+      ?.textContent?.trim() ?? '');
+    const runtimeScene = await page.evaluate(() => window.__P2_RUNTIME.status().sceneId);
+    check('HUD scene combobox follows runtime setScene (no stale scene label)',
+      runtimeScene === 'san_miguel_web' && /San Miguel/i.test(hudScene),
+      `runtime=${runtimeScene} hud="${hudScene}"`);
     // The lit presentation frame is strongly IBL-exposed, which can wash out
     // albedo contrast. G0.rgb is the raw GBuffer albedo, so this debug view
     // proves the KTX2 textures are actually bound to the 1722 meshes rather

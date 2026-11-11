@@ -51,7 +51,7 @@ import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { Box3, Color, Matrix4, Vector3 } from 'three/webgpu';
+import { Box3, Color, Vector3 } from 'three/webgpu';
 
 const STRICT_CHANNELS: EnvironmentChannels = {
   background: true, diffuseIrradiance: false, specularRadiance: false, giMissFallback: false,
@@ -131,8 +131,6 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
   let caps: DeviceCaps | null = null;
   /** Meshes driven by replay animations (A4). */
   let animatedMeshes: Array<{ id: string; mesh: any; baseX: number; prevX: number }> = [];
-  /** Previous frame's camera world matrix, handed to ThreeBundle for P03 (R-17). */
-  let previousCameraWorld: Matrix4 | null = null;
   /** Monotonic token so a slow HDR load cannot overwrite a newer preset choice. */
   let presetLoadToken = 0;
   let replayJson: unknown = null;
@@ -605,12 +603,12 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
   function frameContext(index: number): FrameContext<ThreeBundle> | null {
     if (!bundle) return null;
 
-    // R-17: capture the PREVIOUS frame's camera world matrix before this
-    // frame overwrites the camera, and hand it to ThreeBundle (P00's
-    // updateFrameMatrices consumes bundle.runtimePreviousCameraWorld when
-    // building the previous VP, so replay/scripted cuts produce velocity).
-    previousCameraWorld = bundle.camera.matrixWorld.clone();
-    (bundle as unknown as Record<string, unknown>).runtimePreviousCameraWorld = previousCameraWorld;
+    // R-17: ThreeBundle.updateFrameMatrices() owns the previous-frame camera
+    // world matrix and derives u.cameraMotionUV + prevRow* from it. The runtime
+    // deliberately does NOT clone/re-inject the matrix: an earlier revision
+    // assigned bundle.runtimePreviousCameraWorld here, but no P00/shader
+    // consumer ever read it (see reports/p2/reviews/shader-fix.md), so that
+    // property was dead code rather than the velocity fix.
 
     const sampled = input.sample(index);
     const replayFrame = sampled.replayFrame ?? syntheticReplayFrame(index);

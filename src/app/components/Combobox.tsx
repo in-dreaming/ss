@@ -149,6 +149,7 @@ export function Combobox(props: ComboboxProps): ReactElement {
         ref={buttonRef}
         type="button"
         className={`combobox-button ${open ? 'open' : ''}`}
+        data-combobox-id={id}
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => (open ? onClose() : onToggle(id))}

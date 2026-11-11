@@ -655,7 +655,21 @@ export function createGBufferMaterial(options: Record<string, unknown> = {}): an
   const viewNormal = options.normalMap
     ? normalMap(texture(options.normalMap, uv()).xyz)
     : normalView;
-  const linearDepth = clamp(positionView.z.mul(-1).div(DEPTH_SCALE), 0, 1);
+  /**
+   * G0.a is UNORM8 AND doubles as the sky sentinel (P02 clears alpha to 0).
+   * DEPTH_SCALE follows the authored camera far plane (286 m for San Miguel),
+   * so one 8-bit code point is ~1.12 m: any surface nearer than ~0.56 m used
+   * to quantise to exactly 0, so every fullscreen pass mistook it for sky and
+   * P17 filled the whole near-camera leaf quad with the bright environment
+   * background (the "white angular shards"). Reserve the first code point for
+   * sky so a real surface can never collide with the sentinel. Depth is
+   * already 8-bit quantised downstream, so this only changes the degenerate
+   * 0 m case to one LSB instead of leaving it indistinguishable from sky.
+   */
+  const linearDepth = max(
+    clamp(positionView.z.mul(-1).div(DEPTH_SCALE), 0, 1),
+    float(1 / 255),
+  );
   material.mrtNode = mrt({
     output: vec4(base, linearDepth),
     g1: vec4(encodeNormal(viewNormal), roughness),

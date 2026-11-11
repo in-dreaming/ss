@@ -458,6 +458,12 @@ try {
   const skyFraction = heavy.GBuffer.zeroAlphaFraction;
   check('San Miguel authored camera renders geometry, not mostly sky',
     skyFraction < 0.45, `GBuffer sky fraction=${skyFraction}`);
+  // GBUFFER_SKY_SENTINEL_DEPTH_COLLISION: G0.a is UNORM8 with DEPTH_SCALE =
+  // authored far (286 m), so near-camera foliage used to quantise to 0 and be
+  // treated as sky by every fullscreen pass. createGBufferMaterial now reserves
+  // code point 0 for the sky clear; measured zero-alpha 0.268 -> 0.030.
+  check('San Miguel GBuffer reserves code point 0 for sky (no near-geometry depth collision)',
+    skyFraction < 0.08, `GBuffer zero-alpha fraction=${skyFraction} (pre-fix 0.268)`);
   check('San Miguel GBuffer albedo carries real texture variation',
     Math.max(...heavy.GBuffer.max.slice(0, 3)) > 0.5,
     `GBuffer.rgb max=${heavy.GBuffer.max.slice(0, 3)}`);

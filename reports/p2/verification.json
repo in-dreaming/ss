@@ -1,5 +1,5 @@
 {
-  "checkedAtUTC": "2026-11-11T09:19:19.191Z",
+  "checkedAtUTC": "2026-11-11T09:53:07.675Z",
   "phase": "P3",
   "passed": 75,
   "failed": 0,
@@ -261,7 +261,7 @@
     {
       "name": "browser runtime smoke passed",
       "ok": true,
-      "detail": "40/40 checks",
+      "detail": "41/41 checks",
       "status": "pass"
     },
     {
@@ -285,7 +285,7 @@
     {
       "name": "P3 browser harness covers all P3 features",
       "ok": true,
-      "detail": "40 checks / 21 passes",
+      "detail": "41 checks / 21 passes",
       "status": "pass"
     },
     {
@@ -297,7 +297,7 @@
     {
       "name": "render-correctness GPU readback regression passed",
       "ok": true,
-      "detail": "29/29 checks",
+      "detail": "30/30 checks",
       "status": "pass"
     },
     {
@@ -309,7 +309,7 @@
     {
       "name": "heavy scene is verified to render geometry rather than sky",
       "ok": true,
-      "detail": "GBuffer sky fraction=0.26816",
+      "detail": "GBuffer sky fraction=0.03039",
       "status": "pass"
     },
     {
@@ -357,7 +357,7 @@
     {
       "name": "render defects are documented with root cause AND fix",
       "ok": true,
-      "detail": "7 documented defects",
+      "detail": "8 documented defects",
       "status": "pass"
     },
     {
@@ -393,67 +393,67 @@
     {
       "name": "source report reports/p2/runtime-smoke.json carries a parseable checkedAtUTC",
       "ok": true,
-      "detail": "2026-11-11T09:18:38.263Z",
+      "detail": "2026-11-11T09:52:41.481Z",
       "status": "pass"
     },
     {
       "name": "source report reports/p2/render-verification.json carries a parseable checkedAtUTC",
       "ok": true,
-      "detail": "2026-11-11T09:18:02.889Z",
+      "detail": "2026-11-11T09:52:08.768Z",
       "status": "pass"
     },
     {
       "name": "source report reports/p2/san-miguel-check.json carries a parseable checkedAtUTC",
       "ok": true,
-      "detail": "2026-11-11T09:18:48.520Z",
+      "detail": "2026-11-11T09:52:52.473Z",
       "status": "pass"
     },
     {
       "name": "source report reports/p1/verification.json carries a parseable checkedAtUTC",
       "ok": true,
-      "detail": "2026-11-11T09:19:07.251Z",
+      "detail": "2026-11-11T09:51:35.962Z",
       "status": "pass"
     },
     {
       "name": "source report reports/p2/verification.json carries a parseable checkedAtUTC",
       "ok": true,
-      "detail": "2026-11-11T09:19:16.512Z",
+      "detail": "2026-11-11T09:53:06.175Z",
       "status": "pass"
     },
     {
       "name": "source reports are all from one <=30 min round",
       "ok": true,
-      "detail": "stamps=5/5 spread=1.23 min",
+      "detail": "stamps=5/5 spread=1.50 min",
       "status": "pass"
     },
     {
       "name": "readiness.json carries a checkedAtUTC snapshot",
       "ok": true,
-      "detail": "2026-11-11T09:19:17.738Z",
+      "detail": "2026-11-11T09:53:04.482Z",
       "status": "pass"
     },
     {
       "name": "source reports are not newer than the readiness snapshot (before or same round)",
       "ok": true,
-      "detail": "readiness=2026-11-11T09:19:17.738Z",
+      "detail": "readiness=2026-11-11T09:53:04.482Z",
       "status": "pass"
     },
     {
       "name": "readiness p3Browser count matches runtime-smoke.json passing checks",
       "ok": true,
-      "detail": "runtime=40 p3Browser=\"40/40 checks, ok=true, gpuValidationErrors=0, errors=[] (reports/p2/runtime-smoke.json)\"",
+      "detail": "runtime=41 p3Browser=\"41/41 checks, ok=true, gpuValidationErrors=0, errors=[] (reports/p2/runtime-smoke.json)\"",
       "status": "pass"
     },
     {
       "name": "readiness p2Framework count matches verification.json.passed",
       "ok": true,
-      "detail": "verification.json.passed=74 p2Framework=\"74 passed / 1 failed / 1 skipped (skip = offline reference HDRs unavailable)\"",
+      "detail": "verification.json.passed=75 p2Framework=\"75 passed / 0 failed / 1 skipped (skip = offline reference HDRs unavailable)\"",
       "status": "pass"
     },
     {
       "name": "readiness decision defect count matches closedRenderDefects.length",
       "ok": true,
-      "detail": "decision claims 7, closedRenderDefects=7",
+      "detail": "decision claims 8, closedRenderDefects=8",
       "status": "pass"
     },
     {
@@ -531,16 +531,10 @@
       "message": "The A2 fix made u.jitter/u.frame live, so same-config captures at different frameIndex are no longer bit-identical (measured repeat meanAbsDelta≈0.8, 2.2% changed pixels). The shadow/PCF A/B is isolated by disabling every jitter-driven estimator for that block; other whole-image A/B comparisons still carry this noise floor. A first-class deterministic-capture runtime mode (freeze jitterUV and the frame uniform while still rendering) is required before any bit-exact A/B claim can be made."
     },
     {
-      "code": "HEAVY_SCENE_OUTDOOR_HDRI_MISMATCH",
-      "severity": "warning",
-      "resolution": "deferred_to_p4",
-      "message": "The presentation binding uses an indoor studio HDRI as the visible background for outdoor heavy scenes (San Miguel). ~26% of the frame is genuine sky, so bright studio light panels read as angular white shards between foliage. This is an environment-asset / background-channel choice, not a geometry or texture defect: GBuffer readback proves those pixels have no surface and the same regions turn black with the black preset."
-    },
-    {
       "code": "GBUFFER_UNORM8_DEPTH_PRECISION",
       "severity": "warning",
       "resolution": "deferred_to_p4",
-      "message": "G0.a is UNORM8 normalised by the camera far plane. At San Miguel far=286 m a 10 m surface quantises to ~9/255. DEPTH_SCALE now follows the authored far plane rather than the bounding radius, but fog / SSR / GI depth reconstruction still needs an fp16 depth attachment or a non-linear encoding."
+      "message": "G0.a is UNORM8 normalised by the camera far plane. At San Miguel far=286 m one code point is ~1.12 m, so a 10 m surface quantises to ~9/255. The sky-sentinel collision caused by this quantisation was fixed by reserving code point 0 for the clear (closedRenderDefects.GBUFFER_SKY_SENTINEL_DEPTH_COLLISION), but fog / SSR / GI depth reconstruction still needs an fp16 depth attachment or a non-linear encoding before precision claims can be made."
     }
   ],
   "resolvedP1Blockers": [

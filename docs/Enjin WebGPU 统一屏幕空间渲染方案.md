@@ -1,4 +1,4 @@
-版本：1.0　日期：2026-11-06　用途：Web 技术验证、实现拆分与验收
+版本：1.1　日期：2026-11-12（修订：OIT 路线唯一收敛为 AVBOIT，排除 WOIT）　用途：Web 技术验证、实现拆分与验收
 
 # 1 方案决策与验证目标
 
@@ -83,8 +83,8 @@
 | 局部雾球／盒／密度纹理 | 注入公共 sigma_t／sigma_s／emission 场 | M3；不重复按独立 alpha 雾层合成 |
 | FSSS | optical-depth 引导的多尺度屏幕散射近似 | M3；公开目标相近，不声称 UE shader 逐行复刻 |
 | 体积云与复杂烟火 | 独立 raymarch 与半透明体积层，再研究 scatter | M5 实验；不是 UE FSSS 已支持范围 |
-| 透明／粒子 | 排序 alpha、premultiplied color、soft particles、按深度查询雾 | M3–M4 |
-| OIT | weighted blended OIT 作为复杂透明的备选 | M5；与 refraction 顺序关系单独验收 |
+| 透明／粒子 | M3 独立预乘 alpha 基线；M4–M5 透明网格与 GPU 粒子统一接入 AVBOIT 无序合成并按深度查询雾 | M3–M5 |
+| OIT | 唯一实现 [AVBOIT](https://advances.realtimerendering.com/s2025/content/AVBOIT_SIG2025_MDROBOT-final.pdf)（Adaptive Voxel-Based OIT）；明确不实现 WOIT／MBOIT／WBOIT | M4–M5；自适应 1D Depth Warp LUT＋原子消光体素化，与 refraction／彩色透射单独验收 |
 | 玻璃与 transmission | clear-color snapshot、厚度／吸收、screen refraction | M4；多层折射为近似 |
 | 水面 | depth-based absorption、Fresnel、SSR、normal flow | M4；planar reflection 可选扩展 |
 | caustics | 艺术近似或独立实验 | M5；不作为共享屏幕场已解决的功能 |
@@ -131,7 +131,7 @@ NodeMaterial.fragmentNode 会替换内置片元逻辑，而 outputNode 不保证
 | - | - |
 | MRT | 基线至多四个颜色附件；按实际 device limits 验证附件数量和 render-target byte cost |
 | HDR | RGBA16F 为基线；紧凑 HDR 格式只在启用所需 feature 后使用 |
-| storage | 初版用明确支持的 RGBA16F／R32F 等用途；RG16F 不默认支持 compute storage write |
+| storage | 初版纹理存储用明确支持的 RGBA16F／R32F；AVBOIT 消光累积使用 WebGPU 基线支持的 `storage, read_write` `array<atomic<u32>>` 缓冲（无需 ROV 或 `float32-blendable`） |
 | Hi-Z | R32F、textureLoad／nearest，自建 min/max reduction |
 | 读写 | 同一逻辑结果使用分离的读／写纹理；不默认原地 read_write storage |
 | shader-f16／subgroups | 可选优化；基线用 f32 和不依赖固定 wave size 的实现 |
@@ -271,7 +271,7 @@ flowchart TD
 | P11 Medium | height/local density、lights、shadow、sky | froxel sigma／source、FogPrefix(S,T) |
 | P12 FogCompose | ClearOpaqueHDR、FogPrefix | OpaqueFogHDR = T × ClearOpaqueHDR + S |
 | P13 FSSS | OpaqueFogHDR、T／tau_t、tau_s、depth／coverage | FogScatteredOpaqueHDR；独立多尺度散射 |
-| P14 Transparency | opaque snapshots、depth、lights、FogPrefix | transparency color、coverage／reactive mask、可用时的透明 motion |
+| P14 Transparency | opaque snapshots、depth、lights、FogPrefix、AVBOIT 3D 透射率 LUT | M3 独立预乘累积；M4–M5 升级为 AVBOIT（1D Depth Warp＋原子消光体素化＋前缀积分＋无序累积），输出透明颜色、coverage／reactive 与加权透明 motion |
 | P15 TemporalOutput | HDR、motion、reactive masks | TAA／TAAU 或明确的空间上采样 |
 | P16 Post | HDR、曝光、可选 DOF／motion blur | Bloom、grade 等；配置固定顺序 |
 | P17 Present | HDR 与显示参数 | 一次 tone map／color conversion，最后 UI |
@@ -521,7 +521,16 @@ C_{\rm out}=C_{\rm src}^{pm}+(1-\alpha)C_{\rm bg}
 
 这对应覆盖率模型。在 FSSS 关闭的单次散射基线下，保证 alpha=0 不改变背景，alpha=1 与同位置 opaque fog 一致。FSSS 开启后，首版透明表面没有经历相同的屏幕散射，不要求切换 opaque／transparent 后最终图完全相同。Additive 粒子只加 `T(z) * emission`，不重复添加 S；否则每增加一层粒子就会凭空增加前景雾。
 
-排序 alpha 是 M3 基线。Weighted OIT 是后续近似方案，不能自动解决真实多层折射；透明材质通过 registry 声明 coverage、additive、thin transmission 或 refractive path。
+M3 基线采用独立预乘 alpha 累积并针对 1x 线性 opaque 深度做遮挡剔除。复杂多层半透明与粒子**明确不实现 Weighted Blended OIT（WOIT）、MBOIT 或 WBOIT**（避免经验深度权重失序、多层高不透明度穿透、相机平移频率振铃以及 `float32-blendable`／ROV 硬件限制），唯一 OIT 方案只实现 **[AVBOIT（Adaptive Voxel-Based Order-Independent Transparency，Michał Drobot, SIGGRAPH 2025）](https://advances.realtimerendering.com/s2025/content/AVBOIT_SIG2025_MDROBOT-final.pdf)** [S32]；透明材质通过 registry 声明 coverage、additive、thin transmission 或 refractive path。
+
+### 9.1.1 AVBOIT 子管线与 WebGPU 实现规范
+
+AVBOIT 与本项目体积雾 Froxel 思想同源，将半透明几何与粒子的遮挡关系转化为相机视锥体素内的对数消光积分，兼具**深度复杂度不变性（Depth-Complexity Invariance）**与**平移不变性（Shift Invariance）**：
+
+1. **包围盒占用标记与自适应 1D Depth Warp LUT**：收集可见半透明网格与粒子发射器的视空间深度范围，在高分辨率虚拟对数深度网格（如 1024–8192 虚拟切片）中标记 Z 占用，并在 GPU 侧通过前缀和将非空切片紧凑映射到固定物理切片预算（默认 128 层；若占用超出物理切片数则在 GPU 侧迭代折半虚拟分辨率重参数化，全程零 CPU readback），生成标记了连续区间起止位的 **1D Depth Warp LUT**（防止跨空白区间错误线性插值）；同时维护低分辨率 XY×Z 占用位掩码供 Clear 与积分阶段跳过空白体素。
+2. **打包 `u32` 原子消光体素化（Extinction Splatting）**：默认在 `1/8` 屏幕分辨率 × `128` 物理切片的 `storage, read_write` `array<atomic<u32>>` 缓冲中执行。片元将透射率转为非负消光 $\tau = -\ln(1 - \alpha)$ 并按切片小数位置线性拆分写入 `Z` 与 `Z+1`（`atomicAdd`）：单色粒子／烟雾按 `8|8|8|8` 打包 4 个切片，彩色玻璃／网格按 `10|10|10` 打包 RGB 三通道（留 2 bit 吸收进位），并通过 `atomicMin` 记录每条视线首个饱和溢出切片深度 `overflowMinDepth`（避免自旋锁 CAS 开销）。
+3. **视线消光前缀积分与零透射率提前剔除（Zero-Transmittance Early-Out）**：Compute Pass 沿视线遍历非空物理切片累加单色与 RGB 消光，输出 3D 透射率积分纹理；一旦消光饱和或到达 `overflowMinDepth` 即提前终止并记录 `zeroTransmittanceDepth`。对完全消光的 `16×16` 屏幕块可选通过 `drawIndirect` 绘制深度遮挡片元写入深度／Hi-Z，提前剔除浓烟后方被完全遮蔽的半透明绘制。
+4. **任意顺序透明累积与体积雾协同**：半透明网格与 GPU 粒子无需 CPU／GPU 排序，光栅化时经 1D Depth Warp LUT 三线性采样 3D 透射率积分（施加 `-2.0` 切片偏移消除平面自遮挡），同时查询 `FogPrefix(S, T)` 完成片元深度雾化，将颜色、归一化权重及可选透明 motion／折射扰动／DOF 光学深度按透射率积分加权累加，最终在 Resolve 阶段与 `FoggedHDR` 合成。
 
 ## 9.2 玻璃 水与折射
 
@@ -577,6 +586,7 @@ WebGPU 同一纹理子资源的读写与 usage scope 需要验证。默认 ping-
 | 240×135×64 的 RGBA16F froxel | 15.82 MiB／份 | 提高 XY、Z 会很快放大体积成本 |
 | 三层 RC interval 数据 | 约 11.92 MiB／份 | strides 8/16/32、directions 16/64/256，逐层 ceil |
 | 上述 RC 双缓冲 | 约 23.85 MiB | 尚未包括 guides、调度、最终输出与历史 |
+| 240×135×128 的 AVBOIT 体素与积分 LUT | 约 33.6 MiB（全彩色峰值） | 1080p 1/8 分辨率：打包标量消光约 3.96 MiB＋打包 RGB 消光约 15.82 MiB＋RGBA8 透射率积分约 15.82 MiB（消光缓冲积分后即可瞬态复用；仅单色模式约 19.8 MiB） |
 
 首个桌面配置将渲染器可枚举的 render targets／signal histories 预算暂设为 256 MiB；纹理、几何、shadow atlas 单列。若超预算，先从重复 full-resolution HDR、副本、历史数量和 froxel 网格入手，而不是只压缩一个 GI buffer。
 
@@ -679,7 +689,7 @@ A/B 必须使用同一资产变体、LOD 与纹理版本；下载压缩大小不
 | T06 相机与网格变化 | 快转、平移、cut、FOV 跳变、resize、render scale 改变 | jitter／motion 一致、历史 reset、显露恢复、资源重建 |
 | T07 动态几何 | 两只独立骨架 Fox 共材质、实例、morph；暂停与恢复 | 每对象前帧状态、velocity 符号与尺度、动画轮廓拖影 |
 | T08 Alpha 与植被 | 程序化细叶、栅栏、风摆、cutoff 扫描 | G-buffer／shadow cutoff 一致、薄几何命中、coverage reactive |
-| T09 透明阶梯 | 多深度 alpha 板、additive 粒子、薄玻璃、移动水面 | alpha 端点、重复雾化、前景雾额外增亮、透明 motion 与 refraction 近似 |
+| T09 透明阶梯与 AVBOIT | 多深度高不透明重叠卡、彩色玻璃＋后方烟雾、additive 粒子、薄玻璃、移动水面 | AVBOIT 深度复杂度不变性（3+ 层不穿透）、平移无振铃、`-2.0` 切片偏移无自遮挡、alpha 端点与雾不重复合成 |
 | T10 解析雾 | 已知距离白卡、均匀吸收、指数高度雾、广角 | Beer–Lambert、零雾恒等、T 单调与范围、真实 ray length |
 | T11 FSSS 轮廓 | 远处霓虹／窗、近处黑柱、雾深扫描、移动光源 | 前景泄漏、常量保持、无雾时归零、FSSS 与 Bloom 分开贡献 |
 | T12 局部介质与光束 | 重叠 sphere／box、窗口栅栏、屏外 spot、雾体移动 | 创建顺序无关、只积分一次、屏外灯产生正确光束、medium history 失效 |
@@ -1057,6 +1067,7 @@ null 表示还未制作／测量，不代表零成本。正式 benchmark 要求 
 | fog 使用深度可查询前缀 | 同时服务 opaque、透明、粒子和调试 |
 | FSSS 独立于 Bloom | 核、来源、阈值与介质参数不同；允许算法／内存共享 |
 | FSSS-A 在透明前 | 先实现明确可验收的覆盖；透明散射作为有标记的扩展 |
+| 透明 OIT 唯一采用 AVBOIT，排除 WOIT | 保证多层重叠深度复杂度不变性与相机平移稳定性，仅靠 WebGPU 标准 `u32` 原子存储缓冲即可实现，无需 ROV 或 `float32-blendable` |
 | 纯屏、增量输入、最终展示分配置 | 可准确归因统一处理、新信息与美术后处理的收益 |
 | 先做可回放小场景，再扩重资产 | 先定位算法错误，再评价复杂画面与带宽压力 |
 | 以整帧质量／时间曲线验收 | 避免仅优化孤立 GI pass，却增加阴影、历史或后处理总成本 |
@@ -1098,3 +1109,4 @@ null 表示还未制作／测量，不代表零成本。正式 benchmark 要求 
 | [S29](https://gpuweb.github.io/gpuweb/#timestamp) | WebGPU timestamp specification | 单位、精度、可选能力与计数器边界 |
 | [S30](https://threejs.org/docs/pages/Backend.html) | three.js Backend API | 当前公开 GPU timing 入口 |
 | [S31](https://github.com/mrdoob/three.js/blob/master/examples/jsm/tsl/display/TRAANode.js) | TRAANode source | velocity 转换、jitter 与内置 history 接口 |
+| [S32](https://advances.realtimerendering.com/s2025/content/AVBOIT_SIG2025_MDROBOT-final.pdf) | Michał Drobot, SIGGRAPH 2025 Advances in Real-Time Rendering | Adaptive Voxel-Based OIT（AVBOIT）自适应 1D Depth Warp LUT、打包原子消光体素化与零透射率剔除 |

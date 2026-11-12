@@ -18,14 +18,16 @@ const SOURCES = [
   'reports/p2/render-verification.json',
   'reports/p2/verification.json',
   'reports/p1/verification.json',
+  'reports/p2/heavy-scenes.json',
 ];
 
-const [runtime, san, render, p2, p1, base] = await Promise.all([
+const [runtime, san, render, p2, p1, heavy, base] = await Promise.all([
   readJson(SOURCES[0]),
   readJson(SOURCES[1]),
   readJson(SOURCES[2]),
   readJson(SOURCES[3]),
   readJson(SOURCES[4]),
+  readJson(SOURCES[5]),
   readJson(READINESS),
 ]);
 
@@ -60,6 +62,7 @@ const verification = {
   p3Browser: `${runtimePassed}/${runtimeTotal} checks, ok=${runtime.ok}, gpuValidationErrors=${runtime.gpuValidationErrors}, errors=${JSON.stringify(runtime.errors)} (reports/p2/runtime-smoke.json)`,
   sanMiguel: `ok=${san.ok}, gpuValidationErrors=${san.counts.gpuValidationErrors}, totalErrors=${san.counts.totalErrors} (reports/p2/san-miguel-check.json)`,
   renderCorrectness: `${renderPassed}/${renderTotal} GPU-readback + image regressions, ok=${render.ok} (reports/p2/render-verification.json, pnpm verify:render)`,
+  heavyScenes: `${heavy.checks.filter((c) => c.ok).length}/${heavy.checks.length} cross-scene raw-UNORM8 + raw-canvas checks over ${heavy.scenes.length} heavy scenes, ok=${heavy.ok} (reports/p2/heavy-scenes.json, pnpm verify:heavy)`,
   build: base.verification?.build ?? 'vite build exit 0 (only the known 1.4 MB chunk-size warning)',
 };
 

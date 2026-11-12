@@ -197,6 +197,32 @@ async function main(): Promise<void> {
       `report missing: ${(error as Error).message}`);
   }
 
+  // ---- Cross-scene heavy-scene regression -----------------------------------
+  // The San Miguel `<0.08` G0.a gate was camera-dependent (Bistro genuine sky
+  // is 8.3%). The official harness replaces it with a raw-UNORM8 physical
+  // invariant and a synthetic red loop for the predicate itself.
+  try {
+    const heavy = await readJson<{
+      ok: boolean;
+      scenes: string[];
+      checks: Array<{ name: string; ok: boolean }>;
+      errors: string[];
+    }>('reports/p2/heavy-scenes.json');
+    check('cross-scene heavy-scene regression passed on real WebGPU',
+      heavy.ok && heavy.errors.length === 0 && heavy.scenes.length === 3,
+      `${heavy.checks.filter((c) => c.ok).length}/${heavy.checks.length} checks over ${heavy.scenes.join(', ')}`);
+    check('sky-sentinel gate uses a physical invariant, not an absolute sky fraction',
+      ['physical invariant', 'no absolute sky-fraction gate', 'falsifiable']
+        .every((needle) => heavy.checks.some((c) => c.name.includes(needle) && c.ok)),
+      'raw UNORM8 albedo-on-zero-alpha predicate, cross-scene sky coverage, synthetic red loop');
+    check('G3.a sky-flag misdiagnosis is disproved with this round\'s GPU bytes',
+      heavy.checks.some((c) => c.name.includes('raw G3 disproves') && c.ok),
+      'G3.a=1 measured on zero-alpha sky pixels');
+  } catch (error) {
+    check('cross-scene heavy-scene regression passed on real WebGPU', false,
+      `report missing: ${(error as Error).message}`);
+  }
+
   // ---- P1 regression -------------------------------------------------------
   const p1 = await readJson<{ passed: number; failed: number; skipped: number; total: number }>('reports/p1/verification.json');
   check('P1 verification has no regressions', p1.failed === 0 && p1.passed === p1.total,
@@ -270,6 +296,7 @@ async function main(): Promise<void> {
       'reports/p2/san-miguel-check.json',
       'reports/p1/verification.json',
       'reports/p2/verification.json',
+      'reports/p2/heavy-scenes.json',
     ];
     const loaded = await Promise.all(sourcePaths.map(async (p) => ({ p, report: await readJson<Timestamped>(p) })));
     const stamps: number[] = [];

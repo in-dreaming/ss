@@ -62,7 +62,7 @@
     {
       "request": "恢复实时交互，P1 式鼠标拖动旋转",
       "status": "done",
-      "evidence": "OrbitControls with damping, left-drag orbit / wheel dolly / right-drag pan in live mode; replay/scripted modes stay frameIndex-driven. Browser drag moved the camera 4.826 m; resetCamera returned within 0.052 m."
+      "evidence": "OrbitControls with damping, left-drag orbit / wheel dolly / right-drag pan in live mode; replay/scripted modes stay frameIndex-driven. Browser drag moved the camera 4.821 m; resetCamera returned within 0.052 m."
     },
     {
       "request": "接入易介入的抗锯齿，不接 TAA",
@@ -129,6 +129,12 @@
       "severity": "warning",
       "resolution": "deferred_to_p4",
       "message": "G0.a is UNORM8 normalised by the camera far plane. At San Miguel far=286 m one code point is ~1.12 m, so a 10 m surface quantises to ~9/255. The sky-sentinel collision caused by this quantisation was fixed by reserving code point 0 for the clear (closedRenderDefects.GBUFFER_SKY_SENTINEL_DEPTH_COLLISION), but fog / SSR / GI depth reconstruction still needs an fp16 depth attachment or a non-linear encoding before precision claims can be made."
+    },
+    {
+      "code": "SKY_DISCRIMINATOR_NOT_EXPLICIT",
+      "severity": "warning",
+      "resolution": "deferred_to_p4",
+      "message": "Sky/geometry classification relies on a single overloaded UNORM8 code point (G0.a==0) with an albedo-based correctness check. Measured 2026-11-12 on raw UNORM8 G0/G3 readback across Bistro / Sponza / San Miguel (reports/p2/heavy-scenes.json): zero-alpha coverage is camera-dependent (0.083 / 0 / 0.030), G0.rgb is exactly 0 on those pixels, and G3.a is 1 on both geometry and sky clear (g3ZeroAlphaFraction=0), so G3.a cannot serve as an independent sky flag. P4 should add a dedicated fp16 depth attachment or explicit sky mask; until then no assertion may treat a zero-alpha FRACTION as a cross-scene correctness threshold."
     }
   ],
   "gates": {
@@ -153,10 +159,11 @@
     "typecheck": "tsc --noEmit exit 0",
     "unitTests": "55 passed / 0 failed",
     "p1": "272 passed / 0 failed / 0 skipped",
-    "p2Framework": "75 passed / 0 failed / 1 skipped (skip = offline reference HDRs unavailable)",
+    "p2Framework": "79 passed / 0 failed / 1 skipped (skip = offline reference HDRs unavailable)",
     "p3Browser": "41/41 checks, ok=true, gpuValidationErrors=0, errors=[] (reports/p2/runtime-smoke.json)",
     "sanMiguel": "ok=true, gpuValidationErrors=0, totalErrors=0 (reports/p2/san-miguel-check.json)",
     "renderCorrectness": "30/30 GPU-readback + image regressions, ok=true (reports/p2/render-verification.json, pnpm verify:render)",
+    "heavyScenes": "25/25 cross-scene raw-UNORM8 + raw-canvas checks over 3 heavy scenes, ok=true (reports/p2/heavy-scenes.json, pnpm verify:heavy)",
     "build": "vite build exit 0 (only the known 1.4 MB chunk-size warning)"
   },
   "goSignal": false,
@@ -199,8 +206,8 @@
     },
     {
       "code": "GBUFFER_SKY_SENTINEL_DEPTH_COLLISION",
-      "root": "G0.a is UNORM8 normalised by DEPTH_SCALE (= authored camera far, 286 m for San Miguel) AND doubles as the sky sentinel (P02 clears alpha to 0). Any surface nearer than ~0.56 m quantised to 0, so geometryMask=0 made every fullscreen lighting pass skip near-camera leaf quads and P17 filled them with the bright environment background, producing the large flat white angular shards. The earlier HEAVY_SCENE_OUTDOOR_HDRI_MISMATCH blocker misdiagnosed these as HDRI light-panel sky gaps; 4-attachment GPU readback showed G3.a=1 everywhere (no sky at all) and G0.a zero on 26.8% of pixels.",
-      "fix": "createGBufferMaterial reserves the first UNORM8 code point for sky: linearDepth = max(clamp(-viewZ / DEPTH_SCALE, 0, 1), 1/255). Measured on real Chrome/WebGPU: G0.a zero-alpha 0.268 -> 0.030 (genuine sky only), flat near-white fraction 0.235 -> 0.021 with studio HDRI / 0.000 with gradient_sky. New per-scene GPU + raw-image assertions in verify-render.mjs and verify-sanmiguel.mjs guard the invariant."
+      "root": "G0.a is UNORM8 normalised by DEPTH_SCALE (= authored camera far, 286 m for San Miguel) AND doubles as the sky sentinel (P02 clears alpha to 0). Any surface nearer than ~0.56 m quantised to 0, so geometryMask=0 made every fullscreen lighting pass skip near-camera leaf quads and P17 filled them with the bright environment background, producing the large flat white angular shards. The earlier HEAVY_SCENE_OUTDOOR_HDRI_MISMATCH blocker misdiagnosed these as HDRI light-panel sky gaps. CORRECTED 2026-11-12: the previous claim that '4-attachment GPU readback showed G3.a=1 everywhere (no sky at all)' was wrong. Raw UNORM8 G0/G3 pixel readback (promoted to the official `pnpm verify:heavy` harness, reports/p2/heavy-scenes.json) shows G3.a=1 on BOTH geometry and genuine sky clear pixels (g3ZeroAlphaFraction=0 in all three heavy scenes), so G3.a is not a sky/geometry discriminator. The pre-fix 26.8% zero-alpha population was geometry carrying albedo; the post-fix 3.0% is black sky clear.",
+      "fix": "createGBufferMaterial reserves the first UNORM8 code point for sky: linearDepth = max(clamp(-viewZ / DEPTH_SCALE, 0, 1), 1/255). Measured on real Chrome/WebGPU: G0.a zero-alpha 0.268 -> 0.030, flat near-white fraction 0.235 -> 0.021 with studio HDRI / 0.000 with gradient_sky. CORRECTED 2026-11-12: the original per-scene `<0.08` zero-alpha gate was camera-dependent (Bistro genuine sky is 8.3%, Sponza 0%) and produced a false positive. verify-render.mjs, verify-sanmiguel.mjs and the new verify:heavy cross-scene harness now gate on the physical invariant from raw UNORM8 bytes: every G0.a==0 pixel must carry zero albedo. zeroAlphaFraction is recorded as evidence only."
     }
   ],
   "closedFeatureDefects": [
@@ -257,7 +264,7 @@
     {
       "code": "HEAVY_SCENE_OUTDOOR_HDRI_MISMATCH",
       "root": "The presentation binding used the indoor studio_small_09_1k HDRI for outdoor heavy scenes. Its directional softboxes leave near-camera foliage almost black under presentation lighting (measured whole-frame mean 82.6 vs 106.7 with gradient_sky). The white-shard symptom previously attributed to this binding was a separate GBuffer depth-sentinel defect and is closed separately.",
-      "fix": "environments/index.json heavy_presentation now binds gradient_sky (deterministic analytic sky, already an available environment asset); t01_presentation keeps studio_small_09_1k so the doc 9.4 fixed-HDRI M1 boundary condition is unchanged. verify-sanmiguel.mjs switched to the same preset and now asserts the near-white-shard fraction plus the G0.a sky-sentinel invariant."
+      "fix": "environments/index.json heavy_presentation now binds gradient_sky (deterministic analytic sky, already an available environment asset); t01_presentation keeps studio_small_09_1k so the doc 9.4 fixed-HDRI M1 boundary condition is unchanged. verify-sanmiguel.mjs switched to the same preset and now asserts the near-white-shard fraction plus the raw-UNORM8 G0 sky-sentinel invariant (not an absolute zero-alpha fraction)."
     },
     {
       "code": "HUD_SELECTION_STATE_DESYNC",
@@ -265,6 +272,6 @@
       "fix": "App.tsx syncs all three comboboxes from status() on every emitted snapshot, Combobox exposes data-combobox-id, and verify-runtime.mjs asserts the DOM label matches runtime status after a programmatic setScene."
     }
   ],
-  "checkedAtUTC": "2026-11-11T09:53:08.875Z",
-  "sourcesHash": "9c75e4e49aeea25749e9d10deb5d3f443246682d603eb9435bd34341a5a45647"
+  "checkedAtUTC": "2026-11-12T02:54:08.134Z",
+  "sourcesHash": "bb913c0b966a0b87c0fa039e216652e479b424b5651e97f9568ee8adc721ea02"
 }

@@ -19,11 +19,18 @@ Read before writing a per-feature assertion, running an A/B, or labelling a feat
 
 A2 made `u.jitter` / `u.frame` live, so same-config captures **across rAF frames** are no longer bit-identical (repeat `meanAbsDelta≈0.8`, ~2.2% changed pixels). The correct criterion is bit-identity for **the same rendered frame**: freeze with `setPaused(true)` + `stepFrame()` and capture twice without advancing. For whole-image A/B, isolate jitter-driven estimators (`transport.backend='none'`, `reflection.enabled=false`, `post.taa=false`, `fsss.enabled=false`, black preset) and restore every key and the preset afterwards. `TEMPORAL_AB_NOISE_FLOOR` tracks the P4 need for a first-class deterministic-capture mode.
 
+## Population counts are not invariants
+
+An aggregate fraction measured on ONE scene is a property of that scene's authored camera, not of correctness. `GBuffer.zeroAlphaFraction` measured 0.083 (Bistro), 0.030 (San Miguel), 0 (Sponza) with the same correct shader; an `<0.08` gate inherited from the San Miguel fix misreported Bistro. Ask "what is ON those pixels" instead: `g0ZeroAlphaPopulation()` reads raw UNORM8 G0/G3 bytes and `skySentinelVerdict()` gates on `channelMax@zero<=4`, `rgbNonZeroFraction@zero<=0.01`, `rgbMean@zero<=2` (the black MRT clear). Feed a synthetic pre-fix population to the pure predicate for a fast red loop. `pnpm verify:heavy` applies it to all three heavy scenes.
+
+Do not use `G3.a` as the discriminator: the material writes a literal 1 and the clear leaves 1 on sky pixels (`g3ZeroAlphaFraction=0`). Read it as evidence, not as a flag.
+
 ## Weak effects and physical steady state
 
 - FSSS is bright-region local: `FoggedHDR.mean` moves ~0.00057 while `.max` moves 0.039–0.11. Assert on a max-channel delta.
 - A GI short-history low-pass **converging to its input in steady state is correct**. Drive a `transport.scale` 0.5→1.0 step and assert the transient lag (`L1(DR,IDI)` decays ≈0.6/frame).
 - HiZ max-reduce lifts the filtered-depth mean by only ~0.007 in a smooth room. Assert monotone lift plus the `.a=1` contract rather than an absolute `>0.01`.
+- Live temporal jitter moves `DirectionalRadiance.mean[0]` by only ~0.001 across six frames (measured 0.00098 / 0.00121 in two rounds — one red, one green, against a `>0.001` gate). The **same six frames** show `max[0]` spread 0.0161 (0.0225 over twelve frames), and a dead-jitter state is bit-identical ⇒ exactly 0. Assert `max-channel spread > 0.002` and record the mean spread as evidence. Same remedy as FSSS: a local bright-pixel effect needs a max statistic, not a whole-frame mean.
 
 ## False-negative catalogue
 
@@ -35,6 +42,9 @@ A2 made `u.jitter` / `u.frame` live, so same-config captures **across rAF frames
 | assertion passes on temporal noise | jitter-driven estimators still live; isolate them |
 | diff of an empty buffer | empty dataURL from `captureImage()`; validate and retry |
 | `supported` with no per-feature evidence | pass declaration / config echo / variance used as proof |
+| a correct heavy scene fails the sky-sentinel check | absolute `zeroAlphaFraction` gate reused across cameras; sky coverage is not an invariant |
+| "G3.a=1, therefore no sky" | G3.a is 1 on sky clear too; classify with raw G0 albedo instead |
+| blocker root text sounds plausible but is wrong | claim audited only against aggregate stats, never raw pixels |
 
 ## Claim bar
 

@@ -13,7 +13,7 @@
 import { chromium } from 'playwright-core';
 import sharp from 'sharp';
 import path from 'node:path';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 
 export const DEFAULT_URL = process.env.P2_URL ?? 'http://127.0.0.1:5189/';
 export const CHROME = process.env.CHROME_PATH
@@ -148,4 +148,249 @@ export function verdict(imageDiff, delta, { minImageDiff = 0.05, minSignalDelta 
   if (imageDiff.changedFraction < 0.001 && imageDiff.meanAbsDiff < 0.5) return 'degenerate';
   if (delta > 50) return 'runaway';
   return 'effective';
+}
+
+/**
+ * Rung-2 evidence: raw-canvas image statistics. Element screenshots include
+ * the composited HUD and carry a measured noise floor, so A/B work uses
+ * renderer.domElement.toDataURL() instead. WebGPU has no preserveDrawingBuffer:
+ * retry with two rAF waits and validate the dataURL before decoding.
+ */
+export async function imageMetrics(input) {
+  const { data, info } = await sharp(input).raw().toBuffer({ resolveWithObject: true });
+  const ch = info.channels;
+  const pixels = info.width * info.height;
+  const rgb = [0, 0, 0];
+  let sum = 0, sumSq = 0, nearWhite = 0, nonBlack = 0;
+  for (let i = 0; i < data.length; i += ch) {
+    const r = data[i], g = data[i + 1], b = data[i + 2];
+    rgb[0] += r; rgb[1] += g; rgb[2] += b;
+    const l = (r + g + b) / 3;
+    sum += l; sumSq += l * l;
+    if (l > 12) nonBlack += 1;
+    if (l > 205 && Math.max(r, g, b) - Math.min(r, g, b) < 18) nearWhite += 1;
+  }
+  const mean = sum / pixels;
+  const r3 = (x) => Math.round(x * 1000) / 1000;
+  return {
+    width: info.width,
+    height: info.height,
+    rgb: rgb.map((v) => Math.round(v / pixels * 100) / 100),
+    mean: Math.round(mean * 100) / 100,
+    stddev: Math.round(Math.sqrt(Math.max(0, sumSq / pixels - mean * mean)) * 100) / 100,
+    nonBlackFraction: r3(nonBlack / pixels),
+    nearWhiteFraction: r3(nearWhite / pixels),
+  };
+}
+
+export async function captureCanvas(page, file) {
+  await mkdir(path.dirname(file), { recursive: true });
+  let buf = null;
+  for (let attempt = 1; attempt <= 5; attempt += 1) {
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const url = await page.evaluate(() => window.__P2_RUNTIME.captureImage());
+    if (typeof url === 'string' && url.startsWith('data:image/png;base64,')
+      && (url.split(',')[1]?.length ?? 0) > 100) {
+      buf = Buffer.from(url.split(',')[1], 'base64');
+      break;
+    }
+  }
+  if (!buf) throw new Error('captureImage() returned no valid PNG dataURL after 5 attempts');
+  await writeFile(file, buf);
+  return { file, ...await imageMetrics(buf) };
+}
+
+/**
+ * Rung-1 evidence: all four GBuffer MRT attachments. The public
+ * readSignalStats('GBuffer') reads attachment 0 only; override the renderer's
+ * readRenderTargetPixelsAsync textureIndex (argument 6) for G1-G3, restore the
+ * descriptor afterwards. Same technique as verify-render.mjs.
+ */
+export async function readGBufferAttachments(page) {
+  return page.evaluate(async () => {
+    const names = performance.getEntriesByType('resource').map((e) => e.name);
+    const url = names.find((n) => /three_webgpu/i.test(n))
+      ?? names.find((n) => /three\.webgpu|three\.core/i.test(n));
+    if (!url) return { error: 'three/webgpu module URL not found' };
+    let mod;
+    try { mod = await import(url); } catch (e) { return { error: `module import failed: ${e}` }; }
+    let Cls = null;
+    for (const k of Object.keys(mod)) {
+      const v = mod[k];
+      if (typeof v === 'function' && v.prototype
+        && typeof v.prototype.readRenderTargetPixelsAsync === 'function') { Cls = v; break; }
+    }
+    if (!Cls) return { error: 'renderer class with readRenderTargetPixelsAsync not found' };
+    const proto = Cls.prototype;
+    const desc = Object.getOwnPropertyDescriptor(proto, 'readRenderTargetPixelsAsync');
+    const original = proto.readRenderTargetPixelsAsync;
+    let idx = 0;
+    proto.readRenderTargetPixelsAsync = function (...args) {
+      args[5] = idx;
+      return original.apply(this, args);
+    };
+    const out = {};
+    try {
+      for (const i of [0, 1, 2, 3]) {
+        idx = i;
+        out[`g${i}`] = await window.__P2_RUNTIME.readSignalStats('GBuffer');
+      }
+    } catch (e) {
+      out.error = String(e);
+    } finally {
+      if (desc) Object.defineProperty(proto, 'readRenderTargetPixelsAsync', desc);
+      else delete proto.readRenderTargetPixelsAsync;
+    }
+    return out;
+  });
+}
+
+/**
+ * Rung-1 evidence for the sky sentinel, on the RAW UNORM8 bytes.
+ *
+ * `zeroAlphaFraction` is only a population count: genuine sky coverage is a
+ * property of the authored camera and varies per scene (measured Bistro 8.3%,
+ * San Miguel 3.0%, Sponza 0%). An absolute `<0.08` gate therefore misreports
+ * Bistro as broken. The portable, physical invariant is: every `G0.a==0`
+ * pixel must carry the black MRT clear. Geometry whose normalised depth
+ * quantised to 0 keeps its albedo in G0.rgb, so albedo-on-zero-alpha is the
+ * sentinel collision. Aggregated stats cannot answer "what is on those
+ * pixels", hence the raw buffer read of attachments 0 and 3.
+ *
+ * G3.a is read too, but ONLY as evidence: the GBuffer material writes a
+ * literal 1 there and the MRT clear leaves it at 1 on sky pixels as well
+ * (g3ZeroAlphaFraction=0 in all three heavy scenes), so it is NOT a sky flag.
+ */
+export async function g0ZeroAlphaPopulation(page) {
+  return page.evaluate(async () => {
+    const names = performance.getEntriesByType('resource').map((e) => e.name);
+    const url = names.find((n) => /three_webgpu/i.test(n))
+      ?? names.find((n) => /three\.webgpu|three\.core/i.test(n));
+    if (!url) return { error: 'three/webgpu module URL not found' };
+    let mod;
+    try { mod = await import(url); } catch (e) { return { error: `import failed: ${e}` }; }
+    let Cls = null;
+    for (const k of Object.keys(mod)) {
+      const v = mod[k];
+      if (typeof v === 'function' && v.prototype
+        && typeof v.prototype.readRenderTargetPixelsAsync === 'function') { Cls = v; break; }
+    }
+    if (!Cls) return { error: 'renderer class not found' };
+    const proto = Cls.prototype;
+    const desc = Object.getOwnPropertyDescriptor(proto, 'readRenderTargetPixelsAsync');
+    const original = proto.readRenderTargetPixelsAsync;
+    let idx = 0;
+    let captured = null;
+    proto.readRenderTargetPixelsAsync = async function (...args) {
+      args[5] = idx;
+      const buf = await original.apply(this, args);
+      captured = buf;
+      return buf;
+    };
+    const buffers = {};
+    try {
+      for (const i of [0, 3]) {
+        idx = i;
+        captured = null;
+        await window.__P2_RUNTIME.readSignalStats('GBuffer');
+        if (!captured || !ArrayBuffer.isView(captured)) {
+          return { error: `no raw UNORM8 buffer for attachment ${i}` };
+        }
+        buffers[i] = new Uint8Array(
+          new Uint8Array(captured.buffer, captured.byteOffset, captured.byteLength),
+        );
+      }
+    } catch (e) {
+      return { error: String(e) };
+    } finally {
+      if (desc) Object.defineProperty(proto, 'readRenderTargetPixelsAsync', desc);
+      else delete proto.readRenderTargetPixelsAsync;
+    }
+    const g0 = buffers[0];
+    const g3 = buffers[3];
+    if (g0.length !== g3.length) return { error: 'G0/G3 raw buffers have different sizes' };
+    const pixels = Math.floor(g0.length / 4);
+    let zero = 0, rgbSum = 0, rgbNonZero = 0, rgbMax = 0, channelMax = 0, g3AlphaSum = 0;
+    let geomCount = 0, geomRgbSum = 0, g3Zero = 0;
+    for (let i = 0; i < pixels; i += 1) {
+      const p = i * 4;
+      const r = g0[p], g = g0[p + 1], b = g0[p + 2];
+      const l = (r + g + b) / 3;
+      const g3a = g3[p + 3] / 255;
+      if (g3a === 0) g3Zero += 1;
+      if (g0[p + 3] === 0) {
+        zero += 1;
+        rgbSum += l;
+        if (l > 4) rgbNonZero += 1;
+        rgbMax = Math.max(rgbMax, l);
+        channelMax = Math.max(channelMax, r, g, b);
+        g3AlphaSum += g3a;
+      } else {
+        geomCount += 1;
+        geomRgbSum += l;
+      }
+    }
+    const r3 = (x) => Math.round(x * 1000) / 1000;
+    return {
+      pixels,
+      zeroAlphaCount: zero,
+      zeroAlphaFraction: r3(zero / pixels),
+      amongZeroAlpha: {
+        rgbMean: zero ? r3(rgbSum / zero) : 0,
+        rgbNonZeroFraction: zero ? r3(rgbNonZero / zero) : 0,
+        rgbMax: r3(rgbMax),
+        channelMax,
+        g3AlphaMean: zero ? r3(g3AlphaSum / zero) : 0,
+      },
+      amongGeometry: {
+        count: geomCount,
+        fraction: r3(geomCount / pixels),
+        rgbMean: geomCount ? r3(geomRgbSum / geomCount) : 0,
+      },
+      g3ZeroAlphaFraction: r3(g3Zero / pixels),
+    };
+  });
+}
+
+/** Scene-independent limits for the G0 sky-sentinel physical invariant. */
+export const SKY_SENTINEL_LIMITS = Object.freeze({
+  channelMax: 4,             // one UNORM8 code point of tolerance
+  rgbNonZeroFraction: 0.01,
+  rgbMean: 2,
+});
+
+/**
+ * Pure predicate so the criterion itself has a fast, falsifiable red loop:
+ * feed a synthetic pre-fix population (zero-alpha pixels carrying albedo) and
+ * it MUST return ok=false; feed a clean sky clear and it returns ok=true.
+ * `zeroAlphaFraction` is deliberately NOT a gate — sky coverage is camera
+ * dependent and recorded as evidence only.
+ */
+export function skySentinelVerdict(pop) {
+  const reasons = [];
+  if (!pop || pop.error) reasons.push(`probe: ${pop?.error ?? 'missing population'}`);
+  const pixels = pop?.pixels ?? 0;
+  if (!(pixels > 0)) reasons.push('empty raw readback');
+  const geom = pop?.amongGeometry?.count ?? 0;
+  if (!(geom > 0)) reasons.push('no geometry pixels (degenerate frame)');
+  const z = pop?.amongZeroAlpha;
+  if (!z) reasons.push('missing amongZeroAlpha statistics');
+  else {
+    if (z.channelMax > SKY_SENTINEL_LIMITS.channelMax) {
+      reasons.push(`channelMax=${z.channelMax} > ${SKY_SENTINEL_LIMITS.channelMax} (albedo on sky pixels)`);
+    }
+    if (z.rgbNonZeroFraction > SKY_SENTINEL_LIMITS.rgbNonZeroFraction) {
+      reasons.push(`rgbNonZeroFraction=${z.rgbNonZeroFraction} > ${SKY_SENTINEL_LIMITS.rgbNonZeroFraction}`);
+    }
+    if (z.rgbMean > SKY_SENTINEL_LIMITS.rgbMean) {
+      reasons.push(`rgbMean=${z.rgbMean} > ${SKY_SENTINEL_LIMITS.rgbMean}`);
+    }
+  }
+  const detail = `pixels=${pixels} zeroAlphaCount=${pop?.zeroAlphaCount ?? '—'} `
+    + `zeroAlphaFraction=${pop?.zeroAlphaFraction ?? '—'} [RECORD ONLY, sky coverage is camera dependent] `
+    + `channelMax@zero=${z?.channelMax ?? '—'} rgbMean@zero=${z?.rgbMean ?? '—'} `
+    + `rgbNonZero@zero=${z?.rgbNonZeroFraction ?? '—'} g3a@zero=${z?.g3AlphaMean ?? '—'} `
+    + `g3ZeroAlphaFraction=${pop?.g3ZeroAlphaFraction ?? '—'} [G3.a is NOT a sky flag] `
+    + `geometryFraction=${pop?.amongGeometry?.fraction ?? '—'}`;
+  return { ok: reasons.length === 0, reasons, detail };
 }

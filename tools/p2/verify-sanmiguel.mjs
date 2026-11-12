@@ -3,6 +3,7 @@ import path from 'node:path';
 import { chromium } from 'playwright-core';
 import sharp from 'sharp';
 import { ROOT, writeJson } from '../cook/util.mjs';
+import { g0ZeroAlphaPopulation, skySentinelVerdict } from './feature-probe.mjs';
 
 /**
  * Regression acceptance for the San Miguel 2.0 (san_miguel_web) KTX2 fix.
@@ -64,6 +65,8 @@ let status = null;
 let image = null;
 let setSceneOk = false;
 let g0ZeroAlphaFraction = null;
+let g0Population = null;
+let sentinelVerdict = null;
 try {
   await mkdir(CAPTURES, { recursive: true });
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
@@ -121,11 +124,17 @@ try {
   await page.locator('#viewport canvas').screenshot({ path: SHOT });
   image = await analyse(SHOT);
   // GPU invariant behind the near-white assertion: code point 0 of G0.a is
-  // reserved for sky. Before the fix 26.8% of San Miguel pixels were zero
-  // (near geometry quantised to 0); after it only genuine sky remains (~3%).
+  // reserved for sky. The zero-alpha FRACTION is recorded as evidence only —
+  // it is a camera-dependent sky-coverage count (Bistro 0.083, San Miguel
+  // 0.030, Sponza 0), so an absolute `<0.08` gate would misreport Bistro.
+  // The real gate reads raw UNORM8 G0/G3 bytes and checks that every
+  // zero-alpha pixel is the black MRT clear (no albedo = no geometry whose
+  // depth quantised to 0).
   try {
     const g0 = await page.evaluate(() => window.__P2_RUNTIME.readSignalStats('GBuffer'));
     g0ZeroAlphaFraction = g0.zeroAlphaFraction;
+    g0Population = await g0ZeroAlphaPopulation(page);
+    sentinelVerdict = skySentinelVerdict(g0Population);
   } catch (error) {
     pushError(`GBuffer readback: ${String(error)}`);
   }
@@ -141,7 +150,9 @@ const stddevOk = image !== null && image.stddev > 5;
 // Regression for GBUFFER_SKY_SENTINEL_DEPTH_COLLISION: the old render had
 // ~23.5% of the frame as flat near-white leaf quads; the fixed render ~0%.
 const noWhiteShards = image !== null && image.nearWhiteFraction < 0.05;
-const skySentinelClean = g0ZeroAlphaFraction !== null && g0ZeroAlphaFraction < 0.08;
+// Physical invariant, not a sky-coverage threshold: zero-alpha G0 pixels must
+// carry no albedo. See reports/p2/heavy-scenes.json for the cross-scene proof.
+const skySentinelClean = sentinelVerdict?.ok === true;
 const ok = setSceneOk
   && gpuValidationErrors.length === 0
   && stddevOk
@@ -160,6 +171,8 @@ const report = {
   },
   image,
   g0ZeroAlphaFraction,
+  g0Population,
+  sentinelVerdict,
   environmentPresetId: status?.environmentPresetId ?? null,
   assertions: {
     setSceneOk,

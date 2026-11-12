@@ -38,9 +38,11 @@ Walk `setDebugSignal()` along P02 → P17, capture each signal, and locate the f
 
 ### 3. Read every MRT attachment
 
-Read G0–G3 (mean / min / max / zeroAlphaFraction), including alpha. `readSignalStats('GBuffer')` alone reaches attachment 0 only; use `readGBufferAttachments()` from `tools/p2/verify-render.mjs`. Check `G3.a` to tell real sky from geometry that merely lost its depth.
+Read G0–G3 (mean / min / max / zeroAlphaFraction), including alpha. `readSignalStats('GBuffer')` alone reaches attachment 0 only; use `readGBufferAttachments()` from `tools/p2/feature-probe.mjs`. **`G3.a` is NOT a sky flag** — the GBuffer material writes a literal 1 and the MRT clear leaves 1 on sky pixels too. To tell real sky from geometry that merely lost its depth, read the RAW UNORM8 bytes with `g0ZeroAlphaPopulation()` and ask whether `G0.a==0` pixels carry albedo: zero albedo is the black clear, non-zero albedo is the depth/sentinel collision. `skySentinelVerdict()` is the shared, scene-independent predicate.
 
-**Done when** the symptom maps to one channel and every channel contract holds. See [signal-contracts.md](references/signal-contracts.md).
+Never gate on a population count such as `zeroAlphaFraction < 0.08`. Sky coverage belongs to the authored camera: measured Bistro 0.083, San Miguel 0.030, Sponza 0. An absolute threshold turned a correct Bistro frame red. Gate on the physical invariant, record the fraction as evidence only.
+
+**Done when** the symptom maps to one channel, every channel contract holds, and the criterion is portable across scenes. See [signal-contracts.md](references/signal-contracts.md).
 
 ### 4. Rank falsifiable hypotheses
 
@@ -64,7 +66,9 @@ A fix changes the invariant the old test measured. Classify each newly failing a
 
 Treat `feature-matrix.ts` reasons and `readiness.json` blocker messages as claims too. A blocker that names a root cause needs this round's GPU evidence; reword or close it when the mechanism is disproved. Keep `goSignal=false` until §15.3 has an offline reference and convergence criteria.
 
-**Done when** every touched claim cites a measurement from this round.
+Worked example: readiness claimed `G3.a=1 everywhere (no sky at all)` as proof that a 26.8% zero-alpha population was geometry. A raw-byte probe measured `g3ZeroAlphaFraction=0` on three heavy scenes and `G3.a=1` on genuine sky clear, disproving the argument (the conclusion happened to be right, the reasoning was not). The root text was corrected with the new measurement and the remaining single-channel ambiguity was added as an honest blocker rather than silently deleted.
+
+**Done when** every touched claim cites a measurement from this round, and any disproved mechanism is replaced (not just removed).
 
 ## Pointers
 

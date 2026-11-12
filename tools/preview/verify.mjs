@@ -101,6 +101,19 @@ try {
   });
 
   await page.goto(URL, { waitUntil: 'domcontentloaded' });
+  // Fail fast when PREVIEW_URL points at a foreign dev server. Port 5173 is
+  // frequently occupied by another Vite app; without this guard the harness
+  // silently burns 120 s waiting for a #log element that will never appear.
+  const servedDom = await page.evaluate(() => ({
+    title: document.title,
+    hasLog: !!document.querySelector('#log'),
+    hasScene: !!document.querySelector('#scene'),
+    hasViewport: !!document.querySelector('#viewport'),
+  }));
+  if (!servedDom.hasLog || !servedDom.hasScene || !servedDom.hasViewport) {
+    throw new Error(`PREVIEW_URL=${URL} did not serve preview/index.html: ${JSON.stringify(servedDom)}. `
+      + 'Start `PREVIEW_PORT=<free port> pnpm preview` and point PREVIEW_URL at that port.');
+  }
   await page.waitForFunction(
     () => document.querySelector('#log')?.textContent.includes('ready'),
     undefined,

@@ -1,5 +1,5 @@
 {
-  "checkedAtUTC": "2026-11-11T09:52:08.768Z",
+  "checkedAtUTC": "2026-11-12T02:51:48.497Z",
   "url": "http://127.0.0.1:5189/",
   "phase": "P3-render-correctness",
   "checks": [
@@ -46,7 +46,7 @@
     {
       "name": "GI resolve is bounded and GI history is separate from FinalHDR",
       "ok": true,
-      "detail": "GI mean=0.07685,0.05153,0.04897,1 GIHistory mean=0.07715,0.052,0.04941,1"
+      "detail": "GI mean=0.07711,0.05213,0.04954,1 GIHistory mean=0.07662,0.05167,0.0491,1"
     },
     {
       "name": "VelocityBuffer GPU readback: static camera stays near zero",
@@ -66,37 +66,37 @@
     {
       "name": "froxel fog does not introduce a blue cast",
       "ok": true,
-      "detail": "froxel=69.68,73.19,80.7 analytic=76.05,80.65,89.25 blueExcess=9.3"
+      "detail": "froxel=69.69,73.21,80.71 analytic=76.07,80.67,89.27 blueExcess=9.3"
     },
     {
       "name": "fog modes still produce distinct brightness",
       "ok": true,
-      "detail": "froxel=69.68,73.19,80.7 off=42.92,41.52,43.77"
+      "detail": "froxel=69.69,73.21,80.71 off=42.96,41.57,43.82"
     },
     {
       "name": "no temporal feedback divergence over 6 frames",
       "ok": true,
-      "detail": "FinalHDR.r spread=0.00064 means=0.20618,0.20626,0.20616,0.20659,0.20613,0.20595"
+      "detail": "FinalHDR.r spread=0.00076 means=0.20609,0.20589,0.20616,0.20665,0.20599,0.20591"
     },
     {
       "name": "FSSS GPU A/B: enabled/strength changes FoggedHDR (not a no-op)",
       "ok": true,
-      "detail": "FoggedHDR mean L1(off->on)=0.00073 max-channel Δ=0.03906 off.max=1.75586,1.77246,1.79492 on.max=1.7168,1.7334,1.75586; FSSS-A 是边缘/高亮局部的弱效果，mean 判据不适用（mean L1≈5e-4~1.7e-3 < 0.002 会假阴性）；用 max 通道差证明非 no-op（实测 0.039~0.112，为 0.002 阈值 ~20x 余量、随 strength 单调，no-op 在 ~1e-4 噪声底）；阈值不放宽、未放大参数、非恒真"
+      "detail": "FoggedHDR mean L1(off->on)=0.00079 max-channel Δ=0.03906 off.max=1.75586,1.77148,1.79297 on.max=1.7168,1.7334,1.75586; FSSS-A 是边缘/高亮局部的弱效果，mean 判据不适用（mean L1≈5e-4~1.7e-3 < 0.002 会假阴性）；用 max 通道差证明非 no-op（实测 0.039~0.112，为 0.002 阈值 ~20x 余量、随 strength 单调，no-op 在 ~1e-4 噪声底）；阈值不放宽、未放大参数、非恒真"
     },
     {
       "name": "SSR GPU A/B: confidence channel tracks ssrStrength and zeroes when SSR is off",
       "ok": true,
-      "detail": "IndirectSpecularRadiance.a hi=0.26941 off=0; A3 dead confidence channel"
+      "detail": "IndirectSpecularRadiance.a hi=0.36792 off=0; A3 dead confidence channel"
     },
     {
       "name": "GI temporal: DirectionalRadiance is not identical across 6 frames (jitter/frame active)",
       "ok": true,
-      "detail": "DirectionalRadiance.r spread=0.00121 means=0.07676,0.077,0.07694,0.07656,0.07709,0.07777; A2 dead temporal jitter"
+      "detail": "DirectionalRadiance.r max-channel spread=0.02393 [GATE >0.002; dead jitter = exactly 0, measured live 0.0161/6f~0.0225/12f] mean-spread=0.00076 [RECORD ONLY, weak aggregate 0.00098-0.00121 straddles the old 0.001 gate] maxes=0.99805,0.99512,0.98242,0.98535,0.99561,0.97412 means=0.07667,0.07625,0.07615,0.07691,0.07681,0.07688; A2 dead temporal jitter"
     },
     {
       "name": "GI temporal: P07b lags a transport step (real short-history mixing, not identity)",
       "ok": true,
-      "detail": "L1(DR,IDI) f0..f3=[0.04611,0.02684,0.01770,0.00974]; reference 0.0997->0.05799->0.03619->0.02353; steady-state IDI~=DR is CORRECT physics, only the transient proves P07b; dead u.jitter/u.frame would leave every frame flat near 0"
+      "detail": "L1(DR,IDI) f0..f3=[0.04661,0.02764,0.01682,0.00989]; reference 0.0997->0.05799->0.03619->0.02353; steady-state IDI~=DR is CORRECT physics, only the transient proves P07b; dead u.jitter/u.frame would leave every frame flat near 0"
     },
     {
       "name": "AO/HiZ GPU readback: AOFilteredDepth.a carries a non-trivial AO occlusion field",
@@ -116,7 +116,7 @@
     {
       "name": "VelocityBuffer GPU readback (R-17≡S1-7): live static≈0, scripted motion≠0, replay scripted camera motion≠0",
       "ok": true,
-      "detail": "live.rg=0,0 scripted.rg=0,0.01324 replay frames=[923(mod 323),924(mod 324),925(mod 325),926(mod 326)] inputMode=replay:true camMotion=0.00171[RECORD ONLY] velReplayMeanMax=0.000290 velReplayPixelMax=0.001790; GATE = GPU velocity only (live<0.01, scripted>0.001, replay mean>1e-5 & max>5e-5); replay \"camera motion≠0\" means GPU VelocityBuffer non-zero, NOT a JS status().camera delta — camera motion is proven directly by the GPU readback, status().camera is a HUD cache (RECORD-ONLY, never a gate); 5-decimal readback keeps 6e-5 verbatim; after cameraMotionUV fix replay mean≈1e-4~5e-4 UV; HEAD tree read [0,0,0,1] — see shader-audit.md §6-C1"
+      "detail": "live.rg=0,0 scripted.rg=0,0.01324 replay frames=[919(mod 319),920(mod 320),921(mod 321),922(mod 322)] inputMode=replay:true camMotion=0.00171[RECORD ONLY] velReplayMeanMax=0.000290 velReplayPixelMax=0.001480; GATE = GPU velocity only (live<0.01, scripted>0.001, replay mean>1e-5 & max>5e-5); replay \"camera motion≠0\" means GPU VelocityBuffer non-zero, NOT a JS status().camera delta — camera motion is proven directly by the GPU readback, status().camera is a HUD cache (RECORD-ONLY, never a gate); 5-decimal readback keeps 6e-5 verbatim; after cameraMotionUV fix replay mean≈1e-4~5e-4 UV; HEAD tree read [0,0,0,1] — see shader-audit.md §6-C1"
     },
     {
       "name": "San Miguel authored camera renders geometry, not mostly sky",
@@ -124,9 +124,9 @@
       "detail": "GBuffer sky fraction=0.03039"
     },
     {
-      "name": "San Miguel GBuffer reserves code point 0 for sky (no near-geometry depth collision)",
+      "name": "San Miguel sky sentinel: zero-alpha pixels carry no albedo (no near-geometry depth collision)",
       "ok": true,
-      "detail": "GBuffer zero-alpha fraction=0.03039 (pre-fix 0.268)"
+      "detail": "pixels=1296000 zeroAlphaCount=39383 zeroAlphaFraction=0.03 [RECORD ONLY, sky coverage is camera dependent] channelMax@zero=0 rgbMean@zero=0 rgbNonZero@zero=0 g3a@zero=1 g3ZeroAlphaFraction=0 [G3.a is NOT a sky flag] geometryFraction=0.97; pre-fix zero-alpha 0.268 carried leaf-quad albedo; G3.a=1 on sky too, so it is NOT a discriminator"
     },
     {
       "name": "San Miguel GBuffer albedo carries real texture variation",
@@ -266,9 +266,9 @@
         "width": 1440,
         "height": 900,
         "mean": [
-          0.07708,
-          0.05211,
-          0.04952,
+          0.07727,
+          0.05236,
+          0.04975,
           1
         ],
         "min": [
@@ -278,9 +278,9 @@
           1
         ],
         "max": [
-          0.98926,
-          0.98926,
-          0.98926,
+          0.99268,
+          0.99268,
+          0.99268,
           1
         ],
         "nanCount": 0,
@@ -292,9 +292,9 @@
         "width": 1440,
         "height": 900,
         "mean": [
-          0.07685,
-          0.05153,
-          0.04897,
+          0.07711,
+          0.05213,
+          0.04954,
           1
         ],
         "min": [
@@ -304,9 +304,9 @@
           1
         ],
         "max": [
-          0.97412,
-          0.97412,
-          0.97412,
+          0.97705,
+          0.97705,
+          0.97705,
           1
         ],
         "nanCount": 0,
@@ -318,9 +318,9 @@
         "width": 1440,
         "height": 900,
         "mean": [
-          0.16372,
-          0.10709,
-          0.10174,
+          0.16418,
+          0.1069,
+          0.10156,
           1
         ],
         "min": [
@@ -330,9 +330,9 @@
           1
         ],
         "max": [
-          2,
-          2,
-          2,
+          1.99121,
+          1.99121,
+          1.99121,
           1
         ],
         "nanCount": 0,
@@ -344,9 +344,9 @@
         "width": 1440,
         "height": 900,
         "mean": [
-          0.19218,
-          0.14787,
-          0.15445,
+          0.19174,
+          0.1478,
+          0.15438,
           1
         ],
         "min": [
@@ -356,9 +356,9 @@
           1
         ],
         "max": [
-          1.74707,
-          1.76367,
-          1.78516,
+          1.76172,
+          1.77832,
+          1.7998,
           1
         ],
         "nanCount": 0,
@@ -370,21 +370,21 @@
         "width": 1440,
         "height": 900,
         "mean": [
-          0.20602,
-          0.16837,
-          0.18108,
+          0.20656,
+          0.16881,
+          0.18149,
           1
         ],
         "min": [
-          0.01462,
-          0.01785,
-          0.02209,
+          0.01445,
+          0.01765,
+          0.02184,
           1
         ],
         "max": [
-          1.75195,
-          1.76855,
-          1.79199,
+          1.74512,
+          1.76172,
+          1.78418,
           1
         ],
         "nanCount": 0,
@@ -396,9 +396,9 @@
         "width": 1440,
         "height": 900,
         "mean": [
-          0.1919,
-          0.1476,
-          0.1542,
+          0.19186,
+          0.14777,
+          0.15435,
           1
         ],
         "min": [
@@ -408,8 +408,8 @@
           1
         ],
         "max": [
-          1.75586,
-          1.77246,
+          1.75488,
+          1.77148,
           1.79395,
           1
         ],
@@ -422,9 +422,9 @@
         "width": 1440,
         "height": 900,
         "mean": [
-          0.07715,
-          0.052,
-          0.04941,
+          0.07662,
+          0.05167,
+          0.0491,
           1
         ],
         "min": [
@@ -434,9 +434,9 @@
           1
         ],
         "max": [
-          0.97656,
-          0.97656,
-          0.97656,
+          0.97803,
+          0.97803,
+          0.97803,
           1
         ],
         "nanCount": 0,
@@ -524,28 +524,28 @@
     },
     "fogRgb": {
       "froxel": [
-        69.68,
-        73.19,
-        80.7
+        69.69,
+        73.21,
+        80.71
       ],
       "analytic": [
-        76.05,
-        80.65,
-        89.25
+        76.07,
+        80.67,
+        89.27
       ],
       "off": [
-        42.92,
-        41.52,
-        43.77
+        42.96,
+        41.57,
+        43.82
       ]
     },
     "stability": [
-      0.20618,
-      0.20626,
+      0.20609,
+      0.20589,
       0.20616,
-      0.20659,
-      0.20613,
-      0.20595
+      0.20665,
+      0.20599,
+      0.20591
     ],
     "sanMiguel": {
       "GBuffer": {
@@ -657,9 +657,9 @@
         "width": 1440,
         "height": 900,
         "mean": [
-          0.00798,
-          0.00717,
-          0.00718,
+          0.00793,
+          0.00713,
+          0.00716,
           1
         ],
         "min": [
@@ -669,9 +669,9 @@
           1
         ],
         "max": [
-          0.15466,
-          0.11774,
-          0.10297,
+          0.16272,
+          0.12299,
+          0.10425,
           1
         ],
         "nanCount": 0,
@@ -683,9 +683,9 @@
         "width": 1440,
         "height": 900,
         "mean": [
-          0.00807,
-          0.00725,
-          0.00725,
+          0.00805,
+          0.00722,
+          0.00723,
           1
         ],
         "min": [
@@ -695,9 +695,9 @@
           1
         ],
         "max": [
-          0.1344,
-          0.10291,
-          0.09314,
+          0.14893,
+          0.12427,
+          0.09595,
           1
         ],
         "nanCount": 0,
@@ -709,9 +709,9 @@
         "width": 1440,
         "height": 900,
         "mean": [
-          0.02088,
+          0.02089,
           0.01836,
-          0.01792,
+          0.01793,
           1
         ],
         "min": [
@@ -721,9 +721,9 @@
           1
         ],
         "max": [
-          0.43945,
-          0.42358,
-          0.33691,
+          0.42505,
+          0.41138,
+          0.33423,
           1
         ],
         "nanCount": 0,
@@ -735,9 +735,9 @@
         "width": 1440,
         "height": 900,
         "mean": [
-          0.06468,
-          0.07285,
-          0.0859,
+          0.06466,
+          0.07283,
+          0.08588,
           1
         ],
         "min": [
@@ -747,9 +747,9 @@
           1
         ],
         "max": [
-          0.43408,
-          0.45459,
-          0.45215,
+          0.44067,
+          0.45874,
+          0.45435,
           1
         ],
         "nanCount": 0,
@@ -761,9 +761,9 @@
         "width": 1440,
         "height": 900,
         "mean": [
-          0.06462,
-          0.07279,
-          0.08584,
+          0.06463,
+          0.07281,
+          0.08586,
           1
         ],
         "min": [
@@ -773,9 +773,9 @@
           1
         ],
         "max": [
-          0.43091,
-          0.43018,
-          0.43262,
+          0.43994,
+          0.44141,
+          0.44116,
           1
         ],
         "nanCount": 0,
@@ -787,7 +787,7 @@
         "width": 1440,
         "height": 900,
         "mean": [
-          0.06468,
+          0.06467,
           0.07285,
           0.0859,
           1
@@ -799,9 +799,9 @@
           1
         ],
         "max": [
-          0.43408,
-          0.45435,
-          0.45215,
+          0.43628,
+          0.45605,
+          0.45361,
           1
         ],
         "nanCount": 0,
@@ -813,9 +813,9 @@
         "width": 1440,
         "height": 900,
         "mean": [
-          0.008,
-          0.00719,
-          0.0072,
+          0.00803,
+          0.00722,
+          0.00721,
           1
         ],
         "min": [
@@ -825,9 +825,9 @@
           1
         ],
         "max": [
-          0.1311,
-          0.10022,
-          0.10199,
+          0.13086,
+          0.1001,
+          0.1037,
           1
         ],
         "nanCount": 0,
@@ -912,6 +912,24 @@
         "infCount": 0,
         "zeroAlphaFraction": 0
       }
+    },
+    "sanMiguelPopulation": {
+      "pixels": 1296000,
+      "zeroAlphaCount": 39383,
+      "zeroAlphaFraction": 0.03,
+      "amongZeroAlpha": {
+        "rgbMean": 0,
+        "rgbNonZeroFraction": 0,
+        "rgbMax": 0,
+        "channelMax": 0,
+        "g3AlphaMean": 1
+      },
+      "amongGeometry": {
+        "count": 1256617,
+        "fraction": 0.97,
+        "rgbMean": 38.422
+      },
+      "g3ZeroAlphaFraction": 0
     }
   },
   "ok": true

@@ -1,5 +1,5 @@
 {
-  "checkedAtUTC": "2026-11-11T09:52:52.473Z",
+  "checkedAtUTC": "2026-11-12T02:52:35.671Z",
   "url": "http://127.0.0.1:5189/",
   "scene": "san_miguel_web",
   "capture": "reports/p2/captures/san-miguel-fixed.png",
@@ -8,12 +8,35 @@
     "totalErrors": 0
   },
   "image": {
-    "mean": 88.38,
-    "stddev": 52.8,
+    "mean": 88.41,
+    "stddev": 52.82,
     "nonBlackFraction": 1,
     "nearWhiteFraction": 0.002
   },
   "g0ZeroAlphaFraction": 0.03039,
+  "g0Population": {
+    "pixels": 1296000,
+    "zeroAlphaCount": 39383,
+    "zeroAlphaFraction": 0.03,
+    "amongZeroAlpha": {
+      "rgbMean": 0,
+      "rgbNonZeroFraction": 0,
+      "rgbMax": 0,
+      "channelMax": 0,
+      "g3AlphaMean": 1
+    },
+    "amongGeometry": {
+      "count": 1256617,
+      "fraction": 0.97,
+      "rgbMean": 38.422
+    },
+    "g3ZeroAlphaFraction": 0
+  },
+  "sentinelVerdict": {
+    "ok": true,
+    "reasons": [],
+    "detail": "pixels=1296000 zeroAlphaCount=39383 zeroAlphaFraction=0.03 [RECORD ONLY, sky coverage is camera dependent] channelMax@zero=0 rgbMean@zero=0 rgbNonZero@zero=0 g3a@zero=1 g3ZeroAlphaFraction=0 [G3.a is NOT a sky flag] geometryFraction=0.97"
+  },
   "environmentPresetId": "gradient_sky",
   "assertions": {
     "setSceneOk": true,
@@ -26,7 +49,7 @@
   "runtime": {
     "phase": "ready",
     "backend": "three-webgpu / WebGPU",
-    "frameIndex": 220,
+    "frameIndex": 270,
     "deviceLost": false,
     "error": null
   },

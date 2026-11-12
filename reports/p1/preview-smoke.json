@@ -1,5 +1,5 @@
 {
-  "checkedAtUTC": "2026-11-12T02:53:19.072Z",
+  "checkedAtUTC": "2026-11-12T03:12:42.483Z",
   "url": "http://127.0.0.1:5190/",
   "scenes": [
     {
@@ -12,7 +12,7 @@
         "adapter": "nvidia / lovelace",
         "readiness": "ready",
         "encoding": "none (procedural colours)",
-        "log": "准备中…\\n[6:53:14 PM] renderer initialised; compressed texture features: texture-compression-bc, texture-compression-s3tc[6:53:14 PM] loading environment studio_small_09_1k: assets/cooked/environments/studio_small_09_1k.hdr[6:53:14 PM] environment applied: studio_small_09_1k (presentation)[6:53:14 PM] ready[6:53:14 PM] loading t01_color_bounce_box: assets/cooked/procedural/T01.glb[6:53:14 PM] camera: auto frame, bounds 4.2 x 3.2 x 4.1 m[6:53:14 PM] loaded t01_color_bounce_box: 12 meshes, 0 images"
+        "log": "准备中…\\n[7:12:38 PM] renderer initialised; compressed texture features: texture-compression-bc, texture-compression-s3tc[7:12:38 PM] loading environment studio_small_09_1k: assets/cooked/environments/studio_small_09_1k.hdr[7:12:38 PM] environment applied: studio_small_09_1k (presentation)[7:12:38 PM] ready[7:12:38 PM] loading t01_color_bounce_box: assets/cooked/procedural/T01.glb[7:12:38 PM] camera: auto frame, bounds 4.2 x 3.2 x 4.1 m[7:12:38 PM] loaded t01_color_bounce_box: 12 meshes, 0 images"
       },
       "screenshot": "reports\\p1\\captures\\preview-t01_color_bounce_box.png"
     },
@@ -26,7 +26,7 @@
         "adapter": "nvidia / lovelace",
         "readiness": "degraded",
         "encoding": "KTX2 BasisLZ/ETC1S (toktx 4.4.2)",
-        "log": "准备中…\\n[6:53:14 PM] renderer initialised; compressed texture features: texture-compression-bc, texture-compression-s3tc[6:53:14 PM] loading environment studio_small_09_1k: assets/cooked/environments/studio_small_09_1k.hdr[6:53:14 PM] environment applied: studio_small_09_1k (presentation)[6:53:14 PM] ready[6:53:14 PM] loading t01_color_bounce_box: assets/cooked/procedural/T01.glb[6:53:14 PM] camera: auto frame, bounds 4.2 x 3.2 x 4.1 m[6:53:14 PM] loaded t01_color_bounce_box: 12 meshes, 0 images[6:53:15 PM] loading bistro_web: assets/cooked/bistro/interior_web/scene.gltf[6:53:16 PM] camera: auto frame, bounds 15.6 x 7.3 x 19.4 m[6:53:16 PM] loaded bistro_web: 2062 meshes, 144 images"
+        "log": "准备中…\\n[7:12:38 PM] renderer initialised; compressed texture features: texture-compression-bc, texture-compression-s3tc[7:12:38 PM] loading environment studio_small_09_1k: assets/cooked/environments/studio_small_09_1k.hdr[7:12:38 PM] environment applied: studio_small_09_1k (presentation)[7:12:38 PM] ready[7:12:38 PM] loading t01_color_bounce_box: assets/cooked/procedural/T01.glb[7:12:38 PM] camera: auto frame, bounds 4.2 x 3.2 x 4.1 m[7:12:38 PM] loaded t01_color_bounce_box: 12 meshes, 0 images[7:12:39 PM] loading bistro_web: assets/cooked/bistro/interior_web/scene.gltf[7:12:39 PM] camera: auto frame, bounds 15.6 x 7.3 x 19.4 m[7:12:39 PM] loaded bistro_web: 2062 meshes, 144 images"
       },
       "screenshot": "reports\\p1\\captures\\preview-bistro_web.png"
     }

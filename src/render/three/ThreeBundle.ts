@@ -1395,10 +1395,18 @@ export function createDeferredExecutors(bundle: ThreeBundle): Map<string, PassEx
     const sliceF = clamp(floor(distanceMeters.div(u.fogMaxDistance).mul(FROXEL_SLICES)), 0, FROXEL_SLICES - 1);
     const row = floor(sliceF.div(FROXEL_COLS));
     const col = sliceF.sub(row.mul(FROXEL_COLS));
-    // The injection atlas stores each depth slice in one 8x3 cell whose local
-    // coordinate is the screen tile position. `clamp(uv())` used the whole
-    // screen UV as a per-cell offset and blended unrelated tiles.
-    const tileLocal = fract(uv().mul(vec2(FROXEL_COLS, FROXEL_ROWS)));
+    // Each atlas cell is an 80x45 DOWNSAMPLED SCREEN field for ONE depth slice,
+    // so the cell-local coordinate is the screen UV itself. The previous
+    // `fract(uv() * vec2(FROXEL_COLS, FROXEL_ROWS))` tiled that field 8x3 times
+    // across the screen, leaving hard full-width transmittance steps at y=H/3
+    // and y=2H/3 (and vertical steps at x=k/8) in every heavy scene's final
+    // frame. A half-texel inset keeps bilinear filtering from bleeding into the
+    // neighbouring depth-slice cell.
+    const tileLocal = clamp(
+      uv(),
+      vec2(0.5 / FROXEL_TILE_W, 0.5 / FROXEL_TILE_H),
+      vec2(1 - 0.5 / FROXEL_TILE_W, 1 - 0.5 / FROXEL_TILE_H),
+    );
     const atlasUV = vec2(col, row).add(tileLocal).div(vec2(FROXEL_COLS, FROXEL_ROWS));
     const froxel = texture(bundle.signalTexture('FroxelGrid').textures[0], atlasUV);
     return mix(analytic, froxel, u.fogFroxelOn);

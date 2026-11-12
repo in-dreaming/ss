@@ -23,6 +23,10 @@ The MRT clear also zeroes `G0.rgb`. Therefore the **only** reliable discriminato
 
 **`G3.a` cannot classify sky.** The material writes `vec4(motionEncoded, flags, 1)` and measured raw readback gives `G3.a=1` on genuine sky clear pixels as well (`g3ZeroAlphaFraction=0` on Bistro / Sponza / San Miguel). A previous readiness note claimed "`G3.a=1` everywhere ⇒ no sky at all"; that argument was disproved. `zeroAlphaFraction` is a camera-dependent population count (Bistro 0.083, San Miguel 0.030, Sponza 0), never a correctness threshold — see `pnpm verify:heavy` / `reports/p2/heavy-scenes.json`.
 
+### froxel atlas
+
+`FroxelGrid` / `FroxelInject` are **2D atlases**, not screen-sized buffers: `FROXEL_COLS=8` × `FROXEL_ROWS=3` cells of `80x45` texels. Cell `(col,row)` is one of 24 depth slices and its interior is an 80×45 downsampled **screen** field. To sample slice `k` at screen position `uv`, use `atlasUV = (vec2(col,row) + clamp(uv, inset, 1-inset)) / vec2(8,3)` with a half-texel inset. Using `fract(uv() * vec2(8,3))` as the local coordinate tiles the field 8×3 times over the screen and shows up as hard full-width horizontal bands at `y=H/3, 2H/3` (and vertical ones at `x=k/8`) in `FogPrefix.a` and the final frame. A debug view of an atlas legitimately looks like a grid — do not call that the artifact; the artifact is the repeated sampling of it. `pnpm verify:heavy` measures the row-profile step at `2H/3` (pre-fix 8.01–32.36, post-fix 0–0.96, gate `<4`); `y=H/3` is record-only because it coincides with Sponza's wall/floor edge.
+
 ### AO / Hi-Z
 
 - `AOFilteredDepth.rgb` = neighbourhood-filtered normalised view depth; `.a` = AO visibility. P06/P07a/P08/P12 read `.rgb` as depth, so preserve that magnitude.

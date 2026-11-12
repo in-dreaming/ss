@@ -1,5 +1,5 @@
 {
-  "checkedAtUTC": "2026-11-12T02:54:06.873Z",
+  "checkedAtUTC": "2026-11-12T03:12:47.819Z",
   "phase": "P3",
   "passed": 79,
   "failed": 0,
@@ -315,7 +315,7 @@
     {
       "name": "cross-scene heavy-scene regression passed on real WebGPU",
       "ok": true,
-      "detail": "25/25 checks over bistro_web, sponza_intel_web, san_miguel_web",
+      "detail": "28/28 checks over bistro_web, sponza_intel_web, san_miguel_web",
       "status": "pass"
     },
     {
@@ -375,7 +375,7 @@
     {
       "name": "render defects are documented with root cause AND fix",
       "ok": true,
-      "detail": "8 documented defects",
+      "detail": "9 documented defects",
       "status": "pass"
     },
     {
@@ -411,55 +411,55 @@
     {
       "name": "source report reports/p2/runtime-smoke.json carries a parseable checkedAtUTC",
       "ok": true,
-      "detail": "2026-11-12T02:52:24.244Z",
+      "detail": "2026-11-12T03:11:47.239Z",
       "status": "pass"
     },
     {
       "name": "source report reports/p2/render-verification.json carries a parseable checkedAtUTC",
       "ok": true,
-      "detail": "2026-11-12T02:51:48.497Z",
+      "detail": "2026-11-12T03:11:10.500Z",
       "status": "pass"
     },
     {
       "name": "source report reports/p2/san-miguel-check.json carries a parseable checkedAtUTC",
       "ok": true,
-      "detail": "2026-11-12T02:52:35.671Z",
+      "detail": "2026-11-12T03:11:58.678Z",
       "status": "pass"
     },
     {
       "name": "source report reports/p1/verification.json carries a parseable checkedAtUTC",
       "ok": true,
-      "detail": "2026-11-12T02:51:15.383Z",
+      "detail": "2026-11-12T03:10:37.632Z",
       "status": "pass"
     },
     {
       "name": "source report reports/p2/verification.json carries a parseable checkedAtUTC",
       "ok": true,
-      "detail": "2026-11-12T02:54:04.261Z",
+      "detail": "2026-11-12T03:12:45.232Z",
       "status": "pass"
     },
     {
       "name": "source report reports/p2/heavy-scenes.json carries a parseable checkedAtUTC",
       "ok": true,
-      "detail": "2026-11-12T02:53:09.717Z",
+      "detail": "2026-11-12T03:12:34.678Z",
       "status": "pass"
     },
     {
       "name": "source reports are all from one <=30 min round",
       "ok": true,
-      "detail": "stamps=6/6 spread=2.81 min",
+      "detail": "stamps=6/6 spread=2.13 min",
       "status": "pass"
     },
     {
       "name": "readiness.json carries a checkedAtUTC snapshot",
       "ok": true,
-      "detail": "2026-11-12T02:54:05.380Z",
+      "detail": "2026-11-12T03:12:46.355Z",
       "status": "pass"
     },
     {
       "name": "source reports are not newer than the readiness snapshot (before or same round)",
       "ok": true,
-      "detail": "readiness=2026-11-12T02:54:05.380Z",
+      "detail": "readiness=2026-11-12T03:12:46.355Z",
       "status": "pass"
     },
     {
@@ -477,7 +477,7 @@
     {
       "name": "readiness decision defect count matches closedRenderDefects.length",
       "ok": true,
-      "detail": "decision claims 8, closedRenderDefects=8",
+      "detail": "decision claims 9, closedRenderDefects=9",
       "status": "pass"
     },
     {

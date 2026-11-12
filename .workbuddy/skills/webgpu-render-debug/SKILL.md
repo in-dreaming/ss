@@ -32,7 +32,7 @@ Name one command already run that drives the reported symptom and asserts that s
 
 ### 2. Bisect by pass
 
-Walk `setDebugSignal()` along P02 → P17, capture each signal, and locate the first pass where the symptom appears. A symptom absent from `FinalHDR` but present in the presented frame is a P17 background-composite defect; a symptom already in G0 is a geometry or material defect.
+Walk `setDebugSignal()` along P02 → P17, capture each signal, and locate the first pass where the symptom appears. A symptom absent from `FinalHDR` but present in the presented frame is a P17 background-composite defect; a symptom already in G0 is a geometry or material defect. For a *regular* stripe/grid artifact, also A/B the owning config branch (e.g. `fog.mode=froxel` vs `analytic`) and read the storage atlas debug view: a grid picture is expected for an atlas, the defect is sampling it with a repeating `fract(uv()*grid)` coordinate. Quantify the step at the grid boundaries on a data-signal debug capture, and use a boundary that does not coincide with a real geometry edge as the gate.
 
 **Done when** you can name the introducing pass and the signal that carries it.
 

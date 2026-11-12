@@ -45,6 +45,7 @@ Do not use `G3.a` as the discriminator: the material writes a literal 1 and the 
 | a correct heavy scene fails the sky-sentinel check | absolute `zeroAlphaFraction` gate reused across cameras; sky coverage is not an invariant |
 | "G3.a=1, therefore no sky" | G3.a is 1 on sky clear too; classify with raw G0 albedo instead |
 | blocker root text sounds plausible but is wrong | claim audited only against aggregate stats, never raw pixels |
+| regular horizontal translucent slabs in every heavy scene | 2D froxel atlas sampled with `fract(uv()*grid)`; bisect `FogPrefix.a` and A/B `fog.mode=froxel` vs `analytic` |
 
 ## Claim bar
 

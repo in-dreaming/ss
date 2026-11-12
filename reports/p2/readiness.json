@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "phase": "P3",
-  "decision": "P3 实现了对应 GPU pass、关闭代码侧 blocker；§15.3 质量 gate 未过（offline path-traced references 与收敛判据缺失，goSignal 保持 false）。Implemented the M1/M3 passes and closed the code-side blockers for all five interaction/asset requests; a later render-correctness pass fixed 8 implementation-level render defects (sky sentinel, alpha-channel overwrite, camera fit, BRDF energy, GI history, GI miss fallback, view/world space mismatch). Doc 15.3 milestone gates are NOT declared passed.",
+  "decision": "P3 实现了对应 GPU pass、关闭代码侧 blocker；§15.3 质量 gate 未过（offline path-traced references 与收敛判据缺失，goSignal 保持 false）。Implemented the M1/M3 passes and closed the code-side blockers for all five interaction/asset requests; a later render-correctness pass fixed 9 implementation-level render defects (sky sentinel, alpha-channel overwrite, camera fit, BRDF energy, GI history, GI miss fallback, view/world space mismatch). Doc 15.3 milestone gates are NOT declared passed.",
   "m0Decision": {
     "status": "GO_THREE_WEBGPU",
     "evidence": "reports/p1/m0-spike.json",
@@ -62,7 +62,7 @@
     {
       "request": "恢复实时交互，P1 式鼠标拖动旋转",
       "status": "done",
-      "evidence": "OrbitControls with damping, left-drag orbit / wheel dolly / right-drag pan in live mode; replay/scripted modes stay frameIndex-driven. Browser drag moved the camera 4.821 m; resetCamera returned within 0.052 m."
+      "evidence": "OrbitControls with damping, left-drag orbit / wheel dolly / right-drag pan in live mode; replay/scripted modes stay frameIndex-driven. Browser drag moved the camera 4.786 m; resetCamera returned within 0.059 m."
     },
     {
       "request": "接入易介入的抗锯齿，不接 TAA",
@@ -72,7 +72,7 @@
     {
       "request": "San Miguel 2.0 无法正常加载",
       "status": "done",
-      "evidence": "Root cause was non-4-aligned KTX2 causing ~1890 GPUValidationErrors and a flat frame. After re-cook the runtime loads san_miguel_web with 1722 meshes, 0 GPU validation errors and a GBuffer albedo debug view showing real weathered-plaster/stone texture detail (stddev 32.46, nonBlackFraction 0.82); reports/p2/san-miguel-check.json and the p3-san-miguel-gbuffer capture."
+      "evidence": "Root cause was non-4-aligned KTX2 causing ~1890 GPUValidationErrors and a flat frame. After re-cook the runtime loads san_miguel_web with 1722 meshes, 0 GPU validation errors and a GBuffer albedo debug view showing real weathered-plaster/stone texture detail (stddev 32.48, nonBlackFraction 0.82); reports/p2/san-miguel-check.json and the p3-san-miguel-gbuffer capture."
     }
   ],
   "remainingBlockers": [
@@ -163,7 +163,7 @@
     "p3Browser": "41/41 checks, ok=true, gpuValidationErrors=0, errors=[] (reports/p2/runtime-smoke.json)",
     "sanMiguel": "ok=true, gpuValidationErrors=0, totalErrors=0 (reports/p2/san-miguel-check.json)",
     "renderCorrectness": "30/30 GPU-readback + image regressions, ok=true (reports/p2/render-verification.json, pnpm verify:render)",
-    "heavyScenes": "25/25 cross-scene raw-UNORM8 + raw-canvas checks over 3 heavy scenes, ok=true (reports/p2/heavy-scenes.json, pnpm verify:heavy)",
+    "heavyScenes": "28/28 cross-scene raw-UNORM8 + raw-canvas checks over 3 heavy scenes, ok=true (reports/p2/heavy-scenes.json, pnpm verify:heavy)",
     "build": "vite build exit 0 (only the known 1.4 MB chunk-size warning)"
   },
   "goSignal": false,
@@ -208,6 +208,11 @@
       "code": "GBUFFER_SKY_SENTINEL_DEPTH_COLLISION",
       "root": "G0.a is UNORM8 normalised by DEPTH_SCALE (= authored camera far, 286 m for San Miguel) AND doubles as the sky sentinel (P02 clears alpha to 0). Any surface nearer than ~0.56 m quantised to 0, so geometryMask=0 made every fullscreen lighting pass skip near-camera leaf quads and P17 filled them with the bright environment background, producing the large flat white angular shards. The earlier HEAVY_SCENE_OUTDOOR_HDRI_MISMATCH blocker misdiagnosed these as HDRI light-panel sky gaps. CORRECTED 2026-11-12: the previous claim that '4-attachment GPU readback showed G3.a=1 everywhere (no sky at all)' was wrong. Raw UNORM8 G0/G3 pixel readback (promoted to the official `pnpm verify:heavy` harness, reports/p2/heavy-scenes.json) shows G3.a=1 on BOTH geometry and genuine sky clear pixels (g3ZeroAlphaFraction=0 in all three heavy scenes), so G3.a is not a sky/geometry discriminator. The pre-fix 26.8% zero-alpha population was geometry carrying albedo; the post-fix 3.0% is black sky clear.",
       "fix": "createGBufferMaterial reserves the first UNORM8 code point for sky: linearDepth = max(clamp(-viewZ / DEPTH_SCALE, 0, 1), 1/255). Measured on real Chrome/WebGPU: G0.a zero-alpha 0.268 -> 0.030, flat near-white fraction 0.235 -> 0.021 with studio HDRI / 0.000 with gradient_sky. CORRECTED 2026-11-12: the original per-scene `<0.08` zero-alpha gate was camera-dependent (Bistro genuine sky is 8.3%, Sponza 0%) and produced a false positive. verify-render.mjs, verify-sanmiguel.mjs and the new verify:heavy cross-scene harness now gate on the physical invariant from raw UNORM8 bytes: every G0.a==0 pixel must carry zero albedo. zeroAlphaFraction is recorded as evidence only."
+    },
+    {
+      "code": "FROXEL_ATLAS_UV_TILING",
+      "root": "P11_Medium sampled the 8x3 froxel depth-slice atlas with tileLocal = fract(uv() * vec2(FROXEL_COLS, FROXEL_ROWS)). Each atlas cell is an 80x45 downsampled SCREEN field for ONE depth slice, so its local coordinate must be the screen UV; the fract() expression instead tiled that field 8x3 times over the screen. Hard full-width transmittance steps appeared at y=H/3 and y=2H/3 (plus vertical steps at x=k/8) and were visible as regular horizontal translucent slabs in every heavy scene's final frame. Pass bisect: GBuffer / ClearOpaqueHDR clean, FroxelGrid debug shows the 8x3 atlas, FogPrefix alpha shows the steps; switching fog.mode to analytic removed them.",
+      "fix": "P11_Medium now uses clamp(uv(), half-texel inset, 1 - inset) as the cell-local coordinate (the inset stops bilinear filtering bleeding into the adjacent depth slice). The assertion was written first in pnpm verify:heavy and went red on all three scenes (FogPrefix row step at 2H/3: Bistro 23.53, Sponza 8.01, San Miguel 32.36 vs controls ~1-2); after the fix it is green (0.04 / 0 / 0.96, gate <4). Raw-canvas captures confirm the slabs are gone."
     }
   ],
   "closedFeatureDefects": [
@@ -272,6 +277,6 @@
       "fix": "App.tsx syncs all three comboboxes from status() on every emitted snapshot, Combobox exposes data-combobox-id, and verify-runtime.mjs asserts the DOM label matches runtime status after a programmatic setScene."
     }
   ],
-  "checkedAtUTC": "2026-11-12T02:54:08.134Z",
-  "sourcesHash": "bb913c0b966a0b87c0fa039e216652e479b424b5651e97f9568ee8adc721ea02"
+  "checkedAtUTC": "2026-11-12T03:12:49.237Z",
+  "sourcesHash": "e49e3793cecc5b42de066f47c9dda81e60a88205a9b51e28fab9bbcba6b3e8d7"
 }

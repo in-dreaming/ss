@@ -18,6 +18,7 @@
  * per the project-level `webgpu-render-debug` skill.
  */
 import path from 'node:path';
+import sharp from 'sharp';
 import {
   openRuntime, captureCanvas, readGBufferAttachments, readSignals,
   g0ZeroAlphaPopulation, skySentinelVerdict, SKY_SENTINEL_LIMITS,
@@ -39,6 +40,45 @@ const LIMITS = {
 
 const checks = [];
 const check = (name, ok, detail = '') => checks.push({ name, ok: ok === true, detail });
+
+/**
+ * P11_Medium froxel-atlas banding metric. The atlas is FROXEL_COLS x
+ * FROXEL_ROWS (8x3) cells; sampling it with fract(uv()*(8,3)) tiled the
+ * transmittance field 8x3 times over the screen, leaving hard full-width steps
+ * at y=H/3 and y=2H/3. `FogPrefix` debug shows the alpha (transmittance)
+ * channel, so a row-profile step there is direct GPU evidence.
+ *
+ * y=H/3 is RECORD ONLY: in Sponza it coincides with the wall/floor geometry
+ * edge and stays large even with analytic fog (measured 26.53). y=2H/3 is the
+ * clean boundary (pre-fix 8.01 vs analytic 1.29, controls <=1.5).
+ */
+async function fogPrefixBanding(file) {
+  const { data, info } = await sharp(file).raw().toBuffer({ resolveWithObject: true });
+  const ch = info.channels, W = info.width, H = info.height;
+  const row = new Float64Array(H);
+  for (let y = 0; y < H; y += 1) {
+    let s = 0;
+    for (let x = 0; x < W; x += 1) {
+      const p = (y * W + x) * ch;
+      s += (data[p] + data[p + 1] + data[p + 2]) / 3;
+    }
+    row[y] = s / W;
+  }
+  const avg = (a, b) => {
+    let s = 0;
+    for (let y = Math.max(0, a); y < Math.min(H, b); y += 1) s += row[y];
+    return s / (Math.min(H, b) - Math.max(0, a));
+  };
+  const step = (y) => Math.abs(avg(y + 2, y + 14) - avg(y - 14, y - 2));
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const controls = [H / 6, H / 2, 5 * H / 6].map((y) => r2(step(Math.round(y))));
+  return {
+    atThird: r2(step(Math.round(H / 3))),
+    atTwoThirds: r2(step(Math.round(2 * H / 3))),
+    controls,
+    controlMax: Math.max(...controls),
+  };
+}
 
 // Step 1 of the debug skill: a tight red loop that does not need a GPU. If the
 // predicate cannot reject a pre-fix population (zero-alpha pixels carrying
@@ -103,6 +143,13 @@ try {
       await page.evaluate(() => window.__P2_RUNTIME.setDebugSignal('GBuffer'));
       await page.waitForTimeout(400);
       await captureCanvas(page, path.join(CAPTURES, `heavy-${scene}-GBuffer.png`));
+      // FogPrefix debug renders the alpha (transmittance) channel. Its row
+      // profile is the GPU evidence for the froxel-atlas row banding gate.
+      await page.evaluate(() => window.__P2_RUNTIME.setDebugSignal('FogPrefix'));
+      await page.waitForTimeout(400);
+      const fogFile = path.join(CAPTURES, `heavy-${scene}-FogPrefix.png`);
+      await captureCanvas(page, fogFile);
+      entry.fogBanding = await fogPrefixBanding(fogFile);
       await page.evaluate(() => window.__P2_RUNTIME.setDebugSignal(null));
     } catch (e) {
       entry.error = String(e?.stack ?? e);
@@ -139,6 +186,12 @@ try {
     check(`${scene}: semantic signals contain no NaN/Inf`,
       Object.keys(entry.signals ?? {}).length === SIGNALS.length && entry.nanInf === 0,
       `signals=${Object.keys(entry.signals ?? {}).length}/${SIGNALS.length} nanInf=${entry.nanInf}`);
+    const fb = entry.fogBanding;
+    check(`${scene}: FogPrefix transmittance has no froxel-atlas row banding`,
+      !!fb && fb.atTwoThirds < 4,
+      `step@2H/3=${fb?.atTwoThirds ?? '—'} [GATE <4; pre-fix 8.01, analytic 1.29] `
+        + `step@H/3=${fb?.atThird ?? '—'} [RECORD ONLY: coincides with Sponza wall/floor edge, analytic 26.53] `
+        + `controls=${JSON.stringify(fb?.controls ?? [])} controlMax=${fb?.controlMax ?? '—'}`);
 
     scenes.push(entry);
   }

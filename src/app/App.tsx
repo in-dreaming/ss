@@ -161,6 +161,7 @@ export function App(): ReactElement {
   useEffect(() => {
     if (!status) return;
     if (status.sceneId) setSelectedScene(status.sceneId);
+    if (status.pipelineId) setSelectedPipeline(status.pipelineId);
     if (status.inputMode) setSelectedInputSource(status.inputMode);
     if (status.environmentPresetId) setSelectedEnvironment(status.environmentPresetId);
   }, [status]);
@@ -249,7 +250,12 @@ export function App(): ReactElement {
 
   const onDebugSelect = useCallback((value: string): void => {
     setSelectedDebug(value);
-    const signal = FRAME_SIGNALS.find((entry) => entry === value);
+    if (value === '__final__') {
+      runtimeRef.current?.setDebugSignal(null);
+      return;
+    }
+    const signal = FRAME_SIGNALS.find((entry) => entry === value)
+      ?? (value.includes(':') ? (value as unknown as typeof FRAME_SIGNALS[number]) : undefined);
     runtimeRef.current?.setDebugSignal(signal ?? null);
   }, []);
 

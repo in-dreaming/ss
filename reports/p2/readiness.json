@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "phase": "P3",
-  "decision": "P3 实现了对应 GPU pass、关闭代码侧 blocker；§15.3 质量 gate 未过（offline path-traced references 与收敛判据缺失，goSignal 保持 false）。Implemented the M1/M3 passes and closed the code-side blockers for all five interaction/asset requests; a later render-correctness pass fixed 9 implementation-level render defects (sky sentinel, alpha-channel overwrite, camera fit, BRDF energy, GI history, GI miss fallback, view/world space mismatch). Doc 15.3 milestone gates are NOT declared passed.",
+  "decision": "P3 实现了对应 GPU pass、关闭代码侧 blocker；§15.3 质量 gate 未过（offline path-traced references 与收敛判据缺失，goSignal 保持 false）。Implemented the M1/M3 passes and closed the code-side blockers for all five interaction/asset requests; a later render-correctness pass fixed 14 implementation-level render defects (sky sentinel, alpha-channel overwrite, camera fit, BRDF energy, GI history, GI miss fallback, view/world space mismatch). Doc 15.3 milestone gates are NOT declared passed.",
   "m0Decision": {
     "status": "GO_THREE_WEBGPU",
     "evidence": "reports/p1/m0-spike.json",
@@ -62,7 +62,7 @@
     {
       "request": "恢复实时交互，P1 式鼠标拖动旋转",
       "status": "done",
-      "evidence": "OrbitControls with damping, left-drag orbit / wheel dolly / right-drag pan in live mode; replay/scripted modes stay frameIndex-driven. Browser drag moved the camera 4.786 m; resetCamera returned within 0.059 m."
+      "evidence": "OrbitControls with damping, left-drag orbit / wheel dolly / right-drag pan in live mode; replay/scripted modes stay frameIndex-driven. Browser drag moved the camera 4.836 m; resetCamera returned within 0.058 m."
     },
     {
       "request": "接入易介入的抗锯齿，不接 TAA",
@@ -72,7 +72,7 @@
     {
       "request": "San Miguel 2.0 无法正常加载",
       "status": "done",
-      "evidence": "Root cause was non-4-aligned KTX2 causing ~1890 GPUValidationErrors and a flat frame. After re-cook the runtime loads san_miguel_web with 1722 meshes, 0 GPU validation errors and a GBuffer albedo debug view showing real weathered-plaster/stone texture detail (stddev 32.48, nonBlackFraction 0.82); reports/p2/san-miguel-check.json and the p3-san-miguel-gbuffer capture."
+      "evidence": "Root cause was non-4-aligned KTX2 causing ~1890 GPUValidationErrors and a flat frame. After re-cook the runtime loads san_miguel_web with 1722 meshes, 0 GPU validation errors and a GBuffer albedo debug view showing real weathered-plaster/stone texture detail (stddev 27.62, nonBlackFraction 0.897); reports/p2/san-miguel-check.json and the p3-san-miguel-gbuffer capture."
     }
   ],
   "remainingBlockers": [
@@ -110,13 +110,13 @@
       "code": "SHADOW_QUALITY_LIMITS",
       "severity": "warning",
       "resolution": "deferred_to_p4",
-      "message": "Single orthographic shadow map, 1024^2, hard / 3x3 PCF only. No cascades, no contact-hardening PCSS, no contact-shadow validation."
+      "message": "Single orthographic shadow map, 2048^2 with view-focus fitting and normal-offset bias, hard / 3x3 PCF only. No cascades, no contact-hardening PCSS, no contact-shadow validation."
     },
     {
       "code": "TAA_DELIBERATELY_EXCLUDED",
       "severity": "info",
       "resolution": "deferred_by_decision",
-      "message": "TAA is intentionally not wired in P3 (large change requiring full motion vectors and stable history); config.post.taa is only an existing short-history ablation switch, now consumed by P15."
+      "message": "TAA is intentionally not wired in P3 (large change requiring full motion vectors and stable history); config.post.taa is dynamically consumed by P15 via u.taaOn as a short-history ablation switch."
     },
     {
       "code": "TEMPORAL_AB_NOISE_FLOOR",
@@ -125,16 +125,10 @@
       "message": "The A2 fix made u.jitter/u.frame live, so same-config captures at different frameIndex are no longer bit-identical (measured repeat meanAbsDelta≈0.8, 2.2% changed pixels). The shadow/PCF A/B is isolated by disabling every jitter-driven estimator for that block; other whole-image A/B comparisons still carry this noise floor. A first-class deterministic-capture runtime mode (freeze jitterUV and the frame uniform while still rendering) is required before any bit-exact A/B claim can be made."
     },
     {
-      "code": "GBUFFER_UNORM8_DEPTH_PRECISION",
-      "severity": "warning",
-      "resolution": "deferred_to_p4",
-      "message": "G0.a is UNORM8 normalised by the camera far plane. At San Miguel far=286 m one code point is ~1.12 m, so a 10 m surface quantises to ~9/255. The sky-sentinel collision caused by this quantisation was fixed by reserving code point 0 for the clear (closedRenderDefects.GBUFFER_SKY_SENTINEL_DEPTH_COLLISION), but fog / SSR / GI depth reconstruction still needs an fp16 depth attachment or a non-linear encoding before precision claims can be made."
-    },
-    {
       "code": "SKY_DISCRIMINATOR_NOT_EXPLICIT",
       "severity": "warning",
       "resolution": "deferred_to_p4",
-      "message": "Sky/geometry classification relies on a single overloaded UNORM8 code point (G0.a==0) with an albedo-based correctness check. Measured 2026-11-12 on raw UNORM8 G0/G3 readback across Bistro / Sponza / San Miguel (reports/p2/heavy-scenes.json): zero-alpha coverage is camera-dependent (0.083 / 0 / 0.030), G0.rgb is exactly 0 on those pixels, and G3.a is 1 on both geometry and sky clear (g3ZeroAlphaFraction=0), so G3.a cannot serve as an independent sky flag. P4 should add a dedicated fp16 depth attachment or explicit sky mask; until then no assertion may treat a zero-alpha FRACTION as a cross-scene correctness threshold."
+      "message": "P02 now maintains a dedicated 1x HalfFloat sceneDepth target alongside the 4-MRT UNORM8 GBuffer (resolving GBUFFER_UNORM8_DEPTH_PRECISION for shadows, velocity, AO, GI and SSR while staying MSAA4-safe), and G0.a still serves as the UNORM8 sky sentinel with code point 0 reserved for sky clear. Measured on raw UNORM8 G0/G3 readback across Bistro / Sponza / San Miguel (reports/p2/heavy-scenes.json): zero-alpha coverage is camera-dependent (0.083 / 0 / 0.040), G0.rgb is 0 on those pixels, and G3.a is 1 on both geometry and sky clear (g3ZeroAlphaFraction=0). No assertion may treat a zero-alpha FRACTION as a cross-scene correctness threshold."
     }
   ],
   "gates": {
@@ -162,8 +156,8 @@
     "p2Framework": "79 passed / 0 failed / 1 skipped (skip = offline reference HDRs unavailable)",
     "p3Browser": "41/41 checks, ok=true, gpuValidationErrors=0, errors=[] (reports/p2/runtime-smoke.json)",
     "sanMiguel": "ok=true, gpuValidationErrors=0, totalErrors=0 (reports/p2/san-miguel-check.json)",
-    "renderCorrectness": "30/30 GPU-readback + image regressions, ok=true (reports/p2/render-verification.json, pnpm verify:render)",
-    "heavyScenes": "28/28 cross-scene raw-UNORM8 + raw-canvas checks over 3 heavy scenes, ok=true (reports/p2/heavy-scenes.json, pnpm verify:heavy)",
+    "renderCorrectness": "38/38 GPU-readback + image regressions, ok=true (reports/p2/render-verification.json, pnpm verify:render)",
+    "heavyScenes": "33/33 cross-scene raw-UNORM8 + raw-canvas checks over 3 heavy scenes, ok=true (reports/p2/heavy-scenes.json, pnpm verify:heavy)",
     "build": "vite build exit 0 (only the known 1.4 MB chunk-size warning)"
   },
   "goSignal": false,
@@ -213,6 +207,31 @@
       "code": "FROXEL_ATLAS_UV_TILING",
       "root": "P11_Medium sampled the 8x3 froxel depth-slice atlas with tileLocal = fract(uv() * vec2(FROXEL_COLS, FROXEL_ROWS)). Each atlas cell is an 80x45 downsampled SCREEN field for ONE depth slice, so its local coordinate must be the screen UV; the fract() expression instead tiled that field 8x3 times over the screen. Hard full-width transmittance steps appeared at y=H/3 and y=2H/3 (plus vertical steps at x=k/8) and were visible as regular horizontal translucent slabs in every heavy scene's final frame. Pass bisect: GBuffer / ClearOpaqueHDR clean, FroxelGrid debug shows the 8x3 atlas, FogPrefix alpha shows the steps; switching fog.mode to analytic removed them.",
       "fix": "P11_Medium now uses clamp(uv(), half-texel inset, 1 - inset) as the cell-local coordinate (the inset stops bilinear filtering bleeding into the adjacent depth slice). The assertion was written first in pnpm verify:heavy and went red on all three scenes (FogPrefix row step at 2H/3: Bistro 23.53, Sponza 8.01, San Miguel 32.36 vs controls ~1-2); after the fix it is green (0.04 / 0 / 0.96, gate <4). Raw-canvas captures confirm the slabs are gone."
+    },
+    {
+      "code": "TRANSPARENCY_DEPTH_OCCLUSION_AND_ALPHA_MASK",
+      "root": "P14_Transparency rendered into an independent cleared RT (whose hardware depth buffer lacks P02's opaque depth) and P15 composited TransparentAccum unconditionally over opaque. Furthermore, in three r187 TSL, `.discard()` pushes onto `getCurrentStack()`, which is `null` outside `Fn(() => { ... })()` — so calling `.discard()` at plain JS scope in createTransparentMaterial() silently dropped `discard;` from WGSL and left every semi-transparent mesh rendering 100% in front of all opaque geometry (pre-fix T01 orbited outside solid red wall: TransparentAccum.max.a = 0.44995; Sponza 1st-floor dirt_decal rendered right through the solid 2nd-floor balcony: mean.a = 0.03192). In addition, Bistro's FBX converter stamped uniform metallic=0.4, roughness=0.3015 onto all 70 materials (concrete, plaster, wood, cloth), turning opaque walls into 32% mirrors.",
+      "fix": "Wrapped createTransparentMaterial's fragmentNode inside `Fn(() => { ... })()` with an explicit unoccludedMask + `isOccluded.discard()` against the 1x fp16 sceneDepth buffer (MSAA-safe), multiplied texture(map).a * opacity * baseColorFactor.a, shaded with §9.1 Beer-Lambert fog, damped P07b GI history under fast motion, tightened P08 SSR slab thickness, and guarded untextured FBX Phong metallic=0.4 defaults in loadScene(). GPU readback: T01 occluded TransparentAccum.max.a dropped from 0.44995 to 0; Sponza TransparentAccum.mean.a dropped from 0.26654 -> 0.03192 -> 0.01371 after discarding occluded ground decals beneath the 2nd-floor balcony."
+    },
+    {
+      "code": "ALPHATESTNODE_INVERSION_AND_FOLIAGE_CUTOUTS",
+      "root": "three r187 NodeMaterial.setupDiffuseColor() treats alphaTestNode as the scalar THRESHOLD compared against diffuseColor.a (derived from colorNode * opacityNode). Passing texture(map).a into alphaTestNode inverted the discard condition (1 <= tex.a); furthermore San Miguel's cooked glTF omitted alphaMode=MASK on 79 RGBA leaf/petal textures, leaving pitch-black rectangular boxes around every leaf (14.9% of geometry pixels) and dropping cutouts from P01 ShadowDepth.",
+      "fix": "createGBufferMaterial supplies cutout alpha via colorNode/opacityNode with scalar material.alphaTest across P02 GBuffer, P02 sceneDepth and P01 ShadowDepth, and loadScene() enables implicit alpha cutout (cutoff 0.5, DoubleSide) on RGBA foliage maps. San Miguel pitch-black geometry border fraction dropped from 0.149 to 0.000."
+    },
+    {
+      "code": "WEBGPU_UV_HEMISPHERE_AND_SIGNED_VELOCITY_CLAMP",
+      "root": "Three coordinate/sign bugs compounded across passes: (1) NodeMaterial wraps colorNode in .max(0), clamping all negative UV velocities in P03_Velocity to 0 (pre-fix scripted min.x=0); (2) WebGPU QuadMesh has uv=(0,0) at top-left (ndc.y=+1) and RGBELoader sets flipY=true, so viewPosition, shadow sUV, prevUV and equirectUV had inverted Y — upper-hemisphere sky lit ceilings (+118.46) while leaving floors dark (+0.00); (3) camera/shadowCamera lacked WebGPUCoordinateSystem [0,1] clip-Z.",
+      "fix": "makeFullscreenMaterial uses fragmentNode + NoBlending so signed f16 velocities survive (-0.345..+0.324); viewPosition, shadowVisibility, P03_Velocity and equirectUV align with WebGPU top-left UV and flipY HDRI (hemisphere_split floorLift +39.0, ceilingLift 0.00); cameras use WebGPUCoordinateSystem."
+    },
+    {
+      "code": "FP16_SCENE_DEPTH_HORIZON_AO_3D_SSR_RADIOSITY_GI",
+      "root": "Reconstructing 3D positions from 8-bit G0.a (~1.12 m steps in San Miguel) caused severe staircasing in shadows, AO and SSR; P04a depth-delta AO darkened flat walls at grazing angles while lighting.aoBackend was unwired; P07a weighted taps by dot(n,tapN), suppressing 90-degree Cornell Box wall-to-floor colour bleeding; P08 marched along 2D normal.xy instead of 3D reflect(V,N); P10 sampled specular IBL along N instead of reflect(-V,N); P15 captured taaEnabled as a build-time JS let and never reset history on camera cuts.",
+      "fix": "Added MSAA4-safe 1x fp16 sceneDepth pass; upgraded shadow map to 2048^2 with view-focus frustum, normal-offset bias and replay light-off/direction sync; P04a computes 16-tap view-space horizon AO gated by lighting.aoBackend; P07a/P07b compute 12-tap IGN-jittered radiosity cosine transfer + edge-stopping spatial/temporal filter (T01 red floor bleed R-G=7.48 vs right 0.24); P08 runs a smooth 24-step 3D view-space reflection march; P10 samples specular IBL along world reflect(-V,N); P15 drives short-history dynamically via u.taaOn and resets on cuts/scene loads."
+    },
+    {
+      "code": "FROXEL_DEPTH_SLICE_CONTOUR_BANDING",
+      "root": "P11_Medium quantised the froxel depth-slice index with floor(distance / fogMaxDistance * 24) without inter-slice trilinear interpolation, read 1/4-resolution AOFilteredDepth.r (4x4 pixel stair-steps) with view-Z instead of 3D ray length, clamped distances >= fogMaxDistance instead of continuing analytically, and P11a_Froxel used screen-space tile.y instead of 3D world-space height with a +1 slice offset at zero distance. Pre-fix FogPrefix froxel-vs-analytic A/B measured 5451 / 7788 / 2714 / 8731 discrete contour pixels (5-14/255 jumps on smooth surfaces) across T01 / Bistro / Sponza / San Miguel.",
+      "fix": "Aligned P11a_Froxel and P11_Medium with doc 8.2-8.4: non-linear near-dense slice mapping d(u)=D_max*u^1.5 (~0.34 m first slice), closed-form 3D world-ray exponential height integral + forward phase modulation, full-res 1x fp16 3D ray length, exact inter-slice trilinear interpolation from (S=0,T=1) at d=0 across all 24 slices, and C1-continuous analytic continuation beyond fogMaxDistance via (S_near + T_near*S_far, T_near*T_far). Post-fix slice-contour banding pixels dropped to 0 across all four scenes (verify:render 37/37, verify:heavy 33/33)."
     }
   ],
   "closedFeatureDefects": [
@@ -277,6 +296,6 @@
       "fix": "App.tsx syncs all three comboboxes from status() on every emitted snapshot, Combobox exposes data-combobox-id, and verify-runtime.mjs asserts the DOM label matches runtime status after a programmatic setScene."
     }
   ],
-  "checkedAtUTC": "2026-11-12T03:12:49.237Z",
-  "sourcesHash": "e49e3793cecc5b42de066f47c9dda81e60a88205a9b51e28fab9bbcba6b3e8d7"
+  "checkedAtUTC": "2026-11-12T09:18:56.003Z",
+  "sourcesHash": "db25b73cf9add63be6358a5dab64cc34bc5d77c4583f9537c5733120c6f635f8"
 }

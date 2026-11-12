@@ -47,6 +47,8 @@ function renderBody(props: DetailDrawerProps): ReactNode {
           <KV k="usage" v={pass.usage} />
           <KV k="qualityProfile" v={pass.qualityProfile} />
           <KV k="reads" v={pass.reads.join(', ') || '—'} code />
+          <KV k="optionalReads" v={(pass.optionalReads ?? []).join(', ') || '—'} code />
+          <KV k="historyReads" v={(pass.historyReads ?? []).join(', ') || '—'} code />
           <KV k="writes" v={pass.writes.join(', ') || '—'} code />
           <KV k="requiresFeatures" v={(pass.requiresFeatures ?? []).join(', ') || '—'} code />
           <KV k="usesHistory" v={pass.usesHistory === true ? '是（跨帧依赖）' : '否'} />

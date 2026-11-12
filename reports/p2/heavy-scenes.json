@@ -1,5 +1,5 @@
 {
-  "checkedAtUTC": "2026-11-12T03:12:34.678Z",
+  "checkedAtUTC": "2026-11-12T09:18:11.284Z",
   "phase": "P3-heavy-scene-cross-check",
   "scenes": [
     "bistro_web",
@@ -23,14 +23,14 @@
         "width": 1440,
         "height": 900,
         "rgb": [
-          154.79,
-          156.33,
-          155.69
+          134.11,
+          138.85,
+          141.45
         ],
-        "mean": 155.6,
-        "stddev": 31.26,
+        "mean": 138.13,
+        "stddev": 29.94,
         "nonBlackFraction": 1,
-        "nearWhiteFraction": 0.027
+        "nearWhiteFraction": 0.005
       },
       "gbuffer": {
         "g0": {
@@ -67,7 +67,7 @@
             0.3784,
             0.43611,
             0.77584,
-            0.3599
+            0.79831
           ],
           "min": [
             0,
@@ -93,13 +93,13 @@
             0,
             0,
             0,
-            0.44985
+            0.08345
           ],
           "min": [
             0,
             0,
             0,
-            0.4
+            0
           ],
           "max": [
             0,
@@ -109,7 +109,7 @@
           ],
           "nanCount": 0,
           "infCount": 0,
-          "zeroAlphaFraction": 0
+          "zeroAlphaFraction": 0.91636
         },
         "g3": {
           "signal": "GBuffer",
@@ -152,7 +152,8 @@
         "amongGeometry": {
           "count": 1188316,
           "fraction": 0.917,
-          "rgbMean": 48.178
+          "rgbMean": 48.178,
+          "pitchBlackFraction": 0.001
         },
         "g3ZeroAlphaFraction": 0
       },
@@ -162,9 +163,9 @@
           "width": 1440,
           "height": 900,
           "mean": [
-            0.26155,
-            0.25689,
-            0.24477,
+            0.18093,
+            0.19658,
+            0.22099,
             1
           ],
           "min": [
@@ -174,9 +175,9 @@
             1
           ],
           "max": [
-            0.62646,
-            0.59912,
-            0.61621,
+            1.82422,
+            1.80078,
+            1.75586,
             1
           ],
           "nanCount": 0,
@@ -188,21 +189,21 @@
           "width": 1440,
           "height": 900,
           "mean": [
-            0.24436,
-            0.2404,
-            0.22997,
-            1
+            0.18101,
+            0.19666,
+            0.22108,
+            0.86683
           ],
           "min": [
             0,
             0,
             0,
-            1
+            0.54541
           ],
           "max": [
-            0.63477,
-            0.60791,
-            0.62354,
+            2.08594,
+            2.03906,
+            1.94434,
             1
           ],
           "nanCount": 0,
@@ -214,9 +215,9 @@
           "width": 1440,
           "height": 900,
           "mean": [
-            0.23486,
-            0.22099,
-            0.19727,
+            0.15016,
+            0.15591,
+            0.16883,
             1
           ],
           "min": [
@@ -226,9 +227,9 @@
             1
           ],
           "max": [
-            0.65039,
-            0.61035,
-            0.59277,
+            2.70508,
+            2.60742,
+            2.43555,
             1
           ],
           "nanCount": 0,
@@ -240,10 +241,10 @@
           "width": 1440,
           "height": 900,
           "mean": [
-            0.00367,
-            0.0036,
-            0.00319,
-            0.38427
+            0.00007,
+            0.00008,
+            0.00008,
+            0.02301
           ],
           "min": [
             0,
@@ -252,28 +253,28 @@
             0
           ],
           "max": [
-            0.03793,
-            0.03644,
-            0.03409,
-            0.95508
+            0.11792,
+            0.14197,
+            0.20032,
+            0.90088
           ],
           "nanCount": 0,
           "infCount": 0,
-          "zeroAlphaFraction": 0.10093
+          "zeroAlphaFraction": 0.87166
         },
         "VelocityBuffer": {
           "signal": "VelocityBuffer",
           "width": 1440,
           "height": 900,
           "mean": [
-            0,
-            0,
+            -0.00007,
+            -0.00007,
             0,
             1
           ],
           "min": [
-            0,
-            0,
+            -0.00008,
+            -0.00008,
             0,
             1
           ],
@@ -292,21 +293,21 @@
           "width": 360,
           "height": 225,
           "mean": [
-            0.04031,
-            0.04031,
-            0.04031,
-            0.98948
+            0.04044,
+            0.04044,
+            0.04044,
+            0.96876
           ],
           "min": [
             0,
             0,
             0,
-            0.12549
+            0.06396
           ],
           "max": [
-            0.16471,
-            0.16471,
-            0.16471,
+            0.16724,
+            0.16724,
+            0.16724,
             1
           ],
           "nanCount": 0,
@@ -318,9 +319,9 @@
           "width": 360,
           "height": 225,
           "mean": [
-            0.04603,
-            0.04603,
-            0.04603,
+            0.04617,
+            0.04617,
+            0.04617,
             1
           ],
           "min": [
@@ -330,9 +331,9 @@
             1
           ],
           "max": [
-            0.17255,
-            0.17255,
-            0.17255,
+            0.17456,
+            0.17456,
+            0.17456,
             1
           ],
           "nanCount": 0,
@@ -369,18 +370,24 @@
       "status": {
         "sceneId": "bistro_web",
         "environmentPresetId": "gradient_sky",
-        "frameIndex": 160,
+        "frameIndex": 130,
         "inputMode": "live"
       },
       "fogBanding": {
-        "atThird": 0.4,
-        "atTwoThirds": 0.04,
+        "atThird": 0.22,
+        "atTwoThirds": 0.34,
         "controls": [
-          2.33,
-          0.25,
-          0.15
+          3.94,
+          0.12,
+          0.1
         ],
-        "controlMax": 2.33
+        "controlMax": 3.94
+      },
+      "sliceBanding": {
+        "comparable": true,
+        "contourPixels": 7,
+        "contourFraction": 0.00001,
+        "maxSmoothStep": 3
       },
       "gpuErrors": 0,
       "nanInf": 0,
@@ -398,12 +405,12 @@
         "width": 1440,
         "height": 900,
         "rgb": [
-          88.05,
-          87.24,
-          87.34
+          109.65,
+          126.33,
+          149.75
         ],
-        "mean": 87.54,
-        "stddev": 40.34,
+        "mean": 128.58,
+        "stddev": 29.64,
         "nonBlackFraction": 1,
         "nearWhiteFraction": 0
       },
@@ -527,7 +534,8 @@
         "amongGeometry": {
           "count": 1296000,
           "fraction": 1,
-          "rgbMean": 57.641
+          "rgbMean": 57.641,
+          "pitchBlackFraction": 0.01
         },
         "g3ZeroAlphaFraction": 0
       },
@@ -537,21 +545,21 @@
           "width": 1440,
           "height": 900,
           "mean": [
-            0.10858,
-            0.1081,
-            0.1094,
+            0.16086,
+            0.19134,
+            0.25213,
             1
           ],
           "min": [
-            0.00904,
-            0.00955,
-            0.01012,
+            0.02005,
+            0.03036,
+            0.04694,
             1
           ],
           "max": [
-            0.67725,
-            0.63867,
-            0.60449,
+            0.83203,
+            0.875,
+            1.0625,
             1
           ],
           "nanCount": 0,
@@ -563,22 +571,22 @@
           "width": 1440,
           "height": 900,
           "mean": [
-            0.13156,
-            0.13377,
-            0.13688,
-            1
+            0.16306,
+            0.19339,
+            0.25402,
+            0.87904
           ],
           "min": [
-            0.01506,
-            0.0166,
-            0.01837,
-            1
+            0.02005,
+            0.03015,
+            0.04593,
+            0.69238
           ],
           "max": [
-            0.72656,
-            0.68457,
-            0.63965,
-            1
+            0.84766,
+            0.89063,
+            1.0752,
+            0.9834
           ],
           "nanCount": 0,
           "infCount": 0,
@@ -589,21 +597,21 @@
           "width": 1440,
           "height": 900,
           "mean": [
-            0.09852,
-            0.08915,
-            0.07715,
+            0.13614,
+            0.15388,
+            0.19895,
             1
           ],
           "min": [
-            0.0045,
-            0.00415,
-            0.00343,
+            0.00858,
+            0.00735,
+            0.00546,
             1
           ],
           "max": [
-            0.74219,
-            0.68408,
-            0.63184,
+            0.88672,
+            0.9248,
+            1.2041,
             1
           ],
           "nanCount": 0,
@@ -615,10 +623,10 @@
           "width": 1440,
           "height": 900,
           "mean": [
-            0.00006,
-            0.00006,
-            0.00005,
-            0.42525
+            0.00012,
+            0.00013,
+            0.00016,
+            0.01104
           ],
           "min": [
             0,
@@ -627,34 +635,34 @@
             0
           ],
           "max": [
-            0.01171,
-            0.01116,
-            0.01028,
-            0.82764
+            0.07715,
+            0.06805,
+            0.05734,
+            0.55322
           ],
           "nanCount": 0,
           "infCount": 0,
-          "zeroAlphaFraction": 0.016
+          "zeroAlphaFraction": 0.93522
         },
         "VelocityBuffer": {
           "signal": "VelocityBuffer",
           "width": 1440,
           "height": 900,
           "mean": [
-            0,
-            0,
+            -0.00008,
+            -0.00008,
             0,
             1
           ],
           "min": [
-            0,
-            0,
+            -0.00008,
+            -0.00008,
             0,
             1
           ],
           "max": [
-            0,
-            0,
+            -0.00008,
+            -0.00008,
             0,
             1
           ],
@@ -667,21 +675,21 @@
           "width": 360,
           "height": 225,
           "mean": [
-            0.02271,
-            0.02271,
-            0.02271,
-            0.99388
+            0.02259,
+            0.02259,
+            0.02259,
+            0.97974
           ],
           "min": [
-            0.00392,
-            0.00392,
-            0.00392,
-            0.4549
+            0.00266,
+            0.00266,
+            0.00266,
+            0.18567
           ],
           "max": [
-            0.05098,
-            0.05098,
-            0.05098,
+            0.05051,
+            0.05051,
+            0.05051,
             1
           ],
           "nanCount": 0,
@@ -693,21 +701,21 @@
           "width": 360,
           "height": 225,
           "mean": [
-            0.02444,
-            0.02444,
-            0.02444,
+            0.0243,
+            0.0243,
+            0.0243,
             1
           ],
           "min": [
-            0.00392,
-            0.00392,
-            0.00392,
+            0.00272,
+            0.00272,
+            0.00272,
             1
           ],
           "max": [
-            0.05098,
-            0.05098,
-            0.05098,
+            0.05063,
+            0.05063,
+            0.05063,
             1
           ],
           "nanCount": 0,
@@ -719,10 +727,10 @@
           "width": 1440,
           "height": 900,
           "mean": [
-            0.01825,
-            0.01614,
-            0.01516,
-            0.26654
+            0.00183,
+            0.00211,
+            0.0025,
+            0.01371
           ],
           "min": [
             0,
@@ -731,31 +739,37 @@
             0
           ],
           "max": [
-            0.34033,
-            0.34033,
-            0.33643,
-            0.72559
+            0.02551,
+            0.03014,
+            0.03564,
+            0.19617
           ],
           "nanCount": 0,
           "infCount": 0,
-          "zeroAlphaFraction": 0.32609
+          "zeroAlphaFraction": 0.71526
         }
       },
       "status": {
         "sceneId": "sponza_intel_web",
         "environmentPresetId": "gradient_sky",
-        "frameIndex": 440,
+        "frameIndex": 450,
         "inputMode": "live"
       },
       "fogBanding": {
-        "atThird": 0.87,
-        "atTwoThirds": 0,
+        "atThird": 0.78,
+        "atTwoThirds": 0.23,
         "controls": [
-          1.13,
-          0,
-          0
+          0.02,
+          1.09,
+          0.13
         ],
-        "controlMax": 1.13
+        "controlMax": 1.09
+      },
+      "sliceBanding": {
+        "comparable": true,
+        "contourPixels": 0,
+        "contourFraction": 0,
+        "maxSmoothStep": 2
       },
       "gpuErrors": 0,
       "nanInf": 0,
@@ -773,14 +787,14 @@
         "width": 1440,
         "height": 900,
         "rgb": [
-          100.39,
-          106.6,
-          109.73
+          94.65,
+          109.15,
+          95.03
         ],
-        "mean": 105.57,
-        "stddev": 47.71,
+        "mean": 99.61,
+        "stddev": 45.43,
         "nonBlackFraction": 1,
-        "nearWhiteFraction": 0
+        "nearWhiteFraction": 0.001
       },
       "gbuffer": {
         "g0": {
@@ -788,10 +802,10 @@
           "width": 1440,
           "height": 900,
           "mean": [
-            0.15463,
-            0.14791,
-            0.13575,
-            0.01722
+            0.11611,
+            0.1317,
+            0.08683,
+            0.00909
           ],
           "min": [
             0,
@@ -800,24 +814,24 @@
             0
           ],
           "max": [
-            0.98824,
-            0.83137,
-            0.80392,
-            0.07059
+            0.86275,
+            0.72157,
+            0.75686,
+            0.04314
           ],
           "nanCount": 0,
           "infCount": 0,
-          "zeroAlphaFraction": 0.03039
+          "zeroAlphaFraction": 0.04049
         },
         "g1": {
           "signal": "GBuffer",
           "width": 1440,
           "height": 900,
           "mean": [
-            0.49199,
-            0.31448,
-            0.72338,
-            0.94129
+            0.46198,
+            0.63426,
+            0.731,
+            0.9458
           ],
           "min": [
             0,
@@ -833,7 +847,7 @@
           ],
           "nanCount": 0,
           "infCount": 0,
-          "zeroAlphaFraction": 0.00775
+          "zeroAlphaFraction": 0.00183
         },
         "g2": {
           "signal": "GBuffer",
@@ -843,7 +857,7 @@
             0,
             0,
             0,
-            0.03242
+            0.04051
           ],
           "min": [
             0,
@@ -859,15 +873,15 @@
           ],
           "nanCount": 0,
           "infCount": 0,
-          "zeroAlphaFraction": 0.95265
+          "zeroAlphaFraction": 0.9592
         },
         "g3": {
           "signal": "GBuffer",
           "width": 1440,
           "height": 900,
           "mean": [
-            0.4829,
-            0.4829,
+            0.47788,
+            0.47788,
             0,
             1
           ],
@@ -890,8 +904,8 @@
       },
       "population": {
         "pixels": 1296000,
-        "zeroAlphaCount": 39383,
-        "zeroAlphaFraction": 0.03,
+        "zeroAlphaCount": 52469,
+        "zeroAlphaFraction": 0.04,
         "amongZeroAlpha": {
           "rgbMean": 0,
           "rgbNonZeroFraction": 0,
@@ -900,9 +914,10 @@
           "g3AlphaMean": 1
         },
         "amongGeometry": {
-          "count": 1256617,
-          "fraction": 0.97,
-          "rgbMean": 38.422
+          "count": 1243531,
+          "fraction": 0.96,
+          "rgbMean": 29.645,
+          "pitchBlackFraction": 0
         },
         "g3ZeroAlphaFraction": 0
       },
@@ -912,9 +927,9 @@
           "width": 1440,
           "height": 900,
           "mean": [
-            0.13626,
-            0.14167,
-            0.15196,
+            0.11285,
+            0.13892,
+            0.12059,
             1
           ],
           "min": [
@@ -924,9 +939,9 @@
             1
           ],
           "max": [
-            1.13867,
-            0.99463,
-            0.77002,
+            0.62354,
+            0.67334,
+            0.53125,
             1
           ],
           "nanCount": 0,
@@ -938,21 +953,21 @@
           "width": 1440,
           "height": 900,
           "mean": [
-            0.13639,
-            0.14181,
-            0.1521,
-            1
+            0.1129,
+            0.13897,
+            0.12064,
+            0.92723
           ],
           "min": [
             0,
             0,
             0,
-            1
+            0.58496
           ],
           "max": [
-            1.15723,
-            1.00879,
-            0.78223,
+            0.63232,
+            0.68506,
+            0.54443,
             1
           ],
           "nanCount": 0,
@@ -964,9 +979,9 @@
           "width": 1440,
           "height": 900,
           "mean": [
-            0.10609,
-            0.10054,
-            0.09829,
+            0.09531,
+            0.11423,
+            0.08716,
             1
           ],
           "min": [
@@ -976,9 +991,9 @@
             1
           ],
           "max": [
-            1.16992,
-            1.01563,
-            0.78223,
+            0.66553,
+            0.68848,
+            0.53564,
             1
           ],
           "nanCount": 0,
@@ -990,10 +1005,10 @@
           "width": 1440,
           "height": 900,
           "mean": [
-            0.00015,
-            0.00013,
-            0.00013,
-            0.38411
+            0.00005,
+            0.00007,
+            0.00004,
+            0.03421
           ],
           "min": [
             0,
@@ -1002,28 +1017,28 @@
             0
           ],
           "max": [
-            0.0204,
-            0.0155,
-            0.01602,
-            0.96289
+            0.0932,
+            0.09808,
+            0.12469,
+            0.96875
           ],
           "nanCount": 0,
           "infCount": 0,
-          "zeroAlphaFraction": 0.04808
+          "zeroAlphaFraction": 0.63153
         },
         "VelocityBuffer": {
           "signal": "VelocityBuffer",
           "width": 1440,
           "height": 900,
           "mean": [
-            0,
-            0,
+            -0.00008,
+            -0.00008,
             0,
             1
           ],
           "min": [
-            0,
-            0,
+            -0.00008,
+            -0.00008,
             0,
             1
           ],
@@ -1042,35 +1057,35 @@
           "width": 360,
           "height": 225,
           "mean": [
-            0.01714,
-            0.01714,
-            0.01714,
-            0.96488
+            0.0075,
+            0.0075,
+            0.0075,
+            0.97524
           ],
           "min": [
             0,
             0,
             0,
-            0.16078
+            0
           ],
           "max": [
-            0.04314,
-            0.04314,
-            0.04314,
+            0.04202,
+            0.04202,
+            0.04202,
             1
           ],
           "nanCount": 0,
           "infCount": 0,
-          "zeroAlphaFraction": 0
+          "zeroAlphaFraction": 0.00001
         },
         "ConservativeHiZ": {
           "signal": "ConservativeHiZ",
           "width": 360,
           "height": 225,
           "mean": [
-            0.02585,
-            0.02585,
-            0.02585,
+            0.01269,
+            0.01269,
+            0.01269,
             1
           ],
           "min": [
@@ -1080,9 +1095,9 @@
             1
           ],
           "max": [
-            0.04314,
-            0.04314,
-            0.04314,
+            0.04233,
+            0.04233,
+            0.04233,
             1
           ],
           "nanCount": 0,
@@ -1119,25 +1134,31 @@
       "status": {
         "sceneId": "san_miguel_web",
         "environmentPresetId": "gradient_sky",
-        "frameIndex": 710,
+        "frameIndex": 770,
         "inputMode": "live"
       },
       "fogBanding": {
-        "atThird": 0.95,
-        "atTwoThirds": 0.96,
+        "atThird": 2.99,
+        "atTwoThirds": 2.24,
         "controls": [
-          1.99,
-          0.47,
-          0.52
+          3.42,
+          1.9,
+          0.36
         ],
-        "controlMax": 1.99
+        "controlMax": 3.42
+      },
+      "sliceBanding": {
+        "comparable": true,
+        "contourPixels": 0,
+        "contourFraction": 0,
+        "maxSmoothStep": 2
       },
       "gpuErrors": 0,
       "nanInf": 0,
       "sentinelVerdict": {
         "ok": true,
         "reasons": [],
-        "detail": "pixels=1296000 zeroAlphaCount=39383 zeroAlphaFraction=0.03 [RECORD ONLY, sky coverage is camera dependent] channelMax@zero=0 rgbMean@zero=0 rgbNonZero@zero=0 g3a@zero=1 g3ZeroAlphaFraction=0 [G3.a is NOT a sky flag] geometryFraction=0.97"
+        "detail": "pixels=1296000 zeroAlphaCount=52469 zeroAlphaFraction=0.04 [RECORD ONLY, sky coverage is camera dependent] channelMax@zero=0 rgbMean@zero=0 rgbNonZero@zero=0 g3a@zero=1 g3ZeroAlphaFraction=0 [G3.a is NOT a sky flag] geometryFraction=0.96"
       }
     }
   ],
@@ -1150,7 +1171,7 @@
     {
       "name": "bistro_web: loads and renders the requested scene on WebGPU",
       "ok": true,
-      "detail": "status={\"sceneId\":\"bistro_web\",\"environmentPresetId\":\"gradient_sky\",\"frameIndex\":160,\"inputMode\":\"live\"}"
+      "detail": "status={\"sceneId\":\"bistro_web\",\"environmentPresetId\":\"gradient_sky\",\"frameIndex\":130,\"inputMode\":\"live\"}"
     },
     {
       "name": "bistro_web: zero GPU validation errors during load and render",
@@ -1160,12 +1181,12 @@
     {
       "name": "bistro_web: raw canvas is a lit, non-flat frame",
       "ok": true,
-      "detail": "mean=155.6 stddev=31.26 nonBlackFraction=1"
+      "detail": "mean=138.13 stddev=29.94 nonBlackFraction=1"
     },
     {
       "name": "bistro_web: no flat near-white shards from sky-filled geometry",
       "ok": true,
-      "detail": "nearWhiteFraction=0.027 (pre-fix San Miguel 0.235)"
+      "detail": "nearWhiteFraction=0.005 (pre-fix San Miguel 0.235)"
     },
     {
       "name": "bistro_web: GBuffer sky sentinel has no geometry depth collision (physical invariant)",
@@ -1185,12 +1206,17 @@
     {
       "name": "bistro_web: FogPrefix transmittance has no froxel-atlas row banding",
       "ok": true,
-      "detail": "step@2H/3=0.04 [GATE <4; pre-fix 8.01, analytic 1.29] step@H/3=0.4 [RECORD ONLY: coincides with Sponza wall/floor edge, analytic 26.53] controls=[2.33,0.25,0.15] controlMax=2.33"
+      "detail": "step@2H/3=0.34 [GATE <4; pre-fix 8.01, analytic 1.29] step@H/3=0.22 [RECORD ONLY: coincides with Sponza wall/floor edge, analytic 26.53] controls=[3.94,0.12,0.1] controlMax=3.94"
+    },
+    {
+      "name": "bistro_web: FogPrefix has no froxel depth-slice contour banding on smooth surfaces",
+      "ok": true,
+      "detail": "contourFraction=0.00001 (7 px) maxSmoothStep=3/255 (pre-fix 0.0021-0.0067 / 2700-8700 px from floor() Z-slice lookup)"
     },
     {
       "name": "sponza_intel_web: loads and renders the requested scene on WebGPU",
       "ok": true,
-      "detail": "status={\"sceneId\":\"sponza_intel_web\",\"environmentPresetId\":\"gradient_sky\",\"frameIndex\":440,\"inputMode\":\"live\"}"
+      "detail": "status={\"sceneId\":\"sponza_intel_web\",\"environmentPresetId\":\"gradient_sky\",\"frameIndex\":450,\"inputMode\":\"live\"}"
     },
     {
       "name": "sponza_intel_web: zero GPU validation errors during load and render",
@@ -1200,7 +1226,7 @@
     {
       "name": "sponza_intel_web: raw canvas is a lit, non-flat frame",
       "ok": true,
-      "detail": "mean=87.54 stddev=40.34 nonBlackFraction=1"
+      "detail": "mean=128.58 stddev=29.64 nonBlackFraction=1"
     },
     {
       "name": "sponza_intel_web: no flat near-white shards from sky-filled geometry",
@@ -1225,12 +1251,22 @@
     {
       "name": "sponza_intel_web: FogPrefix transmittance has no froxel-atlas row banding",
       "ok": true,
-      "detail": "step@2H/3=0 [GATE <4; pre-fix 8.01, analytic 1.29] step@H/3=0.87 [RECORD ONLY: coincides with Sponza wall/floor edge, analytic 26.53] controls=[1.13,0,0] controlMax=1.13"
+      "detail": "step@2H/3=0.23 [GATE <4; pre-fix 8.01, analytic 1.29] step@H/3=0.78 [RECORD ONLY: coincides with Sponza wall/floor edge, analytic 26.53] controls=[0.02,1.09,0.13] controlMax=1.09"
+    },
+    {
+      "name": "sponza_intel_web: FogPrefix has no froxel depth-slice contour banding on smooth surfaces",
+      "ok": true,
+      "detail": "contourFraction=0 (0 px) maxSmoothStep=2/255 (pre-fix 0.0021-0.0067 / 2700-8700 px from floor() Z-slice lookup)"
+    },
+    {
+      "name": "sponza_intel_web: TransparentAccum GPU readback masks blend decals and occludes against opaque depth",
+      "ok": true,
+      "detail": "TransparentAccum.a mean=0.01371 (pre-fix 0.26654: dirt_decal ignored texture alpha and rendered X-ray through walls)"
     },
     {
       "name": "san_miguel_web: loads and renders the requested scene on WebGPU",
       "ok": true,
-      "detail": "status={\"sceneId\":\"san_miguel_web\",\"environmentPresetId\":\"gradient_sky\",\"frameIndex\":710,\"inputMode\":\"live\"}"
+      "detail": "status={\"sceneId\":\"san_miguel_web\",\"environmentPresetId\":\"gradient_sky\",\"frameIndex\":770,\"inputMode\":\"live\"}"
     },
     {
       "name": "san_miguel_web: zero GPU validation errors during load and render",
@@ -1240,22 +1276,22 @@
     {
       "name": "san_miguel_web: raw canvas is a lit, non-flat frame",
       "ok": true,
-      "detail": "mean=105.57 stddev=47.71 nonBlackFraction=1"
+      "detail": "mean=99.61 stddev=45.43 nonBlackFraction=1"
     },
     {
       "name": "san_miguel_web: no flat near-white shards from sky-filled geometry",
       "ok": true,
-      "detail": "nearWhiteFraction=0 (pre-fix San Miguel 0.235)"
+      "detail": "nearWhiteFraction=0.001 (pre-fix San Miguel 0.235)"
     },
     {
       "name": "san_miguel_web: GBuffer sky sentinel has no geometry depth collision (physical invariant)",
       "ok": true,
-      "detail": "pixels=1296000 zeroAlphaCount=39383 zeroAlphaFraction=0.03 [RECORD ONLY, sky coverage is camera dependent] channelMax@zero=0 rgbMean@zero=0 rgbNonZero@zero=0 g3a@zero=1 g3ZeroAlphaFraction=0 [G3.a is NOT a sky flag] geometryFraction=0.97"
+      "detail": "pixels=1296000 zeroAlphaCount=52469 zeroAlphaFraction=0.04 [RECORD ONLY, sky coverage is camera dependent] channelMax@zero=0 rgbMean@zero=0 rgbNonZero@zero=0 g3a@zero=1 g3ZeroAlphaFraction=0 [G3.a is NOT a sky flag] geometryFraction=0.96"
     },
     {
       "name": "san_miguel_web: all four GBuffer MRT attachments readable with real albedo variation",
       "ok": true,
-      "detail": "error=none G0.rgb max=0.98824,0.83137,0.80392"
+      "detail": "error=none G0.rgb max=0.86275,0.72157,0.75686"
     },
     {
       "name": "san_miguel_web: semantic signals contain no NaN/Inf",
@@ -1265,7 +1301,17 @@
     {
       "name": "san_miguel_web: FogPrefix transmittance has no froxel-atlas row banding",
       "ok": true,
-      "detail": "step@2H/3=0.96 [GATE <4; pre-fix 8.01, analytic 1.29] step@H/3=0.95 [RECORD ONLY: coincides with Sponza wall/floor edge, analytic 26.53] controls=[1.99,0.47,0.52] controlMax=1.99"
+      "detail": "step@2H/3=2.24 [GATE <4; pre-fix 8.01, analytic 1.29] step@H/3=2.99 [RECORD ONLY: coincides with Sponza wall/floor edge, analytic 26.53] controls=[3.42,1.9,0.36] controlMax=3.42"
+    },
+    {
+      "name": "san_miguel_web: FogPrefix has no froxel depth-slice contour banding on smooth surfaces",
+      "ok": true,
+      "detail": "contourFraction=0 (0 px) maxSmoothStep=2/255 (pre-fix 0.0021-0.0067 / 2700-8700 px from floor() Z-slice lookup)"
+    },
+    {
+      "name": "san_miguel_web: foliage alpha cutout discards black leaf quad borders on GPU readback",
+      "ok": true,
+      "detail": "amongGeometry.pitchBlackFraction=0 (pre-fix 0.149)"
     },
     {
       "name": "cross-scene: all three heavy scenes were exercised in one browser session",
@@ -1275,7 +1321,7 @@
     {
       "name": "cross-scene: genuine sky clears exist and still pass (no absolute sky-fraction gate)",
       "ok": true,
-      "detail": "bistro_web: zeroAlphaFraction=0.083 [Bistro 0.083 would fail the old <0.08 gate] channelMax=0 | san_miguel_web: zeroAlphaFraction=0.03 [Bistro 0.083 would fail the old <0.08 gate] channelMax=0"
+      "detail": "bistro_web: zeroAlphaFraction=0.083 [Bistro 0.083 would fail the old <0.08 gate] channelMax=0 | san_miguel_web: zeroAlphaFraction=0.04 [Bistro 0.083 would fail the old <0.08 gate] channelMax=0"
     },
     {
       "name": "cross-scene: raw G3 disproves \"G3.a=1 means no sky\" (measured on zero-alpha sky pixels)",

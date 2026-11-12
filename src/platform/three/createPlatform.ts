@@ -1,0 +1,216 @@
+import {
+  Color,
+  DataTexture,
+  HalfFloatType,
+  LinearFilter,
+  LinearSRGBColorSpace,
+  MeshBasicNodeMaterial,
+  NoToneMapping,
+  PerspectiveCamera,
+  QuadMesh,
+  RGBAFormat,
+  RenderTarget,
+  Scene,
+  UnsignedByteType,
+  WebGPUCoordinateSystem,
+  WebGPURenderer,
+  type Mesh,
+  type Texture,
+} from 'three/webgpu';
+import type { AdaptedMeshMaterials } from '../../render/graph/types.js';
+
+/**
+ * Pipeline-agnostic PBR surface descriptor extracted once per mesh at scene
+ * load time. Any registered pipeline (4-MRT Deferred, Forward+, Independent
+ * Baseline, etc.) adapts this descriptor into its own node materials without
+ * re-parsing glTF assets.
+ */
+export interface PbrSurfaceDesc {
+  readonly transparent: boolean;
+  readonly implicitGlass: boolean;
+  readonly opacity: number;
+  readonly baseColor: readonly [number, number, number];
+  readonly baseColorFactor?: readonly [number, number, number, number] | undefined;
+  readonly roughness: number;
+  readonly metallic: number;
+  readonly emissive: readonly [number, number, number];
+  readonly alphaTest: number;
+  readonly implicitAlphaMask: boolean;
+  readonly side?: number | undefined;
+  readonly noShadowCast: boolean;
+  readonly map: Texture | null;
+  readonly normalMap: Texture | null;
+  readonly metallicRoughnessMap: Texture | null;
+  readonly emissiveMap: Texture | null;
+  readonly flags: number;
+}
+
+export interface MeshRenderItem {
+  readonly id: string;
+  readonly mesh: Mesh;
+  readonly desc: PbrSurfaceDesc;
+  adapted: AdaptedMeshMaterials;
+}
+
+/**
+ * Pre-classified flat render queues built at scene load / pipeline switch time.
+ * Eliminates expensive recursive `scene.traverse()` calls from per-frame
+ * shadow and GBuffer/depth executors.
+ */
+export interface SceneRenderQueues {
+  opaque: MeshRenderItem[];
+  transparent: MeshRenderItem[];
+  all: MeshRenderItem[];
+}
+
+export interface FallbackTargets {
+  readonly zero: RenderTarget;
+  readonly white: RenderTarget;
+  readonly identityFog: RenderTarget;
+  readonly initialized: { value: boolean };
+}
+
+export interface RenderTargetOptions {
+  readonly count?: number | undefined;
+  readonly depth?: boolean | undefined;
+  readonly hdr?: boolean | undefined;
+}
+
+export function makeRenderTarget(
+  width: number,
+  height: number,
+  opts: RenderTargetOptions = {},
+): RenderTarget {
+  return new RenderTarget(Math.max(1, width), Math.max(1, height), {
+    count: opts.count ?? 1,
+    depthBuffer: opts.depth ?? false,
+    format: RGBAFormat,
+    type: opts.hdr === false ? UnsignedByteType : HalfFloatType,
+    minFilter: LinearFilter,
+    magFilter: LinearFilter,
+    generateMipmaps: false,
+  });
+}
+
+/**
+ * Pipeline-agnostic Three.js / WebGPU platform context.
+ * Owns only the WebGPURenderer, primary Scene, Camera, fullscreen QuadMesh,
+ * placeholder textures and 1x1 HalfFloat fallback render targets.
+ */
+export interface ThreePlatformContext {
+  readonly renderer: WebGPURenderer;
+  readonly scene: Scene;
+  readonly camera: PerspectiveCamera;
+  readonly quad: QuadMesh;
+  readonly blackPlaceholderTex: DataTexture;
+  readonly zeroPlaceholderTex: DataTexture;
+  readonly fallbacks: FallbackTargets;
+  readonly queues: SceneRenderQueues;
+  width: number;
+  height: number;
+  ensureFallbacksCleared(): void;
+  resize(width: number, height: number): void;
+  dispose(): void;
+}
+
+export function createThreePlatform(host: HTMLElement): ThreePlatformContext {
+  const width = Math.max(2, Math.floor(host.clientWidth || 960));
+  const height = Math.max(2, Math.floor(host.clientHeight || 540));
+
+  const renderer = new WebGPURenderer({ antialias: false, trackTimestamp: true });
+  renderer.setPixelRatio(1);
+  renderer.setSize(width, height);
+  renderer.toneMapping = NoToneMapping;
+  renderer.outputColorSpace = LinearSRGBColorSpace;
+  host.prepend(renderer.domElement);
+
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(60, width / height, 0.05, 10000);
+  camera.coordinateSystem = WebGPUCoordinateSystem;
+  camera.position.set(0, 1.6, 4);
+  camera.updateProjectionMatrix();
+  camera.layers.set(0);
+
+  const quad = new QuadMesh(new MeshBasicNodeMaterial());
+
+  const blackPlaceholderTex = new DataTexture(
+    new Uint8Array([0, 0, 0, 255]),
+    1,
+    1,
+    RGBAFormat,
+    UnsignedByteType,
+  );
+  blackPlaceholderTex.needsUpdate = true;
+
+  const zeroPlaceholderTex = new DataTexture(
+    new Uint8Array([0, 0, 0, 0]),
+    1,
+    1,
+    RGBAFormat,
+    UnsignedByteType,
+  );
+  zeroPlaceholderTex.needsUpdate = true;
+
+  const fallbacks: FallbackTargets = {
+    zero: makeRenderTarget(1, 1, { hdr: true }),
+    white: makeRenderTarget(1, 1, { hdr: true }),
+    identityFog: makeRenderTarget(1, 1, { hdr: true }),
+    initialized: { value: false },
+  };
+
+  const queues: SceneRenderQueues = {
+    opaque: [],
+    transparent: [],
+    all: [],
+  };
+
+  const platform: ThreePlatformContext = {
+    renderer,
+    scene,
+    camera,
+    quad,
+    blackPlaceholderTex,
+    zeroPlaceholderTex,
+    fallbacks,
+    queues,
+    width,
+    height,
+    ensureFallbacksCleared() {
+      if (fallbacks.initialized.value) return;
+      renderer.setRenderTarget(fallbacks.zero);
+      renderer.setClearColor(new Color(0, 0, 0), 0);
+      renderer.clear();
+
+      renderer.setRenderTarget(fallbacks.white);
+      renderer.setClearColor(new Color(1, 1, 1), 1);
+      renderer.clear();
+
+      renderer.setRenderTarget(fallbacks.identityFog);
+      renderer.setClearColor(new Color(0, 0, 0), 1);
+      renderer.clear();
+
+      renderer.setRenderTarget(null);
+      fallbacks.initialized.value = true;
+    },
+    resize(nextWidth: number, nextHeight: number) {
+      const w = Math.max(2, Math.floor(nextWidth));
+      const h = Math.max(2, Math.floor(nextHeight));
+      platform.width = w;
+      platform.height = h;
+      camera.aspect = w / h;
+      camera.coordinateSystem = WebGPUCoordinateSystem;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    },
+    dispose() {
+      fallbacks.zero.dispose();
+      fallbacks.white.dispose();
+      fallbacks.identityFog.dispose();
+      blackPlaceholderTex.dispose();
+      zeroPlaceholderTex.dispose();
+      renderer.dispose();
+    },
+  };
+
+  return platform;
+}

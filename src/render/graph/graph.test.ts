@@ -110,6 +110,142 @@ describe('declarative RenderGraph (P2)', () => {
       { kind: 'flag', path: 'fog.mode', equals: 'froxel' },
     ] }, DEFAULT_RENDERER_CONFIG)).toBe(true);
   });
+
+  it('prunes GPU passes on config flags and emits semantic fallbacks without killing downstream present', () => {
+    const noShadow = graph().compile({
+      ...DEFAULT_RENDERER_CONFIG,
+      lighting: { ...DEFAULT_RENDERER_CONFIG.lighting, shadowMaps: false },
+    }, { matrix: FEATURE_MATRIX_P1 });
+    expect(noShadow.disabled.map((d) => d.id)).toEqual(['P01_Shadow']);
+    expect(noShadow.fallbacks).toContainEqual({ signal: 'ShadowDepth', policy: 'white' });
+    expect(noShadow.passes.some((p) => p.id === 'P05a_DirectDiffuse')).toBe(true);
+    expect(noShadow.passes.some((p) => p.id === 'P17_Present')).toBe(true);
+
+    const noSsr = graph().compile({
+      ...DEFAULT_RENDERER_CONFIG,
+      reflection: { ...DEFAULT_RENDERER_CONFIG.reflection, enabled: false },
+    }, { matrix: FEATURE_MATRIX_P1 });
+    expect(noSsr.disabled.map((d) => d.id).sort()).toEqual([
+      'P04b_HiZ',
+      'P07c_ReflectionSource',
+      'P08_Specular',
+    ]);
+    expect(noSsr.fallbacks).toContainEqual({ signal: 'IndirectSpecularRadiance', policy: 'zero' });
+    expect(noSsr.passes.some((p) => p.id === 'P10_OpaqueCompose')).toBe(true);
+
+    const noGi = graph().compile({
+      ...DEFAULT_RENDERER_CONFIG,
+      transport: { ...DEFAULT_RENDERER_CONFIG.transport, backend: 'none' },
+    }, { matrix: FEATURE_MATRIX_P1 });
+    expect(noGi.disabled.map((d) => d.id).sort()).toEqual([
+      'P07a_Transport',
+      'P07b_DiffuseResolve',
+    ]);
+    expect(noGi.fallbacks).toContainEqual({ signal: 'IndirectDiffuseIrradiance', policy: 'zero' });
+    expect(noGi.passes.some((p) => p.id === 'P10_OpaqueCompose')).toBe(true);
+
+    const analyticFog = graph().compile({
+      ...DEFAULT_RENDERER_CONFIG,
+      fog: { ...DEFAULT_RENDERER_CONFIG.fog, mode: 'analytic' },
+    }, { matrix: FEATURE_MATRIX_P1 });
+    expect(analyticFog.disabled.map((d) => d.id)).toEqual(['P11a_Froxel']);
+    expect(analyticFog.passes.some((p) => p.id === 'P11_Medium')).toBe(true);
+
+    const fogOff = graph().compile({
+      ...DEFAULT_RENDERER_CONFIG,
+      fog: { ...DEFAULT_RENDERER_CONFIG.fog, mode: 'off' },
+    }, { matrix: FEATURE_MATRIX_P1 });
+    expect(fogOff.disabled.map((d) => d.id).sort()).toEqual(['P11_Medium', 'P11a_Froxel']);
+    expect(fogOff.fallbacks).toContainEqual({ signal: 'FogPrefix', policy: 'identity_fog' });
+
+    const fsssOff = graph().compile({
+      ...DEFAULT_RENDERER_CONFIG,
+      fsss: { ...DEFAULT_RENDERER_CONFIG.fsss, enabled: false, variant: 'off' },
+    }, { matrix: FEATURE_MATRIX_P1 });
+    expect(fsssOff.disabled.map((d) => d.id)).toEqual(['P13_FSSS']);
+    expect(fsssOff.fallbacks).toContainEqual({
+      signal: 'FoggedHDR',
+      policy: { passthrough: 'OpaqueFogHDR' },
+    });
+  });
+
+  it('tracks cross-frame history lifetimes and extends upstream lastUse to P16_HistoryCopy', () => {
+    const compiled = graph().compile(DEFAULT_RENDERER_CONFIG, { matrix: FEATURE_MATRIX_P1 });
+    const p16 = compiled.passes.find((p) => p.id === 'P16_HistoryCopy')!;
+    const fogged = compiled.resources.find((r) => r.signal === 'FoggedHDR')!;
+    const idi = compiled.resources.find((r) => r.signal === 'IndirectDiffuseIrradiance')!;
+    const giHist = compiled.resources.find((r) => r.signal === 'GIHistory')!;
+    const tempHist = compiled.resources.find((r) => r.signal === 'TemporalHistory')!;
+
+    expect(fogged.lastUse).toBeGreaterThanOrEqual(p16.order);
+    expect(idi.lastUse).toBeGreaterThanOrEqual(p16.order);
+    expect(giHist.persistent).toBe(true);
+    expect(tempHist.persistent).toBe(true);
+    expect(giHist.firstUse).toBe(0);
+    expect(giHist.lastUse).toBe(compiled.passes.length - 1);
+  });
+
+  it('supports pipeline-local transient signals for heterogeneous pipelines (Forward+)', () => {
+    const fwdGraph = new RenderGraph(
+      'forward_pbr_baseline',
+      [
+        {
+          id: 'F01_Prepass',
+          label: 'Prepass',
+          stage: 'prepass',
+          milestone: 'M1',
+          reads: [],
+          writes: ['GBufferDepth'],
+          extent: 'render',
+          usage: 'depth',
+          timingGroup: 'gbuffer',
+          qualityProfile: 'both',
+        },
+        {
+          id: 'F02_Forward',
+          label: 'Forward',
+          stage: 'forward',
+          milestone: 'M1',
+          reads: ['GBufferDepth'],
+          writes: ['fwd:OpaqueHDR'],
+          extent: 'render',
+          usage: 'color',
+          timingGroup: 'direct',
+          qualityProfile: 'both',
+        },
+        {
+          id: 'F03_Resolve',
+          label: 'Resolve',
+          stage: 'temporal',
+          milestone: 'M1',
+          reads: ['fwd:OpaqueHDR'],
+          writes: ['FinalHDR'],
+          extent: 'render',
+          usage: 'color',
+          timingGroup: 'temporal',
+          qualityProfile: 'both',
+        },
+      ],
+      { localSignals: ['fwd:OpaqueHDR'] },
+    );
+    expect(fwdGraph.validate()).toEqual([]);
+    const compiled = fwdGraph.compile(DEFAULT_RENDERER_CONFIG);
+    expect(compiled.passes.map((p) => p.id)).toEqual(['F01_Prepass', 'F02_Forward', 'F03_Resolve']);
+    expect(() =>
+      fwdGraph.register({
+        id: 'BAD_LOCAL',
+        label: 'Bad',
+        stage: 'post',
+        milestone: 'M1',
+        reads: ['fwd:Unregistered'],
+        writes: ['FinalHDR'],
+        extent: 'render',
+        usage: 'color',
+        timingGroup: 'post',
+        qualityProfile: 'both',
+      }),
+    ).toThrow(/unknown FrameSignal/);
+  });
 });
 
 describe('ResourcePool / PipelineRegistry / timing', () => {
@@ -130,6 +266,12 @@ describe('ResourcePool / PipelineRegistry / timing', () => {
     });
     expect(pool.validFrames('FinalHDR')).toBe(0);
     expect(pool.snapshot()[0]?.invalidatedBy).toBe('camera_cut');
+
+    pool.setOverride('FinalHDR', 'FALLBACK_ZERO');
+    expect(pool.resolve('FinalHDR')).toBe('FALLBACK_ZERO');
+    expect(pool.hasOverride('FinalHDR')).toBe(true);
+    pool.clearOverrides();
+    expect(pool.resolve('FinalHDR')).toBe('B');
   });
 
   it('registry enforces unique pipeline ids', () => {

@@ -64,6 +64,11 @@ export const FRAME_SIGNALS = [
   'VelocityBuffer',
   'FroxelGrid',
   'TransparentAccum',
+  // Refactored graph vocabulary: explicit pre-FSSS fogged HDR and dedicated
+  // cross-frame history signals (replaces out-of-graph history RTs).
+  'OpaqueFogHDR',
+  'GIHistory',
+  'TemporalHistory',
 ] as const;
 export const frameSignal = z.enum(FRAME_SIGNALS);
 

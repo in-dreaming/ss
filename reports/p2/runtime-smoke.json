@@ -1,12 +1,12 @@
 {
-  "checkedAtUTC": "2026-11-12T03:11:47.239Z",
-  "url": "http://127.0.0.1:5189/",
+  "checkedAtUTC": "2026-11-12T09:15:17.388Z",
+  "url": "http://127.0.0.1:4000/",
   "phase": "P3",
   "runtime": {
     "backend": "three-webgpu / WebGPU",
     "adapter": "nvidia / lovelace",
     "frameIndex": 80,
-    "graphPasses": 21,
+    "graphPasses": 23,
     "timingGroups": [
       "update",
       "shadow",
@@ -23,6 +23,7 @@
       "froxel",
       "medium",
       "fog",
+      "fsss",
       "transparency",
       "temporal",
       "present",
@@ -55,25 +56,25 @@
     },
     "lastTiming": {
       "frameIndex": 79,
-      "gpuTotalMs": 0.4044800000000001,
-      "cpuFrameMs": 1,
+      "gpuTotalMs": 2.3398399999999997,
+      "cpuFrameMs": 1.7999999523162842,
       "passes": [
         {
           "passId": "P00_Update",
           "timingGroup": "update",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
           "passId": "P01_Shadow",
           "timingGroup": "shadow",
-          "cpuSubmitMs": 0.3,
+          "cpuSubmitMs": 0.4,
           "gpuMs": null
         },
         {
           "passId": "P02_GBuffer",
           "timingGroup": "gbuffer",
-          "cpuSubmitMs": 0.2,
+          "cpuSubmitMs": 0.3,
           "gpuMs": null
         },
         {
@@ -85,18 +86,12 @@
         {
           "passId": "P04a_AODepth",
           "timingGroup": "hierarchy",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
           "passId": "P04b_HiZ",
           "timingGroup": "hierarchy",
-          "cpuSubmitMs": 0.1,
-          "gpuMs": null
-        },
-        {
-          "passId": "P05b_DirectSpecular",
-          "timingGroup": "direct",
           "cpuSubmitMs": 0,
           "gpuMs": null
         },
@@ -107,9 +102,15 @@
           "gpuMs": null
         },
         {
+          "passId": "P05b_DirectSpecular",
+          "timingGroup": "direct",
+          "cpuSubmitMs": 0,
+          "gpuMs": null
+        },
+        {
           "passId": "P06_Source",
           "timingGroup": "source",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
@@ -133,7 +134,7 @@
         {
           "passId": "P08_Specular",
           "timingGroup": "specular",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
@@ -161,9 +162,15 @@
           "gpuMs": null
         },
         {
+          "passId": "P13_FSSS",
+          "timingGroup": "fsss",
+          "cpuSubmitMs": 0,
+          "gpuMs": null
+        },
+        {
           "passId": "P14_Transparency",
           "timingGroup": "transparency",
-          "cpuSubmitMs": 0.1,
+          "cpuSubmitMs": 0.2,
           "gpuMs": null
         },
         {
@@ -173,9 +180,15 @@
           "gpuMs": null
         },
         {
+          "passId": "P16_HistoryCopy",
+          "timingGroup": "temporal",
+          "cpuSubmitMs": 0,
+          "gpuMs": null
+        },
+        {
           "passId": "P17_Present",
           "timingGroup": "present",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.2,
           "gpuMs": null
         },
         {
@@ -211,12 +224,12 @@
     {
       "name": "P3 render graph compiled (21 passes)",
       "ok": true,
-      "detail": "21 passes, 19 timing groups"
+      "detail": "23 passes, 20 timing groups"
     },
     {
       "name": "all pass executors timed",
       "ok": true,
-      "detail": "21 / 21"
+      "detail": "23 / 23"
     },
     {
       "name": "no disabled passes in default config",
@@ -246,12 +259,12 @@
     {
       "name": "canvas is not black",
       "ok": true,
-      "detail": "{\"mean\":99.26,\"stddev\":66.32,\"nonBlackFraction\":1}"
+      "detail": "{\"mean\":108.48,\"stddev\":57.54,\"nonBlackFraction\":1}"
     },
     {
       "name": "canvas has real image content",
       "ok": true,
-      "detail": "{\"mean\":99.26,\"stddev\":66.32,\"nonBlackFraction\":1}"
+      "detail": "{\"mean\":108.48,\"stddev\":57.54,\"nonBlackFraction\":1}"
     },
     {
       "name": "strict_screen GI miss and IBL channels off",
@@ -261,47 +274,47 @@
     {
       "name": "strict_view still renders",
       "ok": true,
-      "detail": "{\"mean\":75.51,\"stddev\":54.64,\"nonBlackFraction\":1}"
+      "detail": "{\"mean\":92.21,\"stddev\":52.78,\"nonBlackFraction\":1}"
     },
     {
       "name": "strict and presentation differ (three-way channel separation)",
       "ok": true,
-      "detail": "perPixel={\"comparable\":true,\"meanAbsDiff\":24.17,\"changedFraction\":0.57,\"strongFraction\":0.17} presentation=99.26/66.32 strict=75.51/54.64"
+      "detail": "perPixel={\"comparable\":true,\"meanAbsDiff\":16.43,\"changedFraction\":0.561,\"strongFraction\":0.122} presentation=108.48/57.54 strict=92.21/52.78"
     },
     {
       "name": "debug view shows a source buffer",
       "ok": true,
-      "detail": "{\"mean\":124.86,\"stddev\":73.03,\"nonBlackFraction\":1}"
+      "detail": "{\"mean\":124.88,\"stddev\":73.05,\"nonBlackFraction\":1}"
     },
     {
       "name": "debug view is a linear passthrough, not ACES tone-mapped (A6)",
       "ok": true,
-      "detail": "debug canvas normalised luma=0.1822 AOFilteredDepth GPU linear mean=0.18215; A6 acesGamma lifts ~0.18 -> ~0.40, FXAA still on data textures"
+      "detail": "debug canvas normalised luma=0.1822 AOFilteredDepth GPU linear mean=0.1823; A6 acesGamma lifts ~0.18 -> ~0.40, FXAA still on data textures"
     },
     {
       "name": "environment preset switch renders",
       "ok": true,
-      "detail": "{\"mean\":127.03,\"stddev\":60.92,\"nonBlackFraction\":1}"
+      "detail": "{\"mean\":134.41,\"stddev\":63.95,\"nonBlackFraction\":1}"
     },
     {
       "name": "environment preset switch changes pixels per-pixel (A/B)",
       "ok": true,
-      "detail": "presetA/B={\"comparable\":true,\"meanAbsDiff\":50.26,\"changedFraction\":0.724,\"strongFraction\":0.576} baseline={\"mean\":99.23,\"stddev\":66.3,\"nonBlackFraction\":1} gradient={\"mean\":127.03,\"stddev\":60.92,\"nonBlackFraction\":1}"
+      "detail": "presetA/B={\"comparable\":true,\"meanAbsDiff\":37.49,\"changedFraction\":0.739,\"strongFraction\":0.635} baseline={\"mean\":108.47,\"stddev\":57.55,\"nonBlackFraction\":1} gradient={\"mean\":134.41,\"stddev\":63.95,\"nonBlackFraction\":1}"
     },
     {
       "name": "real shadow map darkens the frame (localised, not a global gain shift)",
       "ok": true,
-      "detail": "off=93.19 hard=71.09 pcf=71.14 meanDelta=22.05 diff={\"comparable\":true,\"meanAbsDiff\":22.13,\"changedFraction\":0.217,\"strongFraction\":0.213}"
+      "detail": "off=96.7 hard=87.77 pcf=87.81 meanDelta=8.89 diff={\"comparable\":true,\"meanAbsDiff\":8.95,\"changedFraction\":0.093,\"strongFraction\":0.092}"
     },
     {
       "name": "hard and PCF filters both produce output",
       "ok": true,
-      "detail": "hard=49.7 pcf=49.7"
+      "detail": "hard=51.44 pcf=51.44"
     },
     {
       "name": "PCF kernel produces localised edge transitions + deterministic same-frame captures (raw canvas)",
       "ok": true,
-      "detail": "hard-vs-pcf={\"comparable\":true,\"meanAbsDelta\":0.218,\"changedFraction\":0.00614,\"maxAbsDiff\":247} same-frame-repeat={\"comparable\":true,\"meanAbsDelta\":0,\"changedFraction\":0,\"maxAbsDiff\":0}; isolation removes all jitter-driven estimators so hard/pcf frames differ ONLY by the shadow filter; pcss≡hard is the real defect (pcss enum rejected by setConfig), PCF itself is effective"
+      "detail": "hard-vs-pcf={\"comparable\":true,\"meanAbsDelta\":0.213,\"changedFraction\":0.00393,\"maxAbsDiff\":225} same-frame-repeat={\"comparable\":true,\"meanAbsDelta\":0,\"changedFraction\":0,\"maxAbsDiff\":0}; isolation removes all jitter-driven estimators so hard/pcf frames differ ONLY by the shadow filter; pcss≡hard is the real defect (pcss enum rejected by setConfig), PCF itself is effective"
     },
     {
       "name": "PCF same rendered frame captured twice is bit-identical (GPU/capture determinism)",
@@ -311,7 +324,7 @@
     {
       "name": "fog off/analytic/froxel are numerically consistent",
       "ok": true,
-      "detail": "{\"means\":{\"off\":120.53,\"analytic\":128.91,\"froxel\":127.15},\"analyticVsFroxelMean\":1.759999999999991,\"analyticVsFroxelPixels\":{\"comparable\":true,\"meanAbsDiff\":2.73,\"changedFraction\":0.134,\"strongFraction\":0.002}}"
+      "detail": "{\"means\":{\"off\":127.11,\"analytic\":134.92,\"froxel\":134.44},\"analyticVsFroxelMean\":0.47999999999998977,\"analyticVsFroxelPixels\":{\"comparable\":true,\"meanAbsDiff\":0.76,\"changedFraction\":0.01,\"strongFraction\":0.002}}"
     },
     {
       "name": "AA off state",
@@ -336,12 +349,12 @@
     {
       "name": "AA msaa4 per-pixel A/B differs from off",
       "ok": true,
-      "detail": "off-vs-msaa4={\"comparable\":true,\"meanAbsDiff\":0.56,\"changedFraction\":0.015,\"strongFraction\":0.002}"
+      "detail": "off-vs-msaa4={\"comparable\":true,\"meanAbsDiff\":0.65,\"changedFraction\":0.016,\"strongFraction\":0.005}"
     },
     {
       "name": "AA fxaa per-pixel A/B differs from off",
       "ok": true,
-      "detail": "off-vs-fxaa={\"comparable\":true,\"meanAbsDiff\":0.57,\"changedFraction\":0.012,\"strongFraction\":0.003}"
+      "detail": "off-vs-fxaa={\"comparable\":true,\"meanAbsDiff\":0.52,\"changedFraction\":0.01,\"strongFraction\":0.004}"
     },
     {
       "name": "TAA explicitly not offered",
@@ -351,12 +364,12 @@
     {
       "name": "mouse drag orbits the live camera",
       "ok": true,
-      "detail": "delta=4.786 m"
+      "detail": "delta=4.836 m"
     },
     {
       "name": "reset camera restores the scene default",
       "ok": true,
-      "detail": "delta=0.059 m"
+      "detail": "delta=0.058 m"
     },
     {
       "name": "orbit control is enabled in live mode",
@@ -381,12 +394,12 @@
     {
       "name": "RenderGraph is drawn as a DAG, not a flat table",
       "ok": true,
-      "detail": "21 nodes / 21 passes"
+      "detail": "23 nodes / 23 passes"
     },
     {
       "name": "San Miguel 2.0 loads through the runtime",
       "ok": true,
-      "detail": "{\"mean\":87.75,\"stddev\":52.17,\"nonBlackFraction\":1}"
+      "detail": "{\"mean\":81.91,\"stddev\":48.14,\"nonBlackFraction\":1}"
     },
     {
       "name": "HUD scene combobox follows runtime setScene (no stale scene label)",
@@ -396,12 +409,12 @@
     {
       "name": "San Miguel GBuffer albedo shows real KTX2 texture detail",
       "ok": true,
-      "detail": "{\"mean\":38.36,\"stddev\":32.48,\"nonBlackFraction\":0.82}"
+      "detail": "{\"mean\":31.65,\"stddev\":27.62,\"nonBlackFraction\":0.897}"
     },
     {
       "name": "San Miguel GBuffer GPU readback shows KTX2 texture variation",
       "ok": true,
-      "detail": "G0.rgb max-min=0.9882 mean=0.15463,0.14791,0.13575 max=0.98824,0.83137,0.80392"
+      "detail": "G0.rgb max-min=0.8628 mean=0.11611,0.1317,0.08683 max=0.86275,0.72157,0.75686"
     },
     {
       "name": "San Miguel produces zero GPU validation errors",

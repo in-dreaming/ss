@@ -3,15 +3,19 @@ import {
   SCHEMA_VERSION,
   stableStringify,
   type FeatureMatrix,
-  type FrameSignal,
+  type Milestone,
   type RendererConfig,
 } from '../../contracts/index.js';
 import type {
   CompiledGraph,
   CompiledPass,
+  GraphSignal,
+  LocalSignal,
   PassCondition,
   RenderPassSpec,
   ResourceLifetime,
+  SignalFallbackBinding,
+  SignalFallbackPolicy,
 } from './types.js';
 
 /** Non-cryptographic identity hash. Used for graph/config determinism only. */
@@ -25,14 +29,31 @@ export function fnv1a32(text: string): string {
 }
 
 const STAGE_ORDER = [
-  'update', 'shadow', 'gbuffer', 'velocity', 'decal', 'hierarchy', 'direct', 'source',
-  'transport', 'diffuse', 'reflection', 'specular', 'compose', 'medium',
-  'fog', 'fsss', 'transparency', 'temporal', 'post', 'present', 'metrics',
+  'update', 'prepass', 'cull', 'shadow', 'gbuffer', 'velocity', 'decal',
+  'hierarchy', 'direct', 'forward', 'source', 'transport', 'diffuse',
+  'reflection', 'specular', 'compose', 'medium', 'fog', 'fsss',
+  'transparency', 'temporal', 'post', 'present', 'metrics',
 ] as const;
 
 const MILESTONE_ORDER = ['M0', 'M1', 'M2', 'M3', 'M4', 'M5'] as const;
 
-const SEPARATED_DEPTH_SIGNALS: readonly FrameSignal[] = ['AOFilteredDepth', 'ConservativeHiZ'];
+const SEPARATED_DEPTH_SIGNALS: readonly GraphSignal[] = ['AOFilteredDepth', 'ConservativeHiZ'];
+
+export const DEFAULT_SIGNAL_FALLBACKS: Readonly<Record<string, SignalFallbackPolicy>> = {
+  ShadowDepth: 'white',
+  AOFilteredDepth: 'white',
+  ConservativeHiZ: 'white',
+  IndirectDiffuseIrradiance: 'zero',
+  IndirectSpecularRadiance: 'zero',
+  ReflectionSourceHDR: 'zero',
+  FroxelGrid: 'identity_fog',
+  FogPrefix: 'identity_fog',
+  OpaqueFogHDR: 'zero',
+  FoggedHDR: { passthrough: 'OpaqueFogHDR' },
+  TransparentAccum: 'zero',
+  GIHistory: 'zero',
+  TemporalHistory: 'zero',
+};
 
 function configValue(config: RendererConfig, path: string): unknown {
   return path.split('.').reduce<unknown>(
@@ -43,27 +64,36 @@ function configValue(config: RendererConfig, path: string): unknown {
   );
 }
 
-export function evaluateCondition(condition: PassCondition | undefined, config: RendererConfig): boolean {
+export function evaluateCondition(
+  condition: PassCondition | undefined,
+  config: RendererConfig,
+  milestoneCeiling: Milestone = 'M3',
+): boolean {
   if (!condition || condition.kind === 'always') return true;
   switch (condition.kind) {
     case 'flag':
       return configValue(config, condition.path) === condition.equals;
     case 'milestoneAtMost': {
-      // The demo's committed milestone ceiling is M3 (doc 2 / alignment decision).
-      const ceiling = MILESTONE_ORDER.indexOf('M3');
+      const ceiling = MILESTONE_ORDER.indexOf(milestoneCeiling);
       return MILESTONE_ORDER.indexOf(condition.milestone) <= ceiling;
     }
     case 'allOf':
-      return condition.conditions.every((entry) => evaluateCondition(entry, config));
+      return condition.conditions.every((entry) => evaluateCondition(entry, config, milestoneCeiling));
     case 'anyOf':
-      return condition.conditions.some((entry) => evaluateCondition(entry, config));
+      return condition.conditions.some((entry) => evaluateCondition(entry, config, milestoneCeiling));
   }
 }
 
+export interface RenderGraphOptions {
+  readonly localSignals?: readonly LocalSignal[] | undefined;
+  readonly signalFallbacks?: Readonly<Record<string, SignalFallbackPolicy>> | undefined;
+  readonly milestoneCeiling?: Milestone | undefined;
+}
+
 export interface CompileOptions {
-  matrix?: FeatureMatrix;
+  matrix?: FeatureMatrix | undefined;
   /** Extra feature ids that are unsupported on this device/session. */
-  unsupportedFeatures?: readonly string[];
+  unsupportedFeatures?: readonly string[] | undefined;
 }
 
 export interface GraphIssue {
@@ -72,18 +102,42 @@ export interface GraphIssue {
   message: string;
 }
 
+function allSameFrameReads(spec: RenderPassSpec): GraphSignal[] {
+  return [...spec.reads, ...(spec.optionalReads ?? [])];
+}
+
+function allDeclaredReads(spec: RenderPassSpec): GraphSignal[] {
+  return [...spec.reads, ...(spec.optionalReads ?? []), ...(spec.historyReads ?? [])];
+}
+
 /**
  * Declarative pass graph, SRP-like: a pipeline registers passes once, the graph
  * compiles a deterministic, serialisable plan for a given (config, feature
  * matrix). No pass touches another pass's private texture; all exchange goes
- * through frozen FrameSignals.
+ * through frozen FrameSignals or registered pipeline-local signals.
  */
 export class RenderGraph {
   readonly pipelineId: string;
   private readonly specs: RenderPassSpec[] = [];
+  private readonly knownSignals: ReadonlySet<string>;
+  private readonly signalFallbacks: Readonly<Record<string, SignalFallbackPolicy>>;
+  private readonly milestoneCeiling: Milestone;
 
-  constructor(pipelineId: string, passes: readonly RenderPassSpec[] = []) {
+  constructor(
+    pipelineId: string,
+    passes: readonly RenderPassSpec[] = [],
+    options: RenderGraphOptions = {},
+  ) {
     this.pipelineId = pipelineId;
+    this.knownSignals = new Set<string>([
+      ...FRAME_SIGNALS,
+      ...(options.localSignals ?? []),
+    ]);
+    this.signalFallbacks = {
+      ...DEFAULT_SIGNAL_FALLBACKS,
+      ...(options.signalFallbacks ?? {}),
+    };
+    this.milestoneCeiling = options.milestoneCeiling ?? 'M3';
     for (const pass of passes) this.register(pass);
   }
 
@@ -91,8 +145,8 @@ export class RenderGraph {
     if (this.specs.some((entry) => entry.id === pass.id)) {
       throw new Error(`duplicate pass id: ${pass.id}`);
     }
-    for (const signal of [...pass.reads, ...pass.writes]) {
-      if (!FRAME_SIGNALS.includes(signal)) {
+    for (const signal of [...allDeclaredReads(pass), ...pass.writes]) {
+      if (!this.knownSignals.has(signal)) {
         throw new Error(`${pass.id}: unknown FrameSignal ${signal}`);
       }
     }
@@ -106,16 +160,21 @@ export class RenderGraph {
   /** Static structural validation, independent of any config. */
   validate(): GraphIssue[] {
     const issues: GraphIssue[] = [];
-    const producers = new Map<FrameSignal, string[]>();
+    const producers = new Map<GraphSignal, string[]>();
     for (const spec of this.specs) {
       for (const signal of spec.writes) {
         const list = producers.get(signal) ?? [];
         list.push(spec.id);
         producers.set(signal, list);
       }
-      for (const signal of spec.reads) {
+      for (const signal of [...spec.reads, ...(spec.optionalReads ?? [])]) {
         if (spec.writes.includes(signal) && !spec.usesHistory) {
           issues.push({ passId: spec.id, code: 'SELF_READ', message: `${spec.id} reads a signal it writes without usesHistory` });
+        }
+      }
+      for (const signal of spec.historyReads ?? []) {
+        if (!spec.usesHistory) {
+          issues.push({ passId: spec.id, code: 'HISTORY_FLAG_MISSING', message: `${spec.id} declares historyReads (${signal}) without usesHistory=true` });
         }
       }
       for (const signal of SEPARATED_DEPTH_SIGNALS) {
@@ -128,12 +187,13 @@ export class RenderGraph {
       if (list.length > 1) {
         issues.push({ passId: list.join('+'), code: 'MULTI_WRITER', message: `${signal} is written by ${list.length} passes` });
       }
-      if (!this.specs.some((spec) => spec.reads.includes(signal)) && signal !== 'FinalHDR') {
+      const consumedSomewhere = this.specs.some((spec) => allDeclaredReads(spec).includes(signal));
+      if (!consumedSomewhere && signal !== 'FinalHDR') {
         issues.push({ passId: list[0] ?? '?', code: 'DEAD_OUTPUT', message: `${signal} is never consumed` });
       }
     }
     for (const spec of this.specs) {
-      for (const signal of spec.reads) {
+      for (const signal of allDeclaredReads(spec)) {
         if (!producers.has(signal)) {
           issues.push({ passId: spec.id, code: 'MISSING_PRODUCER', message: `${signal} has no producer pass` });
         }
@@ -143,8 +203,8 @@ export class RenderGraph {
   }
 
   /**
-   * Compile a plan: condition/filter -> dependency topological sort -> resource
-   * lifetimes -> timing groups. Deterministic for a given config hash.
+   * Compile a plan: condition/filter -> required-dependency cascade ->
+   * fallback resolution -> dependency topological sort -> resource lifetimes.
    */
   compile(config: RendererConfig, options: CompileOptions = {}): CompiledGraph {
     const unsupported = new Set<string>([
@@ -161,7 +221,7 @@ export class RenderGraph {
         disabled.push({ id: spec.id, reason: `feature ${blockedFeature} is unsupported/unavailable` });
         return false;
       }
-      if (!evaluateCondition(spec.condition, config)) {
+      if (!evaluateCondition(spec.condition, config, this.milestoneCeiling)) {
         disabled.push({ id: spec.id, reason: 'config condition not met' });
         return false;
       }
@@ -180,13 +240,25 @@ export class RenderGraph {
     });
 
     const activeIds = new Set(active.map((spec) => spec.id));
-    // Reads of signals whose producer was disabled make the consumer disabled too.
+    // Strictly required `reads` whose producer was disabled make the consumer disabled too,
+    // UNLESS the signal has a `{ passthrough: target }` fallback whose `target` IS produced!
     let changed = true;
-    const produced = new Set<FrameSignal>(active.flatMap((spec) => spec.writes));
+    const produced = new Set<GraphSignal>(active.flatMap((spec) => spec.writes));
+    const isSignalAvailable = (signal: GraphSignal, seen = new Set<GraphSignal>()): boolean => {
+      if (produced.has(signal)) return true;
+      if (seen.has(signal)) return false;
+      seen.add(signal);
+      const fb = this.signalFallbacks[signal];
+      if (fb && typeof fb === 'object' && 'passthrough' in fb) {
+        return isSignalAvailable(fb.passthrough, seen);
+      }
+      return false;
+    };
+
     while (changed) {
       changed = false;
       for (const spec of [...active]) {
-        const missing = spec.reads.filter((signal) => !produced.has(signal));
+        const missing = spec.reads.filter((signal) => !isSignalAvailable(signal));
         if (missing.length > 0) {
           disabled.push({ id: spec.id, reason: `upstream signal unavailable: ${missing.join(', ')}` });
           active.splice(active.indexOf(spec), 1);
@@ -197,8 +269,18 @@ export class RenderGraph {
       }
     }
 
-    // Stable topological order by (stage, longest dependency depth, id).
-    const bySignal = new Map<FrameSignal, RenderPassSpec>();
+    // Record semantic fallbacks for any declared signal whose producer was disabled.
+    const allDeclaredSignals = new Set<GraphSignal>(this.specs.flatMap((spec) => spec.writes));
+    const fallbacks: SignalFallbackBinding[] = [];
+    for (const signal of allDeclaredSignals) {
+      if (produced.has(signal)) continue;
+      const policy = this.signalFallbacks[signal] ?? 'zero';
+      fallbacks.push({ signal, policy });
+    }
+    fallbacks.sort((a, b) => a.signal.localeCompare(b.signal));
+
+    // Stable topological order by (stage, longest same-frame dependency depth, id).
+    const bySignal = new Map<GraphSignal, RenderPassSpec>();
     for (const spec of active) for (const signal of spec.writes) bySignal.set(signal, spec);
 
     const memo = new Map<string, number>();
@@ -209,7 +291,7 @@ export class RenderGraph {
       if (visiting.has(spec.id)) throw new Error(`RenderGraph cycle through ${spec.id}`);
       visiting.add(spec.id);
       let depth = 0;
-      for (const signal of spec.reads) {
+      for (const signal of allSameFrameReads(spec)) {
         const upstream = bySignal.get(signal);
         if (upstream && upstream.id !== spec.id && activeIds.has(upstream.id)) {
           depth = Math.max(depth, depthOf(upstream) + 1);
@@ -229,20 +311,34 @@ export class RenderGraph {
     });
 
     const passes: CompiledPass[] = ordered.map((spec, order) => ({ ...spec, order }));
+    const lastOrder = Math.max(0, passes.length - 1);
 
     const resources: ResourceLifetime[] = [];
     for (const spec of passes) {
       for (const signal of spec.writes) {
-        const consumers = passes.filter((candidate) => candidate.reads.includes(signal));
-        const indices = [spec.order, ...consumers.map((candidate) => candidate.order)];
-        const aliasGroup = SEPARATED_DEPTH_SIGNALS.includes(signal) ? `SEPARATED:${signal}` : `SIGNAL:${signal}`;
+        const sameFrameConsumers = passes.filter((candidate) => allSameFrameReads(candidate).includes(signal));
+        const historyConsumers = passes.filter((candidate) => (candidate.historyReads ?? []).includes(signal));
+        const persistent = historyConsumers.length > 0;
+        const indices = [spec.order, ...sameFrameConsumers.map((candidate) => candidate.order)];
+        const aliasGroup = SEPARATED_DEPTH_SIGNALS.includes(signal)
+          ? `SEPARATED:${signal}`
+          : persistent
+            ? `HISTORY:${signal}`
+            : `SIGNAL:${signal}`;
         resources.push({
           signal,
           producedBy: spec.id,
-          consumedBy: consumers.map((candidate) => candidate.id),
-          firstUse: Math.min(...indices),
-          lastUse: Math.max(...indices),
+          consumedBy: [
+            ...sameFrameConsumers.map((candidate) => candidate.id),
+            ...historyConsumers
+              .map((candidate) => candidate.id)
+              .filter((id) => !sameFrameConsumers.some((c) => c.id === id)),
+          ],
+          historyConsumedBy: historyConsumers.length > 0 ? historyConsumers.map((c) => c.id) : undefined,
+          firstUse: persistent ? 0 : Math.min(...indices),
+          lastUse: persistent ? lastOrder : Math.max(...indices),
           extent: spec.extent,
+          persistent,
           aliasGroup,
         });
       }
@@ -265,6 +361,7 @@ export class RenderGraph {
       inputMode: config.inputMode,
       passes,
       resources,
+      fallbacks,
       timingGroups: [...new Set(passes.map((pass) => pass.timingGroup))],
       disabled,
       gateNotes,

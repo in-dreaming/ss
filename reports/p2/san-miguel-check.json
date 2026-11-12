@@ -1,6 +1,6 @@
 {
-  "checkedAtUTC": "2026-11-12T03:11:58.678Z",
-  "url": "http://127.0.0.1:5189/",
+  "checkedAtUTC": "2026-11-12T09:17:26.305Z",
+  "url": "http://127.0.0.1:4000/",
   "scene": "san_miguel_web",
   "capture": "reports/p2/captures/san-miguel-fixed.png",
   "counts": {
@@ -8,16 +8,16 @@
     "totalErrors": 0
   },
   "image": {
-    "mean": 87.72,
-    "stddev": 52.16,
+    "mean": 81.9,
+    "stddev": 48.14,
     "nonBlackFraction": 1,
-    "nearWhiteFraction": 0.002
+    "nearWhiteFraction": 0.003
   },
-  "g0ZeroAlphaFraction": 0.03039,
+  "g0ZeroAlphaFraction": 0.04049,
   "g0Population": {
     "pixels": 1296000,
-    "zeroAlphaCount": 39383,
-    "zeroAlphaFraction": 0.03,
+    "zeroAlphaCount": 52469,
+    "zeroAlphaFraction": 0.04,
     "amongZeroAlpha": {
       "rgbMean": 0,
       "rgbNonZeroFraction": 0,
@@ -26,16 +26,17 @@
       "g3AlphaMean": 1
     },
     "amongGeometry": {
-      "count": 1256617,
-      "fraction": 0.97,
-      "rgbMean": 38.422
+      "count": 1243531,
+      "fraction": 0.96,
+      "rgbMean": 29.645,
+      "pitchBlackFraction": 0
     },
     "g3ZeroAlphaFraction": 0
   },
   "sentinelVerdict": {
     "ok": true,
     "reasons": [],
-    "detail": "pixels=1296000 zeroAlphaCount=39383 zeroAlphaFraction=0.03 [RECORD ONLY, sky coverage is camera dependent] channelMax@zero=0 rgbMean@zero=0 rgbNonZero@zero=0 g3a@zero=1 g3ZeroAlphaFraction=0 [G3.a is NOT a sky flag] geometryFraction=0.97"
+    "detail": "pixels=1296000 zeroAlphaCount=52469 zeroAlphaFraction=0.04 [RECORD ONLY, sky coverage is camera dependent] channelMax@zero=0 rgbMean@zero=0 rgbNonZero@zero=0 g3a@zero=1 g3ZeroAlphaFraction=0 [G3.a is NOT a sky flag] geometryFraction=0.96"
   },
   "environmentPresetId": "gradient_sky",
   "assertions": {
@@ -49,7 +50,7 @@
   "runtime": {
     "phase": "ready",
     "backend": "three-webgpu / WebGPU",
-    "frameIndex": 240,
+    "frameIndex": 160,
     "deviceLost": false,
     "error": null
   },

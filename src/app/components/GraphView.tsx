@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent, ReactElement } from 'react';
-import type { FrameSignal } from '../../contracts/index.js';
 import type {
-  CompiledGraph, CompiledPass, FrameTiming, ResourceLifetime,
+  CompiledGraph, CompiledPass, FrameTiming, GraphSignal, ResourceLifetime,
 } from '../../render/graph/types.js';
 import { truncate } from '../hud/constants.js';
 
@@ -57,7 +56,7 @@ interface LayoutEdge {
   readonly key: string;
   readonly sourceId: string;
   readonly targetId: string;
-  readonly signal: FrameSignal;
+  readonly signal: GraphSignal;
   readonly resource: ResourceLifetime;
   readonly history: boolean;
   readonly color: string;
@@ -67,7 +66,7 @@ interface LayoutEdge {
 
 interface SelfLoop {
   readonly nodeId: string;
-  readonly signal: FrameSignal;
+  readonly signal: GraphSignal;
   readonly color: string;
   readonly path: string;
   readonly arrow: string;
@@ -93,9 +92,10 @@ interface GraphLayout {
 }
 
 interface Incoming {
-  readonly signal: FrameSignal;
+  readonly signal: GraphSignal;
   readonly producer: string;
   readonly resource: ResourceLifetime;
+  readonly crossFrame: boolean;
 }
 
 function buildLayout(graph: CompiledGraph): GraphLayout {
@@ -104,12 +104,14 @@ function buildLayout(graph: CompiledGraph): GraphLayout {
 
   const incoming = new Map<string, Incoming[]>();
   for (const resource of graph.resources) {
+    const historySet = new Set<string>(resource.historyConsumedBy ?? []);
     for (const consumer of resource.consumedBy) {
       if (!byId.has(consumer) || !byId.has(resource.producedBy)) continue;
       const item: Incoming = {
         signal: resource.signal,
         producer: resource.producedBy,
         resource,
+        crossFrame: historySet.has(consumer),
       };
       const list = incoming.get(consumer);
       if (list) list.push(item);
@@ -117,14 +119,14 @@ function buildLayout(graph: CompiledGraph): GraphLayout {
     }
   }
 
-  /* Longest-path layering. `passes` is already topologically sorted by
-   * `order`, so a single forward pass computes every layer correctly. */
+  /* Longest-path layering over same-frame edges. Cross-frame history edges
+   * flow right -> left as dashed feedback arcs without shifting forward layers. */
   const sorted = [...graph.passes].sort((a, b) => a.order - b.order);
   const depth = new Map<string, number>();
   for (const pass of sorted) {
     let layer = 0;
     for (const inc of incoming.get(pass.id) ?? []) {
-      if (inc.producer === pass.id) continue;
+      if (inc.producer === pass.id || inc.crossFrame) continue;
       layer = Math.max(layer, (depth.get(inc.producer) ?? 0) + 1);
     }
     depth.set(pass.id, layer);
@@ -181,6 +183,27 @@ function buildLayout(graph: CompiledGraph): GraphLayout {
       const source = nodeById.get(resource.producedBy);
       const target = nodeById.get(consumer);
       if (!source || !target) continue;
+      const isHistoryEdge = (resource.historyConsumedBy ?? []).includes(consumer)
+        || (target.pass.usesHistory === true && source.x >= target.x);
+      if (source.x >= target.x) {
+        const sx = source.x + NODE_W * 0.5;
+        const sy = source.y;
+        const tx = target.x + NODE_W * 0.5;
+        const ty = target.y - 8;
+        const lift = Math.max(36, Math.min(90, (source.x - target.x) * 0.08));
+        edges.push({
+          key: `${resource.producedBy}->${consumer}:${resource.signal}`,
+          sourceId: resource.producedBy,
+          targetId: consumer,
+          signal: resource.signal,
+          resource,
+          history: true,
+          color,
+          path: `M ${sx} ${sy} C ${sx} ${sy - lift}, ${tx} ${ty - lift}, ${tx} ${ty}`,
+          arrow: `${tx},${target.y - 1} ${tx - 4},${ty} ${tx + 4},${ty}`,
+        });
+        continue;
+      }
       const sx = source.x + NODE_W;
       const sy = source.y + NODE_H / 2;
       const tx = target.x - 9;
@@ -192,7 +215,7 @@ function buildLayout(graph: CompiledGraph): GraphLayout {
         targetId: consumer,
         signal: resource.signal,
         resource,
-        history: target.pass.usesHistory === true,
+        history: isHistoryEdge,
         color,
         path: `M ${sx} ${sy} C ${sx + dx} ${sy}, ${tx - dx} ${ty}, ${tx} ${ty}`,
         arrow: `${target.x - 1},${ty} ${tx},${ty - 4} ${tx},${ty + 4}`,

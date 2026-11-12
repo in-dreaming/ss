@@ -28,6 +28,7 @@ export const EMPTY_STATUS: RuntimeStatus = {
   paused: false,
   sceneId: 't01_color_bounce_box',
   pipelineId: 'deferred_screen_space',
+  pipelines: [],
   inputMode: 'live',
   configInputMode: 'strict_screen',
   pipelineNote: 'single registered pipeline; setPipeline() is a no-op',
@@ -67,7 +68,8 @@ export const FALLBACK_MATRIX = FEATURE_MATRIX_P1;
  * ------------------------------------------------------------------ */
 
 export const PIPELINE_OPTIONS: readonly DropdownOption[] = [
-  { value: 'deferred_screen_space', label: 'deferred_screen_space（统一屏幕空间）' },
+  { value: 'deferred_screen_space', label: 'deferred_screen_space（Deferred + unified screen-space）' },
+  { value: 'forward_pbr_baseline', label: 'forward_pbr_baseline（Forward PBR baseline）' },
 ];
 
 export const INPUT_SOURCE_OPTIONS: readonly DropdownOption[] = [
@@ -172,14 +174,14 @@ export const DEBUG_OPTIONS: readonly DropdownOption[] = [
  */
 export const INERT_CONFIG_NOTE = 'unsupported（本轮无 GPU 消费者，见 wiring-fix.md）：'
   + 'post.bloom / motionBlur / depthOfField / autoExposure、'
-  + 'lighting.contactShadows / aoBackend、'
+  + 'lighting.contactShadows、'
   + 'transport.missPolicy / multiBounce / historyMaxFrames / deepLayer / guardBandPixels、'
   + 'reflection.source / historyMaxFrames、'
   + 'fog.tilePixels / depthSlices(仅 24 生效) / historyMaxFrames / transmittance / scatterOpticalDepth、'
   + 'fsss.historyMaxFrames / transparentSources、'
   + 'resolution.* / coordinates.* / benchmark.*（除 historyStart）。'
-  + '已恢复可用：P12 现在消费 fsss.variant / enabled / strength / spreadScreenFraction / scale / mipLevels / opticalDepthPower（多尺度雾中扩散）。'
-  + 'post.taa 由 P15 消费（short-history 时域消融，不是 AA 方案），按 P3 决策仍在 HUD 禁用。'
+  + '已启用消费：lighting.aoBackend(none / shared_ssilvb)、post.taa(P15 short-history 时域重投影消融开关，非独立 TAA 方案)、'
+  + 'fsss.variant / enabled / strength / spreadScreenFraction / scale / mipLevels / opticalDepthPower（深度引导多尺度雾中扩散）。'
   + 'post.outputTransformCount≠1 与 fsss.variant=paper_b(enabled) 会被 setConfig 直接拒绝。';
 
 /** three r187 only honours 1 or 4 samples; 2x would be silently downgraded. */

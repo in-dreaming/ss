@@ -9,22 +9,39 @@ import type {
 } from '../../contracts/index.js';
 
 /**
- * P2 render-graph vocabulary (doc 15.1 / 15.2 / 5.1).
+ * P2/P3 render-graph vocabulary (doc 15.1 / 15.2 / 5.1).
  *
  * The graph is deliberately backend-agnostic and JSON-serialisable: a pass
  * declares WHAT it reads/writes, its extent, usage and timing group, but never
- * reaches into a global SceneColor. Executors are supplied separately by a
- * pipeline definition, so the same graph can be compiled for three-webgpu and
- * (later) native-webgpu without changing its logic.
+ * reaches into a global SceneColor. Executors and material adapters are
+ * supplied separately by a pipeline definition, so the same graph core serves
+ * deferred screen-space, forward baselines, experimental cascades, and (later)
+ * native-webgpu without changing its logic.
  */
 export type Extent = 'render' | 'half' | 'quarter' | 'froxel' | 'display';
 export type Usage = 'color' | 'depth' | 'storage' | 'sample';
 export type QualityProfile = 'strict_screen' | 'presentation' | 'both';
 
+/**
+ * Pipeline-local transient signal (`<namespace>:<name>`, e.g. `'fwd:SceneHDR'`).
+ * Allows heterogeneous pipelines to declare private intermediate targets
+ * without polluting the frozen cross-pipeline `FRAME_SIGNALS` contract.
+ */
+export type LocalSignal = `${string}:${string}`;
+export type GraphSignal = FrameSignal | LocalSignal;
+
+/** Semantic fallback bound when a signal's producer pass is disabled by `compile()`. */
+export type SignalFallbackPolicy =
+  | 'zero'
+  | 'white'
+  | 'identity_fog'
+  | { readonly passthrough: GraphSignal };
+
 export type PassStage =
-  | 'update' | 'shadow' | 'gbuffer' | 'velocity' | 'decal' | 'hierarchy' | 'direct' | 'source'
-  | 'transport' | 'diffuse' | 'reflection' | 'specular' | 'compose' | 'medium'
-  | 'fog' | 'fsss' | 'transparency' | 'temporal' | 'post' | 'present' | 'metrics';
+  | 'update' | 'prepass' | 'cull' | 'shadow' | 'gbuffer' | 'velocity' | 'decal'
+  | 'hierarchy' | 'direct' | 'forward' | 'source' | 'transport' | 'diffuse'
+  | 'reflection' | 'specular' | 'compose' | 'medium' | 'fog' | 'fsss'
+  | 'transparency' | 'temporal' | 'post' | 'present' | 'metrics';
 
 /** Declarative condition: no functions in a spec, so compiled plans stay JSON-safe. */
 export type PassCondition =
@@ -40,33 +57,52 @@ export interface RenderPassSpec {
   label: string;
   stage: PassStage;
   milestone: Milestone;
-  /** Semantic FrameSignals only. Never an arbitrary texture name. */
-  reads: readonly FrameSignal[];
-  writes: readonly FrameSignal[];
+  /** Strictly required same-frame semantic signals. Missing producer disables this pass. */
+  reads: readonly GraphSignal[];
+  /**
+   * Optional same-frame signals backed by a registered fallback policy.
+   * Ordered after their producer when active, but survive when producer is disabled.
+   */
+  optionalReads?: readonly GraphSignal[] | undefined;
+  /**
+   * Explicit cross-frame (t-1) history signals consumed by this pass.
+   * Validated for producer existence without creating same-frame topological cycles.
+   */
+  historyReads?: readonly GraphSignal[] | undefined;
+  writes: readonly GraphSignal[];
   extent: Extent;
   usage: Usage;
   timingGroup: string;
   qualityProfile: QualityProfile;
-  condition?: PassCondition;
+  condition?: PassCondition | undefined;
   /** Feature-matrix ids. An unsupported feature disables the pass explicitly. */
-  requiresFeatures?: readonly string[];
+  requiresFeatures?: readonly string[] | undefined;
   /** True when this pass consumes the previous frame of a signal. */
-  usesHistory?: boolean;
+  usesHistory?: boolean | undefined;
 }
 
 export interface ResourceLifetime {
-  signal: FrameSignal;
+  signal: GraphSignal;
   producedBy: string;
   consumedBy: readonly string[];
+  /** Consumers that read the previous frame (t-1) of this signal. */
+  historyConsumedBy?: readonly string[] | undefined;
   firstUse: number;
   lastUse: number;
   extent: Extent;
+  /** True when the resource must survive across frames and cannot be transiently aliased. */
+  persistent?: boolean | undefined;
   /** AOFilteredDepth and ConservativeHiZ must never share a resource id. */
   aliasGroup: string;
 }
 
 export interface CompiledPass extends RenderPassSpec {
   order: number;
+}
+
+export interface SignalFallbackBinding {
+  readonly signal: GraphSignal;
+  readonly policy: SignalFallbackPolicy;
 }
 
 export interface CompiledGraph {
@@ -76,6 +112,7 @@ export interface CompiledGraph {
   inputMode: InputMode;
   passes: readonly CompiledPass[];
   resources: readonly ResourceLifetime[];
+  fallbacks: readonly SignalFallbackBinding[];
   timingGroups: readonly string[];
   disabled: readonly { id: string; reason: string }[];
   /** Reasons a milestone's gate is not fully satisfied. */
@@ -104,8 +141,7 @@ export interface TimingRecorder {
 
 /**
  * Per-frame context handed to a pass executor. `resources` is the pipeline's
- * own typed bundle (three RenderTargets, TSL nodes, uniforms...); the graph
- * never inspects it.
+ * own typed session/bundle; the graph never inspects it.
  */
 export interface FrameContext<TResources = unknown> {
   frameIndex: number;
@@ -117,22 +153,52 @@ export interface FrameContext<TResources = unknown> {
   timing: TimingRecorder;
   /** Signals declared by the compiled graph, for consistency assertions. */
   signals: readonly SignalContract[];
+  /** Active compiled plan for dynamic fallback/alias resolution. */
+  compiledGraph?: CompiledGraph | undefined;
 }
 
 export type PassExecutor<TResources = unknown> = (
   ctx: FrameContext<TResources>,
 ) => void | Promise<void>;
 
-export interface PipelineDefinition<TResources = unknown> {
+/** Pipeline-owned material set for a single scene mesh (hidesMRT/shadow/depth details). */
+export interface AdaptedMeshMaterials {
+  readonly main: unknown;
+  readonly shadow?: unknown;
+  readonly depth?: unknown;
+  readonly motionUniform?: { readonly value: { set(x: number, y: number): void } } | undefined;
+  dispose(): void;
+}
+
+/** Seam between pipeline-agnostic SceneLoader and pipeline-specific shading models. */
+export interface PipelineMaterialAdapter<TSurfaceDesc = unknown> {
+  readonly id: string;
+  adaptSurface(desc: TSurfaceDesc): AdaptedMeshMaterials;
+}
+
+export interface PipelineDefinition<TResources = unknown, TSurfaceDesc = unknown> {
   id: string;
   label: string;
   description: string;
   milestones: readonly Milestone[];
   passes: readonly RenderPassSpec[];
+  /** Optional pipeline-private transient signal names (`<ns>:<name>`). */
+  localSignals?: readonly LocalSignal[] | undefined;
+  /** Semantic fallback policies for signals whose producer pass can be disabled. */
+  signalFallbacks?: Readonly<Record<string, SignalFallbackPolicy>> | undefined;
+  /** Optional milestone ceiling override for experimental (M4/M5) pipelines. */
+  milestoneCeiling?: Milestone | undefined;
   /** Returns executors keyed by pass id. */
   executors(): Map<string, PassExecutor<TResources>>;
+  /** Optional material adapter so switching pipelines re-binds scene meshes cleanly. */
+  materialAdapter?: PipelineMaterialAdapter<TSurfaceDesc> | undefined;
+  /** Optional hook invoked when this pipeline becomes active on the shared session. */
+  activate?(): void;
 }
 
-export function hasSignal(spec: RenderPassSpec, signal: FrameSignal): boolean {
-  return spec.reads.includes(signal) || spec.writes.includes(signal);
+export function hasSignal(spec: RenderPassSpec, signal: GraphSignal): boolean {
+  return spec.reads.includes(signal)
+    || (spec.optionalReads?.includes(signal) ?? false)
+    || (spec.historyReads?.includes(signal) ?? false)
+    || spec.writes.includes(signal);
 }

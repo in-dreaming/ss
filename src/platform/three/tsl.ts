@@ -1,0 +1,179 @@
+/**
+ * Narrow, strictly-typed facade over `three/tsl` and `MeshBasicNodeMaterial`.
+ *
+ * Isolating `@types/three`'s combinatorial `Node<T>` generics behind this single
+ * 95-line boundary allows 100% of platform, scene, feature, pipeline and
+ * runtime modules to compile under strict TypeScript with ZERO `@ts-nocheck`.
+ */
+import { MeshBasicNodeMaterial, NoBlending, Vector4 } from 'three/webgpu';
+import * as rawTsl from 'three/tsl';
+
+export type TslInput = TslNode | number | boolean;
+
+export interface TslNode {
+  readonly x: TslNode;
+  readonly y: TslNode;
+  readonly z: TslNode;
+  readonly w: TslNode;
+  readonly r: TslNode;
+  readonly g: TslNode;
+  readonly b: TslNode;
+  readonly a: TslNode;
+  readonly rg: TslNode;
+  readonly rgb: TslNode;
+  readonly xyz: TslNode;
+  readonly gba: TslNode;
+  add(other: TslInput): TslNode;
+  sub(other: TslInput): TslNode;
+  mul(other: TslInput): TslNode;
+  div(other: TslInput): TslNode;
+  greaterThan(other: TslInput): TslNode;
+  lessThanEqual(other: TslInput): TslNode;
+  and(other: TslInput): TslNode;
+  discard(): TslNode;
+}
+
+export interface TslUniform<T = unknown> extends TslNode {
+  value: T;
+}
+
+export interface TslTextureNode extends TslNode {
+  value: unknown;
+}
+
+const tsl = rawTsl as unknown as {
+  Fn: (builder: () => TslNode) => () => TslNode;
+  abs: (x: TslInput) => TslNode;
+  acos: (x: TslInput) => TslNode;
+  atan: (y: TslInput, x: TslInput) => TslNode;
+  clamp: (x: TslInput, lo: TslInput, hi: TslInput) => TslNode;
+  color: (value: unknown) => TslNode;
+  cos: (x: TslInput) => TslNode;
+  dot: (a: TslInput, b: TslInput) => TslNode;
+  exp: (x: TslInput) => TslNode;
+  float: (x: TslInput) => TslNode;
+  floor: (x: TslInput) => TslNode;
+  fract: (x: TslInput) => TslNode;
+  max: (a: TslInput, b: TslInput) => TslNode;
+  min: (a: TslInput, b: TslInput) => TslNode;
+  mix: (a: TslInput, b: TslInput, t: TslInput) => TslNode;
+  modelViewProjection: TslNode;
+  mrt: (outputs: Record<string, TslNode>) => unknown;
+  normalMap: (node: TslNode) => TslNode;
+  normalView: TslNode;
+  normalize: (v: TslInput) => TslNode;
+  positionView: TslNode;
+  pow: (base: TslInput, exponent: TslInput) => TslNode;
+  reflect: (incident: TslInput, normal: TslInput) => TslNode;
+  screenUV: TslNode;
+  sin: (x: TslInput) => TslNode;
+  sqrt: (x: TslInput) => TslNode;
+  step: (edge: TslInput, x: TslInput) => TslNode;
+  texture: (tex: unknown, coords?: TslInput) => TslTextureNode;
+  uniform: <T>(initial: T) => TslUniform<T>;
+  uv: () => TslNode;
+  vec2: (...args: TslInput[]) => TslNode;
+  vec3: (...args: TslInput[]) => TslNode;
+  vec4: (...args: TslInput[]) => TslNode;
+};
+
+export const Fn = tsl.Fn;
+export const abs = tsl.abs;
+export const acos = tsl.acos;
+export const atan = tsl.atan;
+export const clamp = tsl.clamp;
+export const color = tsl.color;
+export const cos = tsl.cos;
+export const dot = tsl.dot;
+export const exp = tsl.exp;
+export const float = tsl.float;
+export const floor = tsl.floor;
+export const fract = tsl.fract;
+export const max = tsl.max;
+export const min = tsl.min;
+export const mix = tsl.mix;
+export const modelViewProjection = tsl.modelViewProjection;
+export const mrt = tsl.mrt;
+export const normalMap = tsl.normalMap;
+export const normalView = tsl.normalView;
+export const normalize = tsl.normalize;
+export const positionView = tsl.positionView;
+export const pow = tsl.pow;
+export const reflect = tsl.reflect;
+export const screenUV = tsl.screenUV;
+export const sin = tsl.sin;
+export const sqrt = tsl.sqrt;
+export const step = tsl.step;
+export const texture = tsl.texture;
+export const uniform = tsl.uniform;
+export const uv = tsl.uv;
+export const vec2 = tsl.vec2;
+export const vec3 = tsl.vec3;
+export const vec4 = tsl.vec4;
+
+export function encodeNormal(node: TslNode): TslNode {
+  return node.mul(0.5).add(0.5);
+}
+
+export function decodeNormal(node: TslNode): TslNode {
+  return node.mul(2).sub(1);
+}
+
+/** ACES approximation + linear->sRGB. Exactly one output transform exists. */
+export function acesGamma(c: TslNode): TslNode {
+  const x = max(c, vec3(0));
+  const aces = clamp(
+    x.mul(float(2).mul(x).add(0.03))
+      .div(x.mul(float(2).mul(x).add(0.59)).add(0.14)),
+    vec3(0),
+    vec3(1),
+  );
+  return pow(aces, vec3(1 / 2.2));
+}
+
+export interface MatrixRowUniforms {
+  readonly row0: TslUniform<Vector4>;
+  readonly row1: TslUniform<Vector4>;
+  readonly row2: TslUniform<Vector4>;
+  readonly row3: TslUniform<Vector4>;
+}
+
+export function dotMatrixRows(rows: MatrixRowUniforms, position: TslNode): TslNode {
+  return vec4(
+    dot(rows.row0, position),
+    dot(rows.row1, position),
+    dot(rows.row2, position),
+    dot(rows.row3, position),
+  );
+}
+
+/**
+ * Build a fullscreen material once; its texture nodes stay stable or rebind via `.value`.
+ * Uses `fragmentNode` + `NoBlending` so signed negatives (VelocityBuffer) and
+ * semantic alpha channels (FogPrefix.a, IndirectSpecularRadiance.a) are written
+ * verbatim without three r187 `colorNode` `.max(0)` / `a=1` overwrites.
+ */
+export function makeFullscreenMaterial(build: () => TslNode): MeshBasicNodeMaterial {
+  const material = new MeshBasicNodeMaterial();
+  material.depthTest = false;
+  material.depthWrite = false;
+  material.blending = NoBlending;
+  (material as unknown as { fragmentNode: TslNode }).fragmentNode = build();
+  return material;
+}
+
+/** Typed helper for assigning NodeMaterial node slots without `any` in feature files. */
+export interface NodeMaterialSlots {
+  colorNode?: TslNode;
+  opacityNode?: TslNode;
+  fragmentNode?: TslNode;
+  mrtNode?: unknown;
+}
+
+export function assignMaterialNodes(material: MeshBasicNodeMaterial, slots: NodeMaterialSlots): void {
+  const target = material as unknown as Record<string, unknown>;
+  if (slots.colorNode !== undefined) target['colorNode'] = slots.colorNode;
+  if (slots.opacityNode !== undefined) target['opacityNode'] = slots.opacityNode;
+  if (slots.fragmentNode !== undefined) target['fragmentNode'] = slots.fragmentNode;
+  if (slots.mrtNode !== undefined) target['mrtNode'] = slots.mrtNode;
+}

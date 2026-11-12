@@ -311,7 +311,7 @@ export async function g0ZeroAlphaPopulation(page) {
     if (g0.length !== g3.length) return { error: 'G0/G3 raw buffers have different sizes' };
     const pixels = Math.floor(g0.length / 4);
     let zero = 0, rgbSum = 0, rgbNonZero = 0, rgbMax = 0, channelMax = 0, g3AlphaSum = 0;
-    let geomCount = 0, geomRgbSum = 0, g3Zero = 0;
+    let geomCount = 0, geomRgbSum = 0, geomPitchBlack = 0, g3Zero = 0;
     for (let i = 0; i < pixels; i += 1) {
       const p = i * 4;
       const r = g0[p], g = g0[p + 1], b = g0[p + 2];
@@ -328,6 +328,7 @@ export async function g0ZeroAlphaPopulation(page) {
       } else {
         geomCount += 1;
         geomRgbSum += l;
+        if (r <= 2 && g <= 2 && b <= 2) geomPitchBlack += 1;
       }
     }
     const r3 = (x) => Math.round(x * 1000) / 1000;
@@ -346,6 +347,7 @@ export async function g0ZeroAlphaPopulation(page) {
         count: geomCount,
         fraction: r3(geomCount / pixels),
         rgbMean: geomCount ? r3(geomRgbSum / geomCount) : 0,
+        pitchBlackFraction: geomCount ? r3(geomPitchBlack / geomCount) : 0,
       },
       g3ZeroAlphaFraction: r3(g3Zero / pixels),
     };
@@ -393,4 +395,50 @@ export function skySentinelVerdict(pop) {
     + `g3ZeroAlphaFraction=${pop?.g3ZeroAlphaFraction ?? '—'} [G3.a is NOT a sky flag] `
     + `geometryFraction=${pop?.amongGeometry?.fraction ?? '—'}`;
   return { ok: reasons.length === 0, reasons, detail };
+}
+
+/**
+ * Rung-2 evidence for froxel depth-slice contour banding.
+ * Compares raw-canvas FogPrefix debug captures (linear transmittance) between
+ * `fog.mode = 'froxel'` and `'analytic'` on the exact same camera view.
+ * Real geometry silhouettes carry gradients in BOTH modes (|Δ_analytic| > 1);
+ * pixels where |Δ_analytic| <= 1 yet |Δ_froxel| >= 3 are discrete depth-slice
+ * stair-steps from missing inter-slice trilinear interpolation.
+ */
+export async function froxelSliceBanding(froxelFile, analyticFile) {
+  const [fBuf, aBuf] = await Promise.all([
+    sharp(froxelFile).raw().toBuffer({ resolveWithObject: true }),
+    sharp(analyticFile).raw().toBuffer({ resolveWithObject: true }),
+  ]);
+  const W = fBuf.info.width, H = fBuf.info.height, ch = fBuf.info.channels;
+  if (W !== aBuf.info.width || H !== aBuf.info.height || ch !== aBuf.info.channels) {
+    return { comparable: false, contourPixels: Infinity, contourFraction: 1, maxSmoothStep: Infinity };
+  }
+  let contourPixels = 0;
+  let maxSmoothStep = 0;
+  for (let y = 2; y < H - 2; y += 1) {
+    for (let x = 2; x < W - 2; x += 1) {
+      const p = (y * W + x) * ch;
+      const py = ((y - 1) * W + x) * ch;
+      const px = (y * W + (x - 1)) * ch;
+      const df = Math.max(Math.abs(fBuf.data[p] - fBuf.data[py]), Math.abs(fBuf.data[p] - fBuf.data[px]));
+      const da = Math.max(Math.abs(aBuf.data[p] - aBuf.data[py]), Math.abs(aBuf.data[p] - aBuf.data[px]));
+      // Also require immediate 2px vertical/horizontal neighbourhood of analytic
+      // to be smooth so sub-pixel edge shifts never masquerade as slice contours.
+      const py2 = ((y + 1) * W + x) * ch;
+      const px2 = (y * W + (x + 1)) * ch;
+      const da2 = Math.max(Math.abs(aBuf.data[py2] - aBuf.data[p]), Math.abs(aBuf.data[px2] - aBuf.data[p]));
+      if (da <= 1 && da2 <= 1) {
+        if (df > maxSmoothStep) maxSmoothStep = df;
+        if (df >= 3) contourPixels += 1;
+      }
+    }
+  }
+  const interior = Math.max(1, (W - 4) * (H - 4));
+  return {
+    comparable: true,
+    contourPixels,
+    contourFraction: Math.round((contourPixels / interior) * 100000) / 100000,
+    maxSmoothStep,
+  };
 }

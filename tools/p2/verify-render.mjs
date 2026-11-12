@@ -3,7 +3,7 @@ import path from 'node:path';
 import { chromium } from 'playwright-core';
 import sharp from 'sharp';
 import { ROOT, writeJson } from '../cook/util.mjs';
-import { g0ZeroAlphaPopulation, skySentinelVerdict } from './feature-probe.mjs';
+import { captureCanvas, froxelSliceBanding, g0ZeroAlphaPopulation, skySentinelVerdict } from './feature-probe.mjs';
 
 /**
  * P3 rendering-correctness regression on real Chrome/WebGPU hardware.
@@ -174,6 +174,26 @@ try {
   check('TransparentAccum GPU readback: T01 independent transparency is non-zero',
     t01.TransparentAccum.mean[3] > 0.001,
     `TransparentAccum.a mean=${t01.TransparentAccum.mean[3]}`);
+  // Opaque-vs-transparent depth occlusion check: orbit outside T01's solid red
+  // wall (x = -2.0) so the opaque wall sits strictly between the camera and the
+  // interior transparent pane (x = -1.35). Without `Fn(() => { ... })()`, TSL's
+  // `.discard()` was a dead no-op (`getCurrentStack() === null`) and the pane
+  // rendered X-ray in front of the wall (`max.a = 0.45`).
+  const vpBox = await page.locator('#viewport canvas').boundingBox();
+  await page.mouse.move(vpBox.x + vpBox.width * 0.4, vpBox.y + vpBox.height * 0.5);
+  await page.mouse.down();
+  await page.mouse.move(vpBox.x + vpBox.width * 0.4 + 260, vpBox.y + vpBox.height * 0.5, { steps: 15 });
+  await page.mouse.up();
+  await page.waitForTimeout(550);
+  const occCam = await page.evaluate(() => window.__P2_RUNTIME.status().camera.position);
+  const transOccluded = await page.evaluate(() => window.__P2_RUNTIME.readSignalStats('TransparentAccum'));
+  await page.evaluate(() => window.__P2_RUNTIME.resetCamera());
+  await page.waitForTimeout(450);
+  check('TransparentAccum GPU readback: opaque foreground geometry occludes transparent surfaces (not always-on-top)',
+    occCam[0] < -2.2 && transOccluded.max[3] === 0 && transOccluded.mean[3] === 0,
+    `cam.x=${occCam[0].toFixed(2)} (< -2.0 exterior of opaque red wall) `
+      + `TransparentAccum.a mean=${transOccluded.mean[3]} max=${transOccluded.max[3]} `
+      + '(pre-fix max=0.44995 mean=0.01608: TSL .discard() outside Fn() was dropped so transparent always rendered in front)');
   // ShadowDepth is the 1024^2 light-space depth map. A constant 1.0 clear
   // colour means no depth was written, i.e. the shadow pass is a no-op.
   check('ShadowDepth GPU readback: light-space depth is non-constant',
@@ -206,6 +226,26 @@ try {
   check('fog modes still produce distinct brightness',
     Math.abs((rgbFroxel[0] + rgbFroxel[1] + rgbFroxel[2]) - (rgbOff[0] + rgbOff[1] + rgbOff[2])) > 15,
     `froxel=${rgbFroxel} off=${rgbOff}`);
+
+  // Froxel depth-slice contour banding A/B on raw-canvas FogPrefix transmittance:
+  // without inter-slice trilinear interpolation, floor(d/maxD*24) creates hard
+  // 5-12 level transmittance jumps across smooth surfaces (pre-fix T01: ~5510 px).
+  await page.evaluate(() => window.__P2_RUNTIME.setDebugSignal('FogPrefix'));
+  await patch('fog', { mode: 'froxel' });
+  await page.waitForTimeout(300);
+  const t01FroxPrefix = path.join(CAPTURES, 'render-fogprefix-froxel.png');
+  await captureCanvas(page, t01FroxPrefix);
+  await patch('fog', { mode: 'analytic' });
+  await page.waitForTimeout(300);
+  const t01AnaPrefix = path.join(CAPTURES, 'render-fogprefix-analytic.png');
+  await captureCanvas(page, t01AnaPrefix);
+  await page.evaluate(() => window.__P2_RUNTIME.setDebugSignal(null));
+  const t01SliceBand = await froxelSliceBanding(t01FroxPrefix, t01AnaPrefix);
+  evidence.froxelSliceBanding = t01SliceBand;
+  check('fog_froxel GPU/pixel A/B: trilinear slice interpolation eliminates depth-slice contour banding',
+    t01SliceBand.comparable && t01SliceBand.contourFraction < 0.0003 && t01SliceBand.maxSmoothStep <= 2,
+    `contourFraction=${t01SliceBand.contourFraction} (${t01SliceBand.contourPixels} px) `
+      + `maxSmoothStep=${t01SliceBand.maxSmoothStep}/255 (pre-fix T01: 0.00425 / 5510 px, maxSmoothStep=12 from floor() slice lookup)`);
 
   // ---- GI history must not diverge ----------------------------------------
   await patch('fog', { mode: 'froxel' });
@@ -378,8 +418,22 @@ try {
   await page.waitForTimeout(700);
   const velLive = await readSig('VelocityBuffer');
   await page.evaluate(() => window.__P2_RUNTIME.setInputMode('scripted'));
-  await page.waitForTimeout(900);
-  const velScripted = await readSig('VelocityBuffer');
+  await page.waitForTimeout(500);
+  const scriptedVels = [];
+  for (let i = 0; i < 4; i += 1) {
+    await forceStep();
+    scriptedVels.push(await readSig('VelocityBuffer'));
+  }
+  const velScripted = scriptedVels.reduce((best, cur) =>
+    (Math.max(Math.abs(cur.mean[0]), Math.abs(cur.mean[1]))
+      > Math.max(Math.abs(best.mean[0]), Math.abs(best.mean[1])) ? cur : best),
+  scriptedVels[0]);
+  const scriptedMinX = Math.min(...scriptedVels.map((v) => v.min[0]));
+  const scriptedMaxX = Math.max(...scriptedVels.map((v) => v.max[0]));
+  await page.evaluate(() => window.__P2_RUNTIME.setPaused(false));
+  check('VelocityBuffer GPU readback: signed +/- UV motion preserved (no NodeMaterial .max(0) clamp)',
+    scriptedMinX < -0.005 && scriptedMaxX > 0.005,
+    `scripted 4-step min.x=${scriptedMinX} max.x=${scriptedMaxX} (pre-fix min.x=0 due to colorNode .max(0) clamp)`);
 
   // Order matters: let rAF run a few frames AFTER switching to replay so the
   // replay camera is actually applied and stabilises; pausing immediately would
@@ -450,13 +504,153 @@ try {
       + 'replay "camera motion≠0" means GPU VelocityBuffer non-zero, NOT a JS status().camera delta — camera motion is proven directly by the GPU readback, status().camera is a HUD cache (RECORD-ONLY, never a gate); '
       + '5-decimal readback keeps 6e-5 verbatim; after cameraMotionUV fix replay mean≈1e-4~5e-4 UV; HEAD tree read [0,0,0,1] — see shader-audit.md §6-C1');
 
-  // Restore the T01 baseline before the heavy-scene block below. setPaused(true)
-  // above MUST be undone or the rAF loop stops rendering the San Miguel scene.
+  // Restore the T01 baseline before the additional T01 & heavy-scene blocks.
   await page.evaluate(() => window.__P2_RUNTIME.setPaused(false));
   await page.evaluate((c) => window.__P2_RUNTIME.setConfig(c), baselineConfig);
   await page.evaluate(() => window.__P2_RUNTIME.setInputMode('live'));
   await page.evaluate(() => window.__P2_RUNTIME.resetCamera());
   await page.waitForTimeout(700);
+
+  // ---- AO backend switch + post.taa short-history switch + IBL orientation + GI colour bleed ----
+  await patch('lighting', { aoBackend: 'none' });
+  await page.waitForTimeout(450);
+  const aoOffSrc = await readSig('SourceRadiance');
+  await patch('lighting', { aoBackend: 'shared_ssilvb' });
+  await page.waitForTimeout(450);
+  const aoOnSrc = await readSig('SourceRadiance');
+  const aoSwitchDelta = l1(aoOffSrc, aoOnSrc);
+  check('AO GPU A/B: lighting.aoBackend (none vs shared_ssilvb) changes SourceRadiance',
+    aoSwitchDelta > 0.001,
+    `SourceRadiance mean L1(none->shared_ssilvb)=${aoSwitchDelta.toFixed(5)} (pre-fix 0: aoBackend was unwired)`);
+
+  // post.taa short-history switch under scripted motion:
+  // previously taaEnabled was a build-time JS boolean, so taa=false and taa=true
+  // produced bit-identical WGSL and identical FinalHDR (delta=0).
+  const measureScriptedStepHdr = async (taaFlag) => {
+    await page.evaluate(() => window.__P2_RUNTIME.setPaused(false));
+    await page.evaluate((c) => window.__P2_RUNTIME.setConfig(c), baselineConfig);
+    await patch('transport', { backend: 'none' });
+    await patch('reflection', { enabled: false });
+    await patch('fsss', { enabled: false });
+    await patch('post', { taa: taaFlag });
+    await page.evaluate(() => window.__P2_RUNTIME.setInputMode('live'));
+    await page.evaluate(() => window.__P2_RUNTIME.resetCamera());
+    await page.waitForTimeout(200);
+    await page.evaluate(() => window.__P2_RUNTIME.setInputMode('scripted'));
+    await forceStep(); // frame A: populates valid history (historyValid becomes 1 in P18)
+    const idxAfterFirst = await page.evaluate(() => {
+      window.__P2_RUNTIME.setPaused(true);
+      return window.__P2_RUNTIME.status().frameIndex;
+    });
+    // Ensure the measured step always transitions to state[1] (odd frameIndex) on both runs!
+    if (idxAfterFirst % 2 === 0) await forceStep();
+    await forceStep(); // renders state[1] with valid history from state[0]!
+    return readSig('FinalHDR');
+  };
+  const taaOffHdr = await measureScriptedStepHdr(false);
+  const taaOnHdr = await measureScriptedStepHdr(true);
+  await page.evaluate(() => window.__P2_RUNTIME.setPaused(false));
+  await page.evaluate((c) => window.__P2_RUNTIME.setConfig(c), baselineConfig);
+  await page.evaluate(() => window.__P2_RUNTIME.setInputMode('live'));
+  await page.evaluate(() => window.__P2_RUNTIME.resetCamera());
+  const taaMeanL1 = l1(taaOffHdr, taaOnHdr);
+  const taaMaxDelta = Math.max(...[0, 1, 2].map((c) => Math.abs(taaOnHdr.max[c] - taaOffHdr.max[c])));
+  check('Temporal short-history GPU A/B: post.taa toggles P15 velocity reprojection blend',
+    taaMeanL1 > 0.0001 || taaMaxDelta > 0.001,
+    `FinalHDR meanL1=${taaMeanL1.toFixed(5)} maxDelta=${taaMaxDelta.toFixed(5)} (pre-fix 0: taaEnabled was a build-time JS let)`);
+
+  // Cornell Box GI colour bleeding: the lit red left wall (x=-2, normal +X)
+  // transfers strong red indirect irradiance onto the adjacent left floor/back-wall
+  // relative to the right side of the room (pre-fix dot(n,tapN) suppressed 90° walls).
+  await page.evaluate((c) => window.__P2_RUNTIME.setConfig(c), baselineConfig);
+  await page.waitForTimeout(600);
+  await page.evaluate(() => window.__P2_RUNTIME.setDebugSignal('IndirectDiffuseIrradiance'));
+  await page.waitForTimeout(250);
+  const giRawUrl = await page.evaluate(async () => {
+    for (let k = 0; k < 5; k += 1) {
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const u = await window.__P2_RUNTIME.captureImage();
+      if (u && u.startsWith('data:image/png;base64,') && u.length > 200) return u;
+    }
+    return '';
+  });
+  await page.evaluate(() => window.__P2_RUNTIME.setDebugSignal(null));
+  if (giRawUrl) {
+    const giImg = await sharp(Buffer.from(giRawUrl.split(',')[1], 'base64')).raw().toBuffer({ resolveWithObject: true });
+    const patchRGB = (cx, cy) => {
+      const W = giImg.info.width, H = giImg.info.height, ch = giImg.info.channels;
+      const acc = [0, 0, 0]; let n = 0;
+      for (let dy = -12; dy <= 12; dy += 1) {
+        for (let dx = -12; dx <= 12; dx += 1) {
+          const p = ((Math.round(cy * H) + dy) * W + (Math.round(cx * W) + dx)) * ch;
+          acc[0] += giImg.data[p]; acc[1] += giImg.data[p + 1]; acc[2] += giImg.data[p + 2]; n += 1;
+        }
+      }
+      return acc.map((v) => v / n);
+    };
+    const leftFloor = patchRGB(0.28, 0.88);
+    const rightFloor = patchRGB(0.72, 0.88);
+    const leftRedExcess = leftFloor[0] - leftFloor[1];
+    const rightRedExcess = rightFloor[0] - rightFloor[1];
+    check('GI GPU/pixel check: T01 lit red wall bleeds directional colour onto the white floor',
+      leftRedExcess > 2.5 && leftRedExcess - rightRedExcess > 2.0,
+      `leftFloor RGB=[${leftFloor.map((x) => x.toFixed(1))}] (R-G=${leftRedExcess.toFixed(2)}) `
+        + `rightFloor RGB=[${rightFloor.map((x) => x.toFixed(1))}] (R-G=${rightRedExcess.toFixed(2)}); `
+        + 'directional light [0.4,0.8,0.3] illuminates the red left wall (ndl>0) while the right wall faces away (ndl=0)');
+  } else {
+    check('GI GPU/pixel check: T01 lit red wall bleeds directional colour onto the white floor', false, 'empty captureImage');
+  }
+
+  // Equirectangular / WebGPU Y-axis orientation: hemisphere_split has upper=1, lower=0,
+  // so the upward-facing floor MUST gain IBL while the downward-facing ceiling stays unlit.
+  await page.evaluate(() => {
+    const api = window.__P2_RUNTIME;
+    const c = api.getConfig();
+    api.setConfig({
+      ...c,
+      inputMode: 'presentation',
+      transport: { ...c.transport, backend: 'none' },
+      reflection: { ...c.reflection, enabled: false, fallback: 'none' },
+      lighting: { ...c.lighting, environmentDiffuse: true, environmentSpecular: false },
+    });
+  });
+  const grabCanvas = async (preset) => {
+    await page.evaluate((id) => window.__P2_RUNTIME.setEnvironmentPreset(id), preset);
+    await page.waitForTimeout(500);
+    for (let k = 0; k < 5; k += 1) {
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const u = await page.evaluate(() => window.__P2_RUNTIME.captureImage());
+      if (u && u.startsWith('data:image/png;base64,') && u.length > 200) {
+        return sharp(Buffer.from(u.split(',')[1], 'base64')).raw().toBuffer({ resolveWithObject: true });
+      }
+    }
+    return null;
+  };
+  const hemiBlack = await grabCanvas('black');
+  const hemiSplit = await grabCanvas('hemisphere_split');
+  await page.evaluate((c) => window.__P2_RUNTIME.setConfig(c), baselineConfig);
+  await page.waitForTimeout(500);
+  if (hemiBlack && hemiSplit) {
+    const lumaAt = (img, cx, cy) => {
+      const W = img.info.width, H = img.info.height, ch = img.info.channels;
+      let s = 0, n = 0;
+      for (let dy = -6; dy <= 6; dy += 1) {
+        for (let dx = -6; dx <= 6; dx += 1) {
+          const p = ((Math.round(cy * H) + dy) * W + (Math.round(cx * W) + dx)) * ch;
+          s += (img.data[p] + img.data[p + 1] + img.data[p + 2]) / 3;
+          n += 1;
+        }
+      }
+      return s / n;
+    };
+    const ceilingLift = lumaAt(hemiSplit, 0.5, 0.08) - lumaAt(hemiBlack, 0.5, 0.08);
+    const floorLift = lumaAt(hemiSplit, 0.5, 0.88) - lumaAt(hemiBlack, 0.5, 0.88);
+    check('Environment IBL orientation A/B: upper hemisphere lights floor, not ceiling (WebGPU Y-axis aligned)',
+      floorLift > 15 && ceilingLift < 8,
+      `floorLift=${floorLift.toFixed(2)} ceilingLift=${ceilingLift.toFixed(2)} (pre-fix floorLift=0 ceilingLift=118.46 upside-down equirectUV)`);
+  } else {
+    check('Environment IBL orientation A/B: upper hemisphere lights floor, not ceiling (WebGPU Y-axis aligned)', false, 'capture failed');
+  }
 
   // ---- Heavy scene: authored replay camera actually fills the frame -------
   await page.evaluate(() => window.__P2_RUNTIME.setScene('san_miguel_web'));
@@ -486,6 +680,10 @@ try {
   check('San Miguel sky sentinel: zero-alpha pixels carry no albedo (no near-geometry depth collision)',
     sentinel.ok, sentinel.detail + (sentinel.reasons.length ? ` FAIL=${sentinel.reasons.join('; ')}` : '')
       + `; pre-fix zero-alpha 0.268 carried leaf-quad albedo; G3.a=1 on sky too, so it is NOT a discriminator`);
+  const smPitchBlack = heavyPop?.amongGeometry?.pitchBlackFraction ?? 1;
+  check('San Miguel alpha_mask GPU readback: foliage cutout borders are discarded (no solid black leaf boxes)',
+    smPitchBlack < 0.04,
+    `amongGeometry.pitchBlackFraction=${smPitchBlack} (pre-fix 0.149: 79 RGBA foliage textures had unclipped black borders / inverted alphaTestNode)`);
   check('San Miguel GBuffer albedo carries real texture variation',
     Math.max(...heavy.GBuffer.max.slice(0, 3)) > 0.5,
     `GBuffer.rgb max=${heavy.GBuffer.max.slice(0, 3)}`);

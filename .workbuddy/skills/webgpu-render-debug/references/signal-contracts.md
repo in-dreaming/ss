@@ -45,6 +45,8 @@ The MRT clear also zeroes `G0.rgb`. Therefore the **only** reliable discriminato
 - JS unary minus on a node (`-texel.x`) emits `NaN.0` WGSL. Write `.mul(-1)`.
 - `addAssign` inside `Loop({...})` on an outer `toVar()` silently yields 0. Unroll taps at JS build time or use a closed form (froxel prefix uses the geometric-series identity).
 - `alphaTestNode` is the **threshold** in `NodeMaterial.setupDiffuseColor()`, compared against `diffuseColor.a` (derived from `colorNode`). Supply texture alpha through `colorNode` and keep `alphaTest` as the scalar threshold.
+- `cond.discard()` is a **stack statement** (`getCurrentStack().addToStack(...)`). Calling `.discard()` at plain JS material-creation scope outside `Fn(() => { ... })()` sees `getCurrentStack() === null` and silently drops `discard;` from WGSL. Always wrap custom `fragmentNode` logic that calls `.discard()` inside `Fn(() => { ... })()`.
+- `NodeMaterial` wraps `colorNode` in `vec4(outgoing, a).max(0)`. Any fullscreen pass storing signed negative values (e.g. `VelocityBuffer`) must assign `material.fragmentNode` + `NoBlending`, never `colorNode`.
 - `scene.overrideMaterial` is ignored for NodeMaterials by the WebGPU renderer. P01 swaps per-mesh materials and restores them.
 - `readSignalStats()` rounds to 5 decimals; see [gpu-evidence.md](gpu-evidence.md) for the velocity consequence.
 

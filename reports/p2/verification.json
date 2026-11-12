@@ -1,5 +1,5 @@
 {
-  "checkedAtUTC": "2026-11-12T03:12:47.819Z",
+  "checkedAtUTC": "2026-11-12T09:18:57.098Z",
   "phase": "P3",
   "passed": 79,
   "failed": 0,
@@ -219,7 +219,7 @@
     {
       "name": "all passes active under default config",
       "ok": true,
-      "detail": "21 passes",
+      "detail": "23 passes",
       "status": "pass"
     },
     {
@@ -285,7 +285,7 @@
     {
       "name": "P3 browser harness covers all P3 features",
       "ok": true,
-      "detail": "41 checks / 21 passes",
+      "detail": "41 checks / 23 passes",
       "status": "pass"
     },
     {
@@ -297,7 +297,7 @@
     {
       "name": "render-correctness GPU readback regression passed",
       "ok": true,
-      "detail": "30/30 checks",
+      "detail": "38/38 checks",
       "status": "pass"
     },
     {
@@ -309,13 +309,13 @@
     {
       "name": "heavy scene is verified to render geometry rather than sky",
       "ok": true,
-      "detail": "GBuffer sky fraction=0.03039",
+      "detail": "GBuffer sky fraction=0.04049",
       "status": "pass"
     },
     {
       "name": "cross-scene heavy-scene regression passed on real WebGPU",
       "ok": true,
-      "detail": "28/28 checks over bistro_web, sponza_intel_web, san_miguel_web",
+      "detail": "33/33 checks over bistro_web, sponza_intel_web, san_miguel_web",
       "status": "pass"
     },
     {
@@ -375,7 +375,7 @@
     {
       "name": "render defects are documented with root cause AND fix",
       "ok": true,
-      "detail": "9 documented defects",
+      "detail": "14 documented defects",
       "status": "pass"
     },
     {
@@ -411,55 +411,55 @@
     {
       "name": "source report reports/p2/runtime-smoke.json carries a parseable checkedAtUTC",
       "ok": true,
-      "detail": "2026-11-12T03:11:47.239Z",
+      "detail": "2026-11-12T09:15:17.388Z",
       "status": "pass"
     },
     {
       "name": "source report reports/p2/render-verification.json carries a parseable checkedAtUTC",
       "ok": true,
-      "detail": "2026-11-12T03:11:10.500Z",
+      "detail": "2026-11-12T09:16:26.076Z",
       "status": "pass"
     },
     {
       "name": "source report reports/p2/san-miguel-check.json carries a parseable checkedAtUTC",
       "ok": true,
-      "detail": "2026-11-12T03:11:58.678Z",
+      "detail": "2026-11-12T09:17:26.305Z",
       "status": "pass"
     },
     {
       "name": "source report reports/p1/verification.json carries a parseable checkedAtUTC",
       "ok": true,
-      "detail": "2026-11-12T03:10:37.632Z",
+      "detail": "2026-11-12T09:16:48.685Z",
       "status": "pass"
     },
     {
       "name": "source report reports/p2/verification.json carries a parseable checkedAtUTC",
       "ok": true,
-      "detail": "2026-11-12T03:12:45.232Z",
+      "detail": "2026-11-12T09:18:37.202Z",
       "status": "pass"
     },
     {
       "name": "source report reports/p2/heavy-scenes.json carries a parseable checkedAtUTC",
       "ok": true,
-      "detail": "2026-11-12T03:12:34.678Z",
+      "detail": "2026-11-12T09:18:11.284Z",
       "status": "pass"
     },
     {
       "name": "source reports are all from one <=30 min round",
       "ok": true,
-      "detail": "stamps=6/6 spread=2.13 min",
+      "detail": "stamps=6/6 spread=3.33 min",
       "status": "pass"
     },
     {
       "name": "readiness.json carries a checkedAtUTC snapshot",
       "ok": true,
-      "detail": "2026-11-12T03:12:46.355Z",
+      "detail": "2026-11-12T09:18:56.003Z",
       "status": "pass"
     },
     {
       "name": "source reports are not newer than the readiness snapshot (before or same round)",
       "ok": true,
-      "detail": "readiness=2026-11-12T03:12:46.355Z",
+      "detail": "readiness=2026-11-12T09:18:56.003Z",
       "status": "pass"
     },
     {
@@ -477,7 +477,7 @@
     {
       "name": "readiness decision defect count matches closedRenderDefects.length",
       "ok": true,
-      "detail": "decision claims 9, closedRenderDefects=9",
+      "detail": "decision claims 14, closedRenderDefects=14",
       "status": "pass"
     },
     {
@@ -540,13 +540,13 @@
       "code": "SHADOW_QUALITY_LIMITS",
       "severity": "warning",
       "resolution": "deferred_to_p4",
-      "message": "Single orthographic shadow map, 1024^2, hard / 3x3 PCF only. No cascades, no contact-hardening PCSS, no contact-shadow validation."
+      "message": "Single orthographic shadow map, 2048^2 with view-focus fitting and normal-offset bias, hard / 3x3 PCF only. No cascades, no contact-hardening PCSS, no contact-shadow validation."
     },
     {
       "code": "TAA_DELIBERATELY_EXCLUDED",
       "severity": "info",
       "resolution": "deferred_by_decision",
-      "message": "TAA is intentionally not wired in P3 (large change requiring full motion vectors and stable history); config.post.taa is only an existing short-history ablation switch, now consumed by P15."
+      "message": "TAA is intentionally not wired in P3 (large change requiring full motion vectors and stable history); config.post.taa is dynamically consumed by P15 via u.taaOn as a short-history ablation switch."
     },
     {
       "code": "TEMPORAL_AB_NOISE_FLOOR",
@@ -555,16 +555,10 @@
       "message": "The A2 fix made u.jitter/u.frame live, so same-config captures at different frameIndex are no longer bit-identical (measured repeat meanAbsDelta≈0.8, 2.2% changed pixels). The shadow/PCF A/B is isolated by disabling every jitter-driven estimator for that block; other whole-image A/B comparisons still carry this noise floor. A first-class deterministic-capture runtime mode (freeze jitterUV and the frame uniform while still rendering) is required before any bit-exact A/B claim can be made."
     },
     {
-      "code": "GBUFFER_UNORM8_DEPTH_PRECISION",
-      "severity": "warning",
-      "resolution": "deferred_to_p4",
-      "message": "G0.a is UNORM8 normalised by the camera far plane. At San Miguel far=286 m one code point is ~1.12 m, so a 10 m surface quantises to ~9/255. The sky-sentinel collision caused by this quantisation was fixed by reserving code point 0 for the clear (closedRenderDefects.GBUFFER_SKY_SENTINEL_DEPTH_COLLISION), but fog / SSR / GI depth reconstruction still needs an fp16 depth attachment or a non-linear encoding before precision claims can be made."
-    },
-    {
       "code": "SKY_DISCRIMINATOR_NOT_EXPLICIT",
       "severity": "warning",
       "resolution": "deferred_to_p4",
-      "message": "Sky/geometry classification relies on a single overloaded UNORM8 code point (G0.a==0) with an albedo-based correctness check. Measured 2026-11-12 on raw UNORM8 G0/G3 readback across Bistro / Sponza / San Miguel (reports/p2/heavy-scenes.json): zero-alpha coverage is camera-dependent (0.083 / 0 / 0.030), G0.rgb is exactly 0 on those pixels, and G3.a is 1 on both geometry and sky clear (g3ZeroAlphaFraction=0), so G3.a cannot serve as an independent sky flag. P4 should add a dedicated fp16 depth attachment or explicit sky mask; until then no assertion may treat a zero-alpha FRACTION as a cross-scene correctness threshold."
+      "message": "P02 now maintains a dedicated 1x HalfFloat sceneDepth target alongside the 4-MRT UNORM8 GBuffer (resolving GBUFFER_UNORM8_DEPTH_PRECISION for shadows, velocity, AO, GI and SSR while staying MSAA4-safe), and G0.a still serves as the UNORM8 sky sentinel with code point 0 reserved for sky clear. Measured on raw UNORM8 G0/G3 readback across Bistro / Sponza / San Miguel (reports/p2/heavy-scenes.json): zero-alpha coverage is camera-dependent (0.083 / 0 / 0.040), G0.rgb is 0 on those pixels, and G3.a is 1 on both geometry and sky clear (g3ZeroAlphaFraction=0). No assertion may treat a zero-alpha FRACTION as a cross-scene correctness threshold."
     }
   ],
   "resolvedP1Blockers": [

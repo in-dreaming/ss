@@ -14,6 +14,14 @@ export interface BlockerSummary {
   message: string;
 }
 
+export interface RegisteredPipelineSummary {
+  readonly id: string;
+  readonly label: string;
+  readonly description: string;
+  readonly milestones: readonly string[];
+  readonly passCount: number;
+}
+
 /**
  * P3: selectable anti-aliasing modes. TAA is deliberately NOT part of this set.
  * Note: three r187's WebGPU backend clamps sample counts to 1 or 4
@@ -54,11 +62,13 @@ export interface RuntimeStatus {
   paused: boolean;
   sceneId: string;
   pipelineId: string;
+  /** Dynamically populated list of pipelines registered in `PipelineRegistry`. */
+  pipelines: readonly RegisteredPipelineSummary[];
   /** InputSourceMode of the render loop: live / replay / scripted. */
   inputMode: InputSourceMode;
   /** RendererConfig.inputMode quality profile: strict_screen / presentation / ... */
   configInputMode: InputMode;
-  /** Honest note about pipeline switching (single registered pipeline in P3). */
+  /** Honest note about registered pipelines and active pipeline status. */
   pipelineNote: string;
   debugSignal: FrameSignal | null;
   configHash: string;
@@ -74,7 +84,6 @@ export interface RuntimeStatus {
     specularRadiance: boolean;
     giMissFallback: boolean;
   } | null;
-  /** P3 additions. */
   camera: CameraState;
   antialiasing: AntialiasingState;
   sceneLoading: boolean;
@@ -82,11 +91,6 @@ export interface RuntimeStatus {
   log: readonly string[];
 }
 
-/**
- * The single public surface consumed by the React DOM HUD. React never owns
- * the render loop or the three scene graph: it calls commands and renders the
- * status snapshot emitted by the runtime.
- */
 /**
  * Compact GPU readback statistics for a semantic signal. Used by numerical
  * regression harnesses: alpha channels carry real data in this pipeline
@@ -106,6 +110,11 @@ export interface SignalStats {
   zeroAlphaFraction: number;
 }
 
+/**
+ * The single public surface consumed by the React DOM HUD. React never owns
+ * the render loop or the three scene graph: it calls commands and renders the
+ * status snapshot emitted by the runtime.
+ */
 export interface RuntimeApi {
   start(): Promise<void>;
   setConfig(next: RendererConfig): void;
@@ -122,7 +131,6 @@ export interface RuntimeApi {
   captureImage(): Promise<string>;
   /** Read-only GPU introspection for numerical regression (never mutates state). */
   readSignalStats(signal: FrameSignal | 'GBuffer' | 'FroxelInject' | 'History' | 'GIHistory'): Promise<SignalStats>;
-  /** P3 additions. */
   setAntialiasing(mode: AntialiasingMode): void;
   resetCamera(): void;
   setOrbitEnabled(enabled: boolean): void;

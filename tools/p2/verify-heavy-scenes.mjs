@@ -21,7 +21,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import {
   openRuntime, captureCanvas, readGBufferAttachments, readSignals,
-  g0ZeroAlphaPopulation, skySentinelVerdict, SKY_SENTINEL_LIMITS,
+  froxelSliceBanding, g0ZeroAlphaPopulation, skySentinelVerdict, SKY_SENTINEL_LIMITS,
 } from './feature-probe.mjs';
 import { ROOT, writeJson } from '../cook/util.mjs';
 
@@ -144,13 +144,28 @@ try {
       await page.waitForTimeout(400);
       await captureCanvas(page, path.join(CAPTURES, `heavy-${scene}-GBuffer.png`));
       // FogPrefix debug renders the alpha (transmittance) channel. Its row
-      // profile is the GPU evidence for the froxel-atlas row banding gate.
+      // profile is the GPU evidence for the froxel-atlas row banding gate, and
+      // comparing froxel vs analytic on smooth pixels catches Z-slice stair-stepping.
       await page.evaluate(() => window.__P2_RUNTIME.setDebugSignal('FogPrefix'));
       await page.waitForTimeout(400);
       const fogFile = path.join(CAPTURES, `heavy-${scene}-FogPrefix.png`);
       await captureCanvas(page, fogFile);
       entry.fogBanding = await fogPrefixBanding(fogFile);
-      await page.evaluate(() => window.__P2_RUNTIME.setDebugSignal(null));
+      await page.evaluate(() => {
+        const api = window.__P2_RUNTIME;
+        const c = api.getConfig();
+        api.setConfig({ ...c, fog: { ...c.fog, mode: 'analytic' } });
+      });
+      await page.waitForTimeout(300);
+      const anaFogFile = path.join(CAPTURES, `heavy-${scene}-FogPrefix-analytic.png`);
+      await captureCanvas(page, anaFogFile);
+      entry.sliceBanding = await froxelSliceBanding(fogFile, anaFogFile);
+      await page.evaluate(() => {
+        const api = window.__P2_RUNTIME;
+        const c = api.getConfig();
+        api.setConfig({ ...c, fog: { ...c.fog, mode: 'froxel' } });
+        api.setDebugSignal(null);
+      });
     } catch (e) {
       entry.error = String(e?.stack ?? e);
     }
@@ -192,6 +207,23 @@ try {
       `step@2H/3=${fb?.atTwoThirds ?? '—'} [GATE <4; pre-fix 8.01, analytic 1.29] `
         + `step@H/3=${fb?.atThird ?? '—'} [RECORD ONLY: coincides with Sponza wall/floor edge, analytic 26.53] `
         + `controls=${JSON.stringify(fb?.controls ?? [])} controlMax=${fb?.controlMax ?? '—'}`);
+    const sb = entry.sliceBanding;
+    check(`${scene}: FogPrefix has no froxel depth-slice contour banding on smooth surfaces`,
+      !!sb && sb.comparable && sb.contourFraction < 0.0005,
+      `contourFraction=${sb?.contourFraction ?? '—'} (${sb?.contourPixels ?? '—'} px) `
+        + `maxSmoothStep=${sb?.maxSmoothStep ?? '—'}/255 (pre-fix 0.0021-0.0067 / 2700-8700 px from floor() Z-slice lookup)`);
+    if (scene === 'sponza_intel_web') {
+      const spTransA = entry.signals?.TransparentAccum?.mean?.[3] ?? 1;
+      check('sponza_intel_web: TransparentAccum GPU readback masks blend decals and occludes against opaque depth',
+        spTransA > 0 && spTransA < 0.10,
+        `TransparentAccum.a mean=${spTransA} (pre-fix 0.26654: dirt_decal ignored texture alpha and rendered X-ray through walls)`);
+    }
+    if (scene === 'san_miguel_web') {
+      const smBlack = entry.population?.amongGeometry?.pitchBlackFraction ?? 1;
+      check('san_miguel_web: foliage alpha cutout discards black leaf quad borders on GPU readback',
+        smBlack < 0.04,
+        `amongGeometry.pitchBlackFraction=${smBlack} (pre-fix 0.149)`);
+    }
 
     scenes.push(entry);
   }

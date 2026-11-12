@@ -24,9 +24,10 @@ import {
  * schemaVersion 4 shape is used by replays/results) but are marked INERT below,
  * disabled in the HUD with an "unsupported" tooltip, and — where a value would
  * silently change nothing — rejected by validateImplementedValues()/setConfig.
- * Inert groups: post.{bloom,motionBlur,depthOfField,autoExposure,taa} (taa is
- * read as a short-history ablation switch, NOT an AA scheme), lighting.contactShadows,
- * lighting.aoBackend, transport.{missPolicy,multiBounce,historyMaxFrames,deepLayer,guardBandPixels},
+ * Inert groups: post.{bloom,motionBlur,depthOfField,autoExposure} (post.taa is
+ * read dynamically by P15 as a short-history ablation switch, NOT a full TAA
+ * scheme), lighting.contactShadows (lighting.aoBackend switches none vs
+ * shared_ssilvb in P04a), transport.{missPolicy,multiBounce,historyMaxFrames,deepLayer,guardBandPixels},
  * reflection.{source,historyMaxFrames}, fog.{tilePixels,depthSlices(>24 only
  * declarative),historyMaxFrames,transmittance,scatterOpticalDepth},
  * fsss.{historyMaxFrames,transparentSources},

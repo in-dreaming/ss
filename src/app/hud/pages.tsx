@@ -68,6 +68,22 @@ function environmentOptions(ctx: PageCtx): readonly DropdownOption[] {
   return ctx.environments.map((env) => ({ value: env.presetId, label: env.label }));
 }
 
+function pipelineOptions(ctx: PageCtx): readonly DropdownOption[] {
+  if (ctx.s.pipelines.length === 0) return PIPELINE_OPTIONS;
+  return ctx.s.pipelines.map((p) => ({
+    value: p.id,
+    label: `${p.id}（${p.label} · ${p.passCount} passes）`,
+  }));
+}
+
+function debugOptions(ctx: PageCtx): readonly DropdownOption[] {
+  const known = new Set<string>(DEBUG_OPTIONS.map((o) => o.value));
+  const extra = (ctx.s.graph?.resources ?? [])
+    .filter((r) => !known.has(r.signal))
+    .map((r): DropdownOption => ({ value: r.signal, label: r.signal }));
+  return extra.length > 0 ? [...DEBUG_OPTIONS, ...extra] : DEBUG_OPTIONS;
+}
+
 function SceneLoading({ ctx }: { ctx: PageCtx }): ReactElement | null {
   const { s } = ctx;
   if (!s.sceneLoading && s.sceneLoadMessage === null) return null;
@@ -115,11 +131,12 @@ export function OverviewPage({ ctx }: { ctx: PageCtx }): ReactElement {
       {s.deviceLost && <ErrorBox><div>WebGPU device lost —— 渲染已中断。</div></ErrorBox>}
       <SceneLoading ctx={ctx} />
 
-      <Section title="快捷控制（场景 / 环境 / 输入 / debug）" defaultOpen>
+      <Section title="快捷控制（场景 / 管线 / 环境 / 输入 / debug）" defaultOpen>
         <DD ctx={ctx} id="ov-scene" label="场景" value={ctx.selectedScene} options={sceneOptions(ctx)} onSelect={actions.onSceneSelect} />
+        <DD ctx={ctx} id="ov-pipeline" label="管线" value={ctx.selectedPipeline} options={pipelineOptions(ctx)} onSelect={actions.onPipelineSelect} />
         <DD ctx={ctx} id="ov-env" label="环境预设" value={ctx.selectedEnvironment} options={environmentOptions(ctx)} onSelect={actions.onEnvironmentSelect} />
         <DD ctx={ctx} id="ov-input" label="输入模式" value={ctx.selectedInputSource} options={INPUT_SOURCE_OPTIONS} onSelect={actions.onInputSourceSelect} />
-        <DD ctx={ctx} id="ov-debug" label="Debug View" value={ctx.selectedDebug} options={DEBUG_OPTIONS} onSelect={actions.onDebugSelect} searchable />
+        <DD ctx={ctx} id="ov-debug" label="Debug View" value={ctx.selectedDebug} options={debugOptions(ctx)} onSelect={actions.onDebugSelect} searchable />
         <BtnRow>
           <button type="button" className="btn" onClick={actions.onTogglePause}>
             {s.paused ? '继续' : '暂停'}（Space）
@@ -241,9 +258,9 @@ export function ScenePage({ ctx }: { ctx: PageCtx }): ReactElement {
       </Section>
 
       <Section title="管线与输入模式" defaultOpen>
-        <DD ctx={ctx} id="sc-pipeline" label="管线" value={ctx.selectedPipeline} options={PIPELINE_OPTIONS} onSelect={actions.onPipelineSelect} />
+        <DD ctx={ctx} id="sc-pipeline" label="管线" value={ctx.selectedPipeline} options={pipelineOptions(ctx)} onSelect={actions.onPipelineSelect} />
         <DD ctx={ctx} id="sc-input" label="输入模式（live / replay / scripted）" value={ctx.selectedInputSource} options={INPUT_SOURCE_OPTIONS} onSelect={actions.onInputSourceSelect} />
-        <Hint>live 实时 / replay 确定性回放 / scripted 脚本驱动；只有 live 模式启用 OrbitControls。</Hint>
+        <Hint>支持运行时热切换管线（如 deferred_screen_space ↔ forward_pbr_baseline），自动重绑场景材质并重编译 RenderGraph。</Hint>
       </Section>
 
       <Section title="相机状态与操作" defaultOpen>
@@ -268,8 +285,8 @@ export function ScenePage({ ctx }: { ctx: PageCtx }): ReactElement {
       </Section>
 
       <Section title="Debug View" defaultOpen>
-        <DD ctx={ctx} id="sc-debug" label="调试视图" value={ctx.selectedDebug} options={DEBUG_OPTIONS} onSelect={actions.onDebugSelect} searchable />
-        <Hint>选项从 FRAME_SIGNALS 动态生成，P3 新增信号会自动出现。选「最终输出（Final）」恢复合成画面。</Hint>
+        <DD ctx={ctx} id="sc-debug" label="调试视图" value={ctx.selectedDebug} options={debugOptions(ctx)} onSelect={actions.onDebugSelect} searchable />
+        <Hint>选项从 FRAME_SIGNALS 及当前激活管线的局部信号动态生成。选「最终输出（Final）」恢复合成画面。</Hint>
       </Section>
     </>
   );
@@ -357,7 +374,7 @@ export function RenderPage({ ctx }: { ctx: PageCtx }): ReactElement {
         {toggle('cfg-envSpecular', 'environmentSpecular', config.lighting.environmentSpecular, ['lighting', 'environmentSpecular'])}
         {toggle('cfg-shadowMaps', 'shadowMaps', config.lighting.shadowMaps, ['lighting', 'shadowMaps'])}
         {toggle('cfg-contactShadows', 'contactShadows', config.lighting.contactShadows, ['lighting', 'contactShadows'], undefined, true)}
-        {dd('cfg-ao', 'aoBackend', config.lighting.aoBackend, AO_BACKEND_OPTIONS, ['lighting', 'aoBackend'], true)}
+        {dd('cfg-ao', 'aoBackend', config.lighting.aoBackend, AO_BACKEND_OPTIONS, ['lighting', 'aoBackend'])}
         {dd('cfg-shadowFilter', 'shadowFilter', config.lighting.shadowFilter, SHADOW_FILTER_OPTIONS, ['lighting', 'shadowFilter'])}
       </Section>
 
@@ -401,7 +418,7 @@ export function RenderPage({ ctx }: { ctx: PageCtx }): ReactElement {
       </Section>
 
       <Section title="post" defaultOpen>
-        {toggle('cfg-post-taa', 'taa', config.post.taa, ['post', 'taa'], 'P15 的 short-history 时域消融开关（非 AA 方案）；按 P3 决策禁用', true)}
+        {toggle('cfg-post-taa', 'taa', config.post.taa, ['post', 'taa'], 'P15 的 short-history 时域消融开关（非独立 TAA 方案）')}
         {toggle('cfg-post-bloom', 'bloom', config.post.bloom, ['post', 'bloom'], undefined, true)}
         {toggle('cfg-post-motionBlur', 'motionBlur', config.post.motionBlur, ['post', 'motionBlur'], undefined, true)}
         {toggle('cfg-post-dof', 'depthOfField', config.post.depthOfField, ['post', 'depthOfField'], undefined, true)}

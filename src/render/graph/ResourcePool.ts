@@ -1,45 +1,84 @@
-import type { FrameSignal, HistoryState } from '../../contracts/index.js';
+import type { HistoryState } from '../../contracts/index.js';
+import type { GraphSignal } from './types.js';
 
 export interface PoolEntry<T> {
-  signal: FrameSignal;
+  signal: GraphSignal;
   slots: [T, T];
   /** 0 or 1: which slot holds the current frame. */
   current: 0 | 1;
   validFrames: number;
   invalidatedBy: string | null;
+  /** Optional fallback/passthrough override active when producer pass is skipped. */
+  override: T | null;
 }
 
 /**
- * Logical resource pool + history registry (doc 10.1 / 15.1).
+ * Logical & physical resource pool + history registry (doc 10.1 / 15.1).
  *
- * The graph owns lifetimes; this class owns the physical ping-pong slots and
- * knows when history must be discarded. It is deliberately backend-agnostic:
- * `T` is whatever handle the adapter uses (a three RenderTarget, a GPUTexture...).
+ * The graph owns lifetimes and fallback rules; this class owns the physical
+ * GPU handles (RenderTargets / GPUTextures), ping-pong slots, history validity,
+ * and fallback/alias overrides when conditional compilation disables a pass.
  */
 export class ResourcePool<T> {
-  private readonly entries = new Map<FrameSignal, PoolEntry<T>>();
+  private readonly entries = new Map<GraphSignal, PoolEntry<T>>();
 
-  register(signal: FrameSignal, a: T, b: T): this {
+  register(signal: GraphSignal, a: T, b: T = a): this {
     if (this.entries.has(signal)) throw new Error(`resource already registered: ${signal}`);
-    this.entries.set(signal, { signal, slots: [a, b], current: 0, validFrames: 0, invalidatedBy: null });
+    this.entries.set(signal, {
+      signal,
+      slots: [a, b],
+      current: 0,
+      validFrames: 0,
+      invalidatedBy: null,
+      override: null,
+    });
     return this;
   }
 
-  has(signal: FrameSignal): boolean {
+  registerSingle(signal: GraphSignal, handle: T): this {
+    return this.register(signal, handle, handle);
+  }
+
+  has(signal: GraphSignal): boolean {
     return this.entries.has(signal);
   }
 
-  current(signal: FrameSignal): T {
-    return this.entry(signal).slots[this.entry(signal).current];
+  current(signal: GraphSignal): T {
+    const entry = this.entry(signal);
+    return entry.slots[entry.current];
   }
 
-  previous(signal: FrameSignal): T {
+  previous(signal: GraphSignal): T {
     const entry = this.entry(signal);
     return entry.slots[entry.current === 0 ? 1 : 0];
   }
 
+  /**
+   * Resolve the active readable handle for `signal`: returns the fallback/alias
+   * override if set (e.g. when a pass is conditionally skipped), else `current()`.
+   */
+  resolve(signal: GraphSignal): T {
+    const entry = this.entry(signal);
+    return entry.override !== null ? entry.override : entry.slots[entry.current];
+  }
+
+  /** Bind or clear a fallback/passthrough handle for a skipped or aliased pass. */
+  setOverride(signal: GraphSignal, handle: T | null): void {
+    this.entry(signal).override = handle;
+  }
+
+  hasOverride(signal: GraphSignal): boolean {
+    return this.entry(signal).override !== null;
+  }
+
+  clearOverrides(): void {
+    for (const entry of this.entries.values()) {
+      entry.override = null;
+    }
+  }
+
   /** Advance ping-pong. Returns the new write slot. */
-  swap(signal: FrameSignal): T {
+  swap(signal: GraphSignal): T {
     const entry = this.entry(signal);
     entry.current = entry.current === 0 ? 1 : 0;
     return entry.slots[entry.current];
@@ -49,7 +88,7 @@ export class ResourcePool<T> {
    * Apply per-frame history state. A reset drops the previous slot's validity;
    * otherwise a frame of valid history accrues.
    */
-  advance(signal: FrameSignal, history: HistoryState): void {
+  advance(signal: GraphSignal, history: HistoryState): void {
     const entry = this.entry(signal);
     if (history.resetReason !== null) {
       entry.validFrames = 0;
@@ -60,37 +99,64 @@ export class ResourcePool<T> {
     }
   }
 
-  validFrames(signal: FrameSignal): number {
+  validFrames(signal: GraphSignal): number {
     return this.entry(signal).validFrames;
   }
 
-  invalidate(signal: FrameSignal, reason: string): void {
+  invalidate(signal: GraphSignal, reason: string): void {
     const entry = this.entry(signal);
     entry.validFrames = 0;
     entry.invalidatedBy = reason;
   }
 
+  invalidateAll(reason: string): void {
+    for (const entry of this.entries.values()) {
+      entry.validFrames = 0;
+      entry.invalidatedBy = reason;
+    }
+  }
+
+  signals(): GraphSignal[] {
+    return [...this.entries.keys()];
+  }
+
+  /** Dispose all unique physical handles owned by this pool. */
+  disposeAll(disposeHandle: (handle: T) => void): void {
+    const seen = new Set<T>();
+    for (const entry of this.entries.values()) {
+      for (const slot of entry.slots) {
+        if (!seen.has(slot)) {
+          seen.add(slot);
+          disposeHandle(slot);
+        }
+      }
+    }
+    this.entries.clear();
+  }
+
   /** Alias groups are explicit: AOFilteredDepth must never alias ConservativeHiZ. */
   snapshot(): Array<{
-    signal: FrameSignal;
+    signal: GraphSignal;
     current: 0 | 1;
     validFrames: number;
     invalidatedBy: string | null;
+    overridden: boolean;
     aliasGroup: string;
   }> {
-    const separated: FrameSignal[] = ['AOFilteredDepth', 'ConservativeHiZ'];
+    const separated: readonly GraphSignal[] = ['AOFilteredDepth', 'ConservativeHiZ'];
     return [...this.entries.values()]
       .map((entry) => ({
         signal: entry.signal,
         current: entry.current,
         validFrames: entry.validFrames,
         invalidatedBy: entry.invalidatedBy,
+        overridden: entry.override !== null,
         aliasGroup: separated.includes(entry.signal) ? `SEPARATED:${entry.signal}` : `SIGNAL:${entry.signal}`,
       }))
       .sort((a, b) => a.signal.localeCompare(b.signal));
   }
 
-  private entry(signal: FrameSignal): PoolEntry<T> {
+  private entry(signal: GraphSignal): PoolEntry<T> {
     const entry = this.entries.get(signal);
     if (!entry) throw new Error(`unregistered resource: ${signal}`);
     return entry;

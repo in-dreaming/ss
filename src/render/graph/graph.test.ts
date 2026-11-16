@@ -6,12 +6,30 @@ import {
   type RendererConfig,
 } from '../../contracts/index.js';
 import { DEFERRED_PASSES } from '../pipelines/passSpecs.js';
+import { AREA_LIGHT_PREFILTER_SIGNAL } from '../features/areaLightPrefilterFeature.js';
+import { LIGHT_CULL_SIGNAL } from '../features/lightClusterFeature.js';
+import { REFLECTION_LOCAL_SIGNALS } from '../features/reflectionComposeFeature.js';
+import { LOCAL_SHADOW_ATLAS_SIGNAL } from '../lighting/shadowAtlas.js';
+import { SPECULAR_HISTORY_SIGNAL } from '../reflection/specularResolve.js';
 import { RenderGraph, evaluateCondition, fnv1a32 } from './RenderGraph.js';
 import { ResourcePool } from './ResourcePool.js';
 import { PipelineRegistry } from './PipelineRegistry.js';
 import { FrameTimingRecorder, aggregateTiming } from './timing.js';
 
-const graph = () => new RenderGraph('deferred_screen_space', DEFERRED_PASSES);
+const graph = () => new RenderGraph('deferred_screen_space', DEFERRED_PASSES, {
+  localSignals: [
+    LIGHT_CULL_SIGNAL,
+    LOCAL_SHADOW_ATLAS_SIGNAL,
+    AREA_LIGHT_PREFILTER_SIGNAL,
+    ...REFLECTION_LOCAL_SIGNALS,
+  ],
+  signalFallbacks: {
+    [LIGHT_CULL_SIGNAL]: 'zero',
+    [LOCAL_SHADOW_ATLAS_SIGNAL]: 'white',
+    [AREA_LIGHT_PREFILTER_SIGNAL]: 'zero',
+    ...Object.fromEntries(REFLECTION_LOCAL_SIGNALS.map((s) => [s, 'zero' as const])),
+  },
+});
 
 describe('declarative RenderGraph (P2)', () => {
   it('passes structural validation: one producer per signal, no dead outputs, no cycles', () => {
@@ -128,7 +146,9 @@ describe('declarative RenderGraph (P2)', () => {
     expect(noSsr.disabled.map((d) => d.id).sort()).toEqual([
       'P04b_HiZ',
       'P07c_ReflectionSource',
+      'P07d_PlanarReflection',
       'P08_Specular',
+      'P09_SpecularResolve',
     ]);
     expect(noSsr.fallbacks).toContainEqual({ signal: 'IndirectSpecularRadiance', policy: 'zero' });
     expect(noSsr.passes.some((p) => p.id === 'P10_OpaqueCompose')).toBe(true);
@@ -169,6 +189,23 @@ describe('declarative RenderGraph (P2)', () => {
     });
   });
 
+  it('prunes P04c_LightCull when clusteredCulling is off and keeps direct shading alive', () => {
+    const cullOff = graph().compile({
+      ...DEFAULT_RENDERER_CONFIG,
+      lighting: { ...DEFAULT_RENDERER_CONFIG.lighting, clusteredCulling: false },
+    }, { matrix: FEATURE_MATRIX_P1 });
+    expect(cullOff.disabled.map((d) => d.id)).toEqual(['P04c_LightCull']);
+    expect(cullOff.fallbacks).toContainEqual({ signal: LIGHT_CULL_SIGNAL, policy: 'zero' });
+    // The direct-lighting passes still run: the shader falls back to the full
+    // light loop (forEachLight Else branch), which is the deterministic A/B
+    // reference used by verify-multi-light.mjs.
+    expect(cullOff.passes.some((p) => p.id === 'P05a_DirectDiffuse')).toBe(true);
+    expect(cullOff.passes.some((p) => p.id === 'P05b_DirectSpecular')).toBe(true);
+    const cullOn = graph().compile(DEFAULT_RENDERER_CONFIG, { matrix: FEATURE_MATRIX_P1 });
+    expect(cullOn.disabled.map((d) => d.id)).toEqual([]);
+    expect(cullOn.passes.some((p) => p.id === 'P04c_LightCull')).toBe(true);
+  });
+
   it('tracks cross-frame history lifetimes and extends upstream lastUse to P16_HistoryCopy', () => {
     const compiled = graph().compile(DEFAULT_RENDERER_CONFIG, { matrix: FEATURE_MATRIX_P1 });
     const p16 = compiled.passes.find((p) => p.id === 'P16_HistoryCopy')!;
@@ -183,6 +220,15 @@ describe('declarative RenderGraph (P2)', () => {
     expect(tempHist.persistent).toBe(true);
     expect(giHist.firstUse).toBe(0);
     expect(giHist.lastUse).toBe(compiled.passes.length - 1);
+
+    // §5.2: P08_Specular orders strictly before P09_SpecularResolve, and
+    // refl:SpecularHistory is tracked as a persistent cross-frame resource.
+    const p08 = compiled.passes.find((p) => p.id === 'P08_Specular')!;
+    const p09 = compiled.passes.find((p) => p.id === 'P09_SpecularResolve')!;
+    const specHist = compiled.resources.find((r) => r.signal === SPECULAR_HISTORY_SIGNAL)!;
+    expect(p08.order).toBeLessThan(p09.order);
+    expect(specHist.persistent).toBe(true);
+    expect(specHist.historyConsumedBy).toContain('P09_SpecularResolve');
   });
 
   it('supports pipeline-local transient signals for heterogeneous pipelines (Forward+)', () => {

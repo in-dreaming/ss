@@ -13,6 +13,7 @@ import {
   type TslUniform,
 } from '../../platform/three/tsl.js';
 import type { FrameContext, PassExecutor, RenderPassSpec } from '../graph/types.js';
+import { SPECULAR_HISTORY_SIGNAL } from '../reflection/specularResolve.js';
 import type { RenderSession } from '../session/RenderSession.js';
 import { makePassSpec, type RenderFeature } from './types.js';
 
@@ -34,13 +35,17 @@ export function buildTemporalPassSpecs(includeGiHistory = true): readonly Render
     ),
     makePassSpec(
       'P16_HistoryCopy',
-      'P16 HistoryCopy · persist unit-correct linear histories',
+      'P16 HistoryCopy · persist unit-correct linear Temporal / GI / Specular histories',
       'post',
       'M1',
       ['FoggedHDR'],
-      includeGiHistory ? ['TemporalHistory', 'GIHistory'] : ['TemporalHistory'],
+      includeGiHistory
+        ? ['TemporalHistory', 'GIHistory', SPECULAR_HISTORY_SIGNAL]
+        : ['TemporalHistory'],
       'temporal',
-      includeGiHistory ? { optionalReads: ['IndirectDiffuseIrradiance'] } : {},
+      includeGiHistory
+        ? { optionalReads: ['IndirectDiffuseIrradiance', 'IndirectSpecularRadiance'] }
+        : {},
     ),
   ];
 }
@@ -123,6 +128,9 @@ export function createTemporalFeature(
       const giHistoryMaterial = includeGiHistory
         ? makeFullscreenMaterial(() => vec4(session.sampleSignal('IndirectDiffuseIrradiance').rgb, 1))
         : null;
+      const specHistoryMaterial = includeGiHistory
+        ? makeFullscreenMaterial(() => session.sampleSignal('IndirectSpecularRadiance'))
+        : null;
 
       executors.set('P16_HistoryCopy', () => {
         session.clearSignalOverride('TemporalHistory');
@@ -132,7 +140,7 @@ export function createTemporalFeature(
         session.pool.swap('TemporalHistory');
         uniforms.historyValid.value = 1;
 
-        if (includeGiHistory && giHistoryMaterial) {
+        if (includeGiHistory && giHistoryMaterial && specHistoryMaterial) {
           session.clearSignalOverride('GIHistory');
           session.platform.quad.material = giHistoryMaterial;
           session.platform.renderer.setRenderTarget(session.pool.current('GIHistory'));
@@ -140,6 +148,15 @@ export function createTemporalFeature(
           session.pool.swap('GIHistory');
           if (session.allUniforms['giHistoryValid']) {
             session.allUniforms['giHistoryValid'].value = 1;
+          }
+
+          session.clearSignalOverride(SPECULAR_HISTORY_SIGNAL);
+          session.platform.quad.material = specHistoryMaterial;
+          session.platform.renderer.setRenderTarget(session.pool.current(SPECULAR_HISTORY_SIGNAL));
+          session.platform.quad.render(session.platform.renderer);
+          session.pool.swap(SPECULAR_HISTORY_SIGNAL);
+          if (session.allUniforms['specHistoryValid']) {
+            session.allUniforms['specHistoryValid'].value = 1;
           }
         }
         session.platform.renderer.setRenderTarget(null);

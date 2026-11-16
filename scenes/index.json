@@ -12,6 +12,14 @@
       "enabled": true
     },
     {
+      "sceneId": "t05_lighting_lab",
+      "manifestPath": "scenes/procedural/manifest.json",
+      "displayName": "T05 多光源与全类型灯光实验室（程序化）",
+      "tier": "light",
+      "loadPolicy": "immediate",
+      "enabled": true
+    },
+    {
       "sceneId": "bistro_web",
       "manifestPath": "scenes/bistro/manifest.json",
       "displayName": "Amazon Lumberyard Bistro（默认重场景）",

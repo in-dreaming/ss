@@ -9,7 +9,12 @@ import {
   parseFeatureMatrix,
 } from '../src/contracts/index.js';
 import { RenderGraph } from '../src/render/graph/RenderGraph.js';
+import type { LocalSignal } from '../src/render/graph/types.js';
+import { REFLECTION_LOCAL_SIGNALS } from '../src/render/features/reflectionComposeFeature.js';
 import { DEFERRED_PASSES } from '../src/render/pipelines/passSpecs.js';
+import { LIGHT_CULL_SIGNAL } from '../src/render/features/lightClusterFeature.js';
+import { LOCAL_SHADOW_ATLAS_SIGNAL } from '../src/render/lighting/shadowAtlas.js';
+import { AREA_LIGHT_PREFILTER_SIGNAL } from '../src/render/features/areaLightPrefilterFeature.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const abs = (relative: string) => path.join(ROOT, relative);
@@ -40,6 +45,19 @@ async function main(): Promise<void> {
     'src/render/pipelines/passSpecs.ts', 'src/render/pipelines/deferredScreenSpace.ts',
     'src/render/three/ThreeBundle.ts', 'src/benchmark/export.ts',
     'tools/p2/m0-spike.js', 'tools/p2/run-spike.mjs', 'tools/p2/verify-runtime.mjs',
+    'tools/p2/verify-multi-light.mjs', 'src/scene/lightingLabScene.ts',
+    'src/render/features/lightClusterFeature.ts',
+    'src/render/features/areaLightPrefilterFeature.ts',
+    'src/render/lighting/areaLightPrefilter.ts',
+    'src/render/lighting/ltcCosineUv.ts',
+    'src/render/lighting/ltcTexturedQuad.ts',
+    'src/render/reflection/hizPyramid.ts',
+    'src/render/reflection/ssrRayMarch.ts',
+    'src/render/reflection/specularResolve.ts',
+    'src/render/reflection/reflectionProbes.ts',
+    'tools/p2/verify-ssr.mjs',
+    'scenes/light-rigs.json',
+    'scenes/procedural/T05.replay.json',
     'reports/p2/readiness.json',
   ];
   for (const file of required) check(`framework file ${file}`, existsSync(abs(file)));
@@ -69,8 +87,10 @@ async function main(): Promise<void> {
     `${planned.length} planned: ${[...plannedIds].join(', ')}`);
   check('unsupported features remain explicit with reasons',
     unsupported.length >= 5 && unsupported.every((entry) => entry.reason !== null), `${unsupported.length} unsupported`);
-  check('XeGTAO / PCSS stay unsupported (registered-only)',
-    ['xegtao', 'pcss'].every((id) => matrix.features.find((entry) => entry.id === id)?.status === 'unsupported'));
+  check('XeGTAO stays unsupported; M1 PCSS is implemented and backed by GPU evidence',
+    matrix.features.find((e) => e.id === 'xegtao')?.status === 'unsupported'
+      && matrix.features.find((e) => e.id === 'pcss')?.status === 'supported'
+      && /verify-multi-light\.mjs/.test(matrix.features.find((e) => e.id === 'pcss')?.reason ?? ''));
   check('supported features all carry evidence reasons', supported.every((entry) => entry.reason !== null));
   check('P2 gate gaps are explicitly recorded', P2_GATE_NOTES.length >= 4, `${P2_GATE_NOTES.length} notes`);
 
@@ -94,22 +114,75 @@ async function main(): Promise<void> {
   const hasGpuEvidence = (pool: Array<{ name: string; ok: boolean }>, feature: RegExp): boolean =>
     pool.some((entry) => entry.ok && feature.test(entry.name)
       && evidenceWord.test(entry.name) && !configEcho.test(entry.name));
+  let multiLightChecks: Array<{ name: string; ok: boolean }> = [];
+  let multiLightOk = false;
+  try {
+    const ml = await readJson<{ ok: boolean; checks: Array<{ name: string; ok: boolean }> }>(
+      'reports/p2/multi-light-verification.json');
+    multiLightOk = ml.ok === true;
+    multiLightChecks = ml.checks ?? [];
+  } catch {
+    // A missing report leaves the pool empty and fails the M1 gate below.
+  }
+  let ssrChecks: Array<{ name: string; ok: boolean }> = [];
+  let ssrOk = false;
+  try {
+    const ssr = await readJson<{ ok: boolean; checks: Array<{ name: string; ok: boolean }> }>(
+      'reports/p2/ssr-verification.json');
+    ssrOk = ssr.ok === true;
+    ssrChecks = ssr.checks ?? [];
+  } catch {
+    // Missing report leaves the pool empty and fails the Chapter-5 SSR gate below.
+  }
   const evidenceMatrix: Array<[string, RegExp, Array<{ name: string; ok: boolean }>, string]> = [
     ['velocity_reprojection', /velocity/i, renderChecks, 'render-verification.json'],
     ['independent_transparency', /transparen/i, renderChecks, 'render-verification.json'],
     ['msaa4', /msaa4/i, runtimeChecks, 'runtime-smoke.json'],
     ['fxaa', /fxaa/i, runtimeChecks, 'runtime-smoke.json'],
+    ['multi_light_buffer', /light buffer tier/i, multiLightChecks, 'multi-light-verification.json'],
+    ['clustered_light_culling', /clustered culling/i, multiLightChecks, 'multi-light-verification.json'],
+    ['csm_shadow_atlas', /cascades changes GPU/i, multiLightChecks, 'multi-light-verification.json'],
+    // M1 fix round: the harness assertions were UPGRADED from |on-off| to
+    // signed physical directions, so the evidence regexes follow the new
+    // names. `hasGpuEvidence` still requires a GPU/pixel/A-B keyword.
+    ['contact_shadows', /contact shadows darken/i, multiLightChecks, 'multi-light-verification.json'],
+    ['pcss', /finite-source PCSS/i, multiLightChecks, 'multi-light-verification.json'],
+    ['ltc_area_lights', /fitted-LTC/i, multiLightChecks, 'multi-light-verification.json'],
+    ['ies_profiles', /IES profiles redistribute/i, multiLightChecks, 'multi-light-verification.json'],
+    // §1.7 / §1.8 extended emitters, four-zone lab and heatmap debug view.
+    ['extended_light_shapes', /extended emitters ADD/i, multiLightChecks, 'multi-light-verification.json'],
+    ['lighting_lab_scene', /cluster heatmap debug view/i, multiLightChecks, 'multi-light-verification.json'],
+    // §1.7 closed loop: P11a must really read the clustered AIR light table.
+    ['fog_froxel', /airIndicesRead adds SIGNED/i, multiLightChecks, 'multi-light-verification.json'],
+    // §1.7 M4: area-emitter shadow slots + anisotropic PCSS.
+    ['area_light_shadows', /areaLightShadows allocates a real/i, multiLightChecks, 'multi-light-verification.json'],
+    // §1.7 M4: analytic ltc_disk must have its OWN signed GPU assertion.
+    ['analytic_disk_ltc', /analytic ltc_disk.*signed/i, multiLightChecks, 'multi-light-verification.json'],
+    // §1.9: cosine-space textured quad + on-demand P04d dynamic screens.
+    ['cosine_space_quad_uv', /cosine-space textured-quad UV.*SIGNED/i, multiLightChecks, 'multi-light-verification.json'],
+    ['dynamic_screen_prefilter', /dynamic screen prefilter.*SIGNED/i, multiLightChecks, 'multi-light-verification.json'],
+    // §5.1–§5.3: Hi-Z mip SSR, P09 specular temporal resolve, PCC probes & planar mirror.
+    ['hiz_ray_marching', /Hi-Z mip ray marching/i, ssrChecks, 'ssr-verification.json'],
+    ['specular_temporal_resolve', /virtual hit-point reprojection/i, ssrChecks, 'ssr-verification.json'],
+    ['parallax_reflection_probes', /parallax-corrected probe.*SIGNED/i, ssrChecks, 'ssr-verification.json'],
+    ['planar_reflection', /planar reflection P07d.*SIGNED/i, ssrChecks, 'ssr-verification.json'],
   ];
   for (const [id, feature, pool, source] of evidenceMatrix) {
     check(`GPU evidence backs supported feature ${id}`,
       hasGpuEvidence(pool, feature),
       `${source}: require an ok=true assertion naming the feature AND a GPU/pixel/readback/A-B keyword, not a config echo`);
   }
+  check('M1 chapter-1 GPU harness passed every numerical / raw-canvas assertion',
+    multiLightOk && multiLightChecks.length >= 20 && multiLightChecks.every((entry) => entry.ok),
+    `ok=${multiLightOk} checks=${multiLightChecks.length} failed=${multiLightChecks.filter((e) => !e.ok).length}`);
+  check('Chapter-5 SSR GPU harness passed every numerical / raw-canvas assertion',
+    ssrOk && ssrChecks.length >= 9 && ssrChecks.every((entry) => entry.ok),
+    `ok=${ssrOk} checks=${ssrChecks.length} failed=${ssrChecks.filter((e) => !e.ok).length}`);
   check('P3 truth table keeps TAA unsupported and planned/unsupported slots honest',
     statusOf('temporal_aa') === 'unsupported'
       && ['motion_contract', 'shared_representation', 'transparent_particles'].every((id) => statusOf(id) === 'planned')
-      && ['xegtao', 'pcss'].every((id) => statusOf(id) === 'unsupported'),
-    `temporal_aa=${statusOf('temporal_aa')}; planned/unsupported slots unchanged`);
+      && statusOf('xegtao') === 'unsupported' && statusOf('pcss') === 'supported',
+    `temporal_aa=${statusOf('temporal_aa')}; planned/unsupported slots unchanged; pcss=supported`);
   // Scan every HUD source, not just the options array: prose in a Hint can
   // advertise a mode that the runtime cannot honour just as badly as a menu
   // entry can. Refer to it as "2x MSAA" in explanatory text instead.
@@ -122,7 +195,20 @@ async function main(): Promise<void> {
     'no msaa2 in any HUD source');
 
   // ---- RenderGraph ---------------------------------------------------------
-  const graph = new RenderGraph('deferred_screen_space', DEFERRED_PASSES);
+  const graph = new RenderGraph('deferred_screen_space', DEFERRED_PASSES, {
+    localSignals: [
+      LIGHT_CULL_SIGNAL,
+      LOCAL_SHADOW_ATLAS_SIGNAL,
+      AREA_LIGHT_PREFILTER_SIGNAL,
+      ...REFLECTION_LOCAL_SIGNALS,
+    ],
+    signalFallbacks: {
+      [LIGHT_CULL_SIGNAL]: 'zero',
+      [LOCAL_SHADOW_ATLAS_SIGNAL]: 'white',
+      [AREA_LIGHT_PREFILTER_SIGNAL]: 'zero',
+      ...Object.fromEntries(REFLECTION_LOCAL_SIGNALS.map((s: LocalSignal) => [s, 'zero' as const])),
+    },
+  });
   const issues = graph.validate();
   check('pass graph has no structural issues', issues.length === 0, issues.map((i) => `${i.code}:${i.passId}`).join(', ') || 'clean');
   const compiled = graph.compile(DEFAULT_RENDERER_CONFIG, { matrix });
@@ -297,6 +383,7 @@ async function main(): Promise<void> {
       'reports/p1/verification.json',
       'reports/p2/verification.json',
       'reports/p2/heavy-scenes.json',
+      'reports/p2/ssr-verification.json',
     ];
     const loaded = await Promise.all(sourcePaths.map(async (p) => ({ p, report: await readJson<Timestamped>(p) })));
     const stamps: number[] = [];

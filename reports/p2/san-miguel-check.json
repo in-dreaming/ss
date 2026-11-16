@@ -1,6 +1,6 @@
 {
-  "checkedAtUTC": "2026-11-12T09:17:26.305Z",
-  "url": "http://127.0.0.1:4000/",
+  "checkedAtUTC": "2026-11-16T11:37:23.984Z",
+  "url": "http://127.0.0.1:5189/",
   "scene": "san_miguel_web",
   "capture": "reports/p2/captures/san-miguel-fixed.png",
   "counts": {
@@ -8,8 +8,8 @@
     "totalErrors": 0
   },
   "image": {
-    "mean": 81.9,
-    "stddev": 48.14,
+    "mean": 81.17,
+    "stddev": 48.32,
     "nonBlackFraction": 1,
     "nearWhiteFraction": 0.003
   },
@@ -50,7 +50,7 @@
   "runtime": {
     "phase": "ready",
     "backend": "three-webgpu / WebGPU",
-    "frameIndex": 160,
+    "frameIndex": 30,
     "deviceLost": false,
     "error": null
   },

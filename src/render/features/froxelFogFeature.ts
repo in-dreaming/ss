@@ -1,5 +1,6 @@
 import { Color, type Vector3 } from 'three/webgpu';
 import {
+  Fn,
   abs,
   clamp,
   dot,
@@ -33,6 +34,8 @@ import {
   FROXEL_TILE_W,
   type RenderSession,
 } from '../session/RenderSession.js';
+import { accumulateAirLightInscatter } from '../lighting/airLightScatter.js';
+import { AREA_LIGHT_PREFILTER_SIGNAL } from './areaLightPrefilterFeature.js';
 import { makePassSpec, type RenderFeature } from './types.js';
 
 export function buildFogPassSpecs(opaqueInputSignal: GraphSignal = 'ClearOpaqueHDR'): readonly RenderPassSpec[] {
@@ -47,6 +50,8 @@ export function buildFogPassSpecs(opaqueInputSignal: GraphSignal = 'ClearOpaqueH
       'froxel',
       {
         extent: 'froxel',
+        // §1.9: P11a samples the LOD3 mean of the P04d screen pyramid.
+        optionalReads: [AREA_LIGHT_PREFILTER_SIGNAL],
         condition: { kind: 'flag', path: 'fog.mode', equals: 'froxel' },
       },
     ),
@@ -92,6 +97,8 @@ export interface FogFeatureUniforms {
   readonly fogBaseHeight: TslUniform<number>;
   readonly fogFroxelOn: TslUniform<number>;
   readonly fogMaxDistance: TslUniform<number>;
+  /** §1.7: gate the P11a airIndicesRead per-light in-scattering term. */
+  readonly fogLightInscatter: TslUniform<number>;
 }
 
 export function createFroxelFogFeature(
@@ -107,6 +114,7 @@ export function createFroxelFogFeature(
     fogBaseHeight: uniform(1.2),
     fogFroxelOn: uniform(initialMode === 'froxel' ? 1 : 0),
     fogMaxDistance: uniform(initialMaxDist),
+    fogLightInscatter: uniform(1),
   };
 
   session.registerUniforms({
@@ -115,6 +123,7 @@ export function createFroxelFogFeature(
     fogBaseHeight: uniforms.fogBaseHeight,
     fogFroxelOn: uniforms.fogFroxelOn,
     fogMaxDistance: uniforms.fogMaxDistance,
+    fogLightInscatter: uniforms.fogLightInscatter,
   });
   session.onShadowFrustumChange((snap) => {
     uniforms.fogBaseHeight.value = snap.fogBaseHeight;
@@ -128,6 +137,7 @@ export function createFroxelFogFeature(
       uniforms.fogDensity.value = ctx.config.fog.mode === 'off' ? 0 : 0.035;
       uniforms.fogFroxelOn.value = ctx.config.fog.mode === 'froxel' ? 1 : 0;
       uniforms.fogMaxDistance.value = ctx.config.fog.maxDistanceMeters;
+      uniforms.fogLightInscatter.value = ctx.config.fog.lightInscatter ? 1 : 0;
 
       session.transparencyContext.fogDensity.value = uniforms.fogDensity.value;
       session.transparencyContext.fogColor.value.copy(uniforms.fogColor.value);
@@ -156,7 +166,7 @@ export function createFroxelFogFeature(
         return uniforms.fogDensity.mul(dist).mul(float(0.35).add(float(0.65).mul(camH).mul(expIntegral)));
       };
 
-      const injectMaterial = makeFullscreenMaterial(() => {
+      const injectMaterial = makeFullscreenMaterial(() => Fn(() => {
         const atlas = uv().mul(vec2(FROXEL_COLS, FROXEL_ROWS));
         const cell = floor(atlas);
         const tile = fract(atlas);
@@ -178,9 +188,22 @@ export function createFroxelFogFeature(
           float(0),
         );
         const phase = froxelPhaseGain(tileRayWorld);
-        const dS = uniforms.fogColor.mul(phase).mul(float(1).sub(exp(tauStep.mul(-1))));
+
+        // §1.7: per-froxel in-scattering from the clustered AIR light table.
+        // The froxel atlas is 24 slices over a u^1.5 depth distribution while
+        // the culling grid is 16 log slices; clusterIdAt() maps from the actual
+        // cell view-space position, so no explicit slice remapping is needed.
+        const viewPosition = tileRayView.mul(mix(d0, d1, 0.5));
+        const airScatter = accumulateAirLightInscatter(session, {
+          screenUV: tile,
+          viewPosition,
+          rayWorld: tileRayWorld,
+          enabled: uniforms.fogLightInscatter,
+        });
+        const oneMinusT = max(float(1).sub(exp(tauStep.mul(-1))), float(0));
+        const dS = uniforms.fogColor.mul(phase).add(airScatter).mul(oneMinusT);
         return vec4(tauStep, dS);
-      });
+      })());
 
       const integrateMaterial = makeFullscreenMaterial(() => {
         const atlas = uv().mul(vec2(FROXEL_COLS, FROXEL_ROWS));

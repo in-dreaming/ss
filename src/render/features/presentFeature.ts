@@ -4,12 +4,17 @@ import {
   clamp,
   dot,
   float,
+  floor,
+  fract,
+  log2,
   makeFullscreenMaterial,
   max,
   min,
   mix,
+  screenUV,
   step,
   texture,
+  uint,
   uniform,
   uv,
   vec2,
@@ -20,10 +25,17 @@ import {
 } from '../../platform/three/tsl.js';
 import type { FrameContext, PassExecutor, RenderPassSpec } from '../graph/types.js';
 import type { RenderSession } from '../session/RenderSession.js';
+import { CLUSTER_SLICES } from '../lighting/lightClusters.js';
+import { LIGHT_CULL_SIGNAL } from './lightClusterFeature.js';
 import { makePassSpec, type RenderFeature } from './types.js';
 
 export const PRESENT_PASS_SPECS: readonly RenderPassSpec[] = [
-  makePassSpec('P17_Present', 'P17 Present · one output transform + optional FXAA', 'present', 'M1', ['FinalHDR'], [], 'present'),
+  makePassSpec(
+    'P17_Present',
+    'P17 Present · one output transform + optional FXAA + §1.8 cluster heatmap debug view',
+    'present', 'M1', ['FinalHDR'], [], 'present',
+    { optionalReads: [LIGHT_CULL_SIGNAL] },
+  ),
   makePassSpec('P18_Metrics', 'P18 Metrics · history pool + timing bookkeeping', 'metrics', 'M0', ['FinalHDR'], [], 'metrics'),
 ];
 
@@ -42,6 +54,8 @@ export interface PresentFeatureUniforms {
   readonly debugOn: TslUniform<number>;
   readonly debugShowAlpha: TslUniform<number>;
   readonly debugAbs: TslUniform<number>;
+  /** §1.8 cluster light-count heatmap debug view (GPU storage readback in-shader). */
+  readonly heatmapOn: TslUniform<number>;
 }
 
 export function createPresentFeature(
@@ -56,6 +70,7 @@ export function createPresentFeature(
     debugOn: uniform(0),
     debugShowAlpha: uniform(0),
     debugAbs: uniform(0),
+    heatmapOn: uniform(0),
   };
 
   session.registerUniforms({
@@ -66,6 +81,7 @@ export function createPresentFeature(
     debugOn: uniforms.debugOn,
     debugShowAlpha: uniforms.debugShowAlpha,
     debugAbs: uniforms.debugAbs,
+    heatmapOn: uniforms.heatmapOn,
   });
   session.onFxaaChange((enabled) => {
     uniforms.fxaaOn.value = enabled ? 1 : 0;
@@ -78,7 +94,11 @@ export function createPresentFeature(
     update(ctx: FrameContext<RenderSession>): void {
       const channels = ctx.replayFrame?.environment?.channels ?? null;
       session.envState.envBackgroundOn.value = channels?.background ? 1 : 0;
-      uniforms.debugOn.value = ctx.debugSignal !== null ? 1 : 0;
+      const heatmap = ctx.config.lighting.clusterHeatmap ? 1 : 0;
+      uniforms.heatmapOn.value = heatmap;
+      // The heatmap owns the whole frame when enabled; it must not be tinted
+      // by a previously selected per-signal debug view.
+      uniforms.debugOn.value = heatmap ? 0 : (ctx.debugSignal !== null ? 1 : 0);
       uniforms.debugAbs.value = ctx.debugSignal === 'VelocityBuffer' ? 1 : 0;
       uniforms.debugShowAlpha.value = ctx.debugSignal !== null && ALPHA_DEBUG_SIGNALS.has(ctx.debugSignal)
         ? 1
@@ -129,8 +149,43 @@ export function createPresentFeature(
       const debugLinear = clamp(debugSrcRgb.mul(uniforms.debugGain), vec3(0), vec3(1));
       const debugAlpha = vec3(clamp(debugCenter.a.mul(uniforms.debugGain), 0, 1));
       const debugOutput = mix(debugLinear, debugAlpha, uniforms.debugShowAlpha);
+
+      // §1.8 cluster light-count heatmap. This reads the SAME opaque/air count
+      // storage buffers the culling compute pass wrote (GPU -> GPU, no CPU
+      // round trip), maps the pixel to its (tile, logarithmic depth slice) and
+      // renders a blue -> green -> red density ramp. Air-only clusters are
+      // tinted magenta so a culled-vs-full mismatch is visible at a glance.
+      const cu = session.clusters.uniforms;
+      const tileF = floor(screenUV.mul(cu.tiles));
+      const tileId = tileF.y.mul(cu.tiles.x).add(tileF.x);
+      const viewDepth = session.viewPosition().z;
+      const logRange = max(log2(cu.far.div(cu.near)), float(0.001));
+      const depthSlice = clamp(
+        floor(log2(max(viewDepth, cu.near)).sub(log2(cu.near)).div(logRange).mul(CLUSTER_SLICES)),
+        float(0), float(CLUSTER_SLICES - 1),
+      );
+      const clusterId = uint(tileId.mul(CLUSTER_SLICES).add(depthSlice));
+      const opaqueN = float(session.clusters.countsRead.element(clusterId));
+      const airN = float(session.clusters.airCountsRead.element(clusterId));
+      const density = clamp(opaqueN.div(16), float(0), float(1));
+      const heat = mix(
+        mix(vec3(0.03, 0.10, 0.42), vec3(0.10, 0.84, 0.38), clamp(density.mul(2), 0, 1)),
+        vec3(1.0, 0.18, 0.06),
+        clamp(density.mul(2).sub(1), 0, 1),
+      );
+      const airOnly = step(opaqueN, float(0.5)).mul(step(float(0.5), airN));
+      const inTile = fract(screenUV.mul(cu.tiles));
+      const grid = step(float(0.97), max(inTile.x, inTile.y)).mul(0.35);
+      const heatmap = mix(
+        mix(heat, vec3(0.85, 0.20, 0.90), airOnly.mul(0.65)),
+        vec3(1), grid,
+      );
       const presentMaterial = makeFullscreenMaterial(
-        () => vec4(mix(normalOutput, debugOutput, uniforms.debugOn), 1),
+        () => vec4(mix(
+          mix(normalOutput, debugOutput, uniforms.debugOn),
+          heatmap,
+          uniforms.heatmapOn,
+        ), 1),
       );
 
       executors.set('P17_Present', (ctx) => {

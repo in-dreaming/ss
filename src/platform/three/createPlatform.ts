@@ -43,6 +43,12 @@ export interface PbrSurfaceDesc {
   readonly metallicRoughnessMap: Texture | null;
   readonly emissiveMap: Texture | null;
   readonly flags: number;
+  /**
+   * §1.7 FLAG_EMISSIVE_PROXY_COUPLED: the mesh is visually emissive (G2.rgb is
+   * preserved for the camera / bloom) but MUST NOT inject its emission into
+   * P06_Source, because an analytic proxy light already carries its energy.
+   */
+  readonly emissiveProxyCoupled?: boolean | undefined;
 }
 
 export interface MeshRenderItem {

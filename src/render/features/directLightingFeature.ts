@@ -1,51 +1,58 @@
 import { Color, Vector3 } from 'three/webgpu';
 import {
+  Fn,
   clamp,
   decodeNormal,
-  dot,
   float,
   max,
-  mix,
   normalize,
   pow,
+  screenUV,
+  step,
   uniform,
   vec4,
   type TslUniform,
 } from '../../platform/three/tsl.js';
+import { accumulateDirectLights } from '../lighting/directLightLoop.js';
+import { makeSun } from '../lighting/lightTypes.js';
+import { LOCAL_SHADOW_ATLAS_SIGNAL } from '../lighting/shadowAtlas.js';
 import type { FrameContext, PassExecutor, RenderPassSpec } from '../graph/types.js';
 import type { RenderSession } from '../session/RenderSession.js';
 import type { ShadowFeature } from './shadowFeature.js';
+import { AREA_LIGHT_PREFILTER_SIGNAL } from './areaLightPrefilterFeature.js';
+import { LIGHT_CULL_SIGNAL } from './lightClusterFeature.js';
 import { makePassSpec, type RenderFeature } from './types.js';
 
 export const DIRECT_LIGHTING_PASS_SPECS: readonly RenderPassSpec[] = [
   makePassSpec(
     'P05a_DirectDiffuse',
-    'P05a Direct diffuse irradiance + 3x3 shadow PCF',
+    'P05a Direct diffuse irradiance · clustered multi-light GGX + LTC',
     'direct',
     'M1',
     ['GBufferDepth'],
     ['DirectDiffuseIrradiance'],
     'direct',
-    { optionalReads: ['ShadowDepth'] },
+    { optionalReads: ['ShadowDepth', LOCAL_SHADOW_ATLAS_SIGNAL, LIGHT_CULL_SIGNAL, AREA_LIGHT_PREFILTER_SIGNAL] },
   ),
   makePassSpec(
     'P05b_DirectSpecular',
-    'P05b Direct specular radiance + 3x3 shadow PCF',
+    'P05b Direct specular radiance · clustered multi-light GGX',
     'direct',
     'M1',
     ['GBufferDepth'],
     ['DirectSpecularRadiance'],
     'direct',
-    { optionalReads: ['ShadowDepth'] },
+    { optionalReads: ['ShadowDepth', LOCAL_SHADOW_ATLAS_SIGNAL, LIGHT_CULL_SIGNAL, AREA_LIGHT_PREFILTER_SIGNAL] },
   ),
   makePassSpec(
     'P06_Source',
-    'P06 SourceRadiance (contact before GI)',
+    'P06 SourceRadiance (contact shadow before GI)',
     'source',
     'M2',
     ['DirectDiffuseIrradiance', 'AOFilteredDepth', 'GBufferDepth'],
     ['SourceRadiance'],
     'source',
+    { optionalReads: ['ShadowDepth', LOCAL_SHADOW_ATLAS_SIGNAL] },
   ),
 ];
 
@@ -54,6 +61,14 @@ export interface DirectLightingUniforms {
   readonly lightDirectionView: TslUniform<Vector3>;
   readonly lightColor: TslUniform<Color>;
   readonly lightIntensity: TslUniform<number>;
+  readonly ltcEnabled: TslUniform<number>;
+  readonly iesEnabled: TslUniform<number>;
+  /** §1.7 extended emitter gate (shared by deferred P05a/b and forward F02). */
+  readonly shapesEnabled: TslUniform<number>;
+  /** §1.7 M4 analytic ltc_disk gate (shared by deferred P05a/b and forward F02). */
+  readonly analyticDiskEnabled: TslUniform<number>;
+  /** §1.9 cosine-space textured quad gate (shared by deferred and forward). */
+  readonly cosineQuadEnabled: TslUniform<number>;
 }
 
 export interface DirectLightingFeature extends RenderFeature {
@@ -77,6 +92,11 @@ export function createDirectLightingFeature(
     lightDirectionView: uniform(new Vector3(0.4, 0.8, 0.3).normalize()),
     lightColor: uniform(new Color(1, 0.96, 0.9)),
     lightIntensity: uniform(2.0),
+    ltcEnabled: uniform(1),
+    iesEnabled: uniform(1),
+    shapesEnabled: uniform(1),
+    analyticDiskEnabled: uniform(1),
+    cosineQuadEnabled: uniform(1),
   };
 
   session.registerUniforms({
@@ -84,6 +104,11 @@ export function createDirectLightingFeature(
     lightDirectionView: uniforms.lightDirectionView,
     lightColor: uniforms.lightColor,
     lightIntensity: uniforms.lightIntensity,
+    ltcEnabled: uniforms.ltcEnabled,
+    iesEnabled: uniforms.iesEnabled,
+    shapesEnabled: uniforms.shapesEnabled,
+    analyticDiskEnabled: uniforms.analyticDiskEnabled,
+    cosineQuadEnabled: uniforms.cosineQuadEnabled,
   });
 
   session.onShadowFrustumChange((snap) => {
@@ -109,15 +134,25 @@ export function createDirectLightingFeature(
     uniforms,
     syncShadowSnapshot,
     update(ctx: FrameContext<RenderSession>): void {
+      // Legacy single-sun replay path still drives the primary directional
+      // light. Only a DIRECTIONAL replay state may do that: picking the first
+      // enabled light would turn a point light's world position into a ghost
+      // sun direction (and double-bill the sun alongside the real point).
       const replayLights = ctx.replayFrame?.lights ?? [];
       if (replayLights.length > 0) {
-        const light = replayLights.find((entry) => entry.enabled);
+        const light = replayLights.find(
+          (entry) => entry.enabled
+            && (entry.type === undefined || entry.type === 'directional'),
+        );
         if (light) {
           uniforms.lightIntensity.value = light.intensity;
           uniforms.lightColor.value = new Color(light.color[0], light.color[1], light.color[2]);
           const snap = session.shadowFrustum.updateLightDirection(light.position);
           if (snap) syncShadowSnapshot(snap);
         } else {
+          // A multi-light replay with NO directional state is a local-light
+          // only scene. The sun must be dark, not synthesised from a point
+          // light's position (the old `find(entry => enabled)` bug).
           uniforms.lightIntensity.value = 0;
         }
       } else {
@@ -127,64 +162,106 @@ export function createDirectLightingFeature(
         if (snap) syncShadowSnapshot(snap);
       }
 
+      uniforms.ltcEnabled.value = ctx.config.lighting.ltcAreaLights ? 1 : 0;
+      uniforms.iesEnabled.value = ctx.config.lighting.iesProfiles ? 1 : 0;
+      uniforms.shapesEnabled.value = ctx.config.lighting.extendedLightShapes ? 1 : 0;
+      uniforms.analyticDiskEnabled.value = ctx.config.lighting.analyticDiskLtc ? 1 : 0;
+      uniforms.cosineQuadEnabled.value = ctx.config.lighting.cosineSpaceQuadUv ? 1 : 0;
+
+      const d = uniforms.lightDirection.value;
+      const c = uniforms.lightColor.value;
+      const sun = makeSun(
+        [d.x, d.y, d.z],
+        [c.r, c.g, c.b],
+        uniforms.lightIntensity.value,
+        ctx.config.lighting.shadowAngularRadius,
+        ctx.config.lighting.shadowMaps,
+      );
+      // §1.4: allocate CSM + local shadow slots BEFORE the light buffer is
+      // packed (v3.w carries the slot index) and before the depth maps render.
+      session.shadowAtlas.update(ctx, sun);
+      const revision = session.lights.update(
+        session.platform.camera,
+        sun,
+        ctx.replayFrame,
+        session.shadowSlots,
+        ctx.config.lighting.maxLights,
+      );
+      if (revision.changed) session.invalidateLightingHistory();
+
       session.transparencyContext.lightColor.value.copy(uniforms.lightColor.value);
       session.transparencyContext.lightIntensity.value = uniforms.lightIntensity.value;
     },
     createExecutors(): ReadonlyMap<string, PassExecutor<RenderSession>> {
       const executors = new Map<string, PassExecutor<RenderSession>>();
       const geometryMask = session.geometryMask();
+      const ltcEnabled = uniforms.ltcEnabled;
+      const iesEnabled = uniforms.iesEnabled;
+      const shapesEnabled = uniforms.shapesEnabled;
+      const analyticDiskEnabled = uniforms.analyticDiskEnabled;
+      const cosineQuadEnabled = uniforms.cosineQuadEnabled;
+
+      const surfaceInputs = () => {
+        const { position, z } = session.viewPosition();
+        return {
+          P: position.xyz,
+          N: normalize(decodeNormal(session.gbufferSample(1).rgb)),
+          V: normalize(position.xyz.mul(-1)),
+          albedo: session.gbufferSample(0).rgb,
+          roughness: session.gbufferSample(1).a,
+          metallic: session.gbufferSample(2).a,
+          screenUV,
+          viewZ: z,
+          surfaceMask: geometryMask,
+          sunVisibility: shadowFeature.buildShadowVisibility(uniforms.lightDirectionView),
+          ltcEnabled,
+          iesEnabled,
+          shapesEnabled,
+          analyticDiskEnabled,
+          cosineQuadEnabled,
+          ao: clamp(session.sampleSignal('AOFilteredDepth').a, 0, 1),
+        };
+      };
 
       executors.set(
         'P05a_DirectDiffuse',
-        session.writeSignalPass('DirectDiffuseIrradiance', () => {
-          const albedo = session.gbufferSample(0).rgb;
-          const n = normalize(decodeNormal(session.gbufferSample(1).rgb));
-          const metallic = session.gbufferSample(2).a;
-          const ndl = max(dot(n, normalize(uniforms.lightDirectionView)), 0);
-          const diffuse = albedo
-            .mul(uniforms.lightColor)
-            .mul(uniforms.lightIntensity)
-            .mul(ndl)
-            .mul(float(1).sub(metallic))
-            .div(Math.PI);
-          const vis = shadowFeature.buildShadowVisibility(uniforms.lightDirectionView);
-          return max(vec4(diffuse.mul(vis).mul(geometryMask), 1), vec4(0));
-        }),
+        session.writeSignalPass('DirectDiffuseIrradiance', () => Fn(() => {
+          const result = accumulateDirectLights(session, surfaceInputs());
+          return vec4(result.diffuse, 1);
+        })()),
       );
 
       executors.set(
         'P05b_DirectSpecular',
-        session.writeSignalPass('DirectSpecularRadiance', () => {
-          const { position } = session.viewPosition();
-          const n = normalize(decodeNormal(session.gbufferSample(1).rgb));
-          const roughness = session.gbufferSample(1).a;
-          const metallic = session.gbufferSample(2).a;
-          const l = normalize(uniforms.lightDirectionView);
-          const v = normalize(position.xyz.mul(-1));
-          const h = normalize(l.add(v));
-          const specPower = pow(float(2).div(max(roughness.mul(roughness), 0.02)), 2);
-          const spec = pow(max(dot(n, h), 0), specPower).mul(mix(0.04, 1, metallic));
-          const vis = shadowFeature.buildShadowVisibility(uniforms.lightDirectionView);
-          return max(
-            vec4(uniforms.lightColor, 1)
-              .mul(spec)
-              .mul(uniforms.lightIntensity)
-              .div(Math.PI)
-              .mul(vis)
-              .mul(geometryMask),
-            vec4(0),
-          );
-        }),
+        session.writeSignalPass('DirectSpecularRadiance', () => Fn(() => {
+          const result = accumulateDirectLights(session, surfaceInputs());
+          return vec4(result.specular, 1);
+        })()),
       );
 
       executors.set(
         'P06_Source',
         session.writeSignalPass('SourceRadiance', () => {
           const direct = session.sampleSignal('DirectDiffuseIrradiance').rgb;
-          const emission = session.gbufferSample(2).rgb;
+          // §1.7 FLAG_EMISSIVE_PROXY_COUPLED: G3.a = 0.5 marks a small, bright
+          // emissive fixture whose energy is carried by an analytic proxy
+          // light. Its G2 emission stays visible to the camera / bloom but is
+          // MASKED here so P06_Source never double-bills it into SSILVB/SSR
+          // (which would produce fireflies and an out-of-view blackout).
+          const g3 = session.gbufferSample(3);
+          const proxyMask = step(0.75, g3.a);
+          const emission = session.gbufferSample(2).rgb.mul(proxyMask);
           const ao = clamp(session.sampleSignal('AOFilteredDepth').a, 0, 1);
           const occlusion = pow(ao, 1.5);
-          return max(vec4(direct.add(emission).mul(occlusion).mul(geometryMask), 1), vec4(0));
+          // NO contact term here. Screen-space contact shadow is folded into
+          // the sun visibility by shadowSampling.buildSunShadowVisibility, so
+          // it already reached `direct` (P05a/P05b) and forward F02. Applying
+          // it again would double-darken direct light AND dim emissive
+          // surfaces, which must never receive a shadow.
+          return max(
+            vec4(direct.add(emission).mul(occlusion).mul(geometryMask), 1),
+            vec4(0),
+          );
         }),
       );
 

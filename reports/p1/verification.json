@@ -1,11 +1,11 @@
 {
-  "verifiedAtUTC": "2026-11-12T09:16:48.685Z",
+  "verifiedAtUTC": "2026-11-16T11:33:18.930Z",
   "phase": "P1.6",
   "phaseBoundary": "These checks validate frozen contracts, cooked assets (including environment HDRs), replay state and device capability data only. No RenderGraph runtime, three.js renderer, input system, UI, IBL implementation or M0-M3 render pass is exercised. Passing this suite is NOT a go signal for the rendering pipeline.",
-  "passed": 272,
+  "passed": 300,
   "failed": 0,
   "skipped": 0,
-  "total": 272,
+  "total": 300,
   "capabilityIssues": [],
   "featureSupportIssues": [
     {
@@ -207,6 +207,7 @@
   ],
   "readiness": {
     "t01_color_bounce_box": "ready",
+    "t05_lighting_lab": "ready",
     "bistro_web": "degraded",
     "sponza_intel_web": "degraded",
     "san_miguel_web": "degraded"
@@ -261,9 +262,9 @@
       "status": "pass"
     },
     {
-      "name": "four scenes registered",
+      "name": "registered scenes include the four asset scenes + the procedural T05 lighting lab",
       "ok": true,
-      "detail": "t01_color_bounce_box, bistro_web, sponza_intel_web, san_miguel_web",
+      "detail": "t01_color_bounce_box, t05_lighting_lab, bistro_web, sponza_intel_web, san_miguel_web",
       "status": "pass"
     },
     {
@@ -299,13 +300,13 @@
     {
       "name": "t01_color_bounce_box: all replay files parse with the fixed 600-frame contract",
       "ok": true,
-      "detail": "T01.replay.json, T15.environment.replay.json",
+      "detail": "T01.replay.json, T05.replay.json, T15.environment.replay.json",
       "status": "pass"
     },
     {
       "name": "t01_color_bounce_box: available profiles reference a generated replay",
       "ok": true,
-      "detail": "t01_fixed_600, t15_environment_scan_600",
+      "detail": "t01_fixed_600, t05_fixed_600, t15_environment_scan_600",
       "status": "pass"
     },
     {
@@ -412,6 +413,156 @@
     },
     {
       "name": "t01_color_bounce_box: unavailable profiles are declared",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "t05_lighting_lab: notice file",
+      "ok": true,
+      "detail": "assets/notices/procedural.txt",
+      "status": "pass"
+    },
+    {
+      "name": "t05_lighting_lab: cooked: file exists",
+      "ok": true,
+      "detail": "assets/cooked/procedural/T01.glb",
+      "status": "pass"
+    },
+    {
+      "name": "t05_lighting_lab: cooked: sha256 matches manifest",
+      "ok": true,
+      "detail": "assets/cooked/procedural/T01.glb (00f6f1dc8dd6…)",
+      "status": "pass"
+    },
+    {
+      "name": "t05_lighting_lab: replay: file exists",
+      "ok": true,
+      "detail": "scenes/procedural/T01.replay.json",
+      "status": "pass"
+    },
+    {
+      "name": "t05_lighting_lab: replay: sha256 matches manifest",
+      "ok": true,
+      "detail": "scenes/procedural/T01.replay.json (b472700484b6…)",
+      "status": "pass"
+    },
+    {
+      "name": "t05_lighting_lab: all replay files parse with the fixed 600-frame contract",
+      "ok": true,
+      "detail": "T01.replay.json, T05.replay.json, T15.environment.replay.json",
+      "status": "pass"
+    },
+    {
+      "name": "t05_lighting_lab: available profiles reference a generated replay",
+      "ok": true,
+      "detail": "t01_fixed_600, t05_fixed_600, t15_environment_scan_600",
+      "status": "pass"
+    },
+    {
+      "name": "t05_lighting_lab/quality: file exists",
+      "ok": true,
+      "detail": "assets/cooked/procedural/T01.glb",
+      "status": "pass"
+    },
+    {
+      "name": "t05_lighting_lab/quality: sha256 matches manifest",
+      "ok": true,
+      "detail": "assets/cooked/procedural/T01.glb (00f6f1dc8dd6…)",
+      "status": "pass"
+    },
+    {
+      "name": "t05_lighting_lab/quality: all declared external files exist",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "t05_lighting_lab/quality: transferSet algorithm matches cook log",
+      "ok": true,
+      "detail": "sha256-sorted-uri-v1 vs sha256-sorted-uri-v1",
+      "status": "pass"
+    },
+    {
+      "name": "t05_lighting_lab/quality: transferSet sha256 matches manifest",
+      "ok": true,
+      "detail": "1 files, 56216 bytes, hash 450160064796…",
+      "status": "pass"
+    },
+    {
+      "name": "t05_lighting_lab/quality: transferSet file count matches manifest",
+      "ok": true,
+      "detail": "1 vs 1",
+      "status": "pass"
+    },
+    {
+      "name": "t05_lighting_lab/web: file exists",
+      "ok": true,
+      "detail": "assets/cooked/procedural/T01.glb",
+      "status": "pass"
+    },
+    {
+      "name": "t05_lighting_lab/web: sha256 matches manifest",
+      "ok": true,
+      "detail": "assets/cooked/procedural/T01.glb (00f6f1dc8dd6…)",
+      "status": "pass"
+    },
+    {
+      "name": "t05_lighting_lab/web: all declared external files exist",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "t05_lighting_lab/web: transferSet algorithm matches cook log",
+      "ok": true,
+      "detail": "sha256-sorted-uri-v1 vs sha256-sorted-uri-v1",
+      "status": "pass"
+    },
+    {
+      "name": "t05_lighting_lab/web: transferSet sha256 matches manifest",
+      "ok": true,
+      "detail": "1 files, 56216 bytes, hash 450160064796…",
+      "status": "pass"
+    },
+    {
+      "name": "t05_lighting_lab/web: transferSet file count matches manifest",
+      "ok": true,
+      "detail": "1 vs 1",
+      "status": "pass"
+    },
+    {
+      "name": "t05_lighting_lab: variants produced",
+      "ok": true,
+      "detail": "2 variants",
+      "status": "pass"
+    },
+    {
+      "name": "t05_lighting_lab: status cooked",
+      "ok": true,
+      "detail": "cooked",
+      "status": "pass"
+    },
+    {
+      "name": "t05_lighting_lab: readiness matches its blockers",
+      "ok": true,
+      "detail": "ready vs ready (no blockers)",
+      "status": "pass"
+    },
+    {
+      "name": "t05_lighting_lab: readiness is not conflated with status",
+      "ok": true,
+      "detail": "status=cooked readiness=ready",
+      "status": "pass"
+    },
+    {
+      "name": "t05_lighting_lab: archive hash recorded",
+      "ok": true,
+      "detail": "procedural",
+      "status": "pass"
+    },
+    {
+      "name": "t05_lighting_lab: unavailable profiles are declared",
       "ok": true,
       "detail": "",
       "status": "pass"
@@ -1281,7 +1432,7 @@
       "status": "pass"
     },
     {
-      "name": "XeGTAO/PCSS registered only",
+      "name": "XeGTAO stays registered-only; M1 PCSS is implemented with a GPU-evidence reason",
       "ok": true,
       "detail": "",
       "status": "pass"
@@ -1299,7 +1450,7 @@
       "status": "pass"
     },
     {
-      "name": "feature guard rejects pcss",
+      "name": "feature guard accepts the implemented pcss filter",
       "ok": true,
       "detail": "",
       "status": "pass"
@@ -1689,6 +1840,18 @@
       "status": "pass"
     },
     {
+      "name": "T05.replay.json: environment presets all resolve",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "T05.replay.json: strict replay keeps GI miss at zero and IBL off",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
       "name": "T15.environment.replay.json: environment presets all resolve",
       "ok": true,
       "detail": "",
@@ -1751,7 +1914,7 @@
     {
       "name": "frame-driven environment states exist in replays",
       "ok": true,
-      "detail": "10 states",
+      "detail": "11 states",
       "status": "pass"
     },
     {
@@ -1805,7 +1968,7 @@
     {
       "name": "every generated replay is registered in asset hashes",
       "ok": true,
-      "detail": "6 replay files",
+      "detail": "7 replay files",
       "status": "pass"
     },
     {
@@ -1822,6 +1985,12 @@
     },
     {
       "name": "scenes/procedural/T01.replay.json: sha256 matches asset hashes",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "scenes/procedural/T05.replay.json: sha256 matches asset hashes",
       "ok": true,
       "detail": "",
       "status": "pass"

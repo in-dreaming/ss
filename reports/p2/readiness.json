@@ -62,7 +62,7 @@
     {
       "request": "恢复实时交互，P1 式鼠标拖动旋转",
       "status": "done",
-      "evidence": "OrbitControls with damping, left-drag orbit / wheel dolly / right-drag pan in live mode; replay/scripted modes stay frameIndex-driven. Browser drag moved the camera 4.836 m; resetCamera returned within 0.058 m."
+      "evidence": "OrbitControls with damping, left-drag orbit / wheel dolly / right-drag pan in live mode; replay/scripted modes stay frameIndex-driven. Browser drag moved the camera 4.767 m; resetCamera returned within 0.063 m."
     },
     {
       "request": "接入易介入的抗锯齿，不接 TAA",
@@ -72,7 +72,7 @@
     {
       "request": "San Miguel 2.0 无法正常加载",
       "status": "done",
-      "evidence": "Root cause was non-4-aligned KTX2 causing ~1890 GPUValidationErrors and a flat frame. After re-cook the runtime loads san_miguel_web with 1722 meshes, 0 GPU validation errors and a GBuffer albedo debug view showing real weathered-plaster/stone texture detail (stddev 27.62, nonBlackFraction 0.897); reports/p2/san-miguel-check.json and the p3-san-miguel-gbuffer capture."
+      "evidence": "Root cause was non-4-aligned KTX2 causing ~1890 GPUValidationErrors and a flat frame. After re-cook the runtime loads san_miguel_web with 1722 meshes, 0 GPU validation errors and a GBuffer albedo debug view showing real weathered-plaster/stone texture detail (stddev 27.59, nonBlackFraction 0.897); reports/p2/san-miguel-check.json and the p3-san-miguel-gbuffer capture."
     }
   ],
   "remainingBlockers": [
@@ -151,13 +151,14 @@
   },
   "verification": {
     "typecheck": "tsc --noEmit exit 0",
-    "unitTests": "55 passed / 0 failed",
-    "p1": "272 passed / 0 failed / 0 skipped",
-    "p2Framework": "79 passed / 0 failed / 1 skipped (skip = offline reference HDRs unavailable)",
+    "unitTests": "144 passed / 0 failed (18 test files)",
+    "p1": "300 passed / 0 failed / 0 skipped",
+    "p2Framework": "114 passed / 0 failed / 1 skipped (skip = offline reference HDRs unavailable)",
     "p3Browser": "41/41 checks, ok=true, gpuValidationErrors=0, errors=[] (reports/p2/runtime-smoke.json)",
     "sanMiguel": "ok=true, gpuValidationErrors=0, totalErrors=0 (reports/p2/san-miguel-check.json)",
     "renderCorrectness": "38/38 GPU-readback + image regressions, ok=true (reports/p2/render-verification.json, pnpm verify:render)",
     "heavyScenes": "33/33 cross-scene raw-UNORM8 + raw-canvas checks over 3 heavy scenes, ok=true (reports/p2/heavy-scenes.json, pnpm verify:heavy)",
+    "ssrChapter5": "12/12 signed GPU-readback + raw-canvas A/B checks, ok=true (reports/p2/ssr-verification.json, pnpm verify:ssr)",
     "build": "vite build exit 0 (only the known 1.4 MB chunk-size warning)"
   },
   "goSignal": false,
@@ -296,6 +297,6 @@
       "fix": "App.tsx syncs all three comboboxes from status() on every emitted snapshot, Combobox exposes data-combobox-id, and verify-runtime.mjs asserts the DOM label matches runtime status after a programmatic setScene."
     }
   ],
-  "checkedAtUTC": "2026-11-12T09:18:56.003Z",
-  "sourcesHash": "db25b73cf9add63be6358a5dab64cc34bc5d77c4583f9537c5733120c6f635f8"
+  "checkedAtUTC": "2026-11-16T11:39:29.303Z",
+  "sourcesHash": "c2d8988cc99fbd8dde4b9a3b2559e84196b2f5cf8d38e305237292c723e3be5d"
 }

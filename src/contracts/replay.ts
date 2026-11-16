@@ -17,6 +17,12 @@ export const cameraKeyframe = z.strictObject({
   cut: z.boolean(),
 });
 
+/**
+ * M1 §1.1: the original six fields stay mandatory (all frozen replays keep
+ * parsing unchanged). The optional fields extend a light to point / spot /
+ * rect with physical falloff, PCSS source size, LTC dimensions and IES profile.
+ * A light with no `type` is the legacy single directional sun.
+ */
 export const lightState = z.strictObject({
   frame: nonNegativeInt,
   lightId: z.string().min(1),
@@ -24,7 +30,41 @@ export const lightState = z.strictObject({
   intensity: z.number().min(0),
   position: vec3,
   color: vec3,
+  type: z.enum([
+    'directional', 'point', 'spot', 'rect',
+    // §1.7 extended emitters. Adding kinds here keeps every frozen replay
+    // parseable: the field stays optional and the legacy four are unchanged.
+    'disk', 'tube', 'sphere', 'hemisphere', 'projector',
+  ]).optional(),
+  direction: vec3.optional(),
+  range: z.number().gt(0).optional(),
+  innerConeDegrees: z.number().gt(0).lt(90).optional(),
+  outerConeDegrees: z.number().gt(0).lt(90).optional(),
+  sourceRadius: z.number().gt(0).optional(),
+  angularRadius: z.number().gt(0).lt(0.4).optional(),
+  width: z.number().gt(0).optional(),
+  height: z.number().gt(0).optional(),
+  iesProfileId: z.number().int().min(-1).max(7).optional(),
+  /** M1 §1.6: raw-candela scale override for a parsed LM-63 profile. */
+  iesScale: z.number().gt(0).max(64).optional(),
+  /** M1 §1.6: two-sided rect area light (skip the single-plane back-face test). */
+  twoSided: z.boolean().optional(),
+  castShadow: z.boolean().optional(),
+  // --- §1.7 / §1.9 extended emitter / photometric fields -----------------
+  shape: z.enum(['rect', 'tri', 'disk', 'tube', 'sphere', 'hemisphere', 'projector']).optional(),
+  extent: z.number().gt(0).optional(),
+  cookieId: z.number().int().min(-1).max(7).optional(),
+  cookieOrtho: z.boolean().optional(),
+  penumbraSoftness: z.number().min(0).max(1).optional(),
+  /** Photometric unit of `intensity`; folded on the CPU by LightDatabase. */
+  unit: z.enum(['unitless', 'lm', 'cd', 'lx', 'nt']).optional(),
+  /** Emissive-to-analytic proxy coupling flag (§1.7 double-billing guard). */
+  emissiveProxyCoupled: z.boolean().optional(),
+  /** Hemisphere fill ground irradiance colour (sky uses `color`). */
+  groundColor: vec3.optional(),
 });
+
+export type LightState = z.infer<typeof lightState>;
 
 export const animationState = z.strictObject({
   frame: nonNegativeInt,
@@ -124,6 +164,9 @@ export const replay = replayShape.superRefine((spec, ctx) => {
 export type Replay = z.infer<typeof replay>;
 export type ReplayEventType = z.infer<typeof replayEventType>;
 
+/** Per-frame light state, including optional M1 multi-light extension fields. */
+export type ReplayFrameLight = Omit<LightState, 'frame'>;
+
 export interface ReplayFrame {
   frameIndex: number;
   simulationTime: number;
@@ -134,7 +177,7 @@ export interface ReplayFrame {
     near: number;
     far: number;
   };
-  lights: Array<{ lightId: string; enabled: boolean; intensity: number; position: [number, number, number]; color: [number, number, number] }>;
+  lights: ReplayFrameLight[];
   animations: Array<{ objectId: string; clip: string; phase: number; paused: boolean }>;
   /** P1.6: null means no environment contribution on this frame. */
   environment: {
@@ -237,13 +280,15 @@ export function sampleReplay(spec: Replay, frameIndex: number): ReplayFrame {
     frameIndex,
     simulationTime: frameIndex / spec.tickRateHz,
     camera,
-    lights: [...lightMap.values()].map((state) => ({
-      lightId: state.lightId,
-      enabled: state.enabled,
-      intensity: state.intensity,
-      position: [...state.position] as [number, number, number],
-      color: [...state.color] as [number, number, number],
-    })),
+    lights: [...lightMap.values()].map((state) => {
+      const { frame: _frame, ...rest } = state;
+      void _frame;
+      return {
+        ...rest,
+        position: [...rest.position] as [number, number, number],
+        color: [...rest.color] as [number, number, number],
+      };
+    }),
     animations: [...animationMap.values()].map((state) => ({
       objectId: state.objectId,
       clip: state.clip,

@@ -185,6 +185,12 @@ export function strictScreenConfigIssues(config: RendererConfig): CapabilityIssu
       message: `reflection.fallback=${config.reflection.fallback} is disabled by default in strict_screen (doc feature table)`,
     });
   }
+  if (config.reflection.planarReflection) {
+    issues.push({
+      severity: 'error', code: 'STRICT_SCREEN_PLANAR_REFLECTION',
+      message: 'reflection.planarReflection renders an extra mirrored view and is forbidden in strict_screen',
+    });
+  }
   if (config.lighting.environmentDiffuse || config.lighting.environmentSpecular) {
     issues.push({
       severity: 'error', code: 'STRICT_SCREEN_IBL_CONFIG',
@@ -245,6 +251,29 @@ const FEATURE_BINDINGS: ReadonlyArray<{ id: string; enabled: (config: RendererCo
   { id: 'screen_space_reflection', enabled: (c) => c.reflection.enabled },
   { id: 'shared_representation', enabled: (c) => c.comparisonMode === 'shared_representation' },
   { id: 'direct_shadow_pcf', enabled: (c) => c.lighting.shadowMaps && c.lighting.shadowFilter === 'pcf' },
+  // M1 §1.1-§1.6: every new lighting switch must be cross-checked against the
+  // frozen matrix, otherwise a config could enable a feature the backend
+  // declares `unsupported`/`planned` with no diagnostic.
+  { id: 'multi_light_buffer', enabled: (c) => c.lighting.maxLights > 1 },
+  { id: 'clustered_light_culling', enabled: (c) => c.lighting.clusteredCulling },
+  { id: 'csm_shadow_atlas', enabled: (c) => c.lighting.shadowCascades > 1 },
+  { id: 'contact_shadows', enabled: (c) => c.lighting.contactShadows },
+  { id: 'ltc_area_lights', enabled: (c) => c.lighting.ltcAreaLights },
+  { id: 'ies_profiles', enabled: (c) => c.lighting.iesProfiles },
+  // §1.7 extended emitters must be backed by a declared matrix status.
+  { id: 'extended_light_shapes', enabled: (c) => c.lighting.extendedLightShapes },
+  // §1.7 M4: area-emitter shadow slots + anisotropic PCSS.
+  { id: 'area_light_shadows', enabled: (c) => c.lighting.areaLightShadows },
+  // §1.7 M4: analytic cubic-eigenvalue ltc_disk (true by default).
+  { id: 'analytic_disk_ltc', enabled: (c) => c.lighting.analyticDiskLtc },
+  // §1.9: cosine-space texture UV / on-demand dynamic-screen GPU pyramid.
+  { id: 'cosine_space_quad_uv', enabled: (c) => c.lighting.cosineSpaceQuadUv },
+  { id: 'dynamic_screen_prefilter', enabled: (c) => c.lighting.dynamicScreenPrefilter },
+  // §5.1-§5.3: hierarchical Hi-Z SSR, P09 specular resolve, PCC probes & planar reflection.
+  { id: 'hiz_ray_marching', enabled: (c) => c.reflection.enabled && c.reflection.hiZTracing },
+  { id: 'specular_temporal_resolve', enabled: (c) => c.reflection.enabled && c.reflection.historyMaxFrames > 0 },
+  { id: 'parallax_reflection_probes', enabled: (c) => c.reflection.fallback === 'probe' },
+  { id: 'planar_reflection', enabled: (c) => c.reflection.planarReflection },
 ];
 
 /**

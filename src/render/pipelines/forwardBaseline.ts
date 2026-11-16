@@ -1,11 +1,14 @@
 import type { PbrSurfaceDesc } from '../../platform/three/createPlatform.js';
 import { clamp, texture, uv } from '../../platform/three/tsl.js';
+import { createAreaLightPrefilterFeature, AREA_LIGHT_PREFILTER_SIGNAL } from '../features/areaLightPrefilterFeature.js';
 import {
   createForwardMaterialAdapter,
   createForwardShadingFeature,
   FORWARD_OPAQUE_SIGNAL,
 } from '../features/forwardShadingFeature.js';
 import { createFroxelFogFeature } from '../features/froxelFogFeature.js';
+import { createLightClusterFeature, LIGHT_CULL_SIGNAL } from '../features/lightClusterFeature.js';
+import { LOCAL_SHADOW_ATLAS_SIGNAL } from '../lighting/shadowAtlas.js';
 import { createPresentFeature } from '../features/presentFeature.js';
 import { createTemporalFeature } from '../features/temporalFeature.js';
 import { createTransparencyFeature } from '../features/transparencyFeature.js';
@@ -32,6 +35,8 @@ export function createForwardBaselinePipeline(
   const { session, shadowFeature, directLightingFeature } = bundle;
 
   const forwardShading = createForwardShadingFeature(session);
+  const lightClusterFeature = createLightClusterFeature(session);
+  const areaLightPrefilterFeature = createAreaLightPrefilterFeature(session);
   const fogFeature = createFroxelFogFeature(
     session,
     directLightingFeature.uniforms.lightDirection,
@@ -74,6 +79,8 @@ export function createForwardBaselinePipeline(
       shadowFeature,
       lightSyncFeature,
       forwardShading,
+      lightClusterFeature,
+      areaLightPrefilterFeature,
       fogFeature,
       transparencyFeature,
       temporalFeature,
@@ -81,9 +88,15 @@ export function createForwardBaselinePipeline(
     ],
     worldLightDirection: directLightingFeature.uniforms.lightDirection,
     materialAdapter,
-    localSignals: [FORWARD_OPAQUE_SIGNAL],
+    localSignals: [
+      FORWARD_OPAQUE_SIGNAL, LIGHT_CULL_SIGNAL,
+      LOCAL_SHADOW_ATLAS_SIGNAL, AREA_LIGHT_PREFILTER_SIGNAL,
+    ],
     signalFallbacks: {
       [FORWARD_OPAQUE_SIGNAL]: 'zero',
+      [LIGHT_CULL_SIGNAL]: 'zero',
+      [LOCAL_SHADOW_ATLAS_SIGNAL]: 'white',
+      [AREA_LIGHT_PREFILTER_SIGNAL]: 'zero',
     },
     onActivate() {
       session.setMsaaSamples(0);

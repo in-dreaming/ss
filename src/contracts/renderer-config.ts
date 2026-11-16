@@ -26,18 +26,36 @@ import {
  * silently change nothing — rejected by validateImplementedValues()/setConfig.
  * Inert groups: post.{bloom,motionBlur,depthOfField,autoExposure} (post.taa is
  * read dynamically by P15 as a short-history ablation switch, NOT a full TAA
- * scheme), lighting.contactShadows (lighting.aoBackend switches none vs
- * shared_ssilvb in P04a), transport.{missPolicy,multiBounce,historyMaxFrames,deepLayer,guardBandPixels},
- * reflection.{source,historyMaxFrames}, fog.{tilePixels,depthSlices(>24 only
+ * scheme); lighting.aoBackend switches none vs shared_ssilvb in P04a;
+ * transport.{missPolicy,multiBounce,historyMaxFrames,deepLayer,guardBandPixels},
+ * reflection.{source}, fog.{tilePixels,depthSlices(>24 only
  * declarative),historyMaxFrames,transmittance,scatterOpticalDepth},
  * fsss.{historyMaxFrames,transparentSources},
  * resolution.*, coordinates.* (incl. jitterOwner), benchmark.* (except historyStart).
+ *
+ * Chapter 5 SSR upgrade: reflection.historyMaxFrames is NO LONGER inert
+ * (consumed by P09_SpecularResolve along with virtualReprojection);
+ * reflection.hiZTracing gates 7-level Min/Max ConservativeHiZ mip ray marching;
+ * reflection.fallback='probe' evaluates Box/Sphere Parallax-Corrected Probes;
+ * reflection.planarReflection / planarHeight drive P07d_PlanarReflection.
+ *
+ * M1 fix round: lighting.contactShadows is NO LONGER inert. The screen-space
+ * march is folded into the primary sun visibility in shadowSampling.ts, so it
+ * gates deferred P05a/P05b, the GI source and forward F02 in one place.
  *
  * Post-audit fix round: P12 now consumes the whole fsss control surface via
  * ctx.config — variant, enabled, strength, spreadScreenFraction, scale,
  * mipLevels, opticalDepthPower — and P00 feeds u.jitter/u.frame from
  * InputSource.jitterUV / frameIndex into P07a, P07b, P08 and P15. Those fields
- * are therefore NOT inert; the HUD exposes them again. u.jitter/u.frame are
+ * are therefore NOT inert; the HUD exposes them again. §1.7 adds
+ * fog.lightInscatter, which is also NOT inert: P11a reads the clustered air
+ * light table through it. §1.7 M4 adds lighting.analyticDiskLtc, also NOT
+ * inert: the shared direct-light loop branches on the analytic cubic-eigenvalue
+ * ltc_disk vs its 12-edge polygon control. §1.9 adds
+ * lighting.cosineSpaceQuadUv (cosine-space tri_ray UV / exact horizon clip vs
+ * the legacy orthogonal quadCookie stamp) and
+ * lighting.dynamicScreenPrefilter (on-demand P04d GPU pyramid), both NOT
+ * inert. u.jitter/u.frame are
  * sampled, but coordinates.jitterOwner still names no independent
  * temporal-output pass, so 'none' remains the honest default.
  */
@@ -75,6 +93,60 @@ export const rendererConfig = z.strictObject({
     contactShadows: z.boolean(),
     aoBackend: z.enum(['none', 'xegtao', 'shared_ssilvb']),
     shadowFilter: z.enum(['hard', 'pcf', 'pcss']),
+    /** M1 §1.1/§1.2: storage-buffer capacity, exactly the four supported tiers. */
+    maxLights: z.union([z.literal(1), z.literal(16), z.literal(64), z.literal(256)]),
+    clusteredCulling: z.boolean(),
+    /** M1 §1.4: 1 keeps the legacy single 2048² map; 2-4 enables CSM atlas quadrants. */
+    shadowCascades: z.number().int().min(1).max(4),
+    cascadeBlend: unitInterval,
+    /** M1 §1.5: Poisson blocker / variable-PCF tap counts and screen-space contact range. */
+    pcssBlockerSamples: z.number().int().min(4).max(32),
+    pcssFilterSamples: z.number().int().min(4).max(32),
+    /** Angular radius of the directional source in radians (PCSS tan(theta)). */
+    shadowAngularRadius: z.number().gt(0).max(0.4),
+    contactShadowDistance: z.number().gt(0).max(4),
+    /** M1 §1.6: LTC rectangular area lights and IES profile textures. */
+    ltcAreaLights: z.boolean(),
+    iesProfiles: z.boolean(),
+    /**
+     * §1.7: gates the extended-emitter shading branches (disk / tube / sphere /
+     * hemisphere / projector cookie / textured quad). OFF must make every
+     * extended light contribute ZERO direct radiance, which is exactly what the
+     * signed GPU harness asserts.
+     */
+    extendedLightShapes: z.boolean(),
+    /** §1.8: P04d cluster light-count heatmap debug view. */
+    clusterHeatmap: z.boolean(),
+    /**
+     * §1.7 M4: allocate representative wide-angle perspective shadow slots
+     * for rect / disk / tube emitters and enable anisotropic (elliptical)
+     * PCSS kernels driven by each emitter's half-axis ratio. OFF must remove
+     * every area-light shadow slot and restore an isotropic kernel.
+     */
+    areaLightShadows: z.boolean(),
+    /**
+     * §1.7 M4: ON = fully analytic Heitz & Hill 2017 cubic-eigenvalue
+     * `ltc_disk` for disk/ellipse emitters; OFF = legacy 12-edge inscribed LTC
+     * polygon, kept as the signed GPU A/B control. NOT inert: the deferred
+     * P05a/P05b and forward F02 shared light loop branches on this uniform.
+     */
+    analyticDiskLtc: z.boolean(),
+    /**
+     * §1.9: ON = LTC cosine-space `tri_ray` perspective reflection UV +
+     * dimensionless `d_tilde` trilinear LOD + exact 16-config horizon clip for
+     * textured quads; OFF = the legacy view-space orthogonal `quadCookie`
+     * stamp, kept as the signed GPU A/B control. NOT inert.
+     */
+    cosineSpaceQuadUv: z.boolean(),
+    /**
+     * §1.9: ON = a bound dynamic Canvas / <video> / explicit frame update
+     * dispatches `P04d_AreaLightPrefilter` (two separable RGBA16F Gaussian
+     * passes) and refreshes the LOD0..3 chain; OFF freezes the atlas so the
+     * screen colour can no longer propagate to direct light or froxel fog.
+     */
+    dynamicScreenPrefilter: z.boolean(),
+    /** Per-frame local-light shadow atlas update budget (importance round-robin). */
+    localShadowBudget: z.number().int().min(0).max(16),
   }),
   transport: z.strictObject({
     backend: z.enum(['none', 'ssilvb', 'radiance_cascades']),
@@ -91,6 +163,14 @@ export const rendererConfig = z.strictObject({
     source: z.literal('current_reflection_source_hdr'),
     historyMaxFrames: z.number().int().min(0).max(64),
     fallback: z.enum(['none', 'environment', 'probe']),
+    /** §5.1: ON = 7-level Min/Max ConservativeHiZ mip ray marching; OFF = legacy 24-step control. */
+    hiZTracing: z.boolean(),
+    /** §5.2: ON = hit-distance virtual reflected-point reprojection; OFF = surface velocity control. */
+    virtualReprojection: z.boolean(),
+    /** §5.3: optional mirrored-camera planar reflection pass (presentation / screen_projection only). */
+    planarReflection: z.boolean(),
+    /** §5.3: world-space Y height of the horizontal mirror/water reflection plane in metres. */
+    planarHeight: z.number().min(-50).max(50),
   }),
   fog: z.strictObject({
     mode: z.enum(['off', 'analytic', 'froxel']),
@@ -101,6 +181,12 @@ export const rendererConfig = z.strictObject({
     maxDistanceMeters: z.number().gt(0),
     transmittance: z.enum(['scalar', 'rgb']),
     scatterOpticalDepth: z.boolean(),
+    /**
+     * §1.7: P11a consumes `clusters.airIndicesRead` and adds closest-point
+     * solid-angle per-light in-scattering to the froxel medium radiance.
+     * OFF must make that term exactly zero (signed A/B harness uses this).
+     */
+    lightInscatter: z.boolean(),
   }),
   fsss: z.strictObject({
     variant: z.enum(['off', 'normalized_multiscale_a', 'paper_b']),
@@ -160,6 +246,23 @@ export const DEFAULT_RENDERER_CONFIG: RendererConfig = {
     contactShadows: true,
     aoBackend: 'shared_ssilvb',
     shadowFilter: 'pcf',
+    maxLights: 64,
+    clusteredCulling: true,
+    shadowCascades: 1,
+    cascadeBlend: 0.2,
+    pcssBlockerSamples: 16,
+    pcssFilterSamples: 16,
+    shadowAngularRadius: 0.0045,
+    contactShadowDistance: 0.6,
+    ltcAreaLights: true,
+    iesProfiles: true,
+    extendedLightShapes: true,
+    clusterHeatmap: false,
+    areaLightShadows: false,
+    analyticDiskLtc: true,
+    cosineSpaceQuadUv: true,
+    dynamicScreenPrefilter: true,
+    localShadowBudget: 4,
   },
   transport: {
     backend: 'ssilvb',
@@ -176,6 +279,10 @@ export const DEFAULT_RENDERER_CONFIG: RendererConfig = {
     source: 'current_reflection_source_hdr',
     historyMaxFrames: 4,
     fallback: 'none',
+    hiZTracing: true,
+    virtualReprojection: true,
+    planarReflection: false,
+    planarHeight: 0.02,
   },
   fog: {
     mode: 'froxel',
@@ -185,6 +292,7 @@ export const DEFAULT_RENDERER_CONFIG: RendererConfig = {
     maxDistanceMeters: 40,
     transmittance: 'scalar',
     scatterOpticalDepth: true,
+    lightInscatter: true,
   },
   fsss: {
     variant: 'normalized_multiscale_a',

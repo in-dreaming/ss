@@ -1,7 +1,7 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { Box3, Vector3, type Material, type Mesh } from 'three/webgpu';
+import { Box3, Vector3, type BufferGeometry, type Material, type Mesh } from 'three/webgpu';
 import type { SceneIndex } from '../contracts/index.js';
 import type { CameraSample } from '../core/InputSource.js';
 import type {
@@ -10,8 +10,11 @@ import type {
   ThreePlatformContext,
 } from '../platform/three/createPlatform.js';
 import type { PipelineMaterialAdapter } from '../render/graph/types.js';
+import type { LightSpec } from '../render/lighting/lightTypes.js';
+import { parseGltfLights } from './gltfLights.js';
 import { extractGltfSurfaceDesc, type RawGltfMaterialLike } from './materialHeuristics.js';
 import { createProceduralRoom } from './proceduralRoom.js';
+import { createLightingLabScene } from './lightingLabScene.js';
 
 export interface LoadedSceneResult {
   readonly sceneEntry: SceneIndex['scenes'][number];
@@ -26,6 +29,8 @@ export interface LoadedSceneResult {
   };
   readonly loadedReplay: unknown;
   readonly animatedItems: MeshRenderItem[];
+  /** M1 §1.1: scene-declared static lights from an optional `lights.json`. */
+  readonly sceneLights: LightSpec[];
   readonly logMessage: string;
 }
 
@@ -33,6 +38,210 @@ async function fetchJson<T>(url: string): Promise<T> {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`${url} -> HTTP ${response.status}`);
   return response.json() as Promise<T>;
+}
+
+const asVec3 = (v: unknown, fallback: [number, number, number]): [number, number, number] =>
+  Array.isArray(v) && v.length === 3 && v.every((n) => typeof n === 'number')
+    ? [v[0] as number, v[1] as number, v[2] as number]
+    : fallback;
+const asNumber = (v: unknown, fallback: number): number =>
+  typeof v === 'number' && Number.isFinite(v) ? v : fallback;
+const optionalNumber = (v: unknown): number | undefined =>
+  typeof v === 'number' && Number.isFinite(v) ? v : undefined;
+
+/** §1.7: strict kind whitelist; unknown kinds fall back to the legacy sun. */
+const LIGHT_KINDS = [
+  'directional', 'point', 'spot', 'rect',
+  'disk', 'tube', 'sphere', 'hemisphere', 'projector',
+] as const;
+export type RigLightKind = (typeof LIGHT_KINDS)[number];
+function parseLightKind(v: unknown): RigLightKind {
+  if (v === 'tri') return 'rect';
+  return typeof v === 'string' && (LIGHT_KINDS as readonly string[]).includes(v)
+    ? v as RigLightKind
+    : 'directional';
+}
+const parseShape = (v: unknown, rawType?: unknown): LightSpec['shape'] => {
+  const candidate = v ?? (rawType === 'tri' ? 'tri' : undefined);
+  if (candidate === 'tri') return 'tri';
+  return typeof candidate === 'string'
+    && (LIGHT_KINDS as readonly string[]).includes(candidate)
+    && candidate !== 'directional' && candidate !== 'point' && candidate !== 'spot'
+    ? candidate as LightSpec['shape']
+    : undefined;
+};
+const parseUnit = (v: unknown): LightSpec['unit'] =>
+  v === 'lm' || v === 'cd' || v === 'lx' || v === 'nt' || v === 'unitless'
+    ? v
+    : undefined;
+
+/** M1 §1.8: named rig presets can also carry per-preset lighting config. */
+export interface ResolvedLightRig {
+  readonly lights: LightSpec[];
+  readonly config: Readonly<Record<string, unknown>> | null;
+  readonly label: string;
+}
+
+interface LightRigIndex {
+  readonly rigs: Record<string, unknown>;
+  readonly presets: Record<string, unknown>;
+}
+
+let rigIndexPromise: Promise<LightRigIndex> | null = null;
+
+function loadLightRigIndex(): Promise<LightRigIndex> {
+  rigIndexPromise ??= fetchJson<{
+    rigs?: Record<string, unknown>;
+    presets?: Record<string, unknown>;
+  }>('/scenes/light-rigs.json')
+    .then((value) => ({ rigs: value.rigs ?? {}, presets: value.presets ?? {} }))
+    .catch(() => {
+      rigIndexPromise = null;
+      return { rigs: {}, presets: {} };
+    });
+  return rigIndexPromise;
+}
+
+/** Explicit light-array -> strict LightSpec mapping (no `any`, no schema drift). */
+function parseLightSpecs(entries: unknown): LightSpec[] {
+  if (!Array.isArray(entries)) return [];
+  return entries
+    .filter((entry): entry is Record<string, unknown> =>
+      typeof entry === 'object' && entry !== null && !Array.isArray(entry))
+    .map((raw, index) => {
+      const kind = parseLightKind(raw['type']);
+      return {
+        id: typeof raw['id'] === 'string' ? raw['id'] : `scene_light_${index}`,
+        kind,
+        enabled: raw['enabled'] !== false,
+        intensity: asNumber(raw['intensity'], 1),
+        color: asVec3(raw['color'], [1, 1, 1]),
+        position: asVec3(raw['position'], [0, 1, 0]),
+        ...(Array.isArray(raw['direction']) ? { direction: asVec3(raw['direction'], [0, -1, 0]) } : {}),
+        ...(optionalNumber(raw['range']) === undefined ? {} : { range: raw['range'] as number }),
+        ...(optionalNumber(raw['innerConeDegrees']) === undefined ? {} : { innerConeDegrees: raw['innerConeDegrees'] as number }),
+        ...(optionalNumber(raw['outerConeDegrees']) === undefined ? {} : { outerConeDegrees: raw['outerConeDegrees'] as number }),
+        ...(optionalNumber(raw['sourceRadius']) === undefined ? {} : { sourceRadius: raw['sourceRadius'] as number }),
+        ...(optionalNumber(raw['angularRadius']) === undefined ? {} : { angularRadius: raw['angularRadius'] as number }),
+        ...(optionalNumber(raw['width']) === undefined ? {} : { width: raw['width'] as number }),
+        ...(optionalNumber(raw['height']) === undefined ? {} : { height: raw['height'] as number }),
+        ...(optionalNumber(raw['iesProfileId']) === undefined ? {} : { iesProfileId: raw['iesProfileId'] as number }),
+        ...(optionalNumber(raw['iesScale']) === undefined ? {} : { iesScale: raw['iesScale'] as number }),
+        ...(typeof raw['castShadow'] === 'boolean' ? { castShadow: raw['castShadow'] as boolean } : {}),
+        ...(raw['twoSided'] === true ? { twoSided: true } : {}),
+        // --- §1.7 / §1.9 extended emitter metadata ------------------------
+        ...(parseShape(raw['shape'], raw['type']) === undefined
+          ? {}
+          : { shape: parseShape(raw['shape'], raw['type'])! }),
+        ...(optionalNumber(raw['extent']) === undefined ? {} : { extent: raw['extent'] as number }),
+        ...(optionalNumber(raw['cookieId']) === undefined ? {} : { cookieId: raw['cookieId'] as number }),
+        ...(raw['cookieOrtho'] === true ? { cookieOrtho: true } : {}),
+        ...(optionalNumber(raw['penumbraSoftness']) === undefined ? {} : { penumbraSoftness: raw['penumbraSoftness'] as number }),
+        ...(parseUnit(raw['unit']) === undefined ? {} : { unit: parseUnit(raw['unit'])! }),
+        ...(raw['emissiveProxyCoupled'] === true ? { emissiveProxyCoupled: true } : {}),
+        ...(Array.isArray(raw['groundColor'])
+          ? { groundColor: asVec3(raw['groundColor'], [0.22, 0.2, 0.18]) }
+          : {}),
+      } satisfies LightSpec;
+    });
+}
+
+/**
+ * Deterministic golden-angle orbit generator for `cluster_stress_*` presets.
+ * No Math.random(): two runs with the same count produce byte-identical rigs,
+ * which is required for the 1/16/64/256 GPU readback assertions.
+ */
+function expandOrbitGenerator(generator: Record<string, unknown>): LightSpec[] {
+  const count = Math.max(1, Math.min(256, Math.round(asNumber(generator['count'], 16))));
+  const kind = generator['kind'] === 'spot' ? 'spot' : 'point';
+  const intensity = asNumber(generator['intensity'], 0.8);
+  const range = asNumber(generator['range'], 9);
+  const radius = asNumber(generator['radius'], 4.5);
+  const height = asNumber(generator['height'], 2);
+  const center = asVec3(generator['center'], [0, 0, -8]);
+  const color = asVec3(generator['color'], [1, 0.85, 0.7]);
+  const lights: LightSpec[] = [];
+  for (let i = 0; i < count; i += 1) {
+    const angle = (i * 2.399963229728653) % (Math.PI * 2);
+    const r = radius * (0.35 + 0.65 * ((i % 17) / 17));
+    lights.push({
+      id: `orbit_${String(i).padStart(3, '0')}`,
+      kind,
+      enabled: true,
+      intensity,
+      color,
+      position: [center[0] + Math.cos(angle) * r, center[1] + height + (i % 3) * 0.45, center[2] + Math.sin(angle) * r],
+      range,
+      ...(kind === 'spot'
+        ? { direction: [0, -1, 0] as const, innerConeDegrees: 18, outerConeDegrees: 40 }
+        : {}),
+    });
+  }
+  return lights;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Resolve either the scene's default rig (`null`) or a named preset.
+ * Presets may reference a rig by `"rig:<sceneId>"` or generate an orbit.
+ */
+export async function resolveLightRig(
+  presetName: string | null,
+  sceneId: string,
+): Promise<ResolvedLightRig> {
+  const index = await loadLightRigIndex();
+  const preset = presetName ? index.presets[presetName] : undefined;
+  if (!presetName || !isRecord(preset)) {
+    return {
+      lights: parseLightSpecs(index.rigs[sceneId]),
+      config: null,
+      label: presetName ?? 'scene_default',
+    };
+  }
+  const label = typeof preset['displayName'] === 'string' ? preset['displayName'] : presetName;
+  const config = isRecord(preset['config']) ? preset['config'] : null;
+  const source = preset['lights'];
+  let lights: LightSpec[];
+  if (typeof source === 'string' && source.startsWith('rig:')) {
+    lights = parseLightSpecs(index.rigs[source.slice(4)]);
+  } else if (Array.isArray(source)) {
+    lights = parseLightSpecs(source);
+  } else if (isRecord(preset['generator'])) {
+    lights = expandOrbitGenerator(preset['generator']);
+  } else {
+    lights = [];
+  }
+  return { lights, config, label };
+}
+
+/** Names are exposed so the HUD can build a fixed, deterministic dropdown. */
+export function listLightRigPresets(): readonly string[] {
+  return [
+    'all_types_showcase',
+    'emissive_proxy_ab',
+    'cluster_heatmap',
+    'shadow_pcss_csm',
+    'ltc_ies_ab',
+    'dynamic_screen',
+    'cluster_stress_16',
+    'cluster_stress_64',
+    'cluster_stress_256',
+  ];
+}
+
+/** Scene-declared static lights from the single scene rig index (no 404 probes). */
+async function loadSceneLightRig(
+  sceneId: string,
+  onLog: (msg: string) => void,
+): Promise<LightSpec[]> {
+  const resolved = await resolveLightRig(null, sceneId);
+  if (resolved.lights.length > 0) {
+    onLog(`scene light rig: ${resolved.lights.length} declared lights`);
+  }
+  return resolved.lights;
 }
 
 function populateQueues(platform: ThreePlatformContext, items: readonly MeshRenderItem[]): void {
@@ -49,9 +258,16 @@ function populateQueues(platform: ThreePlatformContext, items: readonly MeshRend
  * mesh's material set in-place without re-fetching or re-decoding glTF/KTX2!
  */
 export function clearLoadedScene(platform: ThreePlatformContext): void {
+  // Procedural scenes (T01 / T05) allocate fresh BufferGeometry per load.
+  // Removing the meshes from the scene without disposing them leaked GPU
+  // vertex/index buffers on every scene switch. Deduplicate: glTF meshes and
+  // lab walls commonly share one geometry instance.
+  const geometries = new Set<BufferGeometry>();
   for (const item of platform.queues.all) {
     item.adapted.dispose();
+    geometries.add(item.mesh.geometry);
   }
+  for (const geometry of geometries) geometry.dispose();
   platform.queues.all = [];
   platform.queues.opaque = [];
   platform.queues.transparent = [];
@@ -89,7 +305,9 @@ export async function loadSceneIntoPlatform(
 
   const replayPath = sceneId === 't01_color_bounce_box'
     ? 'scenes/procedural/T01.replay.json'
-    : `${entry.manifestPath.replace(/\/manifest\.json$/, '')}/${sceneId}.replay.json`;
+    : sceneId === 't05_lighting_lab'
+      ? 'scenes/procedural/T05.replay.json'
+      : `${entry.manifestPath.replace(/\/manifest\.json$/, '')}/${sceneId}.replay.json`;
   let loadedReplay: unknown = null;
   try {
     loadedReplay = await fetchJson<unknown>(`/${replayPath}`);
@@ -111,6 +329,7 @@ export async function loadSceneIntoPlatform(
       near: 0.05,
       far: 1000,
     };
+    const sceneLights = await loadSceneLightRig(sceneId, onLog);
     return {
       sceneEntry: entry,
       defaultCamera,
@@ -122,7 +341,38 @@ export async function loadSceneIntoPlatform(
       },
       loadedReplay,
       animatedItems: room.animated,
+      sceneLights,
       logMessage: `scene ${sceneId}: procedural T01 colour-bounce room (opaque + transparent panel)`,
+    };
+  }
+
+  if (sceneId === 't05_lighting_lab') {
+    const lab = createLightingLabScene(adapter);
+    for (const child of [...lab.scene.children]) platform.scene.add(child);
+    populateQueues(platform, lab.items);
+    const defaultCamera: CameraSample = {
+      position: [0, 2.1, 7.5],
+      target: [0, 1.0, -8],
+      fovDegrees: 60,
+      near: 0.05,
+      far: 1000,
+    };
+    const sceneLights = await loadSceneLightRig(sceneId, onLog);
+    return {
+      sceneEntry: entry,
+      defaultCamera,
+      depthScale: 60,
+      shadowSetup: {
+        center: [0, 1.2, -8],
+        radius: 18,
+        lightDirection: [0.4, 0.8, 0.3],
+        focusCenter: [0, 1.0, -6],
+        focusRadius: 12,
+      },
+      loadedReplay,
+      animatedItems: lab.animated,
+      sceneLights,
+      logMessage: `scene ${sceneId}: procedural M1 lighting lab (${lab.items.length} meshes, zero external assets)`,
     };
   }
 
@@ -225,6 +475,20 @@ export async function loadSceneIntoPlatform(
   const sunDir: [number, number, number] = sceneId === 'sponza_intel_web'
     ? [0.16, 0.96, 0.22]
     : [0.35, 0.86, 0.36];
+  const rigLights = await loadSceneLightRig(sceneId, onLog);
+  // §1.7: auto-import lights declared in the cooked glTF itself
+  // (KHR_lights_punctual / EXT_lights_ies / EXT_lights_area / Blender-USD
+  // extras). Rig-declared lights win on id collisions so authored lab presets
+  // always remain deterministic.
+  const gltfJson = (gltf.parser as unknown as { json?: unknown } | undefined)?.json ?? null;
+  const importedLights = parseGltfLights(gltfJson);
+  const merged = new Map<string, LightSpec>();
+  for (const light of importedLights) merged.set(light.id, light);
+  for (const light of rigLights) merged.set(light.id, light);
+  const sceneLights = [...merged.values()];
+  if (importedLights.length > 0) {
+    onLog(`glTF light import: ${importedLights.length} declared lights`);
+  }
 
   return {
     sceneEntry: entry,
@@ -239,6 +503,7 @@ export async function loadSceneIntoPlatform(
     },
     loadedReplay,
     animatedItems: [],
+    sceneLights,
     logMessage: `scene ${sceneId}: ${meshes} meshes (${transparentCount} transparent, ${implicitCutouts} alpha cutouts) from ${manifest.cooked.uri}, radius ${radius.toFixed(1)} m`,
   };
 }

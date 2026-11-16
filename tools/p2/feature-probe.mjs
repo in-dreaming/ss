@@ -132,6 +132,47 @@ export async function diff(fileA, fileB) {
   };
 }
 
+/**
+ * SIGNED per-pixel A/B (B relative to A) on raw-canvas PNGs.
+ *
+ * `diff()` only reports |a-b|: a feature that makes the image DARKER looks
+ * exactly like one that makes it brighter, which is how physically inverted
+ * shadows / LTC lobes can pass a "|delta| > eps" gate. Use this whenever the
+ * expected effect has a known direction (shadows darken, lights brighten, a
+ * wider penumbra brightens shadow fringes).
+ */
+export async function signedDiff(fileA, fileB) {
+  const [a, b] = await Promise.all([
+    sharp(fileA).raw().toBuffer({ resolveWithObject: true }),
+    sharp(fileB).raw().toBuffer({ resolveWithObject: true }),
+  ]);
+  if (a.info.width !== b.info.width || a.info.height !== b.info.height
+    || a.info.channels !== b.info.channels) {
+    return { comparable: false, brighter: 0, darker: 0, meanSigned: 0 };
+  }
+  const ch = a.info.channels;
+  const pixels = a.info.width * a.info.height;
+  let brighter = 0, darker = 0, signed = 0;
+  for (let i = 0; i < pixels; i += 1) {
+    const p = i * ch;
+    const la = (a.data[p] + a.data[p + 1] + a.data[p + 2]) / 3;
+    const lb = (b.data[p] + b.data[p + 1] + b.data[p + 2]) / 3;
+    const d = lb - la;
+    signed += d;
+    if (d > 6) brighter += 1;
+    else if (d < -6) darker += 1;
+  }
+  // 5 decimals: a localised shadow / IES beam edge can affect < 0.1% of the
+  // frame, which 3-decimal rounding silently collapses to zero.
+  const r = (x) => Math.round(x * 100000) / 100000;
+  return {
+    comparable: true,
+    brighter: r(brighter / pixels),
+    darker: r(darker / pixels),
+    meanSigned: Math.round(signed / pixels * 10000) / 10000,
+  };
+}
+
 /** Largest absolute channel delta between two readSignalStats results. */
 export function signalDelta(before, after) {
   let max = 0;

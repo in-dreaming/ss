@@ -74,6 +74,7 @@ export function App(): ReactElement {
   const [verification, setVerification] = useState<VerificationData | null>(null);
 
   const [selectedScene, setSelectedScene] = useState<string>('t01_color_bounce_box');
+  const [selectedLightRig, setSelectedLightRig] = useState<string>('scene_default');
   const [selectedPipeline, setSelectedPipeline] = useState<string>('deferred_screen_space');
   const [selectedInputSource, setSelectedInputSource] = useState<string>('live');
   const [selectedEnvironment, setSelectedEnvironment] = useState<string>('');
@@ -227,8 +228,21 @@ export function App(): ReactElement {
 
   const onSceneSelect = useCallback((value: string): void => {
     setSelectedScene(value);
+    setSelectedLightRig('scene_default');
     const runtime = runtimeRef.current;
     if (runtime) invoke(() => runtime.setScene(value));
+  }, [invoke]);
+
+  const onLightRigSelect = useCallback((value: string): void => {
+    setSelectedLightRig(value);
+    const runtime = runtimeRef.current;
+    if (runtime) {
+      const preset = value === 'scene_default' ? null : value;
+      invoke(() => runtime.setLightRigPreset(preset).then(() => {
+        // The preset may patch lighting.maxLights / shadowCascades / etc.
+        setConfig(runtime.getConfig());
+      }));
+    }
   }, [invoke]);
 
   const onPipelineSelect = useCallback((value: string): void => {
@@ -367,6 +381,7 @@ export function App(): ReactElement {
   const menu: MenuState = { open: openMenu, toggle: toggleMenu, close: closeMenu };
   const actions: HudActions = {
     onSceneSelect,
+    onLightRigSelect,
     onPipelineSelect,
     onInputSourceSelect,
     onEnvironmentSelect,
@@ -393,6 +408,7 @@ export function App(): ReactElement {
     blockers,
     logs,
     selectedScene,
+    selectedLightRig,
     selectedPipeline,
     selectedInputSource,
     selectedEnvironment,

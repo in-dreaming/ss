@@ -163,13 +163,15 @@ describe('frozen contracts (doc 16)', () => {
     expect(validateRegistry(registry).some((i) => i.code === 'DEPTH_HIERARCHY_ALIAS')).toBe(true);
   });
 
-  it('feature matrix marks XeGTAO/PCSS as registered-only, with a reason', () => {
+  it('feature matrix marks XeGTAO as registered-only and PCSS as implemented', () => {
     const matrix = parseFeatureMatrix(FEATURE_MATRIX_P1);
-    for (const id of ['xegtao', 'pcss']) {
-      const entry = matrix.features.find((f) => f.id === id);
-      expect(entry?.status).toBe('unsupported');
-      expect(entry?.reason).toBeTruthy();
-    }
+    const xegtao = matrix.features.find((f) => f.id === 'xegtao');
+    expect(xegtao?.status).toBe('unsupported');
+    expect(xegtao?.reason).toBeTruthy();
+    // M1 §1.5 is now backed by tools/p2/verify-multi-light.mjs GPU readback.
+    const pcss = matrix.features.find((f) => f.id === 'pcss');
+    expect(pcss?.status).toBe('supported');
+    expect(pcss?.reason).toMatch(/blocker search/i);
   });
 
   it('replay is fully deterministic and frames 120/240 carry the light step', () => {
@@ -220,7 +222,7 @@ describe('frozen contracts (doc 16)', () => {
     const xegtao = expandConfig({ lighting: { ...DEFAULT_RENDERER_CONFIG.lighting, aoBackend: 'xegtao' } });
     expect(validateFeatureSupport(xegtao, matrix).some((i) => i.code === 'FEATURE_UNSUPPORTED')).toBe(true);
     const pcss = expandConfig({ lighting: { ...DEFAULT_RENDERER_CONFIG.lighting, shadowFilter: 'pcss' } });
-    expect(validateFeatureSupport(pcss, matrix).some((i) => i.code === 'FEATURE_UNSUPPORTED')).toBe(true);
+    expect(validateFeatureSupport(pcss, matrix).some((i) => i.code === 'FEATURE_UNSUPPORTED')).toBe(false);
     const cascades = expandConfig({ transport: { ...DEFAULT_RENDERER_CONFIG.transport, backend: 'radiance_cascades' } });
     expect(validateFeatureSupport(cascades, matrix).some((i) => i.code === 'FEATURE_UNSUPPORTED')).toBe(true);
 
@@ -273,6 +275,9 @@ describe('frozen contracts (doc 16)', () => {
 
     const badReflection = expandConfig({ reflection: { ...DEFAULT_RENDERER_CONFIG.reflection, fallback: 'environment' } });
     expect(validateEnvironment(badReflection, index, strict).some((i) => i.code === 'STRICT_SCREEN_REFLECTION_FALLBACK')).toBe(true);
+
+    const badPlanar = expandConfig({ reflection: { ...DEFAULT_RENDERER_CONFIG.reflection, planarReflection: true } });
+    expect(validateEnvironment(badPlanar, index, strict).some((i) => i.code === 'STRICT_SCREEN_PLANAR_REFLECTION')).toBe(true);
   });
 
   it('presentation IBL is allowed only with a presentation binding and a matching config', () => {

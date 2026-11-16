@@ -92,6 +92,14 @@ export function buildGBufferMaterialSet(
   const initialMotion = options['motion'] instanceof Vector2 ? options['motion'] : new Vector2(0, 0);
   const motion = uniform(initialMotion);
   const flags = uniform((options['flags'] as number | undefined) ?? 0);
+  /**
+   * §1.7 FLAG_EMISSIVE_PROXY_COUPLED uses the otherwise-free G3.a channel
+   * (it was a constant 1). 0.5 marks a mesh whose emission is carried by an
+   * analytic proxy light; P06_Source masks it out to prevent double billing.
+   * G3.b stays untouched because P15 reads it as the dynamic-motion mask.
+   */
+  const proxyCoupled = uniform(options['emissiveProxyCoupled'] === true ? 0.5 : 0);
+  const g3Validity = float(1).sub(proxyCoupled);
   const motionEncoded = motion.mul(0.5 / MOTION_UV_RANGE).add(0.5);
   const viewNormal = options['normalMap']
     ? normalMap(texture(options['normalMap'], uv()).xyz)
@@ -107,7 +115,7 @@ export function buildGBufferMaterialSet(
       output: vec4(base, linearDepth),
       g1: vec4(encodeNormal(viewNormal), roughness),
       g2: vec4(emissive, metallic),
-      g3: vec4(motionEncoded, flags, 1),
+      g3: vec4(motionEncoded, flags, g3Validity),
     }),
   });
 
@@ -166,6 +174,13 @@ export function buildGBufferMaterialSet(
   if (shadowMat) material.userData['shadowMaterial'] = shadowMat;
   if (depthMat) material.userData['depthMaterial'] = depthMat;
   material.userData['motionUniform'] = motion;
+  // §1.7: runtime-switchable FLAG_EMISSIVE_PROXY_COUPLED. 0.5 masks G2
+  // emission in P06_Source; 0 leaves the raw emissive injection path intact.
+  // Exposed as a uniform (not a literal) so the GPU harness can A/B it on the
+  // SAME frame without rebuilding any material or pipeline.
+  material.userData['enjinProxyCoupled'] = proxyCoupled;
+  material.userData['enjinProxyCoupledDefault'] =
+    options['emissiveProxyCoupled'] === true ? 0.5 : 0;
 
   return { main: material, shadow: shadowMat, depth: depthMat, motionUniform: motion };
 }
@@ -218,6 +233,7 @@ export function createDeferredMaterialAdapter(
           implicitAlphaMask: desc.implicitAlphaMask,
           side: desc.side,
           flags: desc.flags,
+          emissiveProxyCoupled: desc.emissiveProxyCoupled === true,
         },
         depthScaleUniform,
       );

@@ -277,7 +277,11 @@ async function main(): Promise<void> {
   const index = parseSceneIndex(await readJson('scenes/index.json'));
   check('default startup scene is procedural T01', index.defaultStartupSceneId === 't01_color_bounce_box');
   check('default heavy scene is Bistro', index.defaultHeavySceneId === 'bistro_web');
-  check('four scenes registered', index.scenes.length === 4, index.scenes.map((s) => s.sceneId).join(', '));
+  check('registered scenes include the four asset scenes + the procedural T05 lighting lab',
+    index.scenes.length === 5
+      && ['t01_color_bounce_box', 't05_lighting_lab', 'bistro_web', 'sponza_intel_web', 'san_miguel_web']
+        .every((id) => index.scenes.some((s) => s.sceneId === id)),
+    index.scenes.map((s) => s.sceneId).join(', '));
 
   const readiness: Record<string, string> = {};
   for (const scene of index.scenes) {
@@ -329,10 +333,14 @@ async function main(): Promise<void> {
       : (localBlockers.length > 0 ? 'degraded' : 'ready');
     check(`${scene.sceneId}: readiness matches its blockers`, manifest.readiness === expectedReadiness,
       `${manifest.readiness} vs ${expectedReadiness} (${localBlockers.map((b) => b.code).join(', ') || 'no blockers'})`);
+    // T01 and T05 are both zero-asset procedural scenes sharing
+    // scenes/procedural/manifest.json, so neither has a downloaded archive.
+    const proceduralScene = scene.sceneId === 't01_color_bounce_box'
+      || scene.sceneId === 't05_lighting_lab';
     check(`${scene.sceneId}: readiness is not conflated with status`,
-      manifest.status !== 'cooked' || manifest.readiness !== 'ready' || scene.sceneId === 't01_color_bounce_box',
+      manifest.status !== 'cooked' || manifest.readiness !== 'ready' || proceduralScene,
       `status=${manifest.status} readiness=${manifest.readiness}`);
-    check(`${scene.sceneId}: archive hash recorded`, manifest.source.archiveSha256 !== null || scene.sceneId === 't01_color_bounce_box', manifest.source.archiveFilename ?? 'procedural');
+    check(`${scene.sceneId}: archive hash recorded`, manifest.source.archiveSha256 !== null || proceduralScene, manifest.source.archiveFilename ?? 'procedural');
     check(`${scene.sceneId}: unavailable profiles are declared`, manifest.profiles.every(
       (profile) => profile.status !== 'unavailable' || Boolean(profile.reason),
     ));
@@ -401,7 +409,10 @@ async function main(): Promise<void> {
 
   const matrix = parseFeatureMatrix(FEATURE_MATRIX_P1);
   check('unsupported features all have reasons', matrix.features.filter((f) => f.status === 'unsupported').every((f) => f.reason !== null));
-  check('XeGTAO/PCSS registered only', ['xegtao', 'pcss'].every((id) => matrix.features.find((f) => f.id === id)?.status === 'unsupported'));
+  check('XeGTAO stays registered-only; M1 PCSS is implemented with a GPU-evidence reason',
+    matrix.features.find((f) => f.id === 'xegtao')?.status === 'unsupported'
+      && matrix.features.find((f) => f.id === 'pcss')?.status === 'supported'
+      && /verify-multi-light\.mjs/.test(matrix.features.find((f) => f.id === 'pcss')?.reason ?? ''));
   const defaultConfig = expandConfig();
   const featureIssues = validateFeatureSupport(defaultConfig, matrix);
   check('default config does not enable unsupported features', featureIssues.filter((i) => i.severity === 'error').length === 0,
@@ -409,7 +420,8 @@ async function main(): Promise<void> {
   const xegtaoConfig = expandConfig({ lighting: { ...DEFAULT_RENDERER_CONFIG.lighting, aoBackend: 'xegtao' } });
   const pcssConfig = expandConfig({ lighting: { ...DEFAULT_RENDERER_CONFIG.lighting, shadowFilter: 'pcss' } });
   check('feature guard rejects xegtao', validateFeatureSupport(xegtaoConfig, matrix).some((i) => i.code === 'FEATURE_UNSUPPORTED'));
-  check('feature guard rejects pcss', validateFeatureSupport(pcssConfig, matrix).some((i) => i.code === 'FEATURE_UNSUPPORTED'));
+  check('feature guard accepts the implemented pcss filter',
+    !validateFeatureSupport(pcssConfig, matrix).some((i) => i.code === 'FEATURE_UNSUPPORTED'));
 
   const caps = deviceCaps.parse(await readJson('reports/p1/capability-probe.json'));
   const issues = validateCapabilities(defaultConfig, caps);

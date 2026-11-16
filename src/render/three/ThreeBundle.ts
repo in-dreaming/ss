@@ -24,18 +24,24 @@ import {
 } from '../../platform/three/createPlatform.js';
 import type { TslNode, TslTextureNode, TslUniform } from '../../platform/three/tsl.js';
 import type { SignalStats } from '../../runtime/types.js';
+import { createAreaLightPrefilterFeature, AREA_LIGHT_PREFILTER_SIGNAL } from '../features/areaLightPrefilterFeature.js';
+import { LOCAL_SHADOW_ATLAS_SIGNAL } from '../lighting/shadowAtlas.js';
 import { createDirectLightingFeature, type DirectLightingFeature } from '../features/directLightingFeature.js';
 import { createFroxelFogFeature } from '../features/froxelFogFeature.js';
 import { createFsssFeature } from '../features/fsssFeature.js';
 import { createDeferredMaterialAdapter, createGBufferFeature } from '../features/gbufferFeature.js';
 import { createHierarchyFeature } from '../features/hierarchyFeature.js';
+import { createLightClusterFeature, LIGHT_CULL_SIGNAL } from '../features/lightClusterFeature.js';
 import { createPresentFeature } from '../features/presentFeature.js';
-import { createReflectionComposeFeature } from '../features/reflectionComposeFeature.js';
+import {
+  createReflectionComposeFeature,
+  REFLECTION_LOCAL_SIGNALS,
+} from '../features/reflectionComposeFeature.js';
 import { createShadowFeature, type ShadowFeature } from '../features/shadowFeature.js';
 import { createSsilvbTransportFeature } from '../features/ssilvbTransportFeature.js';
 import { createTemporalFeature } from '../features/temporalFeature.js';
 import { createTransparencyFeature } from '../features/transparencyFeature.js';
-import type { PassExecutor, PipelineMaterialAdapter } from '../graph/types.js';
+import type { LocalSignal, PassExecutor, PipelineMaterialAdapter } from '../graph/types.js';
 import { assembleFeaturePipeline } from '../pipelines/featurePipeline.js';
 import { FROXEL_SLICES, RenderSession } from '../session/RenderSession.js';
 
@@ -90,7 +96,7 @@ export interface ThreeBundle {
   resetHistory(): void;
   updateFrameMatrices(): void;
   readSignalStats(
-    signal: FrameSignal | 'GBuffer' | 'FroxelInject' | 'History' | 'GIHistory',
+    signal: FrameSignal | LocalSignal | 'GBuffer' | 'FroxelInject' | 'History' | 'GIHistory',
   ): Promise<SignalStats>;
   setMsaaSamples(samples: number): void;
   setFxaaEnabled(enabled: boolean): void;
@@ -109,6 +115,8 @@ export function createThreeBundle(host: HTMLElement, config: RendererConfig): Th
   );
   const gbufferFeature = createGBufferFeature(session);
   const hierarchyFeature = createHierarchyFeature(session, config.lighting.aoBackend);
+  const lightClusterFeature = createLightClusterFeature(session);
+  const areaLightPrefilterFeature = createAreaLightPrefilterFeature(session);
   const directLightingFeature = createDirectLightingFeature(session, shadowFeature);
   const transportFeature = createSsilvbTransportFeature(session);
   const reflectionFeature = createReflectionComposeFeature(session);
@@ -221,6 +229,8 @@ export function createThreeBundle(host: HTMLElement, config: RendererConfig): Th
       gbufferFeature,
       hierarchyFeature,
       directLightingFeature,
+      lightClusterFeature,
+      areaLightPrefilterFeature,
       transportFeature,
       reflectionFeature,
       fogFeature,
@@ -231,6 +241,18 @@ export function createThreeBundle(host: HTMLElement, config: RendererConfig): Th
     ],
     worldLightDirection: directLightingFeature.uniforms.lightDirection,
     materialAdapter: deferredMaterialAdapter,
+    localSignals: [
+      LIGHT_CULL_SIGNAL,
+      LOCAL_SHADOW_ATLAS_SIGNAL,
+      AREA_LIGHT_PREFILTER_SIGNAL,
+      ...REFLECTION_LOCAL_SIGNALS,
+    ],
+    signalFallbacks: {
+      [LIGHT_CULL_SIGNAL]: 'zero',
+      [LOCAL_SHADOW_ATLAS_SIGNAL]: 'white',
+      [AREA_LIGHT_PREFILTER_SIGNAL]: 'zero',
+      ...Object.fromEntries(REFLECTION_LOCAL_SIGNALS.map((s) => [s, 'zero' as const])),
+    },
   });
 
   for (const [passId, exec] of assembled.executors()) {

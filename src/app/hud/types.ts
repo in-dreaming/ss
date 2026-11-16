@@ -56,6 +56,7 @@ export interface MenuState {
 
 export interface HudActions {
   readonly onSceneSelect: (value: string) => void;
+  readonly onLightRigSelect: (value: string) => void;
   readonly onPipelineSelect: (value: string) => void;
   readonly onInputSourceSelect: (value: string) => void;
   readonly onEnvironmentSelect: (value: string) => void;
@@ -84,6 +85,7 @@ export interface PageCtx {
   readonly blockers: readonly BlockerRow[];
   readonly logs: readonly string[];
   readonly selectedScene: string;
+  readonly selectedLightRig: string;
   readonly selectedPipeline: string;
   readonly selectedInputSource: string;
   readonly selectedEnvironment: string;

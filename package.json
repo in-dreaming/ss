@@ -23,6 +23,8 @@
     "verify:heavy": "node tools/p2/verify-heavy-scenes.mjs",
     "verify:p2": "node --import tsx tools/verify-p2.ts",
     "verify:render": "node tools/p2/verify-render.mjs",
+    "verify:multi-light": "node tools/p2/verify-multi-light.mjs",
+    "verify:ssr": "node tools/p2/verify-ssr.mjs",
     "sync:readiness": "node tools/p2/sync-readiness.mjs"
   },
   "dependencies": {

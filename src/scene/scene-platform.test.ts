@@ -1,10 +1,13 @@
+import { readFileSync } from 'node:fs';
 import { DoubleSide, type Texture } from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
+import { LIGHT_RIG_OPTIONS } from '../app/hud/constants.js';
 import { constantSignalStats, decodeF16 } from '../platform/three/readback.js';
 import type { PbrSurfaceDesc } from '../platform/three/createPlatform.js';
 import type { PipelineMaterialAdapter } from '../render/graph/types.js';
 import { extractGltfSurfaceDesc, factorRGBA } from './materialHeuristics.js';
 import { createProceduralRoom } from './proceduralRoom.js';
+import { listLightRigPresets } from './SceneLoader.js';
 
 describe('platform readback & binary16 math', () => {
   it('decodes IEEE 754 binary16 normal, subnormal, zero, signed and NaN/Inf values', () => {
@@ -90,5 +93,19 @@ describe('pipeline-agnostic scene extraction & material adapter seam', () => {
     expect(deferredRoom.animated.map((i) => i.id)).toEqual(['emissive_panel_moving']);
     expect(seenDeferred.map((d) => d.metallic)).toEqual(seenForward.map((d) => d.metallic));
     expect(factorRGBA([0.5, 0.6, 0.7, 0.8], [1, 1, 1, 1])).toEqual([0.5, 0.6, 0.7, 0.8]);
+  });
+
+  it('keeps SceneLoader.listLightRigPresets(), HUD LIGHT_RIG_OPTIONS and scenes/light-rigs.json in lockstep', () => {
+    const raw = JSON.parse(readFileSync('scenes/light-rigs.json', 'utf8')) as {
+      presets: Record<string, unknown>;
+    };
+    const jsonPresets = Object.keys(raw.presets).sort();
+    const loaderPresets = [...listLightRigPresets()].sort();
+    const hudPresets = LIGHT_RIG_OPTIONS
+      .map((opt) => opt.value)
+      .filter((value) => value !== 'scene_default')
+      .sort();
+    expect(loaderPresets).toEqual(jsonPresets);
+    expect(hudPresets).toEqual(jsonPresets);
   });
 });

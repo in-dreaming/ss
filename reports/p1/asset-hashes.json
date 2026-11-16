@@ -85,6 +85,10 @@
       "sha256": "b472700484b6596b61dbcad38d0fd285302f973b2868a82818843dc9d1e41e20"
     },
     {
+      "uri": "scenes/procedural/T05.replay.json",
+      "sha256": "c64ae772ce77099e9c3c971054655e800d4dd78778ffbf3cf612898ae9f7e39e"
+    },
+    {
       "uri": "scenes/procedural/T15.environment.replay.json",
       "sha256": "3c025049b6f876480de0f76e6ce5233a35eccd58850133718f01f8afd6e38051"
     },

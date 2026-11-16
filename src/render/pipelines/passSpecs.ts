@@ -4,6 +4,8 @@ import { FROXEL_FOG_PASS_SPECS } from '../features/froxelFogFeature.js';
 import { FSSS_PASS_SPEC } from '../features/fsssFeature.js';
 import { GBUFFER_PASS_SPECS } from '../features/gbufferFeature.js';
 import { HIERARCHY_PASS_SPECS } from '../features/hierarchyFeature.js';
+import { AREA_LIGHT_PREFILTER_PASS_SPEC } from '../features/areaLightPrefilterFeature.js';
+import { LIGHT_CULL_PASS_SPEC } from '../features/lightClusterFeature.js';
 import { PRESENT_PASS_SPECS } from '../features/presentFeature.js';
 import { REFLECTION_COMPOSE_PASS_SPECS } from '../features/reflectionComposeFeature.js';
 import { SHADOW_PASS_SPEC } from '../features/shadowFeature.js';
@@ -33,6 +35,8 @@ export const DEFERRED_PASSES: readonly RenderPassSpec[] = [
   SHADOW_PASS_SPEC,
   ...GBUFFER_PASS_SPECS,
   ...HIERARCHY_PASS_SPECS,
+  LIGHT_CULL_PASS_SPEC,
+  AREA_LIGHT_PREFILTER_PASS_SPEC,
   ...DIRECT_LIGHTING_PASS_SPECS,
   ...TRANSPORT_PASS_SPECS,
   ...REFLECTION_COMPOSE_PASS_SPECS,

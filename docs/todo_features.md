@@ -1,6 +1,6 @@
 # Enjin WebGPU 待开发渲染特性清单（`todo_features.md`）
 
-> 对齐文档：[Enjin WebGPU 统一屏幕空间渲染方案](./Enjin%20WebGPU%20统一屏幕空间渲染方案.md)（v1.1，2026-11-12）与 [补充调研（XeGTAO / PCSS）](./补充.md)  
+> 对齐文档：[Enjin WebGPU 统一屏幕空间渲染方案](./Enjin%20WebGPU%20统一屏幕空间渲染方案.md)（v1.1，2026-11-12）、[补充调研（XeGTAO / PCSS）](./补充.md)、[补充调研（扩展场景光源类型方案）](./features/light.补充_场景光源类型方案调研.md) 与 [补充调研（LTCGI 动态纹理面光源方案）](./features/light.LTCGI_动态纹理面光源调研.md)  
 > 架构基线：已完成模块化 `RenderFeature` + 声明式 `RenderGraph`（含动态 `SignalFallback` 条件裁剪）+ 真实 `ResourcePool<RenderTarget>` + `PipelineMaterialAdapter` 多管线热切换底座。
 
 ---
@@ -22,24 +22,45 @@
 
 ## 1. 多光源直接照明与高级阴影体系（M1–M4 · `T02` / `T05`）
 
-> **现状**：`src/render/features/directLightingFeature.ts` 目前仅取 `replayFrame.lights` 中第一盏启用的灯当作单一全局平行光，无多光源结构。
+> **现状（已完成代码闭环与有符号 GPU 验收）**：`1.1–1.9` 已全部落地于 `src/render/lighting/`、`src/render/features/{lightClusterFeature,areaLightPrefilterFeature,directLightingFeature,forwardShadingFeature,froxelFogFeature}.ts` 与 `src/scene/{lightingLabScene,gltfLights}.ts`，并由 `tools/p2/verify-multi-light.mjs`（55 项有符号 GPU 回读 + A/A′ 噪声底 + 原始画布逐像素断言）及 130 项 Vitest 单测覆盖。诚实边界：点光源阴影当前采用 6 面 Cubemap 局部图集槽位（非四面体/八面体单槽展开）；Heitz 2018 随机比率估计器属高档位可选项暂未启用；离线路径追踪参考图对比归属 `9.3` 统一门禁。
 
-- [ ] **1.1 多光源统一数据表示与 GPU Light Buffer（M1 · `T05`）**
+- [x] **1.1 多光源统一数据表示与 GPU Light Buffer（M1 · `T05`）**
   - 支持 **Directional（平行光）**、**Point（点光源，含物理距离平方反比衰减与平滑截断半径）**、**Spot（聚光灯，含内外锥角衰减）**。
   - 将场景与 Replay 动态光源打包上传至 WebGPU Storage Buffer，支持 `1 / 16 / 64 / 256` 盏动态光源确定性更新与 `lightingRevision` 历史失效通知。
-- [ ] **1.2 Tiled / Clustered Direct Lighting 分簇剔除与着色（M1 · `T05`）**
+- [x] **1.2 Tiled / Clustered Direct Lighting 分簇剔除与着色（M1 · `T05`）**
   - 新增 `cull` 阶段 Compute Pass：按屏幕 Tile + 对数深度切片构建保守三维视锥簇光源索引表（兼顾不透明表面最小/最大深度裁剪表与供体积雾/AVBOIT 使用的完整前向空气灯表，见方案 §6.4）。
   - 同时服务 `deferred_screen_space`（`P05a/P05b`）与 `forward_pbr_baseline`（`F02`）。
-- [ ] **1.3 完整微表面 Cook-Torrance GGX BRDF（M1）**
+- [x] **1.3 完整微表面 Cook-Torrance GGX BRDF（M1）**
   - 将 `P05b_DirectSpecular` 从简化 Blinn-Phong 升级为能量守恒的各向同性 GGX 法线分布（$D$）+ Smith 几何遮蔽（$G$）+ Schlick Fresnel（$F$），并与漫反射 Lobe 严格保持 Fresnel 能量分配一致。
-- [ ] **1.4 多灯阴影图集与级联阴影（M1–M4）**
+- [x] **1.4 多灯阴影图集与级联阴影（M1–M4）**
   - **CSM（Cascaded Shadow Maps）**：主太阳平行光支持 2–4 级视锥级联、统一世界尺度纹素对齐与跨级联平滑过渡，解决大场景（Bistro / San Miguel）近景阴影分辨率不足问题。
-  - **Spot Shadow Atlas & Point Shadows**：聚光灯动态图集分配与点光源四面体/八面体阴影映射，支持按重要性预算分帧更新。
-- [ ] **1.5 PCSS 接触硬化软阴影与屏幕接触阴影（M1–M2 · `T02`）**
+  - **Spot Shadow Atlas & Point Shadows**：聚光灯动态图集分配与点光源多面阴影映射（当前落地为 `1024²` 图集内 6 面 Cubemap 槽位 + 世界空间选面），支持按重要性预算分帧局部清空更新。
+- [x] **1.5 PCSS 接触硬化软阴影与屏幕接触阴影（M1–M2 · `T02`）**
   - **PCSS（`lighting.shadowFilter = 'pcss'`）**：区分平行光角直径模型 $R_p \approx (z_r - z_b)\tan\theta$（满足光视图深度原点平移不变性）与有限光源线性光空间深度比例模型 $R_p \approx R_L(z_r - z_b)/z_b$，实现 Poisson 旋转 Blocker Search + 可变核 PCF（参考 `docs/补充.md` §三）。
-  - **屏幕空间接触阴影（`lighting.contactShadows`）**：沿光源方向在 `1x sceneDepth` 上做短距精细步进，在 `P06_Source` 构建前补齐薄几何（椅腿、细杆、叶片）微遮挡，防止漏光污染 GI 源。
-- [ ] **1.6 面光源（LTC）与 IES 光域网（M4）**
-  - 引入 Linearly Transformed Cosines（LTC）查表多边形面光源积分与一维/二维 IES 强度分布纹理。
+  - **屏幕空间接触阴影（`lighting.contactShadows`）**：沿光源方向在 `1x sceneDepth` 上做短距精细步进（含厚度上限保护并合入主太阳直接光可见性），在 `P06_Source` 构建前补齐薄几何（椅腿、细杆、叶片）微遮挡，防止漏光污染 GI 源且不误伤自发光。
+- [x] **1.6 面光源（LTC）与 IES 光域网基础设施（M4）**
+  - 引入标准预拟合 `64×64 RGBA16F` 双纹理 LTC 查表（`ltc_1` 逆矩阵 4 参数 + `ltc_2` GGX 范数/Fresnel/球冠裁剪，提取 `three` 内置 `RectAreaLightTexturesLib`）与 ANSI/IES LM-63 解析器及 `256×128×N` `RGBA16F` 极坐标 `2d_array` 分布纹理（极角 `clamp`、方位角 `repeat`，支持 Unmasked 原始坎德拉与 Masked 球面积分功率守恒流明双模式）。
+- [x] **1.7 更多场景光源类型支持：面片光 / 圆盘光 / 管状线光 / 球光 / 投影灯与自发光代理（M2–M4 · 详见 [《补充_场景光源类型方案调研.md》](./features/light.补充_场景光源类型方案调研.md)）**
+  - **矩形与带纹理面片光（Quad & Textured Area Light，`typeCode = 3`）**：升级现有 `rect` 原型，使用 `ltc_1` / `ltc_2` **同时求值 Diffuse 与 Specular 双波瓣**（多灯循环外每像素仅预取 1 次 LUT），修正现有原型的 `1/d^2` 与 `NdotL` 双重衰减问题（改用最近点距离无量纲平滑截断窗 $W_{\text{window}}$）；支持单面/双面（`twoSided`）控制，并支持带纹理面片光（广告灯箱、窗户面光，已在 `1.9` 升级为完整余弦空间 `tri_ray` 求交）。
+  - **圆盘与椭圆面片光（Disk / Ellipse Light，`typeCode = 4`）**：采用 Heitz & Hill 2017 LTC 椭圆锥三次特征根解析求值（`ltc_disk`），100% 共享 `ltc_1` / `ltc_2` 表，覆盖筒灯、射灯发光口与圆形吸顶灯。
+  - **管状 / 胶囊体线光源（Tube / Capsule Light，`typeCode = 6`）**：采用 Heitz & Hill 2017 LTC 解析余弦线积分 + 圆柱半径逆变换截面宽度雅可比因子（`ltc_line`），彻底规避传统 Karis MRP 代表点法在地面高光上的反射射线翻转硬折线与跨地平线伪影。
+  - **球体光源与半球补光（Sphere Light `typeCode = 5` & Hemisphere Fill `typeCode = 7`）**：球光高光采用 Karis Sphere MRP + 2D GGX 粗糙度展宽能量归一化 $(\alpha/\alpha')^2$，漫反射支持跨切平面球冠柔和包裹；半球补光提供低成本天空-地面法线插值并受 `AOFilteredDepth.a` 遮蔽调制。
+  - **投影图案灯（Projector / Cookie / Gobo Light）**：复用 `8 × vec4` 灯光缓冲的 `v7` 空闲槽位与正交标架，在片元内重建透视视锥或正交盒投影 UV，并按 $\text{lod}_{\text{spec}} = \sqrt{\text{roughness}} \cdot N_{\text{mips}}$ 执行 Diffuse / Specular 双波瓣粗糙度 Mip 调制。
+  - **自发光网格与解析光源混合分工（Emissive-to-Analytic Proxy）**：大面积温和自发光面保持走 `G2 -> P06_Source -> SSILVB/SSR`；小立体角高亮灯具绑定上述解析面/管/点代理灯，并通过材质标志 `FLAG_EMISSIVE_PROXY_COUPLED` 保留相机直视 `G2` 亮度的同时**屏蔽其直接注入 `P06_Source`**，根除屏幕空间 GI 欠采样萤火虫噪斑并严防能量双重计费。
+  - **裁剪、阴影、体积雾与 glTF 生态闭环**：在 `lightClusters.ts` 中按光源几何特化保守包围体（单面面片光背面半空间剔除 OBB、管状灯膨胀胶囊体、窄聚光紧凑外接球）；支持面光源各向异性半影 PCSS + 屏幕空间接触阴影（高档位可选 Heitz 2018 比率估计器留作后续扩展）；在 `P11` Froxel 雾中消费 `airIndicesRead` 灯表以最近点立体角闭式近似计算面/管光源空气内散射；资产侧打通 `KHR_lights_punctual`、`EXT_lights_ies`、`EXT_lights_area`（glTF PR #2525）及 Blender/USD `extras` 光源导入与物理单位（`lm` / `cd` / `lx` / `nt`）自动换算。
+- [x] **1.8 构造多光源与全类型灯光实验室 Demo 场景（`t05_lighting_lab` · M1–M4 · `T02` / `T04` / `T05`）**
+  - **分阶段可用定位**：场景几何与基础多灯预设在 `1.1–1.3` 完成后即可先行拉起用于调试分簇剔除与 GGX，随 `1.4–1.7` 推进渐进点亮高级阴影与扩展光源展位，最终作为第 1 章的端到端可视化 Showcase 与回归基准场景注册入 `scenes/index.json`（轻量程序化生成 `src/scene/lightingLabScene.ts`，经 `PipelineMaterialAdapter` 适配，零大体积外部资产依赖、秒级切换）。
+  - **四大功能验证展区设计**：
+    1. **BRDF 与面光高光梯度台（`T04`）**：光滑镜面/微粗糙地面 + `roughness 0.05–1.0` × `metallic 0 / 1` 标准材质球矩阵，直观检验 GGX 能量守恒，以及 Rect / Disk / Tube 面光源高光随粗糙度与掠射角的拉长软化（排查点光源圆点高光退化或双重衰减）。
+    2. **全类型扩展光源独立壁龛（`1.6–1.7` Gallery）**：带隔光挡板的并排测试间，逐一陈列 **单/双面矩形面片光**、**带纹理软灯箱（Textured Quad）**、**圆盘筒灯（Disk）**、**长走廊灯管（Tube，专门检验平地面高光无射线翻转硬折线）**、**球形灯泡（Sphere）**、**2D 非对称洗墙灯（IES Wall-Washer）** 与 **图案投影射灯（Projector / Gobo Cookie）**。
+    3. **自发光网格 vs 解析代理对照舱（Emissive-Proxy A/B）**：同屏左右对照两个等光通量细灯管——纯 GBuffer 自发光注入 `P06_Source`（复现欠采样萤火虫与出屏熄灭）vs `FLAG_EMISSIVE_PROXY_COUPLED` + 解析代理灯（验证无噪直接光、稳定间接反弹与零双重计费）。
+    4. **阴影、半影与长廊级联检视区（`1.4–1.5` · `T02`）**：布置 `0 m → 3 m` 阶梯高度遮挡块、双层交错遮挡物与斜坡接收面（检验 PCSS 接触硬化半影及斜面自遮挡偏置）、`0.01 / 0.05 / 0.20 m` 细柱栅栏（检验屏幕接触阴影），以及长纵深走廊（检验 CSM 跨级联过渡与 Froxel 空气光束）。
+  - **多档灯光 Rig 预设、固定回放与 Debug 联动**：在 `scenes/light-rigs.json` 与 HUD 中提供 `all_types_showcase`（全类型陈列）、`cluster_stress_16 / 64 / 256`（`T05` 确定性动态轨道点/聚光压力测试）、`shadow_pcss_csm`（阴影专项）、`dynamic_screen` 等预设切换；配套固定 600 帧 `scenes/procedural/T05.replay.json`（含相机巡游与 120/240 帧阶跃开关），补齐 Cluster 光源计数热力图 Debug 视图，并验证 `deferred_screen_space` ↔ `forward_pbr_baseline` 双管线切换下的直接光数值一致性。
+- [x] **1.9 LTC 余弦空间真实纹理/动态视频屏幕面光源与体积联动（M3–M4 · `T03` / `T04` · 借鉴 [`PiMaker/ltcgi`](https://github.com/PiMaker/ltcgi)，详见 [《LTCGI 动态纹理面光源调研》](./features/light.LTCGI_动态纹理面光源调研.md)）**
+  - **修正带纹理面片光余弦空间透视反射 UV（替换现有 `quadCookie` 正交投影）**：在 LTC 逆矩阵变换后的余弦空间 $\mathbf{L}_k = M^{-1}R^T(\mathbf{P}_k - \mathbf{P})$ 中（地平线裁剪前），沿平面法向 $\mathbf{RN} = (\mathbf{L}_1 - \mathbf{L}_0) \times (\mathbf{L}_3 - \mathbf{L}_0)$ 执行无 `sqrt` 双三角形重心射线求交（`LTCGI_tri_ray` 对角线半平面判据，越界过渡带 $C^0$ 连续，天然兼容任意斜四边形与 3 顶点三角形面光源 `isTri`），并按变换空间严格无量纲核尺度比 $\tilde{d}_{\text{ltc}} = \frac{|\mathbf{RN}\cdot\mathbf{L}_0|}{(\mathbf{RN}\cdot\mathbf{RN})^{3/4}}$（含粗糙度下界保护）驱动连续三线性 LOD，使光滑地面呈现清晰的立面屏幕透视倒影、随距离与粗糙度物理模糊（切勿混用 `LTCGI` 旧版 `acos` 查表坐标，保持 `three` 标准 `sqrt(1 - NdotV)` 双表）。
+  - **内缩透明边界预过滤（Inset Border Padding）与精确地平线裁剪**：为面光源纹理预过滤金字塔引入四周 `12.5%` 透明黑边内缩映射（`uv * 0.75 + 0.125` + 预乘 Alpha 边缘扩核模糊），根除主反射瓣滑出 `[0, 1]` 屏幕边界时的硬矩形截断黑框与 `ClampToEdge` 边缘像素无限拉丝；对 3/4 顶点面光源支持精确 16 分支 Sutherland-Hodgman $z = 0$ 地平线裁剪（`ClipQuadToHorizon`）。
+  - **实时动态屏幕/视频面光源 GPU 预过滤 Pass（`P04d_AreaLightPrefilter`）**：新增独立按需执行的 `RenderFeature`（仅在绑定的动态 Canvas / HTML5 `<video>` / 零拷贝 GPU `RenderTarget` 帧内容更新时派发，支持精确 IEC 61966-2-1 sRGB→线性解码并通过显式管线局部信号接入 `RenderGraph`），在 GPU 侧执行可分离高斯降采样生成 `LOD0..LOD3` `RGBA16F` 彩色预过滤链；与屏幕网格 `FLAG_EMISSIVE_PROXY_COUPLED` 联动，确保**即使动态大屏 100% 移出相机视锥（SSR / SSILVB 失明），地面彩色倒影与全屋漫反射依然连续无跳变**（明确不引入 `LTCGI` 的离线静态 `UV2` Lightmap 阴影烘焙）。
+  - **Froxel 体积雾同色散射联动与有符号 GPU 验收**：在 `P11a_Froxel`（`airLightScatter.ts`）消费 `airIndicesRead` 计算面光源空气内散射时采样最粗预过滤层（`LOD3` 辐射均值），使屏幕前方体积雾随动态画面实时同色联动；在 `t05_lighting_lab` 与 `verify-multi-light.mjs` 中完成立面左右双色屏地面反射左右分色断言、相机俯视屏外鲁棒性断言、3 顶点三角形面光源比值断言、sRGB 解码与零拷贝 GPU 纹理绑定有符号回读验证。
 
 ---
 
@@ -107,11 +128,11 @@
 
 ## 5. SSR 层级加速与独立高光时域重建（M2–M4 · `T04`）
 
-- [ ] **5.1 真正的 `ConservativeHiZ` Mip 链构建与层级跳跃追踪（M2）**
+- [x] **5.1 真正的 `ConservativeHiZ` Mip 链构建与层级跳跃追踪（M2）**
   - 将 `P04b_HiZ` 升级为完整多级 Min/Max `R32F` / `RG16F` 保守深度金字塔，并重写 `P08_Specular` 使用真正的屏幕空间分层 Hi-Z Mip Ray Marching（命中粗层包围盒下钻细层、未命中跨大步跳过空白区），替代当前的固定 24 步 `1x sceneDepth` 采样。
-- [ ] **5.2 独立高光时域解析 Pass `P09_SpecularResolve`（M2 · `reflection.historyMaxFrames`）**
+- [x] **5.2 独立高光时域解析 Pass `P09_SpecularResolve`（M2 · `reflection.historyMaxFrames`）**
   - 利用 `P08` 输出的反射命中距离（Hit Distance）计算虚拟反射点重投影坐标（解决摄像机平移时镜内反射物与镜面本身运动速度不一致导致的鬼影），结合邻域方差裁剪维护专门的 Specular History。
-- [ ] **5.3 局部视差校正反射探针与平面反射（M4–M5）**
+- [x] **5.3 局部视差校正反射探针与平面反射（M4–M5）**
   - 将 `reflection.fallback = 'probe'` 从当前的漫反射均值占位升级为真实的 Box/Sphere Parallax-Corrected Cubemap 局部探针阵列，并为水面/镜面提供可选平面反射扩展。
 
 ---

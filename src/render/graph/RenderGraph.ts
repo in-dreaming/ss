@@ -28,9 +28,14 @@ export function fnv1a32(text: string): string {
   return hash.toString(16).padStart(8, '0');
 }
 
+/**
+ * `cull` sits AFTER `gbuffer`/`hierarchy` on purpose: clustered light culling
+ * (M1 §1.2) needs the opaque depth buffer to build its min/max depth trimmed
+ * surface table. The forward-air table is intentionally not depth-trimmed.
+ */
 const STAGE_ORDER = [
-  'update', 'prepass', 'cull', 'shadow', 'gbuffer', 'velocity', 'decal',
-  'hierarchy', 'direct', 'forward', 'source', 'transport', 'diffuse',
+  'update', 'prepass', 'shadow', 'gbuffer', 'velocity', 'decal',
+  'hierarchy', 'cull', 'direct', 'forward', 'source', 'transport', 'diffuse',
   'reflection', 'specular', 'compose', 'medium', 'fog', 'fsss',
   'transparency', 'temporal', 'post', 'present', 'metrics',
 ] as const;

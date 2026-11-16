@@ -8,7 +8,6 @@ import {
   mix,
   normalize,
   sqrt,
-  texture,
   uniform,
   uv,
   vec2,
@@ -23,10 +22,19 @@ export const HIERARCHY_PASS_SPECS: readonly RenderPassSpec[] = [
   makePassSpec('P04a_AODepth', 'P04a AOFilteredDepth', 'hierarchy', 'M2', ['GBufferDepth'], ['AOFilteredDepth'], 'hierarchy', {
     extent: 'quarter',
   }),
-  makePassSpec('P04b_HiZ', 'P04b ConservativeHiZ', 'hierarchy', 'M2', ['GBufferDepth'], ['ConservativeHiZ'], 'hierarchy', {
-    extent: 'quarter',
-    condition: { kind: 'flag', path: 'reflection.enabled', equals: true },
-  }),
+  makePassSpec(
+    'P04b_HiZ',
+    'P04b ConservativeHiZ · 6-level Min/Max conservative depth pyramid (1/2..1/64)',
+    'hierarchy',
+    'M2',
+    ['GBufferDepth'],
+    ['ConservativeHiZ'],
+    'hierarchy',
+    {
+      extent: 'quarter',
+      condition: { kind: 'flag', path: 'reflection.enabled', equals: true },
+    },
+  ),
 ];
 
 export function createHierarchyFeature(
@@ -104,27 +112,18 @@ export function createHierarchyFeature(
         session.pool.swap('AOFilteredDepth');
       });
 
-      executors.set(
-        'P04b_HiZ',
-        session.writeSignalPass('ConservativeHiZ', () => {
-          const texel = vec2(4, 4).div(uRes);
-          const depthTex = session.sceneDepth.textures[0]!;
-          let hi = texture(depthTex, uv()).r;
-          for (let level = 0; level < 3; level += 1) {
-            const stride = Math.pow(2, level);
-            const px = texel.x.mul(stride);
-            const py = texel.y.mul(stride);
-            const nx = px.mul(-1);
-            const ny = py.mul(-1);
-            const d0 = texture(depthTex, uv().add(vec2(px, py))).r;
-            const d1 = texture(depthTex, uv().add(vec2(nx, py))).r;
-            const d2 = texture(depthTex, uv().add(vec2(px, ny))).r;
-            const d3 = texture(depthTex, uv().add(vec2(nx, ny))).r;
-            hi = max(hi, max(max(d0, d1), max(d2, d3)));
-          }
-          return vec4(hi, hi, hi, 1);
-        }),
-      );
+      // §5.1: true 6-level (`1/2 .. 1/64`) Min/Max conservative depth pyramid,
+      // exporting `(maxNormDepth, minZ, maxZ, 1.0)` into `ConservativeHiZ`.
+      executors.set('P04b_HiZ', () => {
+        session.clearSignalOverride('ConservativeHiZ');
+        const target = session.pool.current('ConservativeHiZ');
+        session.hizPyramid.build(
+          session.platform.renderer,
+          session.platform.quad,
+          target,
+        );
+        session.pool.swap('ConservativeHiZ');
+      });
 
       return executors;
     },

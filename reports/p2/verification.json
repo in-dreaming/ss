@@ -1,10 +1,10 @@
 {
-  "checkedAtUTC": "2026-11-12T09:18:57.098Z",
+  "checkedAtUTC": "2026-11-16T11:39:30.543Z",
   "phase": "P3",
-  "passed": 79,
+  "passed": 114,
   "failed": 0,
   "skipped": 1,
-  "total": 80,
+  "total": 115,
   "checks": [
     {
       "name": "framework file index.html",
@@ -121,6 +121,90 @@
       "status": "pass"
     },
     {
+      "name": "framework file tools/p2/verify-multi-light.mjs",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file src/scene/lightingLabScene.ts",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file src/render/features/lightClusterFeature.ts",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file src/render/features/areaLightPrefilterFeature.ts",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file src/render/lighting/areaLightPrefilter.ts",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file src/render/lighting/ltcCosineUv.ts",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file src/render/lighting/ltcTexturedQuad.ts",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file src/render/reflection/hizPyramid.ts",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file src/render/reflection/ssrRayMarch.ts",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file src/render/reflection/specularResolve.ts",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file src/render/reflection/reflectionProbes.ts",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file tools/p2/verify-ssr.mjs",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file scenes/light-rigs.json",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
+      "name": "framework file scenes/procedural/T05.replay.json",
+      "ok": true,
+      "detail": "",
+      "status": "pass"
+    },
+    {
       "name": "framework file reports/p2/readiness.json",
       "ok": true,
       "detail": "",
@@ -135,7 +219,7 @@
     {
       "name": "feature matrix declares supported features",
       "ok": true,
-      "detail": "17 supported",
+      "detail": "34 supported",
       "status": "pass"
     },
     {
@@ -147,11 +231,11 @@
     {
       "name": "unsupported features remain explicit with reasons",
       "ok": true,
-      "detail": "6 unsupported",
+      "detail": "5 unsupported",
       "status": "pass"
     },
     {
-      "name": "XeGTAO / PCSS stay unsupported (registered-only)",
+      "name": "XeGTAO stays unsupported; M1 PCSS is implemented and backed by GPU evidence",
       "ok": true,
       "detail": "",
       "status": "pass"
@@ -193,9 +277,129 @@
       "status": "pass"
     },
     {
+      "name": "GPU evidence backs supported feature multi_light_buffer",
+      "ok": true,
+      "detail": "multi-light-verification.json: require an ok=true assertion naming the feature AND a GPU/pixel/readback/A-B keyword, not a config echo",
+      "status": "pass"
+    },
+    {
+      "name": "GPU evidence backs supported feature clustered_light_culling",
+      "ok": true,
+      "detail": "multi-light-verification.json: require an ok=true assertion naming the feature AND a GPU/pixel/readback/A-B keyword, not a config echo",
+      "status": "pass"
+    },
+    {
+      "name": "GPU evidence backs supported feature csm_shadow_atlas",
+      "ok": true,
+      "detail": "multi-light-verification.json: require an ok=true assertion naming the feature AND a GPU/pixel/readback/A-B keyword, not a config echo",
+      "status": "pass"
+    },
+    {
+      "name": "GPU evidence backs supported feature contact_shadows",
+      "ok": true,
+      "detail": "multi-light-verification.json: require an ok=true assertion naming the feature AND a GPU/pixel/readback/A-B keyword, not a config echo",
+      "status": "pass"
+    },
+    {
+      "name": "GPU evidence backs supported feature pcss",
+      "ok": true,
+      "detail": "multi-light-verification.json: require an ok=true assertion naming the feature AND a GPU/pixel/readback/A-B keyword, not a config echo",
+      "status": "pass"
+    },
+    {
+      "name": "GPU evidence backs supported feature ltc_area_lights",
+      "ok": true,
+      "detail": "multi-light-verification.json: require an ok=true assertion naming the feature AND a GPU/pixel/readback/A-B keyword, not a config echo",
+      "status": "pass"
+    },
+    {
+      "name": "GPU evidence backs supported feature ies_profiles",
+      "ok": true,
+      "detail": "multi-light-verification.json: require an ok=true assertion naming the feature AND a GPU/pixel/readback/A-B keyword, not a config echo",
+      "status": "pass"
+    },
+    {
+      "name": "GPU evidence backs supported feature extended_light_shapes",
+      "ok": true,
+      "detail": "multi-light-verification.json: require an ok=true assertion naming the feature AND a GPU/pixel/readback/A-B keyword, not a config echo",
+      "status": "pass"
+    },
+    {
+      "name": "GPU evidence backs supported feature lighting_lab_scene",
+      "ok": true,
+      "detail": "multi-light-verification.json: require an ok=true assertion naming the feature AND a GPU/pixel/readback/A-B keyword, not a config echo",
+      "status": "pass"
+    },
+    {
+      "name": "GPU evidence backs supported feature fog_froxel",
+      "ok": true,
+      "detail": "multi-light-verification.json: require an ok=true assertion naming the feature AND a GPU/pixel/readback/A-B keyword, not a config echo",
+      "status": "pass"
+    },
+    {
+      "name": "GPU evidence backs supported feature area_light_shadows",
+      "ok": true,
+      "detail": "multi-light-verification.json: require an ok=true assertion naming the feature AND a GPU/pixel/readback/A-B keyword, not a config echo",
+      "status": "pass"
+    },
+    {
+      "name": "GPU evidence backs supported feature analytic_disk_ltc",
+      "ok": true,
+      "detail": "multi-light-verification.json: require an ok=true assertion naming the feature AND a GPU/pixel/readback/A-B keyword, not a config echo",
+      "status": "pass"
+    },
+    {
+      "name": "GPU evidence backs supported feature cosine_space_quad_uv",
+      "ok": true,
+      "detail": "multi-light-verification.json: require an ok=true assertion naming the feature AND a GPU/pixel/readback/A-B keyword, not a config echo",
+      "status": "pass"
+    },
+    {
+      "name": "GPU evidence backs supported feature dynamic_screen_prefilter",
+      "ok": true,
+      "detail": "multi-light-verification.json: require an ok=true assertion naming the feature AND a GPU/pixel/readback/A-B keyword, not a config echo",
+      "status": "pass"
+    },
+    {
+      "name": "GPU evidence backs supported feature hiz_ray_marching",
+      "ok": true,
+      "detail": "ssr-verification.json: require an ok=true assertion naming the feature AND a GPU/pixel/readback/A-B keyword, not a config echo",
+      "status": "pass"
+    },
+    {
+      "name": "GPU evidence backs supported feature specular_temporal_resolve",
+      "ok": true,
+      "detail": "ssr-verification.json: require an ok=true assertion naming the feature AND a GPU/pixel/readback/A-B keyword, not a config echo",
+      "status": "pass"
+    },
+    {
+      "name": "GPU evidence backs supported feature parallax_reflection_probes",
+      "ok": true,
+      "detail": "ssr-verification.json: require an ok=true assertion naming the feature AND a GPU/pixel/readback/A-B keyword, not a config echo",
+      "status": "pass"
+    },
+    {
+      "name": "GPU evidence backs supported feature planar_reflection",
+      "ok": true,
+      "detail": "ssr-verification.json: require an ok=true assertion naming the feature AND a GPU/pixel/readback/A-B keyword, not a config echo",
+      "status": "pass"
+    },
+    {
+      "name": "M1 chapter-1 GPU harness passed every numerical / raw-canvas assertion",
+      "ok": true,
+      "detail": "ok=true checks=55 failed=0",
+      "status": "pass"
+    },
+    {
+      "name": "Chapter-5 SSR GPU harness passed every numerical / raw-canvas assertion",
+      "ok": true,
+      "detail": "ok=true checks=12 failed=0",
+      "status": "pass"
+    },
+    {
       "name": "P3 truth table keeps TAA unsupported and planned/unsupported slots honest",
       "ok": true,
-      "detail": "temporal_aa=unsupported; planned/unsupported slots unchanged",
+      "detail": "temporal_aa=unsupported; planned/unsupported slots unchanged; pcss=supported",
       "status": "pass"
     },
     {
@@ -219,7 +423,7 @@
     {
       "name": "all passes active under default config",
       "ok": true,
-      "detail": "23 passes",
+      "detail": "28 passes",
       "status": "pass"
     },
     {
@@ -285,7 +489,7 @@
     {
       "name": "P3 browser harness covers all P3 features",
       "ok": true,
-      "detail": "41 checks / 23 passes",
+      "detail": "41 checks / 28 passes",
       "status": "pass"
     },
     {
@@ -333,7 +537,7 @@
     {
       "name": "P1 verification has no regressions",
       "ok": true,
-      "detail": "272/272 passed, 0 skipped",
+      "detail": "300/300 passed, 0 skipped",
       "status": "pass"
     },
     {
@@ -411,55 +615,61 @@
     {
       "name": "source report reports/p2/runtime-smoke.json carries a parseable checkedAtUTC",
       "ok": true,
-      "detail": "2026-11-12T09:15:17.388Z",
+      "detail": "2026-11-16T11:36:26.509Z",
       "status": "pass"
     },
     {
       "name": "source report reports/p2/render-verification.json carries a parseable checkedAtUTC",
       "ok": true,
-      "detail": "2026-11-12T09:16:26.076Z",
+      "detail": "2026-11-16T11:37:11.956Z",
       "status": "pass"
     },
     {
       "name": "source report reports/p2/san-miguel-check.json carries a parseable checkedAtUTC",
       "ok": true,
-      "detail": "2026-11-12T09:17:26.305Z",
+      "detail": "2026-11-16T11:37:23.984Z",
       "status": "pass"
     },
     {
       "name": "source report reports/p1/verification.json carries a parseable checkedAtUTC",
       "ok": true,
-      "detail": "2026-11-12T09:16:48.685Z",
+      "detail": "2026-11-16T11:33:18.930Z",
       "status": "pass"
     },
     {
       "name": "source report reports/p2/verification.json carries a parseable checkedAtUTC",
       "ok": true,
-      "detail": "2026-11-12T09:18:37.202Z",
+      "detail": "2026-11-16T11:39:28.241Z",
       "status": "pass"
     },
     {
       "name": "source report reports/p2/heavy-scenes.json carries a parseable checkedAtUTC",
       "ok": true,
-      "detail": "2026-11-12T09:18:11.284Z",
+      "detail": "2026-11-16T11:38:10.163Z",
+      "status": "pass"
+    },
+    {
+      "name": "source report reports/p2/ssr-verification.json carries a parseable checkedAtUTC",
+      "ok": true,
+      "detail": "2026-11-16T11:32:33.709Z",
       "status": "pass"
     },
     {
       "name": "source reports are all from one <=30 min round",
       "ok": true,
-      "detail": "stamps=6/6 spread=3.33 min",
+      "detail": "stamps=7/7 spread=6.91 min",
       "status": "pass"
     },
     {
       "name": "readiness.json carries a checkedAtUTC snapshot",
       "ok": true,
-      "detail": "2026-11-12T09:18:56.003Z",
+      "detail": "2026-11-16T11:39:29.303Z",
       "status": "pass"
     },
     {
       "name": "source reports are not newer than the readiness snapshot (before or same round)",
       "ok": true,
-      "detail": "readiness=2026-11-12T09:18:56.003Z",
+      "detail": "readiness=2026-11-16T11:39:29.303Z",
       "status": "pass"
     },
     {
@@ -471,7 +681,7 @@
     {
       "name": "readiness p2Framework count matches verification.json.passed",
       "ok": true,
-      "detail": "verification.json.passed=79 p2Framework=\"79 passed / 0 failed / 1 skipped (skip = offline reference HDRs unavailable)\"",
+      "detail": "verification.json.passed=114 p2Framework=\"114 passed / 0 failed / 1 skipped (skip = offline reference HDRs unavailable)\"",
       "status": "pass"
     },
     {

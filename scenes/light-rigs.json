@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 3,
+  "note": "M1 §1.1 + §1.7/§1.8: scene-declared static lights and named lab rig presets. `t05_lighting_lab` is the compact default rig (kept byte-stable for the §1.1 capacity/replay regression); `t05_all_types` and `t05_emissive_proxy` are the full §1.7 gallery rigs. runtime.setLightRigPreset(name) / setSceneLights() can override at runtime. `unit` is folded on the CPU by effectiveIntensity().",
+  "rigs": {
+    "t01_color_bounce_box": [],
+    "bistro_web": [],
+    "bistro_exterior": [],
+    "san_miguel_web": [],
+    "sponza_intel_web": [],
+    "t15_environment": [],
+    "t05_lighting_lab": [
+      {
+        "id": "lab_rect_softbox",
+        "type": "rect",
+        "enabled": true,
+        "intensity": 3.4,
+        "color": [1.0, 0.94, 0.86],
+        "position": [3.4, 2.5, -2.2],
+        "direction": [0, -1, 0],
+        "width": 2.4,
+        "height": 1.6,
+        "range": 14,
+        "twoSided": true
+      },
+      {
+        "id": "lab_ies_wallwasher",
+        "type": "spot",
+        "enabled": true,
+        "intensity": 7.0,
+        "color": [0.78, 0.87, 1.0],
+        "position": [-5.4, 2.7, -6.0],
+        "direction": [0.75, -0.62, -0.18],
+        "innerConeDegrees": 20,
+        "outerConeDegrees": 58,
+        "range": 18,
+        "sourceRadius": 0.12,
+        "iesProfileId": 2,
+        "iesScale": 1.5,
+        "castShadow": true
+      },
+      {
+        "id": "lab_spot_pcss",
+        "type": "spot",
+        "enabled": true,
+        "intensity": 9.0,
+        "color": [1.0, 0.88, 0.72],
+        "position": [1.4, 3.0, -7.4],
+        "direction": [0, -1, 0],
+        "innerConeDegrees": 16,
+        "outerConeDegrees": 38,
+        "range": 18,
+        "sourceRadius": 0.45,
+        "castShadow": true
+      },
+      {
+        "id": "lab_point_bulb",
+        "type": "point",
+        "enabled": true,
+        "intensity": 4.5,
+        "color": [1.0, 0.72, 0.55],
+        "position": [-1.6, 1.8, -3.4],
+        "range": 9,
+        "sourceRadius": 0.18,
+        "castShadow": true
+      },
+      {
+        "id": "lab_corridor_point_0",
+        "type": "point",
+        "enabled": true,
+        "intensity": 2.2,
+        "color": [0.7, 0.82, 1.0],
+        "position": [-2.8, 2.2, -14.0],
+        "range": 10
+      },
+      {
+        "id": "lab_corridor_point_1",
+        "type": "point",
+        "enabled": true,
+        "intensity": 2.2,
+        "color": [1.0, 0.82, 0.66],
+        "position": [2.8, 2.2, -22.0],
+        "range": 10
+      }
+    ],
+    "t05_all_types": [
+      {
+        "id": "gallery_rect_single",
+        "type": "rect",
+        "shape": "rect",
+        "enabled": true,
+        "intensity": 3.2,
+        "unit": "lm",
+        "color": [1.0, 0.95, 0.88],
+        "position": [-5.9, 2.2, -12.1],
+        "direction": [0, -1, 0],
+        "width": 1.6,
+        "height": 1.1,
+        "range": 10
+      },
+      {
+        "id": "gallery_textured_quad",
+        "type": "rect",
+        "shape": "rect",
+        "enabled": true,
+        "intensity": 4.0,
+        "color": [1.0, 0.96, 0.9],
+        "position": [-4.97, 2.2, -12.1],
+        "direction": [0, -1, 0],
+        "width": 1.5,
+        "height": 1.0,
+        "range": 10,
+        "cookieId": 3,
+        "twoSided": true
+      },
+      {
+        "id": "gallery_disk_downlight",
+        "type": "disk",
+        "shape": "disk",
+        "enabled": true,
+        "intensity": 5.0,
+        "color": [0.92, 0.96, 1.0],
+        "position": [-4.04, 2.35, -12.1],
+        "direction": [0, -1, 0],
+        "width": 1.2,
+        "height": 0.8,
+        "range": 11,
+        "twoSided": false
+      },
+      {
+        "id": "gallery_tube",
+        "type": "tube",
+        "shape": "tube",
+        "enabled": true,
+        "intensity": 5.5,
+        "color": [0.95, 0.97, 1.0],
+        "position": [-3.11, 2.2, -12.9],
+        "direction": [0, 0, 1],
+        "width": 3.4,
+        "sourceRadius": 0.09,
+        "range": 11
+      },
+      {
+        "id": "gallery_sphere_bulb",
+        "type": "sphere",
+        "shape": "sphere",
+        "enabled": true,
+        "intensity": 8.0,
+        "color": [1.0, 0.82, 0.64],
+        "position": [-2.18, 1.9, -12.1],
+        "sourceRadius": 0.42,
+        "range": 10
+      },
+      {
+        "id": "gallery_ies_wallwasher",
+        "type": "spot",
+        "enabled": true,
+        "intensity": 12.0,
+        "color": [0.78, 0.88, 1.0],
+        "position": [-1.25, 2.5, -11.6],
+        "direction": [0.35, -0.9, -0.25],
+        "innerConeDegrees": 18,
+        "outerConeDegrees": 62,
+        "range": 14,
+        "iesProfileId": 2,
+        "iesScale": 1.6,
+        "castShadow": true
+      },
+      {
+        "id": "gallery_projector_gobo",
+        "type": "projector",
+        "shape": "projector",
+        "enabled": true,
+        "intensity": 16.0,
+        "color": [1.0, 0.95, 0.82],
+        "position": [-0.32, 2.5, -10.4],
+        "direction": [0.15, -1, -0.25],
+        "innerConeDegrees": 14,
+        "outerConeDegrees": 44,
+        "range": 16,
+        "sourceRadius": 0.12,
+        "cookieId": 0,
+        "penumbraSoftness": 0.22
+      },
+      {
+        "id": "gallery_hemisphere_fill",
+        "type": "hemisphere",
+        "enabled": true,
+        "intensity": 0.35,
+        "color": [0.48, 0.62, 0.92],
+        "groundColor": [0.30, 0.24, 0.20],
+        "position": [0, 1, 0]
+      },
+      {
+        "id": "gallery_lumen_point",
+        "type": "point",
+        "enabled": true,
+        "intensity": 12.0,
+        "unit": "lm",
+        "color": [1.0, 0.85, 0.7],
+        "position": [3.4, 2.0, -6.4],
+        "range": 9
+      }
+    ],
+    "t05_dynamic_screen": [
+      {
+        "id": "lab_dynamic_screen",
+        "type": "rect",
+        "shape": "rect",
+        "enabled": true,
+        "intensity": 9.0,
+        "color": [1.0, 1.0, 1.0],
+        "position": [3.4, 1.4, -2.0],
+        "direction": [0, 0, 1],
+        "width": 2.5,
+        "height": 1.3,
+        "range": 18,
+        "twoSided": false,
+        "cookieId": 4,
+        "cookieOrtho": false,
+        "emissiveProxyCoupled": true
+      }
+    ],
+    "t05_emissive_proxy": [
+      {
+        "id": "proxy_tube_analytic",
+        "type": "tube",
+        "shape": "tube",
+        "enabled": true,
+        "intensity": 6.0,
+        "color": [1.0, 0.9, 0.75],
+        "position": [1.3, 2.35, -21.4],
+        "direction": [0, 0, 1],
+        "width": 2.6,
+        "sourceRadius": 0.045,
+        "range": 9,
+        "emissiveProxyCoupled": true
+      },
+      {
+        "id": "proxy_raw_fill",
+        "type": "point",
+        "enabled": true,
+        "intensity": 0.8,
+        "color": [1.0, 0.9, 0.75],
+        "position": [-2.3, 2.35, -21.4],
+        "range": 7
+      }
+    ]
+  },
+  "presets": {
+    "all_types_showcase": {
+      "displayName": "全类型陈列（Rect / Textured Quad / Disk / Tube / Sphere / IES / Projector / Hemisphere）",
+      "config": { "maxLights": 64, "shadowCascades": 2, "shadowFilter": "pcf", "ltcAreaLights": true, "iesProfiles": true, "extendedLightShapes": true, "localShadowBudget": 4 },
+      "lights": "rig:t05_all_types"
+    },
+    "dynamic_screen": {
+      "displayName": "§1.9 动态彩屏（左红右蓝 / LTC 余弦空间透视倒影 / Froxel 同色雾）",
+      "config": { "maxLights": 16, "shadowCascades": 1, "shadowFilter": "pcf", "ltcAreaLights": true, "extendedLightShapes": true, "cosineSpaceQuadUv": true, "dynamicScreenPrefilter": true, "localShadowBudget": 2 },
+      "lights": "rig:t05_dynamic_screen"
+    },
+    "emissive_proxy_ab": {
+      "displayName": "自发光网格 vs 解析代理 A/B 对照舱",
+      "config": { "maxLights": 16, "shadowCascades": 1, "shadowFilter": "pcf", "extendedLightShapes": true, "localShadowBudget": 2 },
+      "lights": "rig:t05_emissive_proxy"
+    },
+    "cluster_heatmap": {
+      "displayName": "分簇光源计数热力图（Debug 视图）",
+      "config": { "maxLights": 64, "clusteredCulling": true, "clusterHeatmap": true, "extendedLightShapes": true },
+      "lights": "rig:t05_all_types"
+    },
+    "shadow_pcss_csm": {
+      "displayName": "阴影专项（PCSS + 4 级 CSM + 接触阴影）",
+      "config": { "maxLights": 16, "shadowCascades": 4, "shadowFilter": "pcss", "contactShadows": true, "localShadowBudget": 8, "pcssBlockerSamples": 24, "pcssFilterSamples": 24 },
+      "lights": "rig:t05_lighting_lab"
+    },
+    "ltc_ies_ab": {
+      "displayName": "面光 / IES 数值 A-B",
+      "config": { "maxLights": 16, "shadowCascades": 1, "shadowFilter": "pcf", "ltcAreaLights": true, "iesProfiles": true },
+      "lights": "rig:t05_lighting_lab"
+    },
+    "cluster_stress_16": {
+      "displayName": "分簇压力 16 灯（确定性轨道）",
+      "config": { "maxLights": 16, "shadowCascades": 1, "shadowFilter": "pcf" },
+      "generator": { "kind": "point", "count": 16, "intensity": 0.8, "range": 9, "radius": 4.5, "height": 2.0, "center": [0, 0, -8], "color": [1, 0.85, 0.7] }
+    },
+    "cluster_stress_64": {
+      "displayName": "分簇压力 64 灯（确定性轨道）",
+      "config": { "maxLights": 64, "shadowCascades": 1, "shadowFilter": "pcf" },
+      "generator": { "kind": "point", "count": 64, "intensity": 0.8, "range": 9, "radius": 4.5, "height": 2.0, "center": [0, 0, -8], "color": [1, 0.85, 0.7] }
+    },
+    "cluster_stress_256": {
+      "displayName": "分簇压力 256 灯（确定性轨道）",
+      "config": { "maxLights": 256, "shadowCascades": 1, "shadowFilter": "pcf" },
+      "generator": { "kind": "point", "count": 256, "intensity": 0.8, "range": 9, "radius": 4.5, "height": 2.0, "center": [0, 0, -8], "color": [1, 0.85, 0.7] }
+    }
+  }
+}

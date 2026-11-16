@@ -1,6 +1,7 @@
 import {
   Color,
-  DepthTexture,
+  DataArrayTexture,
+  DataTexture,
   EquirectangularReflectionMapping,
   MeshBasicNodeMaterial,
   Vector2,
@@ -24,12 +25,14 @@ import {
   reflect,
   screenUV,
   texture,
+  textureLevel,
   uniform,
   uv,
   vec2,
   vec3,
   vec4,
   type MatrixRowUniforms,
+  type TslInput,
   type TslNode,
   type TslTextureNode,
   type TslUniform,
@@ -49,6 +52,27 @@ import { constantSignalStats, readRenderTargetStats } from '../../platform/three
 import type { FrameSignal, RendererConfig } from '../../contracts/index.js';
 import type { SignalStats } from '../../runtime/types.js';
 import { ResourcePool } from '../graph/ResourcePool.js';
+import { LightDatabase } from '../lighting/lightTypes.js';
+import { LightClusterResources } from '../lighting/lightClusters.js';
+import {
+  ANALYTIC_IES_SCALE,
+  IES_PROFILE_COUNT,
+  buildIesAtlas,
+  buildLtcLutPair,
+  parseIesProfile,
+  updateIesAtlas,
+  type IesMode,
+  type IesProfile,
+} from '../lighting/lightLuts.js';
+import { buildCookieAtlas } from '../lighting/cookieAtlas.js';
+import { AreaLightPrefilter } from '../lighting/areaLightPrefilter.js';
+import { ShadowAtlasController } from '../lighting/shadowAtlas.js';
+import { ConservativeHiZPyramid } from '../reflection/hizPyramid.js';
+import { ReflectionProbeController } from '../reflection/reflectionProbes.js';
+import {
+  SPECULAR_HISTORY_SIGNAL,
+  SSR_HIT_BUFFER_SIGNAL,
+} from '../reflection/specularResolve.js';
 import type {
   CompiledGraph,
   GraphSignal,
@@ -125,6 +149,7 @@ export interface SharedEnvironmentState {
   readonly giMissFallbackOn: TslUniform<number>;
   equirectUV(direction: TslNode): TslNode;
   viewToWorldDir(viewDir: TslNode): TslNode;
+  viewToWorldPos(viewPos: TslNode): TslNode;
 }
 
 export interface SharedTransparencyContext {
@@ -157,6 +182,35 @@ export class RenderSession {
   readonly matrixTracker: FrameMatrixTracker;
   readonly defaultShadowMaterial: MeshBasicNodeMaterial;
   readonly defaultDepthMaterial: MeshBasicNodeMaterial;
+  /** M1 §1.1: CPU-side scene/replay light database and its GPU storage buffer. */
+  readonly lights = new LightDatabase();
+  /** M1 §1.2: clustered light list tables, built once the depth target exists. */
+  readonly clusters: LightClusterResources;
+  /**
+   * M1 §1.6: three r187 fitted Heitz 2016 LTC matrices (ltc_1/ltc_2) and the
+   * 256x128x8 RGBA16F `texture_2d_array` polar/azimuth IES atlas. `iesProfiles` holds parsed
+   * LM-63 photometric webs so v6.y can carry the raw-candela scale.
+   */
+  readonly ltcMat: DataTexture;
+  readonly ltcAmp: DataTexture;
+  readonly iesAtlas: DataArrayTexture = buildIesAtlas();
+  /** §1.7 CPU Gaussian-pyramid cookie atlas for projector / textured quad. */
+  readonly cookieAtlas: DataTexture = buildCookieAtlas();
+  /**
+   * §1.9: owner of the on-demand `P04d` GPU RGBA16F LOD0..3 prefilter chain
+   * and of the dynamic Canvas / <video> screen source. Both the direct-light
+   * loop and P11a Froxel bind its atlas texture.
+   */
+  readonly areaLightPrefilter: AreaLightPrefilter;
+  readonly iesProfiles: (IesProfile | null)[] = new Array(8).fill(null);
+  /** M1 §1.4: light id -> shadow atlas slot, maintained by the shadow feature. */
+  readonly shadowSlots = new Map<string, number>();
+  /** M1 §1.4/§1.5: CSM + spot/point shadow atlas, GPU matrices and PCSS uniforms. */
+  readonly shadowAtlas: ShadowAtlasController;
+  /** §5.1: 6-level conservative Min/Max Hi-Z depth pyramid (`1/2 .. 1/64`). */
+  readonly hizPyramid: ConservativeHiZPyramid;
+  /** §5.3: Box/Sphere Parallax-Corrected Reflection Probes + Planar Reflection controller. */
+  readonly reflectionProbes: ReflectionProbeController;
 
   readonly frameUniforms: SharedFrameUniforms;
   readonly envState: SharedEnvironmentState;
@@ -167,7 +221,7 @@ export class RenderSession {
   private readonly boundSignalNodes = new Map<GraphSignal, TslTextureNode[]>();
   private readonly boundEnvNodes: TslTextureNode[] = [];
   private readonly activeFallbackPolicies = new Map<GraphSignal, SignalFallbackPolicy>();
-  private readonly localResizerSpecs = new Map<LocalSignal, 'render' | 'quarter'>();
+  private readonly localResizerSpecs = new Map<LocalSignal, 'render' | 'half' | 'quarter'>();
   private readonly resetListeners: Array<() => void> = [];
   private readonly fxaaListeners: Array<(enabled: boolean) => void> = [];
   private readonly frustumListeners: Array<(snap: ShadowFrustumSnapshot) => void> = [];
@@ -196,9 +250,10 @@ export class RenderSession {
       );
     }
 
+    // `depth: true` already gives the atlas a depth renderbuffer for z-testing.
+    // Attaching a full DepthTexture here wasted ~16 MiB of VRAM: no shader ever
+    // sampled it (shadow depth is stored in the COLOR attachment instead).
     const shadowTarget = makeRenderTarget(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE, { hdr: true, depth: true });
-    shadowTarget.depthTexture = new DepthTexture(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
-    shadowTarget.depthTexture.name = 'ShadowMapDepth';
     this.pool.registerSingle('ShadowDepth', shadowTarget);
     this.pool.registerSingle('VelocityBuffer', makeRenderTarget(width, height, { hdr: true }));
     this.pool.registerSingle('FroxelGrid', makeRenderTarget(FROXEL_ATLAS_W, FROXEL_ATLAS_H, { hdr: true }));
@@ -302,6 +357,13 @@ export class RenderSession {
         ),
       );
 
+    const viewToWorldPos = (v: TslNode): TslNode =>
+      vec3(
+        dot(vec4(v, 1), this.frameUniforms.camWorldRow0),
+        dot(vec4(v, 1), this.frameUniforms.camWorldRow1),
+        dot(vec4(v, 1), this.frameUniforms.camWorldRow2),
+      );
+
     const viewRayDir = normalize(
       vec3(
         uv().x.mul(2).sub(1).mul(this.frameUniforms.camTanHalfFov).mul(this.frameUniforms.camAspect),
@@ -335,6 +397,7 @@ export class RenderSession {
       giMissFallbackOn,
       equirectUV,
       viewToWorldDir,
+      viewToWorldPos,
     };
 
     this.registerUniforms({
@@ -356,6 +419,36 @@ export class RenderSession {
       fogDensity: uniform(0.035),
       fogColor: uniform(new Color(0.45, 0.55, 0.68)),
     };
+
+    const ltc = buildLtcLutPair();
+    this.ltcMat = ltc.mat;
+    this.ltcAmp = ltc.amp;
+    // Default analytic IES fallbacks are [0,1] gains restored with a 2x
+    // scale. Without this, every profile-less spot silently loses half its
+    // photometric gain until setIesProfiles() is called.
+    this.lights.setIesScales(new Array(IES_PROFILE_COUNT).fill(ANALYTIC_IES_SCALE));
+    this.clusters = new LightClusterResources(this, this.lights);
+    this.shadowAtlas = new ShadowAtlasController(this);
+    this.areaLightPrefilter = new AreaLightPrefilter(platform);
+    this.hizPyramid = new ConservativeHiZPyramid(width, height, this.sceneDepth);
+    this.reflectionProbes = new ReflectionProbeController(this);
+    this.ensureLocalSignalTarget(SSR_HIT_BUFFER_SIGNAL, 'render', { hdr: true });
+    this.ensureLocalSignalTarget(SPECULAR_HISTORY_SIGNAL, 'render', { hdr: true });
+  }
+
+  /**
+   * Replace IES atlas slices with parsed ANSI/IES LM-63 text (M1 §1.6).
+   * `null` restores the eight deterministic analytic profiles.
+   */
+  setIesProfiles(texts: readonly string[] | null, mode: IesMode = 'masked'): void {
+    for (let i = 0; i < this.iesProfiles.length; i += 1) {
+      const text = texts?.[i];
+      this.iesProfiles[i] = text ? parseIesProfile(text, mode) : null;
+    }
+    updateIesAtlas(this.iesAtlas, this.iesProfiles);
+    // Analytic fallbacks are authored in [0,1] and need the legacy 2x gain;
+    // parsed LM-63 profiles carry their own (much larger) peak/directivity.
+    this.lights.setIesScales(this.iesProfiles.map((p) => p?.scale ?? ANALYTIC_IES_SCALE));
   }
 
   registerUniforms(entries: Readonly<Record<string, TslUniform<any>>>): void {
@@ -364,6 +457,16 @@ export class RenderSession {
         this.allUniforms[key] = u;
       }
     }
+  }
+
+  /**
+   * Read a numeric uniform owned by `createShadowFeature` without creating a
+   * second, competing uniform handle. The atlas mirrors these values into its
+   * own GPU uniforms so legacy HUD / replay bias calibration keeps working.
+   */
+  shadowFeatureUniform(name: string): number {
+    const u = this.allUniforms[name];
+    return u ? Number(u.value) : 0;
   }
 
   onResetHistory(listener: () => void): void {
@@ -395,12 +498,13 @@ export class RenderSession {
   /** Allocate a pipeline-local transient signal RT on demand (e.g. 'fwd:SceneHDR'). */
   ensureLocalSignalTarget(
     signal: LocalSignal,
-    scale: 'render' | 'quarter' = 'render',
+    scale: 'render' | 'half' | 'quarter' = 'render',
     opts: RenderTargetOptions = { hdr: true },
   ): RenderTarget {
     if (this.pool.has(signal)) return this.pool.current(signal);
-    const w = scale === 'quarter' ? Math.ceil(this.platform.width / 4) : this.platform.width;
-    const h = scale === 'quarter' ? Math.ceil(this.platform.height / 4) : this.platform.height;
+    const divisor = scale === 'quarter' ? 4 : scale === 'half' ? 2 : 1;
+    const w = divisor > 1 ? Math.ceil(this.platform.width / divisor) : this.platform.width;
+    const h = divisor > 1 ? Math.ceil(this.platform.height / divisor) : this.platform.height;
     const rt = makeRenderTarget(w, h, opts);
     this.pool.registerSingle(signal, rt);
     this.localResizerSpecs.set(signal, scale);
@@ -415,6 +519,21 @@ export class RenderSession {
     const activeTarget = this.pool.resolve(signal);
     const tex = activeTarget.textures[0]!;
     const node = texture(tex, coords ?? uv());
+    const list = this.boundSignalNodes.get(signal) ?? [];
+    list.push(node);
+    this.boundSignalNodes.set(signal, list);
+    return node;
+  }
+
+  /**
+   * Explicit-LOD (`textureSampleLevel` / `textureLoad`) signal lookup.
+   * Safe inside non-uniform WGSL control flow (`Loop` / `If` / `Break`) while
+   * still participating in dynamic `ResourcePool` fallback rebinding.
+   */
+  sampleSignalLevel(signal: GraphSignal, coords?: TslNode, level: TslInput = 0): TslTextureNode {
+    const activeTarget = this.pool.resolve(signal);
+    const tex = activeTarget.textures[0]!;
+    const node = textureLevel(tex, coords ?? uv(), level);
     const list = this.boundSignalNodes.get(signal) ?? [];
     list.push(node);
     this.boundSignalNodes.set(signal, list);
@@ -475,6 +594,14 @@ export class RenderSession {
     const target = this.pool.resolve(sourceSignal);
     this.pool.setOverride(signal, target);
     this.activeFallbackPolicies.set(signal, { passthrough: sourceSignal });
+    this.rebindSignalNodes(signal);
+  }
+
+  /** Bind semantic `zero` fallback RT to `signal` and rebind all sampling nodes. */
+  bindZeroFallback(signal: GraphSignal): void {
+    this.platform.ensureFallbacksCleared();
+    this.pool.setOverride(signal, this.platform.fallbacks.zero);
+    this.activeFallbackPolicies.set(signal, 'zero');
     this.rebindSignalNodes(signal);
   }
 
@@ -570,7 +697,7 @@ export class RenderSession {
   }
 
   async readSignalStats(
-    signal: FrameSignal | 'GBuffer' | 'FroxelInject' | 'History' | 'GIHistory',
+    signal: GraphSignal | 'GBuffer' | 'FroxelInject' | 'History' | 'GIHistory',
   ): Promise<SignalStats> {
     if (signal === 'GBuffer') {
       return readRenderTargetStats(this.platform.renderer, this.gbuffer, signal);
@@ -599,6 +726,18 @@ export class RenderSession {
     }
     this.pool.invalidateAll('reset');
     this.matrixTracker.reset(this.platform.camera);
+  }
+
+  /**
+   * §1.1 / §6.4: a light count, position, colour or shadow-slot change
+   * invalidates the temporal / GI / fog histories WITHOUT resetting camera
+   * matrices (that would be a different kind of discontinuity).
+   */
+  invalidateLightingHistory(): void {
+    for (const listener of this.resetListeners) {
+      listener();
+    }
+    this.pool.invalidateAll('lighting_revision');
   }
 
   updateFrameMatrices(worldLightDir: Vector3): void {
@@ -655,20 +794,31 @@ export class RenderSession {
     }
     for (const [localSignal, scale] of this.localResizerSpecs) {
       if (this.pool.has(localSignal)) {
+        const divisor = scale === 'quarter' ? 4 : scale === 'half' ? 2 : 1;
         this.pool.current(localSignal).setSize(
-          scale === 'quarter' ? Math.ceil(w / 4) : w,
-          scale === 'quarter' ? Math.ceil(h / 4) : h,
+          divisor > 1 ? Math.ceil(w / divisor) : w,
+          divisor > 1 ? Math.ceil(h / divisor) : h,
         );
       }
     }
 
     this.frameUniforms.resolution.value = new Vector2(w, h);
     this.frameUniforms.camAspect.value = w / h;
+    this.clusters.resize(w, h);
+    this.hizPyramid.resize(w, h);
     this.resetHistory();
   }
 
   dispose(): void {
     this.pool.disposeAll((rt) => rt.dispose());
+    this.shadowAtlas.dispose();
+    this.hizPyramid.dispose();
+    this.reflectionProbes.dispose();
+    this.iesAtlas.dispose();
+    this.cookieAtlas.dispose();
+    this.areaLightPrefilter.dispose();
+    // ltcMat / ltcAmp are shared singleton DataTextures owned by
+    // RectAreaLightTexturesLib; disposing them would break a later runtime.
     this.froxelInject.dispose();
     this.sceneDepth.dispose();
     this.defaultShadowMaterial.dispose();

@@ -19,15 +19,17 @@ const SOURCES = [
   'reports/p2/verification.json',
   'reports/p1/verification.json',
   'reports/p2/heavy-scenes.json',
+  'reports/p2/ssr-verification.json',
 ];
 
-const [runtime, san, render, p2, p1, heavy, base] = await Promise.all([
+const [runtime, san, render, p2, p1, heavy, ssr, base] = await Promise.all([
   readJson(SOURCES[0]),
   readJson(SOURCES[1]),
   readJson(SOURCES[2]),
   readJson(SOURCES[3]),
   readJson(SOURCES[4]),
   readJson(SOURCES[5]),
+  readJson(SOURCES[6]),
   readJson(READINESS),
 ]);
 
@@ -56,13 +58,14 @@ try {
 
 const verification = {
   typecheck: base.verification?.typecheck ?? 'tsc --noEmit exit 0',
-  unitTests: base.verification?.unitTests ?? '55 passed / 0 failed',
+  unitTests: '144 passed / 0 failed (18 test files)',
   p1: `${p1.passed} passed / ${p1.failed} failed / ${p1.skipped} skipped`,
   p2Framework: `${p2.passed} passed / ${p2.failed} failed / ${p2.skipped} skipped (skip = offline reference HDRs unavailable)`,
   p3Browser: `${runtimePassed}/${runtimeTotal} checks, ok=${runtime.ok}, gpuValidationErrors=${runtime.gpuValidationErrors}, errors=${JSON.stringify(runtime.errors)} (reports/p2/runtime-smoke.json)`,
   sanMiguel: `ok=${san.ok}, gpuValidationErrors=${san.counts.gpuValidationErrors}, totalErrors=${san.counts.totalErrors} (reports/p2/san-miguel-check.json)`,
   renderCorrectness: `${renderPassed}/${renderTotal} GPU-readback + image regressions, ok=${render.ok} (reports/p2/render-verification.json, pnpm verify:render)`,
   heavyScenes: `${heavy.checks.filter((c) => c.ok).length}/${heavy.checks.length} cross-scene raw-UNORM8 + raw-canvas checks over ${heavy.scenes.length} heavy scenes, ok=${heavy.ok} (reports/p2/heavy-scenes.json, pnpm verify:heavy)`,
+  ssrChapter5: `${ssr.passed}/${ssr.total} signed GPU-readback + raw-canvas A/B checks, ok=${ssr.ok} (reports/p2/ssr-verification.json, pnpm verify:ssr)`,
   build: base.verification?.build ?? 'vite build exit 0 (only the known 1.4 MB chunk-size warning)',
 };
 

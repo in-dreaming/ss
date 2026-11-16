@@ -11,7 +11,6 @@ import {
   assignMaterialNodes,
   clamp,
   color,
-  dot,
   dotMatrixRows,
   float,
   max,
@@ -21,9 +20,8 @@ import {
   normalView,
   normalize,
   positionView,
-  pow,
   reflect,
-  sqrt,
+  screenUV,
   step,
   texture,
   uniform,
@@ -33,7 +31,11 @@ import {
   vec4,
 } from '../../platform/three/tsl.js';
 import type { PbrSurfaceDesc } from '../../platform/three/createPlatform.js';
+import { accumulateDirectLights } from '../lighting/directLightLoop.js';
+import { LOCAL_SHADOW_ATLAS_SIGNAL } from '../lighting/shadowAtlas.js';
 import { factorRGBA } from '../../scene/materialHeuristics.js';
+import { AREA_LIGHT_PREFILTER_SIGNAL } from './areaLightPrefilterFeature.js';
+import { LIGHT_CULL_SIGNAL } from './lightClusterFeature.js';
 import type {
   AdaptedMeshMaterials,
   LocalSignal,
@@ -76,7 +78,7 @@ export const FORWARD_SHADING_PASS_SPECS: readonly RenderPassSpec[] = [
     ['GBufferDepth'],
     [FORWARD_OPAQUE_SIGNAL],
     'direct',
-    { optionalReads: ['ShadowDepth'] },
+    { optionalReads: ['ShadowDepth', LOCAL_SHADOW_ATLAS_SIGNAL, LIGHT_CULL_SIGNAL, AREA_LIGHT_PREFILTER_SIGNAL] },
   ),
   makePassSpec(
     'F03_FoggedPassthrough',
@@ -101,7 +103,6 @@ export function createForwardMaterialAdapter(
 ): PipelineMaterialAdapter<PbrSurfaceDesc> {
   const f = session.frameUniforms;
   const env = session.envState;
-  const su = shadowFeature.uniforms;
   const lu = directFeature.uniforms;
 
   return {
@@ -163,52 +164,40 @@ export function createForwardMaterialAdapter(
         const nView = desc.normalMap
           ? normalize(normalMap(texture(desc.normalMap, uv()).xyz))
           : normalize(normalView);
-        const lView = normalize(lu.lightDirectionView);
         const vDir = normalize(positionView.xyz.mul(-1));
-        const hDir = normalize(lView.add(vDir));
 
-        const ndl = max(dot(nView, lView), 0);
-        const sinTheta = sqrt(max(float(1).sub(ndl.mul(ndl)), float(0)));
-
-        // Direct shadow 3x3 PCF in forward view space.
-        const biasedPos = vec4(
-          positionView.xyz.add(nView.mul(su.shadowNormalBias.mul(float(0.35).add(sinTheta.mul(0.65))))),
-          1,
-        );
-        const clip = dotMatrixRows(f.lightRows, biasedPos);
-        const safeW = mix(float(0.0001), clip.w, step(float(0.0001), abs(clip.w)));
-        const ndc = clip.xyz.div(safeW);
-        const sUV = vec2(ndc.x.mul(0.5).add(0.5), float(0.5).sub(ndc.y.mul(0.5)));
-        const inside = step(0, sUV.x).mul(step(sUV.x, 1))
-          .mul(step(0, sUV.y)).mul(step(sUV.y, 1))
-          .mul(step(0, ndc.z)).mul(step(ndc.z, 1));
-        const receiver = ndc.z.sub(su.shadowBias.mul(float(1).add(sinTheta.mul(1.5))));
-        let litTap = float(0);
-        const offsets = [
-          [-1, -1], [0, -1], [1, -1],
-          [-1, 0], [0, 0], [1, 0],
-          [-1, 1], [0, 1], [1, 1],
-        ] as const;
-        for (const [ox, oy] of offsets) {
-          const outer = (ox === 0 && oy === 0) ? 0 : 1;
-          const weight = mix(float(1 - outer), float(1), su.shadowPcf);
-          const d = session.sampleSignal(
-            'ShadowDepth',
-            sUV.add(vec2(ox, oy).mul(su.shadowTexel).mul(su.shadowFilterRadius)),
-          ).r;
-          litTap = litTap.add(step(receiver, d).mul(weight));
-        }
-        const shadowVis = mix(
-          float(1),
-          mix(float(1), clamp(litTap.div(mix(float(1), float(9), su.shadowPcf)), 0, 1), inside),
-          su.shadowOn,
+        // §1.4/§1.5: forward F02 shares the exact CSM + PCSS shadow code path
+        // with deferred P05a/P05b; only the surface inputs are real vertex
+        // attributes instead of GBuffer / sceneDepth reconstruction.
+        const shadowVis = shadowFeature.buildShadowVisibility(
+          lu.lightDirectionView,
+          vec4(positionView.xyz, 1),
+          nView,
         );
 
-        const diffuse = albedo.mul(lu.lightColor).mul(lu.lightIntensity).mul(ndl)
-          .mul(float(1).sub(metallic)).div(Math.PI).mul(shadowVis);
-        const specPower = pow(float(2).div(max(roughness.mul(roughness), 0.02)), 2);
-        const spec = pow(max(dot(nView, hDir), 0), specPower).mul(mix(0.04, 1, metallic));
-        const directSpec = lu.lightColor.mul(spec).mul(lu.lightIntensity).div(Math.PI).mul(shadowVis);
+        // M1 §1.2/§1.3: the forward baseline shares the same clustered light
+        // list and the same Cook-Torrance GGX evaluation as deferred P05a/P05b.
+        // Only the surface inputs differ (real vertex position/normal here).
+        const direct = accumulateDirectLights(session, {
+          P: positionView.xyz,
+          N: nView,
+          V: vDir,
+          albedo,
+          roughness,
+          metallic,
+          screenUV,
+          viewZ: positionView.z.mul(-1),
+          surfaceMask: float(1),
+          sunVisibility: shadowVis,
+          ltcEnabled: lu.ltcEnabled,
+          iesEnabled: lu.iesEnabled,
+          shapesEnabled: lu.shapesEnabled,
+          analyticDiskEnabled: lu.analyticDiskEnabled,
+          cosineQuadEnabled: lu.cosineQuadEnabled,
+          // Forward baseline has no AOFilteredDepth target; hemisphere fill
+          // therefore uses unit AO there (deferred uses the real AO target).
+          ao: float(1),
+        });
 
         // Optional presentation IBL in world space.
         const envAllowed = float(1).sub(f.strictMiss);
@@ -230,7 +219,10 @@ export function createForwardMaterialAdapter(
           .mul(mix(0.04, 1, metallic)).mul(float(1).sub(roughness.mul(0.7)))
           .mul(env.envSpecularOn).mul(envAllowed);
 
-        return vec4(max(diffuse.add(directSpec).add(envDiffuse).add(envSpec).add(emission), vec3(0)), 1);
+        return vec4(max(
+          direct.diffuse.add(direct.specular).add(envDiffuse).add(envSpec).add(emission),
+          vec3(0),
+        ), 1);
       })();
 
       assignMaterialNodes(material, { fragmentNode: frag });

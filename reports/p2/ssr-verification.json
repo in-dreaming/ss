@@ -1,0 +1,459 @@
+{
+  "checkedAtUTC": "2026-11-16T11:32:33.709Z",
+  "ok": true,
+  "passed": 12,
+  "failed": 0,
+  "total": 12,
+  "errors": [],
+  "checks": [
+    {
+      "name": "5.1 ConservativeHiZ 6-level GPU readback preserves odd dimensions, excludes sky from minZ and grows maxZ monotonically",
+      "ok": true,
+      "detail": "{\"levels\":[{\"mip\":0,\"size\":\"640x360\",\"minZ\":3.26172,\"meanMaxZ\":5.24336},{\"mip\":1,\"size\":\"320x180\",\"minZ\":3.26172,\"meanMaxZ\":5.31318},{\"mip\":2,\"size\":\"160x90\",\"minZ\":3.26172,\"meanMaxZ\":5.46675},{\"mip\":3,\"size\":\"80x45\",\"minZ\":3.26172,\"meanMaxZ\":5.69441},{\"mip\":4,\"size\":\"40x23\",\"minZ\":3.26172,\"meanMaxZ\":6.13012},{\"mip\":5,\"size\":\"20x12\",\"minZ\":3.26172,\"meanMaxZ\":7.02116}],\"pooledHiZMean\":[0.09491,5704.03908,5.31318,1]}"
+    },
+    {
+      "name": "5.1 P08_Specular refl:HitBuffer GPU readback outputs finite positive 3D hitDistance and confidence",
+      "ok": true,
+      "detail": "{\"mean\":[0.13227,0.13649,1.21974,0.07224],\"max\":[0.99756,0.71582,24.85938,0.95215]}"
+    },
+    {
+      "name": "5.1 Hi-Z mip ray marching raw-canvas A/B eliminates venetian-blind scanline stripes vs legacy 24-step march",
+      "ok": true,
+      "detail": "{\"legacy\":{\"specMaskOsc\":{\"osc\":1232,\"dips\":9},\"finalBlueOsc\":{\"osc\":127,\"dips\":7}},\"hiZ\":{\"specMaskOsc\":{\"osc\":192,\"dips\":1},\"finalBlueOsc\":{\"osc\":15,\"dips\":2}}}"
+    },
+    {
+      "name": "5.1 Hi-Z interval crossing rejects overhanging-panel silhouette back-wall false hits (2.png regression) while preserving true mirror RGB",
+      "ok": true,
+      "detail": "{\"legacyGap\":[7.26842,4.67377,4.9481],\"hiZGap\":[3.14675,3.16214,3.20501],\"trueRed\":[176.15829,62.18259,61.70794],\"trueBlue\":[34.47409,44.49644,118.86014]}"
+    },
+    {
+      "name": "5.2 specular temporal resolve executes P08 -> P09 -> P10 -> P16 and populates refl:SpecularHistory GPU signal",
+      "ok": true,
+      "detail": "{\"order\":[16,17,18,23],\"specHistoryMean\":[0.01823,0.00633,0.01571,0.14167]}"
+    },
+    {
+      "name": "5.2 specular temporal resolve historyMaxFrames GPU readback shows instant jump at 0 and multi-frame exponential convergence at 24",
+      "ok": true,
+      "detail": "{\"horizon0\":{\"base\":0.02193,\"f1\":0.03045,\"f4\":0.03045,\"f12\":0.03045},\"horizon24\":{\"base\":0.02188,\"f1\":0.02689,\"f4\":0.0276,\"f12\":0.02873}}"
+    },
+    {
+      "name": "5.2 virtual hit-point reprojection raw-canvas A/B reduces mirror parallax error under sideways camera translation vs surface velocity",
+      "ok": true,
+      "detail": "{\"virtualOn\":{\"rmse\":4.45202,\"l1\":0.62015},\"surfaceOnly\":{\"rmse\":6.53771,\"l1\":2.75656}}"
+    },
+    {
+      "name": "5.3 parallax-corrected probe P04e bakes refl:ProbeAtlas on demand with zero steady-state re-bakes on GPU readback",
+      "ok": true,
+      "detail": "{\"boxBakes\":[1,1],\"sphereBakes\":[2,2],\"atlasMean\":[0.01551,0.01294,0.01578,0.125]}"
+    },
+    {
+      "name": "5.3 Box and Sphere parallax-corrected probe raw-canvas A/B adds SIGNED left-RED and right-BLUE mirror reflections with SSR off",
+      "ok": true,
+      "detail": "{\"box\":{\"bakeAfter1\":1,\"bakeAfter4\":1,\"dirtyAfterBake\":false,\"atlasMean\":[0.01551,0.01294,0.01578,0.125],\"clearMean\":[0.35523,0.22384,0.36367,1],\"dLeftRGB\":[170.02044,42.9783,42.39607],\"dRightRGB\":[42.3245,58.27416,159.24326]},\"sphere\":{\"bakeAfter1\":2,\"bakeAfter4\":2,\"dirtyAfterBake\":false,\"atlasMean\":[0.01551,0.01294,0.01578,0.125],\"clearMean\":[0.40042,0.18251,0.42013,1],\"dLeftRGB\":[177.7324,38.91781,38.2283],\"dRightRGB\":[40.1708,58.01904,165.7381]}}"
+    },
+    {
+      "name": "5.3 planar reflection enforces STRICT_SCREEN_PLANAR_REFLECTION rejection and binds zero GPU signal when disabled",
+      "ok": true,
+      "detail": "CONFIG_REJECTED: STRICT_SCREEN_PLANAR_REFLECTION: reflection.planarReflection renders an extra mirrored view and is forbidden in strict_screen"
+    },
+    {
+      "name": "5.3 planar reflection P07d raw-canvas A/B recovers SIGNED off-frustum left-RED and right-BLUE mirror reflection when SSR GPU readback is zero",
+      "ok": true,
+      "detail": "{\"offFrustumSsrMean\":[0,0,0,0],\"planarDisabledRt\":[0,0,0,0],\"planarEnabledRt\":[0.06117,0.01264,0.06182,0.40798],\"dPlanarLeft\":[100.84763,10.09487,10.01239],\"dPlanarRight\":[10.35564,15.9684,94.50002]}"
+    },
+    {
+      "name": "Chapter-5 SSR browser session emitted zero console or WebGPU validation errors",
+      "ok": true,
+      "detail": "clean"
+    }
+  ],
+  "evidence": {
+    "hizPyramid": {
+      "levels": [
+        {
+          "signal": "ConservativeHiZ:mip0",
+          "width": 640,
+          "height": 360,
+          "mean": [
+            0.08739,
+            5734.19497,
+            5.24336,
+            0.65033
+          ],
+          "min": [
+            0,
+            3.26172,
+            0,
+            0
+          ],
+          "max": [
+            0.64746,
+            16384,
+            38.84375,
+            1
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0.34967,
+          "mipLevel": 0
+        },
+        {
+          "signal": "ConservativeHiZ:mip1",
+          "width": 320,
+          "height": 180,
+          "mean": [
+            0.08855,
+            5704.03908,
+            5.31318,
+            0.65217
+          ],
+          "min": [
+            0,
+            3.26172,
+            0,
+            0
+          ],
+          "max": [
+            0.64746,
+            16384,
+            38.84375,
+            1
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0.34783,
+          "mipLevel": 1
+        },
+        {
+          "signal": "ConservativeHiZ:mip2",
+          "width": 160,
+          "height": 90,
+          "mean": [
+            0.09111,
+            5644.00644,
+            5.46675,
+            0.65583
+          ],
+          "min": [
+            0,
+            3.26172,
+            0,
+            0
+          ],
+          "max": [
+            0.64746,
+            16384,
+            38.84375,
+            1
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0.34417,
+          "mipLevel": 2
+        },
+        {
+          "signal": "ConservativeHiZ:mip3",
+          "width": 80,
+          "height": 45,
+          "mean": [
+            0.09491,
+            5552.90921,
+            5.69441,
+            0.66139
+          ],
+          "min": [
+            0,
+            3.26172,
+            0,
+            0
+          ],
+          "max": [
+            0.64746,
+            16384,
+            38.84375,
+            1
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0.33861,
+          "mipLevel": 3
+        },
+        {
+          "signal": "ConservativeHiZ:mip4",
+          "width": 40,
+          "height": 23,
+          "mean": [
+            0.10217,
+            5222.94741,
+            6.13012,
+            0.68152
+          ],
+          "min": [
+            0,
+            3.26172,
+            0,
+            0
+          ],
+          "max": [
+            0.64746,
+            16384,
+            38.84375,
+            1
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0.31848,
+          "mipLevel": 4
+        },
+        {
+          "signal": "ConservativeHiZ:mip5",
+          "width": 20,
+          "height": 12,
+          "mean": [
+            0.11702,
+            4646.96628,
+            7.02116,
+            0.71667
+          ],
+          "min": [
+            0,
+            3.26172,
+            0,
+            0
+          ],
+          "max": [
+            0.64746,
+            16384,
+            38.84375,
+            1
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0.28333,
+          "mipLevel": 5
+        }
+      ],
+      "hitBuffer": {
+        "signal": "refl:HitBuffer",
+        "width": 1280,
+        "height": 720,
+        "mean": [
+          0.13227,
+          0.13649,
+          1.21974,
+          0.07224
+        ],
+        "min": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "max": [
+          0.99756,
+          0.71582,
+          24.85938,
+          0.95215
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0.73517
+      },
+      "marchLegacy": {
+        "specMaskOsc": {
+          "osc": 1232,
+          "dips": 9
+        },
+        "finalBlueOsc": {
+          "osc": 127,
+          "dips": 7
+        }
+      },
+      "marchHiZ": {
+        "specMaskOsc": {
+          "osc": 192,
+          "dips": 1
+        },
+        "finalBlueOsc": {
+          "osc": 15,
+          "dips": 2
+        }
+      },
+      "overhangUnderpass": {
+        "legacy": {
+          "png": "G:\\work\\tech\\tools\\ss\\reports\\p2\\captures\\ssr-5_1-overhang-legacy24.png",
+          "underpassGap": [
+            7.26842,
+            4.67377,
+            4.9481
+          ],
+          "trueRedMirror": [
+            171.31346,
+            59.05879,
+            58.49564
+          ],
+          "trueBlueMirror": [
+            36.68041,
+            47.89559,
+            141.72067
+          ]
+        },
+        "hiZ": {
+          "png": "G:\\work\\tech\\tools\\ss\\reports\\p2\\captures\\ssr-5_1-overhang-hiz7.png",
+          "underpassGap": [
+            3.14675,
+            3.16214,
+            3.20501
+          ],
+          "trueRedMirror": [
+            176.15829,
+            62.18259,
+            61.70794
+          ],
+          "trueBlueMirror": [
+            34.47409,
+            44.49644,
+            118.86014
+          ]
+        }
+      }
+    },
+    "specularResolve": {
+      "specHistStats": {
+        "signal": "refl:SpecularHistory",
+        "width": 1280,
+        "height": 720,
+        "mean": [
+          0.01823,
+          0.00633,
+          0.01571,
+          0.14167
+        ],
+        "min": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "max": [
+          0.90137,
+          0.88184,
+          0.87158,
+          0.95166
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0.45073
+      },
+      "horizon0": {
+        "base": 0.02193,
+        "f1": 0.03045,
+        "f4": 0.03045,
+        "f12": 0.03045
+      },
+      "horizon24": {
+        "base": 0.02188,
+        "f1": 0.02689,
+        "f4": 0.0276,
+        "f12": 0.02873
+      },
+      "panParallaxError": {
+        "virtualOn": {
+          "rmse": 4.45202,
+          "l1": 0.62015
+        },
+        "surfaceOnly": {
+          "rmse": 6.53771,
+          "l1": 2.75656
+        }
+      }
+    },
+    "probesAndPlanar": {
+      "pccResults": {
+        "box": {
+          "bakeAfter1": 1,
+          "bakeAfter4": 1,
+          "dirtyAfterBake": false,
+          "atlasMean": [
+            0.01551,
+            0.01294,
+            0.01578,
+            0.125
+          ],
+          "clearMean": [
+            0.35523,
+            0.22384,
+            0.36367,
+            1
+          ],
+          "dLeftRGB": [
+            170.02044,
+            42.9783,
+            42.39607
+          ],
+          "dRightRGB": [
+            42.3245,
+            58.27416,
+            159.24326
+          ]
+        },
+        "sphere": {
+          "bakeAfter1": 2,
+          "bakeAfter4": 2,
+          "dirtyAfterBake": false,
+          "atlasMean": [
+            0.01551,
+            0.01294,
+            0.01578,
+            0.125
+          ],
+          "clearMean": [
+            0.40042,
+            0.18251,
+            0.42013,
+            1
+          ],
+          "dLeftRGB": [
+            177.7324,
+            38.91781,
+            38.2283
+          ],
+          "dRightRGB": [
+            40.1708,
+            58.01904,
+            165.7381
+          ]
+        }
+      },
+      "strictPlanarRejection": "CONFIG_REJECTED: STRICT_SCREEN_PLANAR_REFLECTION: reflection.planarReflection renders an extra mirrored view and is forbidden in strict_screen",
+      "offFrustumSsrMean": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "planarDisabledRtMean": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "planarEnabledRtMean": [
+        0.06117,
+        0.01264,
+        0.06182,
+        0.40798
+      ],
+      "dPlanarLeft": [
+        100.84763,
+        10.09487,
+        10.01239
+      ],
+      "dPlanarRight": [
+        10.35564,
+        15.9684,
+        94.50002
+      ]
+    }
+  }
+}

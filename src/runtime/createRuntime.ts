@@ -17,12 +17,20 @@ import {
   type RendererConfig,
   type Replay,
   type ReplayFrame,
+  type ReplayFrameLight,
   type ResultRecord,
   type SceneIndex,
 } from '../contracts/index.js';
 import { buildResultRecord, downloadText, framesCsv, passStatsCsv } from '../benchmark/export.js';
 import { InputSource, type CameraSample, type InputSourceMode } from '../core/InputSource.js';
 import type { PbrSurfaceDesc } from '../platform/three/createPlatform.js';
+import { asComputeRenderer } from '../platform/three/tsl.js';
+import { readRenderTargetStats } from '../platform/three/readback.js';
+import { LIGHT_STRIDE, type LightSpec } from '../render/lighting/lightTypes.js';
+import {
+  defaultSceneReflectionProbes,
+  type ReflectionProbeSpec,
+} from '../render/reflection/reflectionProbes.js';
 import { PipelineRegistry } from '../render/graph/PipelineRegistry.js';
 import { RenderGraph, fnv1a32 } from '../render/graph/RenderGraph.js';
 import { FrameTimingRecorder } from '../render/graph/timing.js';
@@ -36,15 +44,18 @@ import {
   clearLoadedScene,
   loadSceneIntoPlatform,
   rebindSceneMaterials,
+  resolveLightRig,
 } from '../scene/SceneLoader.js';
 import type {
   AntialiasingMode,
   AntialiasingState,
+  AreaLightPrefilterStats,
   BlockerSummary,
   CameraState,
   RuntimeApi,
   RuntimeOptions,
   RuntimeStatus,
+  ScreenRgb,
 } from './types.js';
 
 const TAA_NOTE = 'TAA / 时域抗锯齿本轮明确不接入（改动大且需要完整 motion vector 与 history 稳定性）。'
@@ -127,6 +138,8 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
   let fpsStart = performance.now();
   let sceneLoading = false;
   let sceneLoadMessage: string | null = null;
+  let sceneLightRig: readonly LightSpec[] = [];
+  let activeLightRig: string | null = null;
   let antialiasing: AntialiasingState = aaState('fxaa');
   let orbitEnabled = true;
   let defaultCamera: CameraSample = {
@@ -206,6 +219,8 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
       antialiasing,
       sceneLoading,
       sceneLoadMessage,
+      lightCount: bundle?.session.lights.count ?? 0,
+      lightingRevision: bundle?.session.lights.currentRevision ?? 0,
       log: [...logs],
     };
   }
@@ -349,6 +364,12 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
       defaultCamera = loaded.defaultCamera;
       replayAnimator.bind(loaded.animatedItems);
 
+      sceneLightRig = loaded.sceneLights;
+      if (activeLightRig !== null) {
+        restoreRigConfig();
+        activeLightRig = null;
+      }
+      bundle.session.lights.setSceneLights(sceneLightRig);
       bundle.setDepthScale(loaded.depthScale);
       bundle.setShadowFrustum(
         loaded.shadowSetup.center,
@@ -356,6 +377,15 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
         loaded.shadowSetup.lightDirection,
         loaded.shadowSetup.focusCenter,
         loaded.shadowSetup.focusRadius,
+      );
+      bundle.session.reflectionProbes.setSceneDefaults(
+        defaultSceneReflectionProbes(
+          id,
+          loaded.shadowSetup.center,
+          loaded.shadowSetup.radius,
+          loaded.shadowSetup.focusCenter,
+          loaded.shadowSetup.focusRadius,
+        ),
       );
       input.setLiveCamera(defaultCamera);
       syncControls(defaultCamera);
@@ -483,6 +513,10 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
         await renderFrame(frameIndex);
         frameIndex += 1;
         fpsFrames += 1;
+        // Paused single-step mode must refresh the status snapshot immediately:
+        // the periodic `frameIndex % 10` emit otherwise leaves status().frameIndex
+        // stale for up to 9 steps and deterministic harnesses cannot pin a frame.
+        if (paused) emit();
       }
       const elapsed = performance.now() - fpsStart;
       if (elapsed >= 1000) {
@@ -639,6 +673,41 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
     });
   }
 
+  /** M1 §1.8: rig presets carry lighting config overrides; remember the
+   * previous values so switching back to the scene default is lossless. */
+  let rigConfigBackup: Record<string, unknown> | null = null;
+
+  function applyRigConfig(overrides: Readonly<Record<string, unknown>> | null): void {
+    if (!overrides) return;
+    const current = config.lighting as unknown as Record<string, unknown>;
+    const keys = Object.keys(overrides).filter((key) => key in current);
+    if (keys.length === 0) return;
+    // Accumulate every field a preset has EVER touched. Recording only the
+    // first preset's key set leaked later overrides (e.g. switching
+    // cluster_stress_16 -> shadow_pcss_csm -> scene_default left
+    // localShadowBudget / pcssBlockerSamples stuck at the preset values).
+    if (!rigConfigBackup) rigConfigBackup = {};
+    for (const key of keys) {
+      if (!(key in rigConfigBackup)) rigConfigBackup[key] = current[key];
+    }
+    const next = { ...current };
+    for (const [key, value] of Object.entries(overrides)) {
+      if (key in current) next[key] = value;
+    }
+    api.setConfig({ ...config, lighting: next as unknown as RendererConfig['lighting'] });
+  }
+
+  function restoreRigConfig(): void {
+    const backup = rigConfigBackup;
+    rigConfigBackup = null;
+    if (!backup) return;
+    const next = {
+      ...(config.lighting as unknown as Record<string, unknown>),
+      ...backup,
+    };
+    api.setConfig({ ...config, lighting: next as unknown as RendererConfig['lighting'] });
+  }
+
   const api: RuntimeApi = {
     start,
     setConfig(next) {
@@ -727,6 +796,15 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
     stepFrame() {
       stepOnce = true;
     },
+    setCamera(sample: CameraSample, options?: { readonly preserveHistory?: boolean }) {
+      input.setLiveCamera(sample);
+      syncControls(sample);
+      if (!options?.preserveHistory) {
+        bundle?.resetHistory();
+      }
+      log(`camera pinned -> [${sample.position.join(',')}] looking at [${sample.target.join(',')}] fov=${sample.fovDegrees}`);
+      emit();
+    },
     setAntialiasing(mode) {
       antialiasing = aaState(mode);
       applyAntialiasing();
@@ -772,6 +850,196 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
     async readSignalStats(signal) {
       if (!bundle) throw new Error('runtime not started');
       return bundle.readSignalStats(signal);
+    },
+    setLights(lights: readonly ReplayFrameLight[] | null) {
+      if (!bundle) throw new Error('runtime not started');
+      bundle.session.lights.setOverrideLights(lights ? [...lights] : null);
+      log(`dynamic lights ${lights === null ? 'cleared' : `injected (${lights.length})`}`);
+      emit();
+    },
+    setSceneLights(lights: readonly LightSpec[] | null) {
+      if (!bundle) throw new Error('runtime not started');
+      if (lights) sceneLightRig = [...lights];
+      bundle.session.lights.setSceneLights(lights ? [...lights] : sceneLightRig);
+      log(`scene light rig ${lights === null ? `restored (${sceneLightRig.length})` : `set (${lights.length})`}`);
+      emit();
+    },
+    setEmissiveProxyCoupled(enabled: boolean) {
+      if (!bundle) return 0;
+      let touched = 0;
+      for (const item of bundle.session.platform.queues.all) {
+        const mat = item.mesh.material as unknown as {
+          userData?: Record<string, unknown>;
+        } | undefined;
+        const node = mat?.userData?.['enjinProxyCoupled'] as
+          { value: number } | undefined;
+        const defaultValue = mat?.userData?.['enjinProxyCoupledDefault'];
+        if (!node || typeof defaultValue !== 'number' || defaultValue <= 0) continue;
+        // Only meshes that were actually authored as proxy-coupled participate
+        // in the A/B; ordinary emissive meshes must keep injecting into P06.
+        node.value = enabled ? defaultValue : 0;
+        touched += 1;
+      }
+      return touched;
+    },
+    async readLightBuffer() {
+      if (!bundle) throw new Error('runtime not started');
+      const db = bundle.session.lights;
+      const raw = await asComputeRenderer(bundle.renderer).getArrayBufferAsync(db.attribute);
+      const all = new Float32Array(raw);
+      return {
+        count: db.count,
+        revision: db.currentRevision,
+        floats: Array.from(all.slice(0, db.count * LIGHT_STRIDE * 4)),
+      };
+    },
+    async readClusterCounts() {
+      if (!bundle) throw new Error('runtime not started');
+      const { opaque, air } = await bundle.session.clusters.readCounts();
+      const o = Array.from(opaque);
+      const a = Array.from(air);
+      let opaqueNonZero = 0;
+      let airNonZero = 0;
+      let maxOpaque = 0;
+      let maxAir = 0;
+      for (let i = 0; i < o.length; i += 1) {
+        const ov = o[i] ?? 0;
+        const av = a[i] ?? 0;
+        if (ov > 0) opaqueNonZero += 1;
+        if (av > 0) airNonZero += 1;
+        maxOpaque = Math.max(maxOpaque, ov);
+        maxAir = Math.max(maxAir, av);
+      }
+      return { opaque: o, air: a, opaqueNonZero, airNonZero, maxOpaque, maxAir };
+    },
+    async readShadowAtlas() {
+      if (!bundle) throw new Error('runtime not started');
+      const atlas = bundle.session.shadowAtlas;
+      const gpu = asComputeRenderer(bundle.renderer);
+      const [matrices, rects, params, shapes, localDepth, csmDepth] = await Promise.all([
+        gpu.getArrayBufferAsync(atlas.matrixAttr).then((b) => Array.from(new Float32Array(b))),
+        gpu.getArrayBufferAsync(atlas.rectAttr).then((b) => Array.from(new Float32Array(b))),
+        gpu.getArrayBufferAsync(atlas.paramAttr).then((b) => Array.from(new Float32Array(b))),
+        gpu.getArrayBufferAsync(atlas.shapeAttr).then((b) => Array.from(new Float32Array(b))),
+        readRenderTargetStats(bundle.renderer, atlas.localTarget, 'LocalShadowAtlas'),
+        bundle.readSignalStats('ShadowDepth'),
+      ]);
+      return {
+        matrices,
+        rects,
+        params,
+        shapes,
+        jobCount: atlas.jobCount,
+        activeLocalLights: atlas.activeLocalLights,
+        refreshedLocalLights: atlas.refreshedLocalLights,
+        localDepth: { mean: localDepth.mean, min: localDepth.min },
+        csmDepth: { mean: csmDepth.mean, min: csmDepth.min },
+        uniforms: {
+          angularRadius: atlas.uniforms.angularRadius.value,
+          depthOrigin: atlas.uniforms.depthOrigin.value,
+          blockerSamples: atlas.uniforms.blockerSamples.value,
+          filterSamples: atlas.uniforms.filterSamples.value,
+          pcssOn: atlas.uniforms.pcssOn.value,
+          areaPcssOn: atlas.uniforms.areaPcssOn.value,
+          areaAnisoOverride: [
+            atlas.uniforms.areaAnisoOverride.value.x,
+            atlas.uniforms.areaAnisoOverride.value.y,
+          ],
+          areaAnisoOverrideOn: atlas.uniforms.areaAnisoOverrideOn.value,
+          cascadeCount: atlas.uniforms.cascadeCount.value,
+        },
+      };
+    },
+    setShadowDiagnostics(diag) {
+      if (!bundle) throw new Error('runtime not started');
+      bundle.session.shadowAtlas.setDiagnostics({
+        ...(diag.depthOrigin === undefined ? {} : { depthOrigin: diag.depthOrigin }),
+        ...(diag.blockerSamples === undefined ? {} : { blockerSamples: Math.round(diag.blockerSamples) }),
+        ...(diag.filterSamples === undefined ? {} : { filterSamples: Math.round(diag.filterSamples) }),
+        ...(diag.angularRadius === undefined ? {} : { angularRadius: diag.angularRadius }),
+        ...(diag.areaAniso === undefined ? {} : { areaAniso: diag.areaAniso }),
+      });
+      log(`shadow diagnostics ${JSON.stringify(diag)}`);
+      emit();
+    },
+    setIesProfiles(profiles, mode = 'masked') {
+      if (!bundle) throw new Error('runtime not started');
+      bundle.session.setIesProfiles(profiles ? [...profiles] : null, mode);
+      log(`IES LM-63 profiles ${profiles === null ? 'reset' : `loaded (${profiles.length})`} mode=${mode}`);
+      emit();
+    },
+    async setLightRigPreset(name) {
+      if (!bundle) throw new Error('runtime not started');
+      const resolved = await resolveLightRig(name, sceneId);
+      if (name !== null) {
+        applyRigConfig(resolved.config);
+      } else {
+        restoreRigConfig();
+      }
+      sceneLightRig = resolved.lights;
+      activeLightRig = name;
+      bundle.session.lights.setSceneLights(sceneLightRig);
+      log(`light rig ${name ?? 'scene_default'}: ${resolved.label}, ${resolved.lights.length} lights`);
+      emit();
+    },
+    setDynamicScreenFrame(tile, frame, frameOptions) {
+      if (!bundle) throw new Error('runtime not started');
+      bundle.session.areaLightPrefilter.setFrame(tile, frame, frameOptions);
+      bundle.session.reflectionProbes.markDirty();
+      log(`dynamic screen tile ${tile}: raw frame -> revision ${bundle.session.areaLightPrefilter.currentRevision}`);
+      emit();
+    },
+    setDynamicScreenSolid(tile, rgb: ScreenRgb) {
+      if (!bundle) throw new Error('runtime not started');
+      bundle.session.areaLightPrefilter.setSolid(tile, rgb);
+      bundle.session.reflectionProbes.markDirty();
+      emit();
+    },
+    setDynamicScreenSplit(tile, left: ScreenRgb, right: ScreenRgb) {
+      if (!bundle) throw new Error('runtime not started');
+      bundle.session.areaLightPrefilter.setSplit(tile, left, right);
+      bundle.session.reflectionProbes.markDirty();
+      emit();
+    },
+    bindDynamicScreenSource(tile, source, auto = false, sourceOptions) {
+      if (!bundle) throw new Error('runtime not started');
+      bundle.session.areaLightPrefilter.bindSource(tile, source, auto, sourceOptions);
+      emit();
+    },
+    bindDynamicScreenRenderTarget(tile, source, gpuOptions) {
+      if (!bundle) throw new Error('runtime not started');
+      bundle.session.areaLightPrefilter.bindRenderTarget(tile, source, gpuOptions);
+      log(`dynamic screen tile ${tile}: GPU RenderTarget/Texture bound -> revision ${bundle.session.areaLightPrefilter.currentRevision}`);
+      emit();
+    },
+    async readAreaLightPrefilter(): Promise<AreaLightPrefilterStats> {
+      if (!bundle) throw new Error('runtime not started');
+      const prefilter = bundle.session.areaLightPrefilter;
+      const state = prefilter.state();
+      const atlas = await prefilter.readStats();
+      return {
+        revision: state.revision,
+        dispatchCount: state.dispatchCount,
+        dirty: state.dirty,
+        enabled: prefilter.prefilterEnabled,
+        means: state.means,
+        gpuBound: state.gpuBound,
+        atlas,
+      };
+    },
+    async readHiZPyramid() {
+      if (!bundle) throw new Error('runtime not started');
+      return bundle.session.hizPyramid.readStats(bundle.renderer);
+    },
+    setReflectionProbes(probes: readonly ReflectionProbeSpec[] | null) {
+      if (!bundle) throw new Error('runtime not started');
+      bundle.session.reflectionProbes.setProbes(probes);
+      log(`reflection probes ${probes === null ? 'restored to scene defaults' : `set (${probes.length})`}`);
+      emit();
+    },
+    async readReflectionProbes() {
+      if (!bundle) throw new Error('runtime not started');
+      return bundle.session.reflectionProbes.readStats();
     },
     status: () => status,
     subscribe(listener) {

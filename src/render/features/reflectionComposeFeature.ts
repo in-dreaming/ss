@@ -1,28 +1,61 @@
+import { Color, Vector3 } from 'three/webgpu';
 import {
+  Fn,
+  If,
+  abs,
   clamp,
   decodeNormal,
   dot,
+  dotMatrixRows,
   float,
-  fract,
   max,
-  min,
   mix,
   normalize,
   pow,
   reflect,
   step,
-  texture,
   uniform,
   vec2,
   vec3,
   vec4,
   type TslUniform,
 } from '../../platform/three/tsl.js';
-import type { FrameContext, PassExecutor, RenderPassSpec } from '../graph/types.js';
+import type { FrameContext, LocalSignal, PassExecutor, RenderPassSpec } from '../graph/types.js';
+import {
+  PLANAR_REFLECTION_SIGNAL,
+  REFLECTION_PROBE_ATLAS_SIGNAL,
+} from '../reflection/reflectionProbes.js';
+import {
+  SPECULAR_HISTORY_SIGNAL,
+  SSR_HIT_BUFFER_SIGNAL,
+  buildSpecularResolveNode,
+  specularHistoryAlphaFromMaxFrames,
+} from '../reflection/specularResolve.js';
+import { buildSsrHitTraceNode } from '../reflection/ssrRayMarch.js';
 import type { RenderSession } from '../session/RenderSession.js';
 import { makePassSpec, type RenderFeature } from './types.js';
 
+export const REFLECTION_LOCAL_SIGNALS: readonly LocalSignal[] = [
+  SSR_HIT_BUFFER_SIGNAL,
+  SPECULAR_HISTORY_SIGNAL,
+  REFLECTION_PROBE_ATLAS_SIGNAL,
+  PLANAR_REFLECTION_SIGNAL,
+];
+
 export const REFLECTION_COMPOSE_PASS_SPECS: readonly RenderPassSpec[] = [
+  makePassSpec(
+    'P04e_ReflectionProbe',
+    'P04e ReflectionProbe · on-demand 6-face Box/Sphere PCC octahedral LOD0..4 atlas',
+    'cull',
+    'M4',
+    [],
+    [REFLECTION_PROBE_ATLAS_SIGNAL],
+    'reflection_probe',
+    {
+      usage: 'storage',
+      extent: 'render',
+    },
+  ),
   makePassSpec(
     'P07c_ReflectionSource',
     'P07c ReflectionSourceHDR (no SSR feedback)',
@@ -37,12 +70,25 @@ export const REFLECTION_COMPOSE_PASS_SPECS: readonly RenderPassSpec[] = [
     },
   ),
   makePassSpec(
+    'P07d_PlanarReflection',
+    'P07d PlanarReflection · optional mirror/water clipped camera pass',
+    'reflection',
+    'M4',
+    ['GBufferDepth'],
+    [PLANAR_REFLECTION_SIGNAL],
+    'planar_reflection',
+    {
+      extent: 'half',
+      condition: { kind: 'flag', path: 'reflection.enabled', equals: true },
+    },
+  ),
+  makePassSpec(
     'P08_Specular',
-    'P08 SSR + specular resolve',
+    'P08 Specular · 7-level Min/Max ConservativeHiZ hierarchical ray march',
     'specular',
     'M2',
-    ['ReflectionSourceHDR', 'ConservativeHiZ', 'GBufferDepth'],
-    ['IndirectSpecularRadiance'],
+    ['ConservativeHiZ', 'GBufferDepth'],
+    [SSR_HIT_BUFFER_SIGNAL],
     'specular',
     {
       requiresFeatures: ['screen_space_reflection'],
@@ -50,15 +96,35 @@ export const REFLECTION_COMPOSE_PASS_SPECS: readonly RenderPassSpec[] = [
     },
   ),
   makePassSpec(
+    'P09_SpecularResolve',
+    'P09 SpecularResolve · virtual hit-point reprojection + YCoCg 3x3 variance clip',
+    'specular',
+    'M2',
+    [SSR_HIT_BUFFER_SIGNAL, 'ReflectionSourceHDR', 'GBufferDepth', 'VelocityBuffer'],
+    ['IndirectSpecularRadiance'],
+    'specular_resolve',
+    {
+      requiresFeatures: ['screen_space_reflection'],
+      historyReads: [SPECULAR_HISTORY_SIGNAL],
+      usesHistory: true,
+      condition: { kind: 'flag', path: 'reflection.enabled', equals: true },
+    },
+  ),
+  makePassSpec(
     'P10_OpaqueCompose',
-    'P10 ClearOpaqueHDR',
+    'P10 ClearOpaqueHDR · SSR + Planar + Box/Sphere PCC Probe / IBL compose',
     'compose',
     'M2',
     ['DirectDiffuseIrradiance', 'DirectSpecularRadiance', 'AOFilteredDepth', 'GBufferDepth'],
     ['ClearOpaqueHDR'],
     'compose',
     {
-      optionalReads: ['IndirectDiffuseIrradiance', 'IndirectSpecularRadiance'],
+      optionalReads: [
+        'IndirectDiffuseIrradiance',
+        'IndirectSpecularRadiance',
+        REFLECTION_PROBE_ATLAS_SIGNAL,
+        PLANAR_REFLECTION_SIGNAL,
+      ],
     },
   ),
 ];
@@ -66,6 +132,10 @@ export const REFLECTION_COMPOSE_PASS_SPECS: readonly RenderPassSpec[] = [
 export interface ReflectionFeatureUniforms {
   readonly ssrStrength: TslUniform<number>;
   readonly reflectionFallback: TslUniform<number>;
+  readonly ssrHiZEnabled: TslUniform<number>;
+  readonly specHistoryAlpha: TslUniform<number>;
+  readonly specHistoryValid: TslUniform<number>;
+  readonly virtualReprojectOn: TslUniform<number>;
 }
 
 export function createReflectionComposeFeature(
@@ -74,24 +144,49 @@ export function createReflectionComposeFeature(
   const uniforms: ReflectionFeatureUniforms = {
     ssrStrength: uniform(1),
     reflectionFallback: uniform(0),
+    ssrHiZEnabled: uniform(1),
+    specHistoryAlpha: uniform(specularHistoryAlphaFromMaxFrames(4)),
+    specHistoryValid: uniform(0),
+    virtualReprojectOn: uniform(1),
   };
 
   session.registerUniforms({
     ssrStrength: uniforms.ssrStrength,
     reflectionFallback: uniforms.reflectionFallback,
+    ssrHiZEnabled: uniforms.ssrHiZEnabled,
+    specHistoryAlpha: uniforms.specHistoryAlpha,
+    specHistoryValid: uniforms.specHistoryValid,
+    virtualReprojectOn: uniforms.virtualReprojectOn,
   });
+  session.onResetHistory(() => {
+    uniforms.specHistoryValid.value = 0;
+  });
+
+  const fallbackSunDir = new Vector3(0.4, 0.8, 0.3).normalize();
+  const fallbackSunColor = new Color(1, 0.96, 0.9);
+  const readSunState = (): { dir: Vector3; color: Color; intensity: number } => {
+    const dir = (session.allUniforms['lightDirection']?.value as Vector3 | undefined) ?? fallbackSunDir;
+    const color = (session.allUniforms['lightColor']?.value as Color | undefined) ?? fallbackSunColor;
+    const intensity = Number(session.allUniforms['lightIntensity']?.value ?? 2);
+    return { dir, color, intensity };
+  };
 
   return {
     id: 'reflection_compose',
     passes: REFLECTION_COMPOSE_PASS_SPECS,
     uniforms,
     update(ctx: FrameContext<RenderSession>): void {
-      uniforms.ssrStrength.value = ctx.config.reflection.enabled
-        ? ctx.config.reflection.scale * 2
-        : 0;
-      uniforms.reflectionFallback.value = ctx.config.reflection.fallback === 'environment'
+      if (ctx.history.resetReason !== null) {
+        uniforms.specHistoryValid.value = 0;
+      }
+      const rCfg = ctx.config.reflection;
+      uniforms.ssrStrength.value = rCfg.enabled ? rCfg.scale * 2 : 0;
+      uniforms.ssrHiZEnabled.value = rCfg.hiZTracing ? 1 : 0;
+      uniforms.virtualReprojectOn.value = rCfg.virtualReprojection ? 1 : 0;
+      uniforms.specHistoryAlpha.value = specularHistoryAlphaFromMaxFrames(rCfg.historyMaxFrames);
+      uniforms.reflectionFallback.value = rCfg.fallback === 'environment'
         ? 1
-        : ctx.config.reflection.fallback === 'probe'
+        : rCfg.fallback === 'probe'
           ? 2
           : 0;
 
@@ -122,7 +217,15 @@ export function createReflectionComposeFeature(
       const geometryMask = session.geometryMask();
       const f = session.frameUniforms;
       const env = session.envState;
+      const probes = session.reflectionProbes;
       const envAllowed = float(1).sub(f.strictMiss);
+
+      executors.set('P04e_ReflectionProbe', (ctx) => {
+        const active = ctx.config.inputMode !== 'strict_screen'
+          && ctx.config.reflection.fallback === 'probe';
+        const sun = readSunState();
+        probes.runProbeCapture(active, sun.dir, sun.color, sun.intensity);
+      });
 
       executors.set(
         'P07c_ReflectionSource',
@@ -145,78 +248,47 @@ export function createReflectionComposeFeature(
         }),
       );
 
+      executors.set('P07d_PlanarReflection', (ctx) => {
+        const active = ctx.config.inputMode !== 'strict_screen'
+          && ctx.config.reflection.enabled
+          && ctx.config.reflection.planarReflection;
+        const sun = readSunState();
+        probes.runPlanarReflection(
+          active,
+          ctx.config.reflection.planarHeight,
+          sun.dir,
+          sun.color,
+          sun.intensity,
+        );
+      });
+
       executors.set(
         'P08_Specular',
-        session.writeSignalPass('IndirectSpecularRadiance', () => {
-          const cVp = session.viewPosition();
-          const origin = cVp.position.xyz;
-          const n = normalize(decodeNormal(session.gbufferSample(1).rgb));
-          const roughness = session.gbufferSample(1).a;
-          const metallic = session.gbufferSample(2).a;
-          const viewRay = normalize(origin);
-          const reflDir = normalize(reflect(viewRay, n));
-          const stepPhase = fract(f.frame.mul(0.6180339).add(f.jitter.x.mul(0.5).add(0.5)));
-          const maxDist = clamp(cVp.z.mul(1.25), 2.2, 26);
-          const startOffset = max(cVp.z.mul(0.025), float(0.07));
-          const rayStart = origin.add(n.mul(startOffset));
-          const thickness = max(cVp.z.mul(0.08), float(0.26));
+        session.writeSignalPass(
+          SSR_HIT_BUFFER_SIGNAL,
+          buildSsrHitTraceNode(session, {
+            ssrStrength: uniforms.ssrStrength,
+            hiZEnabled: uniforms.ssrHiZEnabled,
+          }),
+        ),
+      );
 
-          let hitColor = vec3(0, 0, 0);
-          let hitWeight = float(0);
-          let maxConf = float(0);
-          const forwardOk = clamp(float(0.65).sub(reflDir.z).mul(3), 0, 1);
-          const sceneDepthTex = session.sceneDepth.textures[0]!;
-
-          for (let i = 1; i <= 24; i += 1) {
-            const normI = float(i - 0.5).add(stepPhase.sub(0.5).mul(0.85)).div(24);
-            const fracT = clamp(normI.mul(float(0.35).add(normI.mul(0.65))), 0.015, 1);
-            const rayPos = rayStart.add(reflDir.mul(maxDist.mul(fracT)));
-            const rayZ = max(rayPos.z.mul(-1), float(0.05));
-            const rayNdcX = rayPos.x.div(rayZ.mul(f.camTanHalfFov).mul(f.camAspect));
-            const rayNdcY = rayPos.y.div(rayZ.mul(f.camTanHalfFov));
-            const p = vec2(rayNdcX.mul(0.5).add(0.5), float(0.5).sub(rayNdcY.mul(0.5)));
-            const inScreen = step(0.005, p.x).mul(step(p.x, 0.995))
-              .mul(step(0.005, p.y)).mul(step(p.y, 0.995));
-            const edgeFade = clamp(
-              min(min(p.x, float(1).sub(p.x)), min(p.y, float(1).sub(p.y))).mul(10),
-              0,
-              1,
-            );
-            const clampedP = clamp(p, vec2(0.001), vec2(0.999));
-            const surf = texture(sceneDepthTex, clampedP);
-            const surfZ = surf.g;
-            const pen = rayZ.sub(surfZ);
-            const localThick = thickness.mul(float(1).add(fracT.mul(1.5)));
-            const enterSlab = clamp(pen.add(0.03).div(0.06), 0, 1);
-            const exitSlab = clamp(float(1).sub(pen.div(localThick)), 0, 1);
-            const hitStep = enterSlab.mul(exitSlab).mul(surf.a).mul(inScreen).mul(forwardOk);
-            const firstHit = hitStep.mul(clamp(float(1).sub(maxConf.mul(2.5)), 0, 1));
-            const radiance = session.sampleSignal('ReflectionSourceHDR', clampedP).rgb;
-            hitColor = hitColor.add(radiance.mul(firstHit));
-            hitWeight = hitWeight.add(firstHit);
-            maxConf = max(maxConf, hitStep.mul(edgeFade));
-          }
-          const resolvedHit = hitColor.div(max(hitWeight, float(0.0001)));
-          const gloss = clamp(float(1).sub(roughness.mul(0.85)), 0, 1);
-          const cosV = clamp(dot(n, viewRay.mul(-1)), 0, 1);
-          const fresnel = mix(float(0.04), float(1), metallic).add(
-            float(1).sub(mix(float(0.04), float(1), metallic)).mul(pow(float(1).sub(cosV), 5)),
-          ).mul(gloss);
-          const conf = clamp(hitWeight.mul(1.5), 0, 1).mul(maxConf).mul(gloss);
-          const ssrConfidence = clamp(conf.mul(clamp(uniforms.ssrStrength, 0, 1)), 0, 1).mul(geometryMask);
-          return max(
-            vec4(
-              resolvedHit.mul(fresnel).mul(uniforms.ssrStrength).mul(ssrConfidence).mul(geometryMask),
-              ssrConfidence,
-            ),
-            vec4(0),
-          );
-        }),
+      executors.set(
+        'P09_SpecularResolve',
+        session.writeSignalPass(
+          'IndirectSpecularRadiance',
+          buildSpecularResolveNode(session, {
+            ssrStrength: uniforms.ssrStrength,
+            specHistoryAlpha: uniforms.specHistoryAlpha,
+            specHistoryValid: uniforms.specHistoryValid,
+            virtualReprojectOn: uniforms.virtualReprojectOn,
+          }),
+        ),
       );
 
       executors.set(
         'P10_OpaqueCompose',
-        session.writeSignalPass('ClearOpaqueHDR', () => {
+        session.writeSignalPass('ClearOpaqueHDR', () => Fn(() => {
           const directDiffuse = session.sampleSignal('DirectDiffuseIrradiance').rgb;
           const directSpecular = session.sampleSignal('DirectSpecularRadiance').rgb;
           const giIncoming = session.sampleSignal('IndirectDiffuseIrradiance').rgb;
@@ -228,6 +300,54 @@ export function createReflectionComposeFeature(
           const metallic = session.gbufferSample(2).a;
           const roughness = session.gbufferSample(1).a;
           const ao = clamp(session.sampleSignal('AOFilteredDepth').a, 0, 1);
+
+          const cVp = session.viewPosition();
+          const nView = normalize(decodeNormal(session.gbufferSample(1).rgb));
+          const viewRay = normalize(cVp.position.xyz);
+          const worldPos = env.viewToWorldPos(cVp.position.xyz);
+          const worldN = env.viewToWorldDir(nView);
+          const reflWorld = env.viewToWorldDir(reflect(viewRay, nView));
+
+          const F0 = mix(vec3(0.04), albedo, metallic);
+          const cosV = clamp(dot(nView, viewRay.negate()), 0, 1);
+          const specFresnel = F0.add(vec3(1).sub(F0).mul(pow(float(1).sub(cosV), 5)));
+
+          // --- §5.3 Optional Planar Mirror/Water Reflection ---------------
+          const planarRad = vec3(0).toVar('composePlanarRad');
+          const planarConf = float(0).toVar('composePlanarConf');
+          If(probes.planarOnUniform.mul(envAllowed).greaterThan(0.5), () => {
+            const planeDist = abs(worldPos.y.sub(probes.planarHeightUniform));
+            const smoothPlaneMask = clamp(float(1).sub(planeDist.div(0.14)), 0, 1)
+              .mul(step(float(0.88), worldN.y))
+              .mul(clamp(float(1).sub(roughness.mul(2.2)), 0, 1))
+              .mul(cVp.geom);
+            If(smoothPlaneMask.greaterThan(0.001), () => {
+              // Perturb in view space by horizontal world-normal ripple for water/rough mirrors.
+              const rippleOffset = vec3(worldN.x.mul(0.30), float(0), worldN.z.mul(0.30));
+              const perturbedView = vec4(cVp.position.xyz.add(rippleOffset), 1);
+              const pClip = dotMatrixRows(probes.planarRows, perturbedView);
+              const pSafeW = mix(float(0.0001), pClip.w, step(float(0.0001), abs(pClip.w)));
+              const pNdc = pClip.xyz.div(pSafeW);
+              const pUV = vec2(pNdc.x.mul(0.5).add(0.5), float(0.5).sub(pNdc.y.mul(0.5)));
+              const inPlanar = step(0.002, pUV.x).mul(step(pUV.x, 0.998))
+                .mul(step(0.002, pUV.y)).mul(step(pUV.y, 0.998))
+                .mul(step(float(0.001), pClip.w));
+              const pSample = session.sampleSignalLevel(
+                PLANAR_REFLECTION_SIGNAL,
+                clamp(pUV, vec2(0.002), vec2(0.998)),
+                0,
+              );
+              const pHit = clamp(pSample.a, 0, 1).mul(inPlanar).mul(smoothPlaneMask);
+              const pGloss = clamp(float(1).sub(roughness.mul(0.85)), 0, 1);
+              planarConf.assign(pHit);
+              planarRad.assign(pSample.rgb.mul(specFresnel).mul(pGloss).mul(pHit));
+            });
+          });
+
+          const primarySpecRad = mix(ssrRadiance, planarRad, planarConf);
+          const primarySpecConf = max(ssrConfidence, planarConf);
+
+          // --- §5.3 Box/Sphere Parallax-Corrected Probe / Environment -----
           const diffuse = directDiffuse.add(
             giIncoming.mul(albedo).mul(float(1).sub(metallic)),
           );
@@ -241,14 +361,27 @@ export function createReflectionComposeFeature(
           const envSpecular = envSpecSample.mul(mix(0.04, 1, metallic))
             .mul(float(1).sub(roughness.mul(0.7))).mul(ao)
             .mul(env.envSpecularOn).mul(envAllowed);
+
           const fallbackOn = step(0.5, uniforms.reflectionFallback);
-          const missEnv = envSpecSample.mul(mix(0.04, 1, metallic))
+          const isProbeFallback = step(1.5, uniforms.reflectionFallback);
+          const missEnv = envSpecSample.mul(specFresnel)
             .mul(float(1).sub(roughness.mul(0.7))).mul(ao).mul(envAllowed);
-          const missProbe = envDiffAvg.mul(albedo).mul(0.25).mul(ao).mul(envAllowed);
-          const fallbackRadiance = mix(missEnv, missProbe, step(1.5, uniforms.reflectionFallback))
-            .mul(fallbackOn);
-          const specular = ssrRadiance.add(
-            envSpecular.add(fallbackRadiance).mul(float(1).sub(ssrConfidence)),
+
+          const missProbe = vec3(0).toVar('composeMissProbe');
+          If(isProbeFallback.mul(envAllowed).greaterThan(0.5), () => {
+            const pcc = probes.evaluateParallaxProbesTsl(worldPos, reflWorld, roughness);
+            const probeSpec = pcc.radiance.mul(specFresnel)
+              .mul(float(1).sub(roughness.mul(0.65)))
+              .mul(ao);
+            // Outside all local probe volumes, smoothly hand off to sky IBL if enabled.
+            missProbe.assign(
+              probeSpec.add(missEnv.mul(env.envSpecularOn).mul(float(1).sub(pcc.weight))),
+            );
+          });
+
+          const fallbackRadiance = mix(missEnv, missProbe, isProbeFallback).mul(fallbackOn);
+          const specular = primarySpecRad.add(
+            envSpecular.add(fallbackRadiance).mul(float(1).sub(primarySpecConf)),
           );
           return max(
             vec4(
@@ -257,7 +390,7 @@ export function createReflectionComposeFeature(
             ),
             vec4(0),
           );
-        }),
+        })()),
       );
 
       return executors;

@@ -15,9 +15,12 @@ import {
   HISTORY_START_OPTIONS,
   INERT_CONFIG_NOTE,
   INPUT_SOURCE_OPTIONS,
+  LIGHT_RIG_OPTIONS,
+  MAX_LIGHTS_OPTIONS,
   MISS_POLICY_OPTIONS,
   PIPELINE_OPTIONS,
   REFLECTION_FALLBACK_OPTIONS,
+  SHADOW_CASCADE_OPTIONS,
   SHADOW_FILTER_OPTIONS,
   TRANSPORT_BACKEND_OPTIONS,
   featureClass,
@@ -313,6 +316,18 @@ export function RenderPage({ ctx }: { ctx: PageCtx }): ReactElement {
       onSelect={(v) => patch(path, v)}
     />
   );
+  // DropdownOption.value is a string (Combobox contract), but these config
+  // fields are numeric literals in the frozen schema. onConfigPatch does NO
+  // coercion, so a raw string would be rejected by parseConfig().
+  const ddNum = (
+    id: string, label: string, value: number, options: readonly DropdownOption[],
+    path: readonly string[],
+  ): ReactElement => (
+    <DD
+      ctx={ctx} id={id} label={label} value={String(value)} options={options}
+      onSelect={(v) => patch(path, Number(v))}
+    />
+  );
   const slider = (
     id: string, label: string, value: number, min: number, max: number, step: number,
     path: readonly string[], format?: ((v: number) => string) | undefined, inert = false,
@@ -373,9 +388,36 @@ export function RenderPage({ ctx }: { ctx: PageCtx }): ReactElement {
         {toggle('cfg-envDiffuse', 'environmentDiffuse', config.lighting.environmentDiffuse, ['lighting', 'environmentDiffuse'])}
         {toggle('cfg-envSpecular', 'environmentSpecular', config.lighting.environmentSpecular, ['lighting', 'environmentSpecular'])}
         {toggle('cfg-shadowMaps', 'shadowMaps', config.lighting.shadowMaps, ['lighting', 'shadowMaps'])}
-        {toggle('cfg-contactShadows', 'contactShadows', config.lighting.contactShadows, ['lighting', 'contactShadows'], undefined, true)}
+        {toggle('cfg-contactShadows', 'contactShadows', config.lighting.contactShadows, ['lighting', 'contactShadows'], '屏幕空间接触阴影（并入主太阳可见性，不影响局部灯与自发光）')}
         {dd('cfg-ao', 'aoBackend', config.lighting.aoBackend, AO_BACKEND_OPTIONS, ['lighting', 'aoBackend'])}
         {dd('cfg-shadowFilter', 'shadowFilter', config.lighting.shadowFilter, SHADOW_FILTER_OPTIONS, ['lighting', 'shadowFilter'])}
+        {ddNum('cfg-maxLights', 'maxLights', config.lighting.maxLights, MAX_LIGHTS_OPTIONS, ['lighting', 'maxLights'])}
+        {toggle('cfg-clusteredCulling', 'clusteredCulling', config.lighting.clusteredCulling, ['lighting', 'clusteredCulling'])}
+        {ddNum('cfg-shadowCascades', 'shadowCascades', config.lighting.shadowCascades, SHADOW_CASCADE_OPTIONS, ['lighting', 'shadowCascades'])}
+        {slider('cfg-cascadeBlend', 'cascadeBlend', config.lighting.cascadeBlend, 0, 1, 0.05, ['lighting', 'cascadeBlend'], two)}
+        {slider('cfg-pcssBlocker', 'pcssBlockerSamples', config.lighting.pcssBlockerSamples, 4, 32, 1, ['lighting', 'pcssBlockerSamples'], int)}
+        {slider('cfg-pcssFilter', 'pcssFilterSamples', config.lighting.pcssFilterSamples, 4, 32, 1, ['lighting', 'pcssFilterSamples'], int)}
+        {slider('cfg-angularRadius', 'shadowAngularRadius', config.lighting.shadowAngularRadius, 0.001, 0.4, 0.001, ['lighting', 'shadowAngularRadius'], (v) => v.toFixed(4))}
+        {slider('cfg-contactDistance', 'contactShadowDistance', config.lighting.contactShadowDistance, 0.1, 4, 0.1, ['lighting', 'contactShadowDistance'], two)}
+        {toggle('cfg-ltcAreaLights', 'ltcAreaLights', config.lighting.ltcAreaLights, ['lighting', 'ltcAreaLights'])}
+        {toggle('cfg-iesProfiles', 'iesProfiles', config.lighting.iesProfiles, ['lighting', 'iesProfiles'])}
+        {toggle('cfg-extendedLightShapes', 'extendedLightShapes', config.lighting.extendedLightShapes, ['lighting', 'extendedLightShapes'], '§1.7 扩展光源：Disk / Tube / Sphere / Hemisphere / Projector Cookie / Textured Quad')}
+        {toggle('cfg-clusterHeatmap', 'clusterHeatmap', config.lighting.clusterHeatmap, ['lighting', 'clusterHeatmap'], '§1.8 分簇光源计数热力图 Debug 视图（GPU storage 直读）')}
+        {toggle('cfg-areaLightShadows', 'areaLightShadows', config.lighting.areaLightShadows, ['lighting', 'areaLightShadows'], '§1.7 M4：Rect / Disk / Tube 代表性透视阴影槽位 + 各向异性椭圆半影 PCSS')}
+        {toggle('cfg-analyticDiskLtc', 'analyticDiskLtc', config.lighting.analyticDiskLtc, ['lighting', 'analyticDiskLtc'], '§1.7 M4：解析 ltc_disk（Heitz & Hill 2017 椭圆锥三次特征根）；关闭时退回 12 边内接多边形作有符号 A/B 对照')}
+        {toggle('cfg-cosineSpaceQuadUv', 'cosineSpaceQuadUv', config.lighting.cosineSpaceQuadUv, ['lighting', 'cosineSpaceQuadUv'], '§1.9：LTC 余弦空间 tri_ray 透视反射 UV + 无量纲 LOD + 精确 16 分支地平线裁剪；关闭时退回旧 quadCookie 正交 stamp 作有符号 A/B 对照')}
+        {toggle('cfg-dynamicScreenPrefilter', 'dynamicScreenPrefilter', config.lighting.dynamicScreenPrefilter, ['lighting', 'dynamicScreenPrefilter'], '§1.9：P04d 按需 RGBA16F 可分离高斯 LOD0..3 预过滤；关闭时冻结图集，屏幕帧不再影响直接光与 Froxel 同色雾')}
+        {slider('cfg-localShadowBudget', 'localShadowBudget', config.lighting.localShadowBudget, 0, 16, 1, ['lighting', 'localShadowBudget'], int)}
+        <DD
+          ctx={ctx} id="cfg-lightRig" label="灯光 Rig 预设（T05 实验室）"
+          value={ctx.selectedLightRig} options={LIGHT_RIG_OPTIONS}
+          onSelect={ctx.actions.onLightRigSelect}
+        />
+        <div className="status-grid">
+          <Stat label="lightCount" value={String(s.lightCount)} />
+          <Stat label="lightingRevision" value={String(s.lightingRevision)} />
+        </div>
+        <Hint>预设来自 scenes/light-rigs.json：cluster_stress_* 使用确定性黄金角轨道灯并自动把 lighting.maxLights 提升到 16 / 64 / 256；shadow_pcss_csm 联动 4 级 CSM 与 PCSS。上方所有 lighting.* 控件均有真实 GPU 消费者。</Hint>
       </Section>
 
       <Section title="transport" defaultOpen>
@@ -391,8 +433,12 @@ export function RenderPage({ ctx }: { ctx: PageCtx }): ReactElement {
       <Section title="reflection" defaultOpen>
         {toggle('cfg-reflection-enabled', 'enabled', config.reflection.enabled, ['reflection', 'enabled'])}
         {slider('cfg-reflection-scale', 'scale', config.reflection.scale, 0.05, 1, 0.05, ['reflection', 'scale'], two)}
+        {toggle('cfg-reflection-hiz', 'hiZTracing', config.reflection.hiZTracing, ['reflection', 'hiZTracing'], '§5.1：7 级 Min/Max ConservativeHiZ 层级跳跃追踪 + 1x 二分细分；关闭时退回 24 步固定采样对照')}
+        {toggle('cfg-reflection-virtualReproj', 'virtualReprojection', config.reflection.virtualReprojection, ['reflection', 'virtualReprojection'], '§5.2：利用 Hit Distance 计算虚拟反射点三维重投影，消除平移视差鬼影')}
+        {slider('cfg-reflection-history', 'historyMaxFrames', config.reflection.historyMaxFrames, 0, 64, 1, ['reflection', 'historyMaxFrames'], int)}
         {dd('cfg-reflection-fallback', 'fallback', config.reflection.fallback, REFLECTION_FALLBACK_OPTIONS, ['reflection', 'fallback'])}
-        {slider('cfg-reflection-history', 'historyMaxFrames', config.reflection.historyMaxFrames, 0, 64, 1, ['reflection', 'historyMaxFrames'], int, true)}
+        {toggle('cfg-reflection-planar', 'planarReflection', config.reflection.planarReflection, ['reflection', 'planarReflection'], '§5.3：镜面/水面镜像相机裁剪反射扩展（仅 presentation / screen_projection 模式允许）')}
+        {slider('cfg-reflection-planarHeight', 'planarHeight', config.reflection.planarHeight, -5, 5, 0.02, ['reflection', 'planarHeight'], two)}
       </Section>
 
       <Section title="fog" defaultOpen>
@@ -402,6 +448,7 @@ export function RenderPage({ ctx }: { ctx: PageCtx }): ReactElement {
         {slider('cfg-fog-distance', 'maxDistanceMeters', config.fog.maxDistanceMeters, 1, 500, 1, ['fog', 'maxDistanceMeters'], int)}
         {dd('cfg-fog-transmittance', 'transmittance', config.fog.transmittance, FOG_TRANSMITTANCE_OPTIONS, ['fog', 'transmittance'], true)}
         {toggle('cfg-fog-scatter', 'scatterOpticalDepth', config.fog.scatterOpticalDepth, ['fog', 'scatterOpticalDepth'], undefined, true)}
+        {toggle('cfg-fog-light-inscatter', 'lightInscatter', config.fog.lightInscatter, ['fog', 'lightInscatter'], '§1.7 P11a 消费 airIndicesRead：按最近点立体角加入面/管/点光源空气内散射')}
         {slider('cfg-fog-history', 'historyMaxFrames', config.fog.historyMaxFrames, 0, 64, 1, ['fog', 'historyMaxFrames'], int, true)}
       </Section>
 

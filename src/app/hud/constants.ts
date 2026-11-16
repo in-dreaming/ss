@@ -56,6 +56,8 @@ export const EMPTY_STATUS: RuntimeStatus = {
     fxaaEnabled: false,
     taaNote: '—',
   },
+  lightCount: 0,
+  lightingRevision: 0,
   sceneLoading: false,
   sceneLoadMessage: null,
   log: [],
@@ -124,7 +126,37 @@ export const AO_BACKEND_OPTIONS: readonly DropdownOption[] = [
 export const SHADOW_FILTER_OPTIONS: readonly DropdownOption[] = [
   { value: 'hard', label: 'hard' },
   { value: 'pcf', label: 'pcf' },
-  { value: 'pcss', label: 'pcss（unsupported）', disabled: true },
+  { value: 'pcss', label: 'pcss（接触硬化软阴影）' },
+];
+
+/** M1 §1.1: frozen light-buffer capacity tiers. */
+export const MAX_LIGHTS_OPTIONS: readonly DropdownOption[] = [
+  { value: '1', label: '1（legacy 单灯基线）' },
+  { value: '16', label: '16' },
+  { value: '64', label: '64（默认）' },
+  { value: '256', label: '256（压力档）' },
+];
+
+/** M1 §1.4: 1 = legacy single map, 2-4 = CSM atlas quadrants. */
+export const SHADOW_CASCADE_OPTIONS: readonly DropdownOption[] = [
+  { value: '1', label: '1（单图）' },
+  { value: '2', label: '2 级 CSM' },
+  { value: '3', label: '3 级 CSM' },
+  { value: '4', label: '4 级 CSM' },
+];
+
+/** M1 §1.8: named lighting-lab rig presets (T05). `scene_default` restores the rig. */
+export const LIGHT_RIG_OPTIONS: readonly DropdownOption[] = [
+  { value: 'scene_default', label: 'scene_default（场景自带 Rig）' },
+  { value: 'all_types_showcase', label: 'all_types_showcase（全类型陈列）' },
+  { value: 'emissive_proxy_ab', label: 'emissive_proxy_ab（自发光 / 代理 A-B）' },
+  { value: 'cluster_heatmap', label: 'cluster_heatmap（分簇热力图）' },
+  { value: 'shadow_pcss_csm', label: 'shadow_pcss_csm（PCSS + 4 级 CSM）' },
+  { value: 'ltc_ies_ab', label: 'ltc_ies_ab（面光 / IES A-B）' },
+  { value: 'dynamic_screen', label: 'dynamic_screen（§1.9 动态彩屏 / 余弦空间倒影）' },
+  { value: 'cluster_stress_16', label: 'cluster_stress_16（16 灯）' },
+  { value: 'cluster_stress_64', label: 'cluster_stress_64（64 灯）' },
+  { value: 'cluster_stress_256', label: 'cluster_stress_256（256 灯）' },
 ];
 
 export const REFLECTION_FALLBACK_OPTIONS: readonly DropdownOption[] = [
@@ -174,14 +206,19 @@ export const DEBUG_OPTIONS: readonly DropdownOption[] = [
  */
 export const INERT_CONFIG_NOTE = 'unsupported（本轮无 GPU 消费者，见 wiring-fix.md）：'
   + 'post.bloom / motionBlur / depthOfField / autoExposure、'
-  + 'lighting.contactShadows、'
   + 'transport.missPolicy / multiBounce / historyMaxFrames / deepLayer / guardBandPixels、'
-  + 'reflection.source / historyMaxFrames、'
+  + 'reflection.source、'
   + 'fog.tilePixels / depthSlices(仅 24 生效) / historyMaxFrames / transmittance / scatterOpticalDepth、'
   + 'fsss.historyMaxFrames / transparentSources、'
   + 'resolution.* / coordinates.* / benchmark.*（除 historyStart）。'
-  + '已启用消费：lighting.aoBackend(none / shared_ssilvb)、post.taa(P15 short-history 时域重投影消融开关，非独立 TAA 方案)、'
-  + 'fsss.variant / enabled / strength / spreadScreenFraction / scale / mipLevels / opticalDepthPower（深度引导多尺度雾中扩散）。'
+  + '已启用消费：lighting.contactShadows(屏幕空间接触阴影并入主太阳可见性)、lighting.aoBackend(none / shared_ssilvb)、post.taa(P15 short-history 时域重投影消融开关，非独立 TAA 方案)、'
+  + 'fsss.variant / enabled / strength / spreadScreenFraction / scale / mipLevels / opticalDepthPower（深度引导多尺度雾中扩散）、'
+  + 'fog.lightInscatter（P11a 消费 airIndicesRead 灯表，按最近点立体角加入空气内散射）、'
+  + 'lighting.analyticDiskLtc（解析三次特征根 ltc_disk，关闭时退回 12 边多边形对照）、'
+  + 'lighting.areaLightShadows（面积光透视阴影槽位 + 各向异性 PCSS）、'
+  + 'lighting.cosineSpaceQuadUv（P05a/P05b 与 F02 的余弦空间 tri_ray 透视反射 UV + 精确地平线裁剪，关闭时退回正交 quadCookie 作有符号 A/B 对照）、'
+  + 'lighting.dynamicScreenPrefilter（P04d 按需 RGBA16F 可分离高斯 LOD0..3 预过滤，关闭时冻结图集）、'
+  + 'reflection.hiZTracing / virtualReprojection / historyMaxFrames / fallback=probe / planarReflection / planarHeight（§5.1-§5.3 7 级 Min/Max Hi-Z SSR + P09 独立高光时域解析 + Box/Sphere 视差校正探针 + 镜像平面反射）。'
   + 'post.outputTransformCount≠1 与 fsss.variant=paper_b(enabled) 会被 setConfig 直接拒绝。';
 
 /** three r187 only honours 1 or 4 samples; 2x would be silently downgraded. */

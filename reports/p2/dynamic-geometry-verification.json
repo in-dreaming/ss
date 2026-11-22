@@ -1,0 +1,493 @@
+{
+  "chapter": "7",
+  "timestamp": "2026-11-22T06:32:26.029Z",
+  "summary": {
+    "total": 19,
+    "passed": 19,
+    "failed": 0,
+    "ok": true
+  },
+  "checks": [
+    {
+      "name": "§7.1 scene registers Skinned + Morph + Instanced + Batched meshes",
+      "ok": true,
+      "detail": "skinned=2 morph=1 instanced=1 batched=1"
+    },
+    {
+      "name": "§7.1.1 dual SkinnedMesh Foxes share the exact same material instance",
+      "ok": true,
+      "detail": "foxSharedMaterial=true"
+    },
+    {
+      "name": "§7 overview FinalHDR & VelocityBuffer NaN/Inf-free",
+      "ok": true,
+      "detail": "finalNaN=0 velNaN=0 velMaxAbs=0.00816"
+    },
+    {
+      "name": "§7.1.1 SkinnedMesh Fox A emits strong signed bone motion in G3 & VelocityBuffer",
+      "ok": true,
+      "detail": "foxA G3max=0.03439 Velmax=0.03439"
+    },
+    {
+      "name": "§7.1.1 Shared-material SkinnedMesh Fox B (paused) has ZERO velocity cross-talk from moving Fox A",
+      "ok": true,
+      "detail": "foxB(paused) G3max=0.000000 Velmax=0.000000"
+    },
+    {
+      "name": "§7.1.1 Pausing Fox A zeroes its velocity while resuming Fox B activates Fox B motion",
+      "ok": true,
+      "detail": "foxA(paused)=0.000000 foxB(moving)=0.04358"
+    },
+    {
+      "name": "§7.1.2 8-target Morph mesh produces non-zero signed per-vertex UV motion",
+      "ok": true,
+      "detail": "G3 range=[-0.0336..0.0447, -0.0599..0.0484]"
+    },
+    {
+      "name": "§7.1.2 Pausing Morph weights zeroes per-pixel velocity",
+      "ok": true,
+      "detail": "paused G3max=0.000000"
+    },
+    {
+      "name": "§7.1.3 InstancedMesh emits accurate per-instance UV velocity (non-reactive during smooth motion)",
+      "ok": true,
+      "detail": "G3max=0.02193 reactiveMax=0.000"
+    },
+    {
+      "name": "§7.1.3 InstancedMesh compaction + new entityId spawn triggers Reactive reset (VelocityBuffer.b >= 0.85) without spike",
+      "ok": true,
+      "detail": "reactiveCount=1 velB(spawn)=1.000 velB(next)=0.000 velRGMax=0.0220"
+    },
+    {
+      "name": "§7.1.3 BatchedMesh emits per-instance velocity and triggers Reactive reset on entity respawn",
+      "ok": true,
+      "detail": "G3max=0.04813 respawnReactiveCount=1 velB=1.000"
+    },
+    {
+      "name": "§7.1 Simultaneous camera + dynamic object motion stays finite and coherent (0 NaN, bounded signed UV)",
+      "ok": true,
+      "detail": "velMean=(-0.0083, 0.0001) maxAbs=0.0270"
+    },
+    {
+      "name": "§7.2 GPU compute culling runs with 6-plane frustum + prev-frame ConservativeHiZ occlusion on scene meshes & crowd",
+      "ok": true,
+      "detail": "meshes=12/32 (frust=8, occ=12); crowd=52/72 (frust=8, occ=12)"
+    },
+    {
+      "name": "§7.2 Prev-frame Hi-Z occlusion culling is strictly conservative (occ ON vs OFF raw canvas diff < 0.5/255)",
+      "ok": true,
+      "detail": "occOff=(mesh:0, crowd:0) meanAbsDiff=0.0800"
+    },
+    {
+      "name": "§7.2 3-tier LOD drawIndexedIndirect args match GPU atomic counts and respond monotonically to lodBias & lodEnabled",
+      "ok": true,
+      "detail": "default LOD=(16/20/16) bias2.0=(0/8/44) lodOff=(52/0/0)"
+    },
+    {
+      "name": "§7.2 Disabling culling.enabled prunes P01c_GpuCull cleanly from RenderGraph",
+      "ok": true,
+      "detail": "P01c_GpuCull active when disabled=false"
+    },
+    {
+      "name": "§7.2 Heavy scene (bistro_web) executes GPU compute frustum + Hi-Z occlusion culling via drawIndexedIndirect",
+      "ok": true,
+      "detail": "bistro meshes=165/2048 (frust=46, occ=1837) NaN=0"
+    },
+    {
+      "name": "§7.2 Heavy scene (bistro_web) GPU culling matches unculled reference (raw canvas diff < 1.5/255)",
+      "ok": true,
+      "detail": "bistro cull ON vs OFF meanAbsDiff=0.1700"
+    },
+    {
+      "name": "§7 zero browser console / WebGPU validation / uncaught errors",
+      "ok": true,
+      "detail": "0 errors"
+    }
+  ],
+  "evidence": {
+    "initMotionStats": {
+      "trackedObjects": 5,
+      "skinnedCount": 2,
+      "morphCount": 1,
+      "instancedCount": 1,
+      "batchedCount": 1,
+      "rigidDynamicCount": 0,
+      "activeBoneSlots": 14,
+      "activeMorphSlots": 8,
+      "activeInstanceSlots": 20,
+      "reactiveInstanceCount": 0,
+      "framePrepared": 34,
+      "frameCommitted": 34
+    },
+    "initDemoState": {
+      "foxAPaused": false,
+      "foxBPaused": false,
+      "morphPaused": false,
+      "instancedPaused": false,
+      "batchedPaused": false,
+      "foxSharedMaterial": true,
+      "instancedCount": 12,
+      "instancedIds": [
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111
+      ],
+      "batchedIds": [
+        200,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207
+      ],
+      "compactionTriggerCount": 0,
+      "batchedRespawnCount": 0
+    },
+    "initFinal": {
+      "signal": "FinalHDR",
+      "width": 1280,
+      "height": 720,
+      "mean": [
+        0.23324,
+        0.24938,
+        0.26576,
+        1
+      ],
+      "min": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "max": [
+        12.03125,
+        8.41406,
+        2.6582,
+        1
+      ],
+      "nanCount": 0,
+      "infCount": 0,
+      "zeroAlphaFraction": 0
+    },
+    "initVel": {
+      "signal": "VelocityBuffer",
+      "width": 1280,
+      "height": 720,
+      "mean": [
+        0.00002,
+        -0.00008,
+        0,
+        1
+      ],
+      "min": [
+        -0.00587,
+        -0.00816,
+        0,
+        1
+      ],
+      "max": [
+        0.00766,
+        0.00535,
+        0,
+        1
+      ],
+      "nanCount": 0,
+      "infCount": 0,
+      "zeroAlphaFraction": 0
+    },
+    "foxCrossTalk": {
+      "foxAMovingG3Max": 0.03439,
+      "foxAMovingVelMax": 0.03439,
+      "foxBPausedG3Max": 0,
+      "foxBPausedVelMax": 0,
+      "foxBMovingG3Max": 0.04358,
+      "foxAPausedG3Max": 0
+    },
+    "morphMotion": {
+      "movingG3Min": [
+        -0.03363,
+        -0.05991
+      ],
+      "movingG3Max": [
+        0.04471,
+        0.04843
+      ],
+      "movingVelMax": 0.05988,
+      "pausedG3Max": 0
+    },
+    "instancedMotion": {
+      "normalG3Max": 0.02193,
+      "normalReactiveMax": 0,
+      "compactedReactiveCount": 1,
+      "compactedReactiveMax": 1,
+      "compactedVelMaxRG": 0.02197,
+      "afterReactiveMax": 0
+    },
+    "batchedMotion": {
+      "normalG3Max": 0.04813,
+      "normalReactiveMax": 0,
+      "respawnReactiveCount": 1,
+      "respawnReactiveMax": 1
+    },
+    "simultaneousCamAndObjVel": {
+      "signal": "VelocityBuffer",
+      "width": 1280,
+      "height": 720,
+      "mean": [
+        -0.00831,
+        0.00008,
+        0,
+        1
+      ],
+      "min": [
+        -0.02698,
+        -0.00918,
+        0,
+        1
+      ],
+      "max": [
+        0,
+        0.0096,
+        0,
+        1
+      ],
+      "nanCount": 0,
+      "infCount": 0,
+      "zeroAlphaFraction": 0
+    },
+    "gpuCullingLab": {
+      "cullFull": {
+        "enabled": true,
+        "frustumCulling": true,
+        "occlusionCulling": true,
+        "lodEnabled": true,
+        "lodBias": 1,
+        "hizValid": true,
+        "meshTotal": 32,
+        "meshVisible": 12,
+        "meshCulledFrustum": 8,
+        "meshCulledOcclusion": 12,
+        "crowdTotal": 72,
+        "crowdVisible": 52,
+        "crowdCulledFrustum": 8,
+        "crowdCulledOcclusion": 12,
+        "lod0Count": 16,
+        "lod1Count": 20,
+        "lod2Count": 16,
+        "dispatchCount": 111,
+        "lodIndirectArgs": [
+          [
+            1560,
+            16,
+            0,
+            0,
+            0
+          ],
+          [
+            240,
+            20,
+            0,
+            0,
+            0
+          ],
+          [
+            24,
+            16,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "cullNoOcc": {
+        "enabled": true,
+        "frustumCulling": true,
+        "occlusionCulling": false,
+        "lodEnabled": true,
+        "lodBias": 1,
+        "hizValid": true,
+        "meshTotal": 32,
+        "meshVisible": 24,
+        "meshCulledFrustum": 8,
+        "meshCulledOcclusion": 0,
+        "crowdTotal": 72,
+        "crowdVisible": 64,
+        "crowdCulledFrustum": 8,
+        "crowdCulledOcclusion": 0,
+        "lod0Count": 16,
+        "lod1Count": 32,
+        "lod2Count": 16,
+        "dispatchCount": 141,
+        "lodIndirectArgs": [
+          [
+            1560,
+            16,
+            0,
+            0,
+            0
+          ],
+          [
+            240,
+            32,
+            0,
+            0,
+            0
+          ],
+          [
+            24,
+            16,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "occDiffMeanAbs": 0.08,
+      "cullBiasHigh": {
+        "enabled": true,
+        "frustumCulling": true,
+        "occlusionCulling": true,
+        "lodEnabled": true,
+        "lodBias": 2,
+        "hizValid": true,
+        "meshTotal": 32,
+        "meshVisible": 12,
+        "meshCulledFrustum": 8,
+        "meshCulledOcclusion": 12,
+        "crowdTotal": 72,
+        "crowdVisible": 52,
+        "crowdCulledFrustum": 8,
+        "crowdCulledOcclusion": 12,
+        "lod0Count": 0,
+        "lod1Count": 8,
+        "lod2Count": 44,
+        "dispatchCount": 171,
+        "lodIndirectArgs": [
+          [
+            1560,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            240,
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            24,
+            44,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "cullLodOff": {
+        "enabled": true,
+        "frustumCulling": true,
+        "occlusionCulling": true,
+        "lodEnabled": false,
+        "lodBias": 1,
+        "hizValid": true,
+        "meshTotal": 32,
+        "meshVisible": 12,
+        "meshCulledFrustum": 8,
+        "meshCulledOcclusion": 12,
+        "crowdTotal": 72,
+        "crowdVisible": 52,
+        "crowdCulledFrustum": 8,
+        "crowdCulledOcclusion": 12,
+        "lod0Count": 52,
+        "lod1Count": 0,
+        "lod2Count": 0,
+        "dispatchCount": 191,
+        "lodIndirectArgs": [
+          [
+            1560,
+            52,
+            0,
+            0,
+            0
+          ],
+          [
+            240,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            24,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "prunedP01cWhenDisabled": true
+    },
+    "bistroGpuCull": {
+      "stats": {
+        "enabled": true,
+        "frustumCulling": true,
+        "occlusionCulling": true,
+        "lodEnabled": true,
+        "lodBias": 1,
+        "hizValid": true,
+        "meshTotal": 2048,
+        "meshVisible": 165,
+        "meshCulledFrustum": 46,
+        "meshCulledOcclusion": 1837,
+        "crowdTotal": 0,
+        "crowdVisible": 0,
+        "crowdCulledFrustum": 0,
+        "crowdCulledOcclusion": 0,
+        "lod0Count": 0,
+        "lod1Count": 0,
+        "lod2Count": 0,
+        "dispatchCount": 261,
+        "lodIndirectArgs": [
+          [
+            1560,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            240,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            24,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "finalNaN": 0,
+      "cullOnVsOffMeanAbs": 0.17
+    }
+  }
+}

@@ -51,6 +51,8 @@ export class InputSource {
   private script: readonly CameraSample[] = [];
   private renderSize: [number, number];
   private exposureEV = 0;
+  private deterministicCaptureEnabled = false;
+  private deterministicSeed = 0;
 
   constructor(renderSize: [number, number] = [1920, 1080]) {
     this.renderSize = renderSize;
@@ -58,6 +60,25 @@ export class InputSource {
 
   get currentMode(): InputSourceMode {
     return this.mode;
+  }
+
+  get isDeterministicCapture(): boolean {
+    return this.deterministicCaptureEnabled;
+  }
+
+  get deterministicSeedFrame(): number {
+    return this.deterministicSeed;
+  }
+
+  /**
+   * §9.2 first-class deterministic capture mode:
+   * Freezes `jitterUV` to `[0, 0]` and pins the stochastic seed (`history.frameId`)
+   * to `seedFrame` while keeping normal rendering active, eliminating the
+   * `TEMPORAL_AB_NOISE_FLOOR` across repeated A/B captures.
+   */
+  setDeterministicCapture(enabled: boolean, seedFrame = 0): void {
+    this.deterministicCaptureEnabled = enabled;
+    this.deterministicSeed = Math.max(0, Math.floor(seedFrame));
   }
 
   setRenderSize(size: [number, number]): void {
@@ -89,6 +110,7 @@ export class InputSource {
 
   /** Deterministic frame sample. No wall-clock input. */
   sample(frameIndex: number): InputFrame {
+    const frozen = this.deterministicCaptureEnabled;
     if (this.mode === 'replay' && this.replaySpec) {
       const replayFrame = sampleReplay(this.replaySpec, frameIndex % this.replaySpec.frameCount);
       return {
@@ -97,9 +119,9 @@ export class InputSource {
         camera: { ...replayFrame.camera },
         replayFrame,
         history: {
-          frameId: frameIndex,
+          frameId: frozen ? this.deterministicSeed : frameIndex,
           renderSize: [...this.renderSize] as [number, number],
-          jitterUV: [...replayFrame.jitterUV] as [number, number],
+          jitterUV: frozen ? [0, 0] : ([...replayFrame.jitterUV] as [number, number]),
           exposureScale: 2 ** (replayFrame.exposureEV ?? this.exposureEV),
           cameraRevision: replayFrame.events.includes('camera_cut') ? frameIndex : 0,
           lightingRevision: replayFrame.environmentRevision
@@ -119,9 +141,11 @@ export class InputSource {
       camera: { ...camera },
       replayFrame: null,
       history: {
-        frameId: frameIndex,
+        frameId: frozen ? this.deterministicSeed : frameIndex,
         renderSize: [...this.renderSize] as [number, number],
-        jitterUV: [halton(frameIndex + 1, 2) - 0.5, halton(frameIndex + 1, 3) - 0.5] as [number, number],
+        jitterUV: frozen
+          ? [0, 0]
+          : ([halton(frameIndex + 1, 2) - 0.5, halton(frameIndex + 1, 3) - 0.5] as [number, number]),
         exposureScale: 2 ** this.exposureEV,
         cameraRevision: 0,
         lightingRevision: 0,

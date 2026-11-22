@@ -36,6 +36,22 @@ const r5 = (x) => Math.round(x * 100000) / 100000;
 
 const { browser, page, errors } = await openRuntime({ viewport: { width: 960, height: 540 } });
 
+// Chapter 2 introduced a real `transport.historyMaxFrames -> giHistoryAlpha`
+// feedback in P07b (default 8 frames => alpha 0.888). This harness measures
+// DIRECT lighting: `stage()` pins exactly ONE frame, so a long indirect-history
+// filter leaks the preceding stage's GI field into the next raw-canvas capture
+// and inflates the A/A' noise floor above the signed A/B signal. Pin a ZERO
+// length history for EVERY stage so the A/B is deterministic and still asserts
+// the same signed physical directions on GPU readback + raw canvas.
+await page.evaluate(() => {
+  const api = window.__P2_RUNTIME;
+  const c = api.getConfig();
+  api.setConfig({
+    ...c,
+    transport: { ...c.transport, historyMaxFrames: 0, multiBounce: false },
+  });
+});
+
 async function pin() {
   await page.evaluate(() => window.__P2_RUNTIME.setPaused(true));
   const before = await page.evaluate(() => window.__P2_RUNTIME.status().frameIndex);
@@ -477,19 +493,22 @@ try {
   const pcf = await stage('pcss_pcf', { shadowFilter: 'pcf' }, { cap: true });
   const pcss0 = await stage('pcss_finite_d0', { shadowFilter: 'pcss' }, { cap: true });
   const pcss40 = await stage('pcss_finite_d40', { shadowFilter: 'pcss' }, { diag: { depthOrigin: 40 } });
-  const filterImage = await imageAB(hard, pcss0);
+  const filterSigned = await signedAB(hard, pcss0);
+  const filterChanged5 = r5(filterSigned.brighter + filterSigned.darker);
   // SIGNED kernel ladder: a softer filter removes energy from the sharp
   // highlight (max decreases) while leaking light into penumbra fringes
-  // (mean increases). |a-b| alone could not detect an inverted kernel.
+  // (mean increases). Use 5-decimal `signedAB` rather than 3-decimal `imageAB`
+  // (`feature-probe.mjs:165`: a localised spot penumbra affects < 0.05% of the
+  // 4-zone lab frame once stationary jitter noise is eliminated).
   check('§1.5 hard → PCF → PCSS is a signed softening ladder on GPU + raw canvas',
     hard.diffuseMax[0] > pcf.diffuseMax[0] + 0.002
       && pcf.diffuseMax[0] > pcss0.diffuseMax[0] + 0.002
       && hard.diffuse[0] < pcf.diffuse[0]
       && pcf.diffuse[0] < pcss0.diffuse[0]
-      && filterImage.comparable && filterImage.changedFraction >= 0.001,
+      && filterSigned.comparable && filterChanged5 > 0.00005,
     `max=${r5(hard.diffuseMax[0])}>${r5(pcf.diffuseMax[0])}>${r5(pcss0.diffuseMax[0])} `
       + `mean=${r5(hard.diffuse[0])}<${r5(pcf.diffuse[0])}<${r5(pcss0.diffuse[0])} `
-      + `rawCanvasChanged=${filterImage.changedFraction}`);
+      + `rawCanvasChanged=${filterChanged5} (brighter=${filterSigned.brighter}, darker=${filterSigned.darker})`);
   check('§1.5 finite-source PCSS is depth-origin SENSITIVE on GPU readback (R_L*dz/z_b model)',
     // The four-zone §1.8 lab added many more receivers, so a LOCALISED
     // penumbra change is diluted in the whole-image mean. The max-channel

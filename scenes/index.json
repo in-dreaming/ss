@@ -20,6 +20,38 @@
       "enabled": true
     },
     {
+      "sceneId": "t09_avboit_lab",
+      "manifestPath": "scenes/procedural/manifest.json",
+      "displayName": "T09 AVBOIT 无序透明与 GPU 粒子实验室（程序化）",
+      "tier": "light",
+      "loadPolicy": "immediate",
+      "enabled": true
+    },
+    {
+      "sceneId": "t12_volumetric_lab",
+      "manifestPath": "scenes/procedural/manifest.json",
+      "displayName": "T10–T12 体积雾、丁达尔光束与 FSSS-B 实验室（程序化）",
+      "tier": "light",
+      "loadPolicy": "immediate",
+      "enabled": true
+    },
+    {
+      "sceneId": "t13_materials_lab",
+      "manifestPath": "scenes/procedural/manifest.json",
+      "displayName": "T13 GBuffer 精度与 M4 高级表面材质实验室（程序化）",
+      "tier": "light",
+      "loadPolicy": "immediate",
+      "enabled": true
+    },
+    {
+      "sceneId": "t07_dynamic_geometry_lab",
+      "manifestPath": "scenes/procedural/manifest.json",
+      "displayName": "T07 动态几何运动合同与 GPU 裁剪 / LOD 实验室（程序化）",
+      "tier": "light",
+      "loadPolicy": "immediate",
+      "enabled": true
+    },
+    {
       "sceneId": "bistro_web",
       "manifestPath": "scenes/bistro/manifest.json",
       "displayName": "Amazon Lumberyard Bistro（默认重场景）",

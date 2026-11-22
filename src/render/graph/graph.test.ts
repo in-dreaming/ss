@@ -6,6 +6,7 @@ import {
   type RendererConfig,
 } from '../../contracts/index.js';
 import { DEFERRED_PASSES } from '../pipelines/passSpecs.js';
+import { DEFERRED_LOCAL_SIGNALS, DEFERRED_SIGNAL_FALLBACKS } from '../pipelines/deferredScreenSpace.js';
 import { AREA_LIGHT_PREFILTER_SIGNAL } from '../features/areaLightPrefilterFeature.js';
 import { LIGHT_CULL_SIGNAL } from '../features/lightClusterFeature.js';
 import { REFLECTION_LOCAL_SIGNALS } from '../features/reflectionComposeFeature.js';
@@ -17,19 +18,26 @@ import { PipelineRegistry } from './PipelineRegistry.js';
 import { FrameTimingRecorder, aggregateTiming } from './timing.js';
 
 const graph = () => new RenderGraph('deferred_screen_space', DEFERRED_PASSES, {
-  localSignals: [
-    LIGHT_CULL_SIGNAL,
-    LOCAL_SHADOW_ATLAS_SIGNAL,
-    AREA_LIGHT_PREFILTER_SIGNAL,
-    ...REFLECTION_LOCAL_SIGNALS,
-  ],
-  signalFallbacks: {
-    [LIGHT_CULL_SIGNAL]: 'zero',
-    [LOCAL_SHADOW_ATLAS_SIGNAL]: 'white',
-    [AREA_LIGHT_PREFILTER_SIGNAL]: 'zero',
-    ...Object.fromEntries(REFLECTION_LOCAL_SIGNALS.map((s) => [s, 'zero' as const])),
-  },
+  localSignals: [...DEFERRED_LOCAL_SIGNALS],
+  signalFallbacks: DEFERRED_SIGNAL_FALLBACKS,
 });
+
+/**
+ * §2 experimental backends are OFF in DEFAULT_RENDERER_CONFIG by design:
+ * XeGTAO (aoBackend=shared_ssilvb), Radiance Cascades (backend=ssilvb) and
+ * depth peeling (deepLayer=false). These tests assert the OTHER config axes,
+ * so filter the baseline-disabled chapter-2 passes out instead of restating
+ * the same 8 ids in every assertion.
+ */
+const BASELINE_OFF = [
+  'P04g_XeGtaoPrefilter', 'P04h_XeGtaoMain', 'P04i_XeGtaoDenoise',
+  'P04j_DepthPeel',
+  'P07f_RC_Cascade0', 'P07g_RC_Cascade1', 'P07h_RC_Cascade2', 'P07i_RC_Merge',
+  'P14e_FsssTransparent',
+  'P16a_AutoExposure', 'P16b_MotionBlur', 'P16c_DepthOfField', 'P16d_PostCompose',
+] as const;
+const disabledIds = (compiled: ReturnType<ReturnType<typeof graph>['compile']>): string[] =>
+  compiled.disabled.map((d) => d.id).filter((id) => !BASELINE_OFF.includes(id as never)).sort();
 
 describe('declarative RenderGraph (P2)', () => {
   it('passes structural validation: one producer per signal, no dead outputs, no cycles', () => {
@@ -42,8 +50,8 @@ describe('declarative RenderGraph (P2)', () => {
     const b = graph().compile(DEFAULT_RENDERER_CONFIG, { matrix: FEATURE_MATRIX_P1 });
     expect(a.configHash).toBe(b.configHash);
     expect(a.passes.map((pass) => pass.id)).toEqual(b.passes.map((pass) => pass.id));
-    expect(a.passes.length).toBe(DEFERRED_PASSES.length);
-    expect(a.disabled).toEqual([]);
+    expect(a.passes.length).toBe(DEFERRED_PASSES.length - BASELINE_OFF.length);
+    expect(disabledIds(a)).toEqual([]);
     expect(a.timingGroups).toContain('gbuffer');
     expect(a.timingGroups).toContain('transport');
   });
@@ -74,7 +82,10 @@ describe('declarative RenderGraph (P2)', () => {
       ...DEFERRED_PASSES.find((pass) => pass.id === 'P04a_AODepth')!,
       id: 'BAD_ALIAS',
       writes: ['AOFilteredDepth', 'ConservativeHiZ'],
-    }]);
+    }], {
+      localSignals: [...DEFERRED_LOCAL_SIGNALS],
+      signalFallbacks: DEFERRED_SIGNAL_FALLBACKS,
+    });
     expect(aliasing.validate().some((issue) => issue.code === 'DEPTH_ALIAS')).toBe(true);
   });
 
@@ -134,16 +145,31 @@ describe('declarative RenderGraph (P2)', () => {
       ...DEFAULT_RENDERER_CONFIG,
       lighting: { ...DEFAULT_RENDERER_CONFIG.lighting, shadowMaps: false },
     }, { matrix: FEATURE_MATRIX_P1 });
-    expect(noShadow.disabled.map((d) => d.id)).toEqual(['P01_Shadow']);
+    expect(disabledIds(noShadow)).toEqual(['P01_Shadow']);
     expect(noShadow.fallbacks).toContainEqual({ signal: 'ShadowDepth', policy: 'white' });
     expect(noShadow.passes.some((p) => p.id === 'P05a_DirectDiffuse')).toBe(true);
     expect(noShadow.passes.some((p) => p.id === 'P17_Present')).toBe(true);
 
-    const noSsr = graph().compile({
+    // §7.2: P04b_HiZ stays alive while GPU occlusion culling is active; turning
+    // off both SSR and occlusion culling prunes P04b_HiZ cleanly.
+    const noSsrWithOcc = graph().compile({
       ...DEFAULT_RENDERER_CONFIG,
       reflection: { ...DEFAULT_RENDERER_CONFIG.reflection, enabled: false },
     }, { matrix: FEATURE_MATRIX_P1 });
-    expect(noSsr.disabled.map((d) => d.id).sort()).toEqual([
+    expect(disabledIds(noSsrWithOcc)).toEqual([
+      'P07c_ReflectionSource',
+      'P07d_PlanarReflection',
+      'P08_Specular',
+      'P09_SpecularResolve',
+    ]);
+    expect(noSsrWithOcc.passes.some((p) => p.id === 'P04b_HiZ')).toBe(true);
+
+    const noSsr = graph().compile({
+      ...DEFAULT_RENDERER_CONFIG,
+      reflection: { ...DEFAULT_RENDERER_CONFIG.reflection, enabled: false },
+      culling: { ...DEFAULT_RENDERER_CONFIG.culling, occlusionCulling: false },
+    }, { matrix: FEATURE_MATRIX_P1 });
+    expect(disabledIds(noSsr)).toEqual([
       'P04b_HiZ',
       'P07c_ReflectionSource',
       'P07d_PlanarReflection',
@@ -153,13 +179,26 @@ describe('declarative RenderGraph (P2)', () => {
     expect(noSsr.fallbacks).toContainEqual({ signal: 'IndirectSpecularRadiance', policy: 'zero' });
     expect(noSsr.passes.some((p) => p.id === 'P10_OpaqueCompose')).toBe(true);
 
+    // §7.2: P01c_GpuCull orders before P02_GBuffer and prunes cleanly when culling.enabled=false
+    const cullOnPlan = graph().compile(DEFAULT_RENDERER_CONFIG, { matrix: FEATURE_MATRIX_P1 });
+    const p01cOrder = cullOnPlan.passes.find((p) => p.id === 'P01c_GpuCull')!.order;
+    const p02Order = cullOnPlan.passes.find((p) => p.id === 'P02_GBuffer')!.order;
+    expect(p01cOrder).toBeLessThan(p02Order);
+    const gpuCullOff = graph().compile({
+      ...DEFAULT_RENDERER_CONFIG,
+      culling: { ...DEFAULT_RENDERER_CONFIG.culling, enabled: false },
+    }, { matrix: FEATURE_MATRIX_P1 });
+    expect(disabledIds(gpuCullOff)).toEqual(['P01c_GpuCull']);
+    expect(gpuCullOff.passes.some((p) => p.id === 'P02_GBuffer')).toBe(true);
+
     const noGi = graph().compile({
       ...DEFAULT_RENDERER_CONFIG,
       transport: { ...DEFAULT_RENDERER_CONFIG.transport, backend: 'none' },
     }, { matrix: FEATURE_MATRIX_P1 });
-    expect(noGi.disabled.map((d) => d.id).sort()).toEqual([
+    expect(disabledIds(noGi)).toEqual([
       'P07a_Transport',
       'P07b_DiffuseResolve',
+      'P07e_RoughSpecular',
     ]);
     expect(noGi.fallbacks).toContainEqual({ signal: 'IndirectDiffuseIrradiance', policy: 'zero' });
     expect(noGi.passes.some((p) => p.id === 'P10_OpaqueCompose')).toBe(true);
@@ -168,25 +207,43 @@ describe('declarative RenderGraph (P2)', () => {
       ...DEFAULT_RENDERER_CONFIG,
       fog: { ...DEFAULT_RENDERER_CONFIG.fog, mode: 'analytic' },
     }, { matrix: FEATURE_MATRIX_P1 });
-    expect(analyticFog.disabled.map((d) => d.id)).toEqual(['P11a_Froxel']);
+    expect(disabledIds(analyticFog)).toEqual(['P11a_Froxel']);
     expect(analyticFog.passes.some((p) => p.id === 'P11_Medium')).toBe(true);
 
     const fogOff = graph().compile({
       ...DEFAULT_RENDERER_CONFIG,
       fog: { ...DEFAULT_RENDERER_CONFIG.fog, mode: 'off' },
     }, { matrix: FEATURE_MATRIX_P1 });
-    expect(fogOff.disabled.map((d) => d.id).sort()).toEqual(['P11_Medium', 'P11a_Froxel']);
+    expect(disabledIds(fogOff)).toEqual(['P11_Medium', 'P11a_Froxel']);
     expect(fogOff.fallbacks).toContainEqual({ signal: 'FogPrefix', policy: 'identity_fog' });
 
     const fsssOff = graph().compile({
       ...DEFAULT_RENDERER_CONFIG,
       fsss: { ...DEFAULT_RENDERER_CONFIG.fsss, enabled: false, variant: 'off' },
     }, { matrix: FEATURE_MATRIX_P1 });
-    expect(fsssOff.disabled.map((d) => d.id)).toEqual(['P13_FSSS']);
+    expect(disabledIds(fsssOff)).toEqual(['P13_FSSS']);
     expect(fsssOff.fallbacks).toContainEqual({
       signal: 'FoggedHDR',
       policy: { passthrough: 'OpaqueFogHDR' },
     });
+
+    // §4.5: P14e_FsssTransparent is pruned by default and activates ONLY when
+    // fsss.enabled && fsss.transparentSources && variant !== 'off' (supports paper_b).
+    const fsssTransOn = graph().compile({
+      ...DEFAULT_RENDERER_CONFIG,
+      fsss: {
+        ...DEFAULT_RENDERER_CONFIG.fsss,
+        enabled: true,
+        variant: 'paper_b',
+        transparentSources: true,
+      },
+    }, { matrix: FEATURE_MATRIX_P1 });
+    expect(fsssTransOn.passes.some((p) => p.id === 'P14e_FsssTransparent')).toBe(true);
+    const p14dOrder = fsssTransOn.passes.find((p) => p.id === 'P14d_OITAccumulateResolve')!.order;
+    const p14eOrder = fsssTransOn.passes.find((p) => p.id === 'P14e_FsssTransparent')!.order;
+    const p15Order = fsssTransOn.passes.find((p) => p.id === 'P15_TemporalOutput')!.order;
+    expect(p14dOrder).toBeLessThan(p14eOrder);
+    expect(p14eOrder).toBeLessThan(p15Order);
   });
 
   it('prunes P04c_LightCull when clusteredCulling is off and keeps direct shading alive', () => {
@@ -194,7 +251,7 @@ describe('declarative RenderGraph (P2)', () => {
       ...DEFAULT_RENDERER_CONFIG,
       lighting: { ...DEFAULT_RENDERER_CONFIG.lighting, clusteredCulling: false },
     }, { matrix: FEATURE_MATRIX_P1 });
-    expect(cullOff.disabled.map((d) => d.id)).toEqual(['P04c_LightCull']);
+    expect(disabledIds(cullOff)).toEqual(['P04c_LightCull']);
     expect(cullOff.fallbacks).toContainEqual({ signal: LIGHT_CULL_SIGNAL, policy: 'zero' });
     // The direct-lighting passes still run: the shader falls back to the full
     // light loop (forEachLight Else branch), which is the deterministic A/B
@@ -202,19 +259,22 @@ describe('declarative RenderGraph (P2)', () => {
     expect(cullOff.passes.some((p) => p.id === 'P05a_DirectDiffuse')).toBe(true);
     expect(cullOff.passes.some((p) => p.id === 'P05b_DirectSpecular')).toBe(true);
     const cullOn = graph().compile(DEFAULT_RENDERER_CONFIG, { matrix: FEATURE_MATRIX_P1 });
-    expect(cullOn.disabled.map((d) => d.id)).toEqual([]);
+    expect(disabledIds(cullOn)).toEqual([]);
     expect(cullOn.passes.some((p) => p.id === 'P04c_LightCull')).toBe(true);
   });
 
   it('tracks cross-frame history lifetimes and extends upstream lastUse to P16_HistoryCopy', () => {
     const compiled = graph().compile(DEFAULT_RENDERER_CONFIG, { matrix: FEATURE_MATRIX_P1 });
+    const p15 = compiled.passes.find((p) => p.id === 'P15_TemporalOutput')!;
     const p16 = compiled.passes.find((p) => p.id === 'P16_HistoryCopy')!;
     const fogged = compiled.resources.find((r) => r.signal === 'FoggedHDR')!;
+    const resolvedOpaque = compiled.resources.find((r) => r.signal === 'temporal:ResolvedOpaque')!;
     const idi = compiled.resources.find((r) => r.signal === 'IndirectDiffuseIrradiance')!;
     const giHist = compiled.resources.find((r) => r.signal === 'GIHistory')!;
     const tempHist = compiled.resources.find((r) => r.signal === 'TemporalHistory')!;
 
-    expect(fogged.lastUse).toBeGreaterThanOrEqual(p16.order);
+    expect(fogged.lastUse).toBeGreaterThanOrEqual(p15.order);
+    expect(resolvedOpaque.lastUse).toBeGreaterThanOrEqual(p16.order);
     expect(idi.lastUse).toBeGreaterThanOrEqual(p16.order);
     expect(giHist.persistent).toBe(true);
     expect(tempHist.persistent).toBe(true);
@@ -291,6 +351,37 @@ describe('declarative RenderGraph (P2)', () => {
         qualityProfile: 'both',
       }),
     ).toThrow(/unknown FrameSignal/);
+  });
+
+  it('orders and conditionally prunes §6 M4 material passes (P03_Decal, P07s_SkinDiffusion, P14f_TransmissionWater)', () => {
+    const g = graph();
+    expect(g.validate()).toEqual([]);
+    const enabledPlan = g.compile(DEFAULT_RENDERER_CONFIG);
+    const activeIds = enabledPlan.passes.map((p) => p.id);
+    const idx = (id: string) => activeIds.indexOf(id);
+    expect(idx('P02_GBuffer')).toBeGreaterThanOrEqual(0);
+    expect(idx('P03_Decal')).toBeGreaterThan(idx('P02_GBuffer'));
+    expect(idx('P05a_DirectDiffuse')).toBeGreaterThan(idx('P03_Decal'));
+    expect(idx('P07s_SkinDiffusion')).toBeGreaterThan(idx('P05a_DirectDiffuse'));
+    expect(idx('P10_OpaqueCompose')).toBeGreaterThan(idx('P07s_SkinDiffusion'));
+    expect(idx('P14f_TransmissionWater')).toBeGreaterThan(idx('P10_OpaqueCompose'));
+    expect(idx('P15_TemporalOutput')).toBeGreaterThan(idx('P14f_TransmissionWater'));
+
+    const disabledCfg = {
+      ...DEFAULT_RENDERER_CONFIG,
+      materials: {
+        ...DEFAULT_RENDERER_CONFIG.materials,
+        decals: false,
+        skinDiffusion: false,
+        transmission: false,
+        water: false,
+      },
+    };
+    const prunedPlan = g.compile(disabledCfg);
+    const prunedIds = new Set(prunedPlan.passes.map((p) => p.id));
+    expect(prunedIds.has('P03_Decal')).toBe(false);
+    expect(prunedIds.has('P07s_SkinDiffusion')).toBe(false);
+    expect(prunedIds.has('P14f_TransmissionWater')).toBe(false);
   });
 });
 

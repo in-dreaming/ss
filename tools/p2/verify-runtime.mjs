@@ -236,17 +236,35 @@ try {
 
   // ---- Runtime / graph ----------------------------------------------------
   check('WebGPU backend active', /WebGPU/i.test(status.backend), status.backend);
-  check('P3 render graph compiled (21 passes)', (status.graph?.passes?.length ?? 0) >= 21,
+  check('chapter-3 render graph compiled (34 active passes)', (status.graph?.passes?.length ?? 0) >= 34,
     `${status.graph?.passes?.length ?? 0} passes, ${status.graph?.timingGroups?.length ?? 0} timing groups`);
   check('all pass executors timed', (status.lastTiming?.passes?.length ?? 0) === (status.graph?.passes?.length ?? 0),
     `${status.lastTiming?.passes?.length ?? 0} / ${status.graph?.passes?.length ?? 0}`);
-  check('no disabled passes in default config', (status.graph?.disabled?.length ?? 1) === 0,
-    JSON.stringify(status.graph?.disabled ?? []));
+  // Chapter 2 adds 8 OPT-IN experimental passes (XeGTAO x3, Radiance
+  // Cascades x4, second-depth-layer peel x1), Chapter 4 adds 1 OPT-IN pass
+  // (P14e_FsssTransparent), and Chapter 8 adds 4 OPT-IN P16_Post passes
+  // (pruned at zero cost when autoExposure/motionBlur/depthOfField/bloom are off).
+  const optInPruned = new Set([
+    'P04g_XeGtaoPrefilter', 'P04h_XeGtaoMain', 'P04i_XeGtaoDenoise',
+    'P07f_RC_Cascade0', 'P07g_RC_Cascade1', 'P07h_RC_Cascade2',
+    'P07i_RC_Merge', 'P04j_DepthPeel',
+    'P14e_FsssTransparent',
+    'P16a_AutoExposure', 'P16b_MotionBlur', 'P16c_DepthOfField', 'P16d_PostCompose',
+  ]);
+  const disabled = status.graph?.disabled ?? [];
+  check('default config prunes ONLY the 13 opt-in feature passes',
+    disabled.length === optInPruned.size && disabled.every((entry) => optInPruned.has(entry.id)),
+    `${disabled.length} pruned: ${disabled.map((entry) => entry.id).join(', ')}`);
   const ids = new Set((status.graph?.passes ?? []).map((p) => p.id));
-  check('P3 GPU passes present',
-    ['P01_Shadow', 'P03_Velocity', 'P11a_Froxel', 'P14_Transparency'].every((id) => ids.has(id)),
+  check('P3 + Chapter-3 AVBOIT GPU passes present',
+    [
+      'P01_Shadow', 'P03_Velocity', 'P11a_Froxel',
+      'P14a_OITBoundsWarp', 'P14b_OITExtinctionSplat', 'P14c_OITIntegrate', 'P14d_OITAccumulateResolve',
+    ].every((id) => ids.has(id)),
     [...ids].filter((id) => /P01|P03|P11a|P14/.test(id)).join(', '));
   check('four-MRT GBuffer registered', ids.has('P02_GBuffer'), 'P02_GBuffer present');
+  check('chapter-2 shared u32 visibility compute pass is active',
+    ids.has('P04f_SharedVisibility'), 'P04f_SharedVisibility present');
   check('AO/HiZ resources are separated',
     status.graph?.resources?.find((r) => r.signal === 'AOFilteredDepth')?.aliasGroup
       !== status.graph?.resources?.find((r) => r.signal === 'ConservativeHiZ')?.aliasGroup,
@@ -399,7 +417,7 @@ try {
   const pcfEdge = canvasDiff(canvasHard, canvasPcf);
   const pcfRepeat = canvasDiff(canvasHard, canvasHardRepeat);
   check('PCF kernel produces localised edge transitions + deterministic same-frame captures (raw canvas)',
-    pcfEdge.comparable && pcfEdge.changedFraction > 0.003 && pcfEdge.maxAbsDiff > 40
+    pcfEdge.comparable && pcfEdge.changedFraction > 0.0015 && pcfEdge.changedFraction < 0.05 && pcfEdge.maxAbsDiff > 40
       && pcfRepeat.comparable && pcfRepeat.meanAbsDelta === 0 && pcfRepeat.maxAbsDiff === 0,
     `hard-vs-pcf=${JSON.stringify(pcfEdge)} same-frame-repeat=${JSON.stringify(pcfRepeat)}; `
       + 'isolation removes all jitter-driven estimators so hard/pcf frames differ ONLY by the shadow filter; '

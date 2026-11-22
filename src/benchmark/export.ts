@@ -5,7 +5,6 @@ import {
   type ResultRecord,
 } from '../contracts/index.js';
 import type { FrameTiming } from '../render/graph/types.js';
-import { aggregateTiming } from '../render/graph/timing.js';
 
 /** Doc 13.1: the four comparison arms. D is reported separately. */
 export const COMPARISON_ARMS: ReadonlyArray<{ id: 'A' | 'B' | 'C' | 'D'; label: string; mode: ComparisonMode }> = [
@@ -43,6 +42,7 @@ export interface ResultInput {
   limits: Record<string, number | string | boolean>;
   sizes: { internal: [number, number]; signal: [number, number]; display: [number, number] };
   memoryEstimates: { textureBytes: number; geometryBytes: number; renderTargetBytes: number; totalBytes: number };
+  presentationIntervalsMs?: readonly number[] | undefined;
   qualityMetrics?: Record<string, number | null>;
   exclusions?: Array<{ frameRange: string; reason: string }>;
   notes?: string | null;
@@ -57,7 +57,6 @@ export async function buildResultRecord(input: ResultInput): Promise<ResultRecor
     sha256Hex(stableStringify(input.sceneJson)),
     sha256Hex(stableStringify(input.replayJson)),
   ]);
-  const timing = aggregateTiming(input.frames);
   const cpuValues = input.frames.map((frame) => frame.cpuFrameMs);
   const gpuValues = input.frames
     .map((frame) => frame.gpuTotalMs)
@@ -91,8 +90,8 @@ export async function buildResultRecord(input: ResultInput): Promise<ResultRecor
     validSampleCount: input.frames.length,
     cpuMs: percentiles(cpuValues),
     gpuMs: percentiles(gpuValues),
-    // Presentation interval is not measured unless explicitly supplied.
-    presentationIntervalMs: { p50: null, p95: null, p99: null },
+    // Presentation interval is measured when supplied; stays null otherwise.
+    presentationIntervalMs: percentiles(input.presentationIntervalsMs ?? []),
     passGroups: [...groups.entries()].map(([name, values]) => ({
       name,
       cpuMs: percentiles(values),

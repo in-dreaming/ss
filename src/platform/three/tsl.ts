@@ -5,7 +5,12 @@
  * 95-line boundary allows 100% of platform, scene, feature, pipeline and
  * runtime modules to compile under strict TypeScript with ZERO `@ts-nocheck`.
  */
-import { MeshBasicNodeMaterial, NoBlending, Vector4 } from 'three/webgpu';
+import {
+  IndirectStorageBufferAttribute as RawIndirectStorageBufferAttribute,
+  MeshBasicNodeMaterial,
+  NoBlending,
+  Vector4,
+} from 'three/webgpu';
 import * as rawTsl from 'three/tsl';
 
 export type TslInput = TslNode | number | boolean;
@@ -60,12 +65,33 @@ export interface TslNode {
 
 export interface TslUniform<T = unknown> extends TslNode {
   value: T;
+  onObjectUpdate(
+    callback: (frame: { readonly object: unknown; readonly camera?: unknown }, self: TslUniform<T>) => void,
+  ): TslUniform<T>;
+}
+
+/** Narrow view of three's NodeBuilder passed to `Fn((builder) => ...)`. */
+export interface TslNodeBuilder {
+  readonly object?: unknown;
+  readonly geometry?: unknown;
+  readonly material?: unknown;
+}
+
+export interface TslFnCallable {
+  (...args: TslInput[]): TslNode;
+  once(subBuilds?: readonly string[]): () => TslNode;
 }
 
 export interface TslTextureNode extends TslNode {
   value: unknown;
   /** Select a layer of a texture_2d_array (three r187 TextureNode.depth()). */
   depth(index: TslInput): TslTextureNode;
+}
+
+export interface TslStorageTexture3DNode extends TslTextureNode {
+  toReadOnly(): TslStorageTexture3DNode;
+  toWriteOnly(): TslStorageTexture3DNode;
+  store(coords: TslInput, value: TslInput): TslNode;
 }
 
 export interface TslStorageNode extends TslNode {
@@ -88,7 +114,7 @@ export interface ComputeCapableRenderer {
 }
 
 const tsl = rawTsl as unknown as {
-  Fn: (builder: () => TslNode) => () => TslNode;
+  Fn: (builder: (b: TslNodeBuilder) => TslNode | void) => TslFnCallable;
   abs: (x: TslInput) => TslNode;
   acos: (x: TslInput) => TslNode;
   atan: (y: TslInput, x: TslInput) => TslNode;
@@ -109,33 +135,68 @@ const tsl = rawTsl as unknown as {
   sign: (x: TslInput) => TslNode;
   int: (x: TslInput) => TslNode;
   uint: (x: TslInput) => TslNode;
+  /** §2.1 WGSL integer bit ops (three r187 `OperatorNode` proxies). */
+  bitAnd: (a: TslInput, b: TslInput) => TslNode;
+  bitOr: (a: TslInput, b: TslInput) => TslNode;
+  bitXor: (a: TslInput, b: TslInput) => TslNode;
+  bitNot: (a: TslInput) => TslNode;
+  shiftLeft: (a: TslInput, b: TslInput) => TslNode;
+  shiftRight: (a: TslInput, b: TslInput) => TslNode;
   select: (cond: TslInput, a: TslInput, b: TslInput) => TslNode;
   cross: (a: TslInput, b: TslInput) => TslNode;
   length: (v: TslInput) => TslNode;
   lengthSq: (v: TslInput) => TslNode;
+  log: (x: TslInput) => TslNode;
+  ceil: (x: TslInput) => TslNode;
+  cameraViewMatrix: TslNode;
+  cameraProjectionMatrix: TslNode;
+  varying: (node: TslNode, name?: string) => TslNode;
+  Discard: (cond?: TslInput) => TslNode;
   modelViewProjection: TslNode;
   mrt: (outputs: Record<string, TslNode>) => unknown;
   normalMap: (node: TslNode) => TslNode;
   normalView: TslNode;
   normalWorld: TslNode;
+  normalGeometry: TslNode;
+  tangentView: TslNode;
+  bitangentView: TslNode;
+  dFdx: (v: TslInput) => TslNode;
+  dFdy: (v: TslInput) => TslNode;
   normalize: (v: TslInput) => TslNode;
+  positionGeometry: TslNode;
+  positionLocal: TslNode;
   positionView: TslNode;
   positionWorld: TslNode;
+  modelWorldMatrix: TslNode;
+  batchIndirectIndex: TslNode;
+  attribute: (name: string, nodeType?: string) => TslNode;
+  reference: (name: string, nodeType?: string, object?: unknown) => TslNode;
+  mat4: (...args: TslInput[]) => TslNode;
   pow: (base: TslInput, exponent: TslInput) => TslNode;
   reflect: (incident: TslInput, normal: TslInput) => TslNode;
+  screenCoordinate: TslNode;
   screenUV: TslNode;
+  viewportCoordinate: TslNode;
   sin: (x: TslInput) => TslNode;
   sqrt: (x: TslInput) => TslNode;
   step: (edge: TslInput, x: TslInput) => TslNode;
   texture: (tex: unknown, coords?: TslInput) => TslTextureNode;
   textureLoad: (tex: unknown, coords: TslInput) => TslTextureNode;
   textureLevel: (tex: unknown, coords: TslInput, level: TslInput) => TslTextureNode;
+  texture3D: (tex: unknown, coords?: TslInput) => TslTextureNode;
+  texture3DLoad: (tex: unknown, coords: TslInput) => TslTextureNode;
+  texture3DLevel: (tex: unknown, coords: TslInput, level: TslInput) => TslTextureNode;
+  storageTexture3D: (tex: unknown, coords?: TslInput, storeVal?: TslInput) => TslStorageTexture3DNode;
+  passTexture: (pass: unknown, tex: unknown) => TslTextureNode;
+  convertToTexture: (node: TslNode) => TslTextureNode;
   uniform: <T>(initial: T) => TslUniform<T>;
   uv: () => TslNode;
   vec2: (...args: TslInput[]) => TslNode;
   vec3: (...args: TslInput[]) => TslNode;
   vec4: (...args: TslInput[]) => TslNode;
-  // Compute / storage (M1 light database + clustered culling).
+  ivec3: (...args: TslInput[]) => TslNode;
+  uvec3: (...args: TslInput[]) => TslNode;
+  // Compute / storage (M1 light database + clustered culling + §3 AVBOIT).
   storage: (value: TslStorageAttribute, type: string | null, count: number) => TslStorageNode;
   instancedArray: (count: number, type: string) => TslStorageNode;
   StorageBufferAttribute: new (
@@ -144,9 +205,16 @@ const tsl = rawTsl as unknown as {
     typeClass?: Float32ArrayConstructor | Uint32ArrayConstructor,
   ) => TslStorageAttribute;
   atomicAdd: (node: TslNode, value: TslInput) => TslNode;
+  atomicMin: (node: TslNode, value: TslInput) => TslNode;
+  atomicMax: (node: TslNode, value: TslInput) => TslNode;
+  atomicOr: (node: TslNode, value: TslInput) => TslNode;
+  atomicAnd: (node: TslNode, value: TslInput) => TslNode;
   atomicStore: (node: TslNode, value: TslInput) => TslNode;
   atomicLoad: (node: TslNode) => TslNode;
+  workgroupBarrier: () => TslNode;
+  storageBarrier: () => TslNode;
   instanceIndex: TslNode;
+  vertexIndex: TslNode;
   workgroupId: TslNode;
   Loop: {
     (params: LoopParams | number, body: (vars: LoopVars) => void): void;
@@ -183,6 +251,14 @@ export interface LoopVars {
   readonly sy: TslNode;
   readonly s: TslNode;
   readonly bin: TslNode;
+  /** §3 AVBOIT bounds / virtual-slice / word loops. */
+  readonly bi: TslNode;
+  readonly vs: TslNode;
+  readonly wi: TslNode;
+  readonly bit: TslNode;
+  /** §4 Froxel 3D volume / local fog volume / slice integration loops. */
+  readonly vi: TslNode;
+  readonly fz: TslNode;
 }
 
 export const Fn = tsl.Fn;
@@ -199,12 +275,24 @@ export const log2 = tsl.log2;
 export const float = tsl.float;
 export const int = tsl.int;
 export const uint = tsl.uint;
+export const bitAnd = tsl.bitAnd;
+export const bitOr = tsl.bitOr;
+export const bitXor = tsl.bitXor;
+export const bitNot = tsl.bitNot;
+export const shiftLeft = tsl.shiftLeft;
+export const shiftRight = tsl.shiftRight;
 export const mod = tsl.mod;
 export const sign = tsl.sign;
 export const select = tsl.select;
 export const cross = tsl.cross;
 export const length = tsl.length;
 export const lengthSq = tsl.lengthSq;
+export const log = tsl.log;
+export const ceil = tsl.ceil;
+export const cameraViewMatrix = tsl.cameraViewMatrix;
+export const cameraProjectionMatrix = tsl.cameraProjectionMatrix;
+export const varying = tsl.varying;
+export const Discard = tsl.Discard;
 export const floor = tsl.floor;
 export const fract = tsl.fract;
 export const max = tsl.max;
@@ -215,32 +303,66 @@ export const mrt = tsl.mrt;
 export const normalMap = tsl.normalMap;
 export const normalView = tsl.normalView;
 export const normalWorld = tsl.normalWorld;
+export const normalGeometry = tsl.normalGeometry;
+export const tangentView = tsl.tangentView;
+export const bitangentView = tsl.bitangentView;
+export const dFdx = tsl.dFdx;
+export const dFdy = tsl.dFdy;
 export const normalize = tsl.normalize;
+export const positionGeometry = tsl.positionGeometry;
+export const positionLocal = tsl.positionLocal;
 export const positionView = tsl.positionView;
 export const positionWorld = tsl.positionWorld;
+export const modelWorldMatrix = tsl.modelWorldMatrix;
+export const batchIndirectIndex = tsl.batchIndirectIndex;
+export const attribute = tsl.attribute;
+export const reference = tsl.reference;
+export const mat4 = tsl.mat4;
 export const pow = tsl.pow;
 export const reflect = tsl.reflect;
+export const screenCoordinate = tsl.screenCoordinate;
 export const screenUV = tsl.screenUV;
+export const viewportCoordinate = tsl.viewportCoordinate;
 export const sin = tsl.sin;
 export const sqrt = tsl.sqrt;
 export const step = tsl.step;
 export const texture = tsl.texture;
 export const textureLoad = tsl.textureLoad;
 export const textureLevel = tsl.textureLevel;
+export const texture3D = tsl.texture3D;
+export const texture3DLoad = tsl.texture3DLoad;
+export const texture3DLevel = tsl.texture3DLevel;
+export const storageTexture3D = tsl.storageTexture3D;
+export const passTexture = tsl.passTexture;
+export const convertToTexture = tsl.convertToTexture;
 export const uniform = tsl.uniform;
 export const uv = tsl.uv;
 export const vec2 = tsl.vec2;
 export const vec3 = tsl.vec3;
 export const vec4 = tsl.vec4;
+export const ivec3 = tsl.ivec3;
+export const uvec3 = tsl.uvec3;
 
 // Compute / storage surface (three r187 public API, verified by probe/light-spike.mjs).
 export const storage = tsl.storage;
 export const instancedArray = tsl.instancedArray;
 export const StorageBufferAttribute = tsl.StorageBufferAttribute;
+export const IndirectStorageBufferAttribute = RawIndirectStorageBufferAttribute as unknown as new (
+  countOrArray: number | Float32Array | Uint32Array,
+  itemSize: number,
+  typeClass?: Float32ArrayConstructor | Uint32ArrayConstructor,
+) => TslStorageAttribute;
 export const atomicAdd = tsl.atomicAdd;
+export const atomicMin = tsl.atomicMin;
+export const atomicMax = tsl.atomicMax;
+export const atomicOr = tsl.atomicOr;
+export const atomicAnd = tsl.atomicAnd;
 export const atomicStore = tsl.atomicStore;
 export const atomicLoad = tsl.atomicLoad;
+export const workgroupBarrier = tsl.workgroupBarrier;
+export const storageBarrier = tsl.storageBarrier;
 export const instanceIndex = tsl.instanceIndex;
+export const vertexIndex = tsl.vertexIndex;
 export const workgroupId = tsl.workgroupId;
 export const Loop = tsl.Loop;
 export const If = tsl.If;
@@ -308,7 +430,9 @@ export interface NodeMaterialSlots {
   colorNode?: TslNode;
   opacityNode?: TslNode;
   fragmentNode?: TslNode;
-  /** Explicit fragment depth output (used by the shadow-atlas tile clear quad). */
+  positionNode?: TslNode;
+  vertexNode?: TslNode;
+  /** Explicit fragment depth output (used by the shadow-atlas tile clear quad & AVBOIT Early-Out). */
   depthNode?: TslNode;
   mrtNode?: unknown;
 }
@@ -318,6 +442,8 @@ export function assignMaterialNodes(material: MeshBasicNodeMaterial, slots: Node
   if (slots.colorNode !== undefined) target['colorNode'] = slots.colorNode;
   if (slots.opacityNode !== undefined) target['opacityNode'] = slots.opacityNode;
   if (slots.fragmentNode !== undefined) target['fragmentNode'] = slots.fragmentNode;
+  if (slots.positionNode !== undefined) target['positionNode'] = slots.positionNode;
+  if (slots.vertexNode !== undefined) target['vertexNode'] = slots.vertexNode;
   if (slots.depthNode !== undefined) target['depthNode'] = slots.depthNode;
   if (slots.mrtNode !== undefined) target['mrtNode'] = slots.mrtNode;
 }

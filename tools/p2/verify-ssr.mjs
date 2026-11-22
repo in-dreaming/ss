@@ -239,8 +239,10 @@ try {
     };
   }
 
+  await page.evaluate(() => window.__P2_RUNTIME.setDeterministicCapture(true, { seedFrame: 1 }));
   const marchLegacy = await captureSsrMarchVariant(false, 'legacy24');
   const marchHiZ = await captureSsrMarchVariant(true, 'hiz7');
+  await page.evaluate(() => window.__P2_RUNTIME.setDeterministicCapture(false));
   evidence.hizPyramid = {
     levels: pyramid.levels,
     hitBuffer,

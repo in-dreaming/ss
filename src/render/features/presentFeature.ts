@@ -27,17 +27,30 @@ import type { FrameContext, PassExecutor, RenderPassSpec } from '../graph/types.
 import type { RenderSession } from '../session/RenderSession.js';
 import { CLUSTER_SLICES } from '../lighting/lightClusters.js';
 import { LIGHT_CULL_SIGNAL } from './lightClusterFeature.js';
+import { POST_HDR_SIGNAL } from './postProcessFeature.js';
+import { REFRACTION_HDR_SIGNAL } from './refractionWaterFeature.js';
 import { makePassSpec, type RenderFeature } from './types.js';
 
-export const PRESENT_PASS_SPECS: readonly RenderPassSpec[] = [
-  makePassSpec(
-    'P17_Present',
-    'P17 Present · one output transform + optional FXAA + §1.8 cluster heatmap debug view',
-    'present', 'M1', ['FinalHDR'], [], 'present',
-    { optionalReads: [LIGHT_CULL_SIGNAL] },
-  ),
-  makePassSpec('P18_Metrics', 'P18 Metrics · history pool + timing bookkeeping', 'metrics', 'M0', ['FinalHDR'], [], 'metrics'),
-];
+export function buildPresentPassSpecs(
+  includeRefraction = true,
+  includePost = true,
+): readonly RenderPassSpec[] {
+  const optionalReads: Array<typeof POST_HDR_SIGNAL | typeof LIGHT_CULL_SIGNAL | 'TransparentAccum' | typeof REFRACTION_HDR_SIGNAL> = [];
+  if (includePost) optionalReads.push(POST_HDR_SIGNAL);
+  optionalReads.push(LIGHT_CULL_SIGNAL, 'TransparentAccum');
+  if (includeRefraction) optionalReads.push(REFRACTION_HDR_SIGNAL);
+  return [
+    makePassSpec(
+      'P17_Present',
+      'P17 Present · one output transform + optional FXAA + §1.8 cluster heatmap debug view',
+      'present', 'M1', ['FinalHDR'], [], 'present',
+      { optionalReads },
+    ),
+    makePassSpec('P18_Metrics', 'P18 Metrics · history pool + timing bookkeeping', 'metrics', 'M0', ['FinalHDR'], [], 'metrics'),
+  ];
+}
+
+export const PRESENT_PASS_SPECS: readonly RenderPassSpec[] = buildPresentPassSpecs(true);
 
 const ALPHA_DEBUG_SIGNALS = new Set<string>([
   'FogPrefix',
@@ -61,6 +74,9 @@ export interface PresentFeatureUniforms {
 export function createPresentFeature(
   session: RenderSession,
   customGeometryMask?: TslNode,
+  includeRefraction = true,
+  includePost = true,
+  adaptedExposureGain?: TslNode,
 ): RenderFeature & { readonly uniforms: PresentFeatureUniforms } {
   const uniforms: PresentFeatureUniforms = {
     fxaaOn: uniform(0),
@@ -89,7 +105,7 @@ export function createPresentFeature(
 
   return {
     id: 'present_metrics',
-    passes: PRESENT_PASS_SPECS,
+    passes: buildPresentPassSpecs(includeRefraction, includePost),
     uniforms,
     update(ctx: FrameContext<RenderSession>): void {
       const channels = ctx.replayFrame?.environment?.channels ?? null;
@@ -110,21 +126,94 @@ export function createPresentFeature(
       const env = session.envState;
 
       const presentSource0 = session.pool.current('FinalHDR').textures[0]!;
-      const fxaaTexel = vec2(1, 1).div(f.resolution);
-      const fxaaNodes = [
-        texture(presentSource0, uv()),
-        texture(presentSource0, uv().add(vec2(-1, 0).mul(fxaaTexel))),
-        texture(presentSource0, uv().add(vec2(1, 0).mul(fxaaTexel))),
-        texture(presentSource0, uv().add(vec2(0, -1).mul(fxaaTexel))),
-        texture(presentSource0, uv().add(vec2(0, 1).mul(fxaaTexel))),
-      ] as const;
-
-      // Defaults to G0.a sky sentinel in Deferred; customisable (e.g. sceneDepth.a) in Forward.
-      const depthGeomMask = customGeometryMask ?? session.geometryMask();
-
-      const skyLdr = acesGamma(
-        max(env.envMissTexNode.rgb.mul(env.envIntensity).mul(f.exposure), vec3(0)),
+      // §2.6 Guard band: when `guardScale < 1`, the internal buffers cover an
+      // expanded frustum; final presentation crops cleanly back to the exact
+      // visible [edge, 1 - edge] inset (while raw debug / heatmap views still
+      // inspect the full internal buffer).
+      const insetUV = vec2(
+        float(0.5).add(uv().x.sub(0.5).mul(f.guardScale.x)),
+        float(0.5).add(uv().y.sub(0.5).mul(f.guardScale.y)),
       );
+      const rawViewGate = clamp(max(uniforms.debugOn, uniforms.heatmapOn), 0, 1);
+      const displayUV = mix(insetUV, uv(), rawViewGate);
+      const fxaaTexel = vec2(1, 1).div(max(f.displayResolution, vec2(1, 1))).mul(f.guardScale);
+      // Directional FXAA 3.11-style edge-aligned filter: samples the 4 diagonal
+      // corners to estimate the local edge tangent direction, then blends along
+      // that tangent (both 0.5-texel inner and 1.5-texel span taps) only where
+      // contrast exceeds the edge threshold — eliminating 1px staircase jaggies
+      // on oblique card/beam silhouettes without blurring flat interiors.
+      const fxaaCenter = texture(presentSource0, displayUV);
+      const fxaaNW = texture(presentSource0, displayUV.add(vec2(-1, -1).mul(fxaaTexel)));
+      const fxaaNE = texture(presentSource0, displayUV.add(vec2(1, -1).mul(fxaaTexel)));
+      const fxaaSW = texture(presentSource0, displayUV.add(vec2(-1, 1).mul(fxaaTexel)));
+      const fxaaSE = texture(presentSource0, displayUV.add(vec2(1, 1).mul(fxaaTexel)));
+
+      const luma = (c: TslNode): TslNode => dot(c, vec3(0.299, 0.587, 0.114));
+      const cM = acesGamma(fxaaCenter.rgb.mul(uniforms.debugGain));
+      const cNW = acesGamma(fxaaNW.rgb.mul(uniforms.debugGain));
+      const cNE = acesGamma(fxaaNE.rgb.mul(uniforms.debugGain));
+      const cSW = acesGamma(fxaaSW.rgb.mul(uniforms.debugGain));
+      const cSE = acesGamma(fxaaSE.rgb.mul(uniforms.debugGain));
+
+      const lM = luma(cM);
+      const lNW = luma(cNW);
+      const lNE = luma(cNE);
+      const lSW = luma(cSW);
+      const lSE = luma(cSE);
+      const lMin = min(lM, min(min(lNW, lNE), min(lSW, lSE)));
+      const lMax = max(lM, max(max(lNW, lNE), max(lSW, lSE)));
+      const lRange = lMax.sub(lMin);
+
+      const rawDirX = lSW.add(lSE).sub(lNW.add(lNE));
+      const rawDirY = lNW.add(lSW).sub(lNE.add(lSE));
+      const dirReduce = max(lNW.add(lNE).add(lSW).add(lSE).mul(0.25 * 0.125), float(1 / 128));
+      const rcpDirMin = float(1).div(min(abs(rawDirX), abs(rawDirY)).add(dirReduce));
+      const edgeDir = clamp(
+        vec2(rawDirX, rawDirY).mul(rcpDirMin),
+        vec2(-6, -6),
+        vec2(6, 6),
+      ).mul(fxaaTexel);
+
+      const tapA0 = texture(presentSource0, displayUV.add(edgeDir.mul(-0.1666667)));
+      const tapA1 = texture(presentSource0, displayUV.add(edgeDir.mul(0.1666667)));
+      const tapB0 = texture(presentSource0, displayUV.add(edgeDir.mul(-0.5)));
+      const tapB1 = texture(presentSource0, displayUV.add(edgeDir.mul(0.5)));
+      const rgbA = acesGamma(tapA0.rgb.mul(uniforms.debugGain))
+        .add(acesGamma(tapA1.rgb.mul(uniforms.debugGain)))
+        .mul(0.5);
+      const rgbB = rgbA.mul(0.5).add(
+        acesGamma(tapB0.rgb.mul(uniforms.debugGain))
+          .add(acesGamma(tapB1.rgb.mul(uniforms.debugGain)))
+          .mul(0.25),
+      );
+      const lB = luma(rgbB);
+      const bInBounds = step(lMin, lB).mul(step(lB, lMax));
+      const fxaaCandidate = mix(rgbA, rgbB, bInBounds);
+      const edgeThreshold = max(float(0.025), lMax.mul(0.08));
+      const edgeWeight = clamp(
+        lRange.sub(edgeThreshold).div(max(edgeThreshold, float(0.01))).mul(uniforms.fxaaStrength),
+        0,
+        1,
+      );
+      const fxaaNodes = [fxaaCenter, fxaaNW, fxaaNE, fxaaSW, fxaaSE, tapA0, tapA1, tapB0, tapB1] as const;
+
+      // Defaults to 1x fp16 sceneDepth.a sky sentinel (G0.a now holds metallic).
+      // Also preserve Layer-1 transparents and Layer-2 refractive glass/water
+      // in front of HDRI skyboxes so `skyLdr` never overwrites them!
+      const defaultGeomMask = clamp(texture(session.sceneDepth.textures[0]!, displayUV).a.mul(100000), 0, 1);
+      const baseGeomMask = customGeometryMask ?? defaultGeomMask;
+      const transCov = step(float(0.004), session.sampleSignal('TransparentAccum', displayUV).a);
+      const refractCov = includeRefraction
+        ? step(float(0.004), session.sampleSignal(REFRACTION_HDR_SIGNAL, displayUV).a)
+        : float(0);
+      const depthGeomMask = max(baseGeomMask, max(transCov, refractCov));
+
+      const skyAutoGain = adaptedExposureGain ?? float(1);
+      const skyLinear = max(
+        env.envMissTexNode.rgb.mul(env.envIntensity).mul(f.exposure).mul(skyAutoGain),
+        vec3(0),
+      );
+      const skyLdr = acesGamma(skyLinear);
       const withBackground = (c: TslNode): TslNode =>
         mix(
           c,
@@ -132,19 +221,32 @@ export function createPresentFeature(
           float(1).sub(depthGeomMask).mul(uniforms.showBackground),
         );
 
-      const taps = fxaaNodes.map((node) => acesGamma(node.rgb.mul(uniforms.debugGain)));
-      const luma = (c: TslNode): TslNode => dot(c, vec3(0.299, 0.587, 0.114));
-      const lumaMin = min(min(luma(taps[1]!), luma(taps[2]!)), min(luma(taps[3]!), luma(taps[4]!)));
-      const lumaMax = max(max(luma(taps[1]!), luma(taps[2]!)), max(luma(taps[3]!), luma(taps[4]!)));
-      const contrast = lumaMax.sub(lumaMin);
-      const blurred = taps[1]!.add(taps[2]!).add(taps[3]!).add(taps[4]!).add(taps[0]!).div(5);
-      const edge = clamp(contrast.mul(4).mul(uniforms.fxaaStrength), 0, 1).mul(step(0.02, contrast));
-      const plainLdr = withBackground(taps[0]!);
-      const fxaaLdr = withBackground(mix(taps[0]!, blurred, edge));
+      const plainLdr = withBackground(cM);
+      const fxaaLdr = withBackground(mix(cM, fxaaCandidate, edgeWeight));
       const fxaaGate = uniforms.fxaaOn.mul(float(1).sub(uniforms.debugOn));
-      const normalOutput = mix(plainLdr, fxaaLdr, fxaaGate);
+      const baseNormalOutput = mix(plainLdr, fxaaLdr, fxaaGate);
 
-      const debugCenter = fxaaNodes[0];
+      // §9.2 GPU Split-Screen Wipe: mix left live linear HDR (with sky) and right
+      // cached linear HDR (`splitCompareTarget`) in scene-linear HDR BEFORE the
+      // single `acesGamma` output transform, then draw the 2px accent divider line.
+      const leftLinearWithSky = mix(
+        max(fxaaCenter.rgb.mul(uniforms.debugGain), vec3(0)),
+        mix(max(fxaaCenter.rgb.mul(uniforms.debugGain), vec3(0)), skyLinear, env.envBackgroundOn),
+        float(1).sub(depthGeomMask).mul(uniforms.showBackground),
+      );
+      const splitRightLinear = max(
+        texture(session.splitCompareTarget.textures[0]!, displayUV).rgb.mul(uniforms.debugGain),
+        vec3(0),
+      );
+      const onRightHalf = step(session.splitState.splitPos, uv().x);
+      const splitLinearCombined = mix(leftLinearWithSky, splitRightLinear, onRightHalf);
+      const splitToneMapped = acesGamma(splitLinearCombined);
+      const dividerLine = step(abs(uv().x.sub(session.splitState.splitPos)), session.splitState.dividerWidth);
+      const splitWithLine = mix(splitToneMapped, vec3(0.45, 0.72, 1.0), dividerLine.mul(0.9));
+      const splitActive = session.splitState.enabled.mul(float(1).sub(uniforms.debugOn));
+      const normalOutput = mix(baseNormalOutput, splitWithLine, splitActive);
+
+      const debugCenter = fxaaCenter;
       const debugSrcRgb = mix(debugCenter.rgb, abs(debugCenter.rgb), uniforms.debugAbs);
       const debugLinear = clamp(debugSrcRgb.mul(uniforms.debugGain), vec3(0), vec3(1));
       const debugAlpha = vec3(clamp(debugCenter.a.mul(uniforms.debugGain), 0, 1));
@@ -187,11 +289,19 @@ export function createPresentFeature(
           uniforms.heatmapOn,
         ), 1),
       );
+      session.onDispose(() => {
+        presentMaterial.dispose();
+      });
 
       executors.set('P17_Present', (ctx) => {
         uniforms.showBackground.value = ctx.debugSignal === null ? 1 : 0;
         uniforms.debugGain.value = ctx.debugSignal === 'VelocityBuffer' ? 16 : 1;
-        const tex = session.debugTarget(ctx.debugSignal).textures[0];
+        // §8.2: Read scene-linear `post:PostHDR` on normal present (zero-cost
+        // passthrough alias to `FinalHDR` when all post toggles are disabled).
+        const sourceTarget = includePost && ctx.debugSignal === null && session.pool.has(POST_HDR_SIGNAL)
+          ? session.pool.resolve(POST_HDR_SIGNAL)
+          : session.debugTarget(ctx.debugSignal);
+        const tex = sourceTarget.textures[0];
         for (const node of fxaaNodes) node.value = tex;
         session.platform.quad.material = presentMaterial;
         session.platform.renderer.setRenderTarget(null);

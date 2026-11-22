@@ -136,6 +136,9 @@ export function createTransparencyFeature(session: RenderSession): RenderFeature
         session.clearSignalOverride('TransparentAccum');
         const target = session.pool.current('TransparentAccum');
         session.platform.camera.layers.set(1);
+        // Also render Layer-2 refractive glass/water in forward_pbr_baseline so
+        // switching pipelines never hides refractive surfaces.
+        session.platform.camera.layers.enable(2);
         session.platform.renderer.setRenderTarget(target);
         session.platform.renderer.setClearColor(clearZero, 0);
         session.platform.renderer.clear();

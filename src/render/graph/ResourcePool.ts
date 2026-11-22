@@ -39,6 +39,16 @@ export class ResourcePool<T> {
     return this.register(signal, handle, handle);
   }
 
+  /** Replace a single-slot handle in place (e.g. after GPU-resampled dynamic resize) and return the prior handle. */
+  replaceSingle(signal: GraphSignal, handle: T): T {
+    const entry = this.entry(signal);
+    const prev = entry.slots[entry.current];
+    entry.slots[0] = handle;
+    entry.slots[1] = handle;
+    entry.current = 0;
+    return prev;
+  }
+
   has(signal: GraphSignal): boolean {
     return this.entries.has(signal);
   }

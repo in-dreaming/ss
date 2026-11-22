@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "engine": "blender-5.2.3-cycles",
+  "device": "Cycles-OPTIX (NVIDIA GeForce RTX 4080 SUPER)",
+  "generatedAtUTC": "2026-11-21T14:49:17Z",
+  "width": 480,
+  "height": 270,
+  "sppPerSeed": 2048,
+  "totalSpp": 4096,
+  "seedA": 36449,
+  "seedB": 72898,
+  "darkRegionEpsilon": 0.01,
+  "scenes": [
+    {
+      "sceneId": "t01_color_bounce_box",
+      "milestone": "M1",
+      "description": "T01 Cornell Box (strict_screen, default camera, pure GI + SSR without fog)",
+      "camera": {
+        "position": [
+          0.0,
+          1.6,
+          4.0
+        ],
+        "target": [
+          0.0,
+          1.2,
+          0.0
+        ],
+        "fovDegrees": 60.0
+      },
+      "fogEnabled": false,
+      "f32Path": "G:/work/tech/tools/ss/reports/reference/t01_color_bounce_box.f32",
+      "exrPath": "G:/work/tech/tools/ss/reports/reference/t01_color_bounce_box.exr",
+      "pngPath": "G:/work/tech/tools/ss/reports/reference/t01_color_bounce_box.png",
+      "sha256": "30a5a95688589c30cf5eca3d2971043308e187913499376bb4b88b387156b939",
+      "width": 480,
+      "height": 270,
+      "meanRgb": [
+        0.366412,
+        0.26657,
+        0.213995
+      ],
+      "dualSeedConvergence": {
+        "linearSmape": 0.019263,
+        "acesSsim": 0.961477,
+        "converged": true
+      },
+      "elapsedSec": 10.16
+    },
+    {
+      "sceneId": "t01_mirror_sphere",
+      "milestone": "M1",
+      "description": "T01 Metallic Sphere closeup (roughness=0.12, metallic=1.0) reflecting red/green walls & emissive panel",
+      "camera": {
+        "position": [
+          -0.35,
+          1.05,
+          1.35
+        ],
+        "target": [
+          -0.55,
+          0.62,
+          -0.35
+        ],
+        "fovDegrees": 48.0
+      },
+      "fogEnabled": false,
+      "f32Path": "G:/work/tech/tools/ss/reports/reference/t01_mirror_sphere.f32",
+      "exrPath": "G:/work/tech/tools/ss/reports/reference/t01_mirror_sphere.exr",
+      "pngPath": "G:/work/tech/tools/ss/reports/reference/t01_mirror_sphere.png",
+      "sha256": "c223e8759964bf3143909caf78ba5e887047adf11bcf323c597b4c311283888e",
+      "width": 480,
+      "height": 270,
+      "meanRgb": [
+        0.551143,
+        0.41855,
+        0.391666
+      ],
+      "dualSeedConvergence": {
+        "linearSmape": 0.018633,
+        "acesSsim": 0.974482,
+        "converged": true
+      },
+      "elapsedSec": 9.83
+    },
+    {
+      "sceneId": "t01_fog_volume",
+      "milestone": "M3",
+      "description": "T01 with Beer-Lambert volumetric fog enabled (local_fog_box)",
+      "camera": {
+        "position": [
+          0.0,
+          1.6,
+          4.0
+        ],
+        "target": [
+          0.0,
+          1.2,
+          0.0
+        ],
+        "fovDegrees": 60.0
+      },
+      "fogEnabled": true,
+      "f32Path": "G:/work/tech/tools/ss/reports/reference/t01_fog_volume.f32",
+      "exrPath": "G:/work/tech/tools/ss/reports/reference/t01_fog_volume.exr",
+      "pngPath": "G:/work/tech/tools/ss/reports/reference/t01_fog_volume.png",
+      "sha256": "91dd891dc26f5c9af0b2952c1f1dd30cb3e1d0617cef6f15959ea202cfbe63c4",
+      "width": 480,
+      "height": 270,
+      "meanRgb": [
+        0.352977,
+        0.256185,
+        0.206442
+      ],
+      "dualSeedConvergence": {
+        "linearSmape": 0.020867,
+        "acesSsim": 0.955562,
+        "converged": true
+      },
+      "elapsedSec": 18.16
+    }
+  ]
+}

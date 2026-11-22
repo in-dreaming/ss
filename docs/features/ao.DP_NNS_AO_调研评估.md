@@ -1,6 +1,7 @@
 # 补充调研：`wrong-nebula/DP-NNS-AO-for-threejs` 算法剖析与落地可行性评估
 
 > **调研对象**：[`wrong-nebula/DP-NNS-AO-for-threejs`](https://github.com/wrong-nebula/DP-NNS-AO-for-threejs) 及关联论文 [*Delaunay-Based Nearest Neighbor Search with Grid-Accelerated Queries and Parallel Construction*](https://arxiv.org/abs/2611.15320)（Pengfei Wang, Shiqing Xin, Changhe Tu, arXiv:2611.15320）  
+> **后续演进追踪**：该仓库现已更名并大幅演进为 `wrong-nebula/Fast-SDF-AO`（新增 WebGPU Compute SAH Contact BVH2、3D 辐射体素 GI、SHaRC 哈希缓存与 REBLUR-lite 降噪），最新评估与可剥离吸收的 5 项非 SDF 子技术见 [《JBU / Fast-SDF-AO / NeuralHairGAA / HyperBones 调研评估》](./reconstruction.JBU_FastSDFAO_NeuralHairGAA_HyperBones_调研评估.md) §2.2。  
 > **一手源码核查范围**：`README.md`、`index.html`（运行时 GLSL3 着色器与 GPU 网格 SDF 烘焙器）、`accuracy/ao_formula.py`、`benchmark/r187.html`、`benchmark/r187-results.md`、`benchmark/final-benchmark.md`、`benchmark/precompute.md`、`benchmark/speed-plan.md`、`thermite/ao-accuracy.contract.json`、`tools/bake_sdf.cpp`  
 > **本仓库对照基线**：`docs/Enjin WebGPU 统一屏幕空间渲染方案.md`（§1.2 / §2）、`docs/补充.md`（§二 XeGTAO）、`docs/todo_features.md`（§2 / §7 / §9）、`src/render/features/{hierarchyFeature,ssilvbTransportFeature}.ts`
 

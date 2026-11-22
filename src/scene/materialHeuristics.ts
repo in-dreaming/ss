@@ -34,11 +34,30 @@ export interface RawGltfMaterialLike {
   readonly metalness?: number;
   readonly color?: { readonly r: number; readonly g: number; readonly b: number };
   readonly emissive?: { readonly r: number; readonly g: number; readonly b: number };
+  readonly emissiveIntensity?: number;
   readonly map?: (Texture & { readonly name?: string }) | null;
   readonly normalMap?: Texture | null;
   readonly roughnessMap?: Texture | null;
   readonly metalnessMap?: Texture | null;
   readonly emissiveMap?: Texture | null;
+  readonly aoMap?: Texture | null;
+  readonly aoMapIntensity?: number;
+  // §6.2 / §6.5 MeshPhysicalMaterial glTF extension properties
+  readonly transmission?: number;
+  readonly ior?: number;
+  readonly thickness?: number;
+  readonly attenuationColor?: { readonly r: number; readonly g: number; readonly b: number };
+  readonly attenuationDistance?: number;
+  readonly clearcoat?: number;
+  readonly clearcoatRoughness?: number;
+  readonly sheen?: number;
+  readonly sheenColor?: { readonly r: number; readonly g: number; readonly b: number };
+  readonly sheenRoughness?: number;
+  readonly anisotropy?: number;
+  readonly anisotropyRotation?: number;
+  readonly iridescence?: number;
+  readonly iridescenceIOR?: number;
+  readonly iridescenceThicknessRange?: readonly [number, number];
 }
 
 /**
@@ -79,9 +98,30 @@ export function extractGltfSurfaceDesc(
   const colorFactor: readonly [number, number, number, number] | undefined = hasColor && source?.color
     ? [source.color.r, source.color.g, source.color.b, source.opacity ?? 1]
     : undefined;
+  const emissiveIntensity = typeof source?.emissiveIntensity === 'number' && Number.isFinite(source.emissiveIntensity)
+    ? Math.max(0, source.emissiveIntensity)
+    : 1;
   const emissive: readonly [number, number, number] = source?.emissive
-    ? [source.emissive.r, source.emissive.g, source.emissive.b]
+    ? [
+        source.emissive.r * emissiveIntensity,
+        source.emissive.g * emissiveIntensity,
+        source.emissive.b * emissiveIntensity,
+      ]
     : [0, 0, 0];
+
+  const transmission = typeof source?.transmission === 'number' && source.transmission > 0.01
+    ? Math.min(1, source.transmission)
+    : undefined;
+  const attenuationColor: readonly [number, number, number] | undefined = source?.attenuationColor
+    ? [source.attenuationColor.r, source.attenuationColor.g, source.attenuationColor.b]
+    : undefined;
+  const sheenColor: readonly [number, number, number] | undefined = source?.sheenColor
+    ? [source.sheenColor.r, source.sheenColor.g, source.sheenColor.b]
+    : undefined;
+  const iridRange = source?.iridescenceThicknessRange;
+  const iridescenceThickness = Array.isArray(iridRange) && iridRange.length >= 2
+    ? (iridRange[0] + iridRange[1]) * 0.5
+    : undefined;
 
   return {
     transparent: isTransparent,
@@ -100,6 +140,23 @@ export function extractGltfSurfaceDesc(
     normalMap: source?.normalMap ?? null,
     metallicRoughnessMap: source?.roughnessMap ?? source?.metalnessMap ?? null,
     emissiveMap: source?.emissiveMap ?? null,
+    aoMap: source?.aoMap ?? null,
+    aoMapIntensity: source?.aoMapIntensity,
+    transmission,
+    ior: source?.ior,
+    thickness: source?.thickness,
+    attenuationColor,
+    attenuationDistance: source?.attenuationDistance,
+    clearcoat: source?.clearcoat,
+    clearcoatRoughness: source?.clearcoatRoughness,
+    sheen: source?.sheen,
+    sheenColor,
+    sheenRoughness: source?.sheenRoughness,
+    anisotropy: source?.anisotropy,
+    anisotropyRotation: source?.anisotropyRotation,
+    iridescence: source?.iridescence,
+    iridescenceIOR: source?.iridescenceIOR,
+    iridescenceThickness,
     flags: 0,
   };
 }

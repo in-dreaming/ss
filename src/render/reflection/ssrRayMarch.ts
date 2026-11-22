@@ -35,7 +35,6 @@ import {
   Loop,
   abs,
   clamp,
-  decodeNormal,
   dot,
   float,
   floor,
@@ -243,8 +242,8 @@ export function buildSsrHitTraceNode(
   return () => Fn(() => {
     const cVp = session.viewPosition();
     const origin = cVp.position.xyz;
-    const n = normalize(decodeNormal(session.gbufferSample(1).rgb));
-    const roughness = session.gbufferSample(1).a;
+    const n = session.decodeGBufferNormal();
+    const roughness = session.gbufferSample(1).b;
     const viewRay = normalize(origin);
     const reflDir = normalize(reflect(viewRay, n));
 
@@ -462,7 +461,7 @@ export function buildSsrHitTraceNode(
               0,
               1,
             );
-            const hitN = normalize(decodeNormal(textureLevel(session.gbuffer.textures[1]!, finalUV, 0).rgb));
+            const hitN = session.decodeGBufferNormalLevel(finalUV, 0);
             const backfaceFade = clamp(
               float(1).sub(max(dot(hitN, reflDir).sub(0.15), float(0)).mul(2.5)),
               0,

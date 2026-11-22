@@ -25,6 +25,14 @@
     "verify:render": "node tools/p2/verify-render.mjs",
     "verify:multi-light": "node tools/p2/verify-multi-light.mjs",
     "verify:ssr": "node tools/p2/verify-ssr.mjs",
+    "verify:gi": "node tools/p2/verify-gi-transport.mjs",
+    "verify:avboit": "node tools/p2/verify-avboit.mjs",
+    "verify:fog": "node tools/p2/verify-volumetric-fog.mjs",
+    "verify:materials": "node tools/p2/verify-materials.mjs",
+    "verify:dynamic": "node tools/p2/verify-dynamic-geometry.mjs",
+    "verify:chapter8": "node tools/p2/verify-chapter8.mjs",
+    "reference:generate": "node tools/reference/generate-references.mjs",
+    "verify:chapter9": "node --import tsx tools/p2/verify-chapter9.mjs",
     "sync:readiness": "node tools/p2/sync-readiness.mjs"
   },
   "dependencies": {

@@ -76,7 +76,11 @@ export function createProceduralRoom(
   addOpaque('floor', box(4, 0.08, 4), [0, 0, 0], { baseColor: [0.8, 0.8, 0.8] });
   addOpaque('wall_left_red', box(0.08, 3, 4), [-2, 1.5, 0], { baseColor: [0.85, 0.12, 0.12] });
   addOpaque('wall_right_green', box(0.08, 3, 4), [2, 1.5, 0], { baseColor: [0.1, 0.75, 0.2] });
-  addOpaque('ceiling', box(4, 0.08, 4), [0, 3, 0], { baseColor: [0.72, 0.72, 0.72], noShadowCast: true });
+  addOpaque('ceiling', box(4, 0.08, 4), [0, 3, 0], {
+    baseColor: [0.72, 0.72, 0.72],
+    noShadowCast: true,
+    noContactShadow: true,
+  });
   addOpaque('metal_sphere', new SphereGeometry(0.55, 32, 24), [-0.55, 0.62, -0.35], {
     baseColor: [0.9, 0.9, 0.92],
     roughness: 0.12,
@@ -111,6 +115,7 @@ export function createProceduralRoom(
     emissive: [3.2, 3.0, 2.7],
     flags: 2,
     noShadowCast: true,
+    noContactShadow: true,
   });
   animated.push(emissiveItem);
 

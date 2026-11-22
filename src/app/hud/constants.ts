@@ -58,6 +58,20 @@ export const EMPTY_STATUS: RuntimeStatus = {
   },
   lightCount: 0,
   lightingRevision: 0,
+  mediumRevision: 0,
+  deterministicCapture: false,
+  deterministicSeedFrame: 0,
+  splitScreen: {
+    enabled: false,
+    splitPosition: 0.5,
+    leftLabel: 'deferred_screen_space',
+    rightPipelineId: 'three_independent_baseline',
+    rightMode: 'pipeline',
+    rightLabel: 'three_independent_baseline',
+  },
+  benchmarkRunning: false,
+  benchmarkProgress: null,
+  lastBenchmarkSuite: null,
   sceneLoading: false,
   sceneLoadMessage: null,
   log: [],
@@ -70,8 +84,16 @@ export const FALLBACK_MATRIX = FEATURE_MATRIX_P1;
  * ------------------------------------------------------------------ */
 
 export const PIPELINE_OPTIONS: readonly DropdownOption[] = [
-  { value: 'deferred_screen_space', label: 'deferred_screen_space（Deferred + unified screen-space）' },
-  { value: 'forward_pbr_baseline', label: 'forward_pbr_baseline（Forward PBR baseline）' },
+  { value: 'deferred_screen_space', label: 'deferred_screen_space（Arm C · 统一共享表征）' },
+  { value: 'three_independent_baseline', label: 'three_independent_baseline（Arm A · Three.js 官方 SSGI+SSR+TRAA）' },
+  { value: 'forward_pbr_baseline', label: 'forward_pbr_baseline（Forward PBR 基线）' },
+];
+
+export const SPLIT_RIGHT_MODE_OPTIONS: readonly DropdownOption[] = [
+  { value: 'pipeline', label: 'pipeline（对照另一条注册管线）' },
+  { value: 'ablation_no_gi', label: 'ablation_no_gi（同管线关闭 GI）' },
+  { value: 'ablation_no_fog', label: 'ablation_no_fog（同管线关闭 Fog）' },
+  { value: 'ablation_no_ssr', label: 'ablation_no_ssr（同管线关闭 SSR）' },
 ];
 
 export const INPUT_SOURCE_OPTIONS: readonly DropdownOption[] = [
@@ -97,7 +119,7 @@ export const COMPARISON_MODE_OPTIONS: readonly DropdownOption[] = [
 export const TRANSPORT_BACKEND_OPTIONS: readonly DropdownOption[] = [
   { value: 'none', label: 'none' },
   { value: 'ssilvb', label: 'ssilvb' },
-  { value: 'radiance_cascades', label: 'radiance_cascades（unsupported）', disabled: true },
+  { value: 'radiance_cascades', label: 'radiance_cascades（RC 三层区间级联）' },
 ];
 
 export const MISS_POLICY_OPTIONS: readonly DropdownOption[] = [
@@ -119,7 +141,7 @@ export const FOG_TRANSMITTANCE_OPTIONS: readonly DropdownOption[] = [
 
 export const AO_BACKEND_OPTIONS: readonly DropdownOption[] = [
   { value: 'none', label: 'none' },
-  { value: 'xegtao', label: 'xegtao（unsupported）', disabled: true },
+  { value: 'xegtao', label: 'xegtao（独立 XeGTAO 对照基线）' },
   { value: 'shared_ssilvb', label: 'shared_ssilvb' },
 ];
 
@@ -167,8 +189,28 @@ export const REFLECTION_FALLBACK_OPTIONS: readonly DropdownOption[] = [
 
 export const FSSS_VARIANT_OPTIONS: readonly DropdownOption[] = [
   { value: 'off', label: 'off' },
-  { value: 'normalized_multiscale_a', label: 'normalized_multiscale_a' },
-  { value: 'paper_b', label: 'paper_b（unsupported）', disabled: true },
+  { value: 'normalized_multiscale_a', label: 'normalized_multiscale_a（FSSS-A）' },
+  { value: 'paper_b', label: 'paper_b（Elek 2013 FSSS-B）' },
+];
+
+export const TRANSPARENCY_MODE_OPTIONS: readonly DropdownOption[] = [
+  { value: 'avboit', label: 'avboit（SIGGRAPH 2025 自适应体素 OIT）' },
+  { value: 'baseline', label: 'baseline（单层前向预乘对照）' },
+];
+
+export const VIRTUAL_SLICE_OPTIONS: readonly DropdownOption[] = [
+  { value: '1024', label: '1024' },
+  { value: '2048', label: '2048（默认）' },
+  { value: '4096', label: '4096' },
+  { value: '8192', label: '8192' },
+];
+
+export const PARTICLE_PRESET_OPTIONS: readonly DropdownOption[] = [
+  { value: 'off', label: 'off（关闭）' },
+  { value: 'smoke', label: 'smoke（烟雾）' },
+  { value: 'sparks', label: 'sparks（Additive 火花）' },
+  { value: 'rain_snow', label: 'rain_snow（雨雪）' },
+  { value: 't09_showcase', label: 't09_showcase（T09 全套烟雾/浓烟/火花/雪）' },
 ];
 
 export const BENCHMARK_ORDERING_OPTIONS: readonly DropdownOption[] = [
@@ -206,20 +248,30 @@ export const DEBUG_OPTIONS: readonly DropdownOption[] = [
  */
 export const INERT_CONFIG_NOTE = 'unsupported（本轮无 GPU 消费者，见 wiring-fix.md）：'
   + 'post.bloom / motionBlur / depthOfField / autoExposure、'
-  + 'transport.missPolicy / multiBounce / historyMaxFrames / deepLayer / guardBandPixels、'
   + 'reflection.source、'
-  + 'fog.tilePixels / depthSlices(仅 24 生效) / historyMaxFrames / transmittance / scatterOpticalDepth、'
-  + 'fsss.historyMaxFrames / transparentSources、'
-  + 'resolution.* / coordinates.* / benchmark.*（除 historyStart）。'
-  + '已启用消费：lighting.contactShadows(屏幕空间接触阴影并入主太阳可见性)、lighting.aoBackend(none / shared_ssilvb)、post.taa(P15 short-history 时域重投影消融开关，非独立 TAA 方案)、'
-  + 'fsss.variant / enabled / strength / spreadScreenFraction / scale / mipLevels / opticalDepthPower（深度引导多尺度雾中扩散）、'
-  + 'fog.lightInscatter（P11a 消费 airIndicesRead 灯表，按最近点立体角加入空气内散射）、'
+  + 'fsss.historyMaxFrames、'
+  + 'resolution.* / coordinates.* / benchmark.{tickRateHz, captureImagesDuringTiming}（§9.2 已解除 benchmark.{seed, repeats, captureFrames, warmupFrames, historyPreRollFrames, measureStartFrame, ordering, historyStart} 的 inert 并新增 deterministicCapture）。'
+  + '§2 章节 2 已解除 inert：transport.missPolicy（zero_with_confidence / environment_fallback / registered_probe 三条 GPU 分支）、'
+  + 'transport.multiBounce（P06_Source 受控前帧反馈，增益 <1）、'
+  + 'transport.historyMaxFrames（P07b 动态历史 alpha）、'
+  + 'transport.deepLayer（P04j viewZ > primaryZ 第二深度层 2-MRT 剥离，写入 u32 掩码高 16 bit）、'
+  + 'transport.guardBandPixels（外扩内部光栅视锥 + P17 裁剪与外圈置信度衰减）；'
+  + 'lighting.aoBackend 现为 none / xegtao（P04g-i 独立 5 级加权深度 Mip + 3 切片地平线积分 + 双边降噪）/ shared_ssilvb；'
+  + 'transport.backend 现为 none / ssilvb / radiance_cascades（P07f-i 三层区间级联）。'
+  + '注意：strict_screen 仍禁止 deepLayer / guardBandPixels>0 / 非 zero_with_confidence 的 missPolicy / expanded_inputs，验收需切 screen_projection 或 presentation。'
+  + '已启用消费：lighting.contactShadows(屏幕空间接触阴影并入主太阳可见性)、post.taa(P15 short-history 时域重投影消融开关，非独立 TAA 方案)、'
+  + '§4 体积雾与 FSSS-B 已全部解除 inert：fog.tilePixels / depthSlices（真实 3D Storage3DTexture 动态尺寸）、fog.historyMaxFrames（三维世界坐标重投影 + lightingRevision/mediumRevision 失效重置）、'
+  + 'fog.transmittance（scalar / rgb 彩色吸收透射）、fog.scatterOpticalDepth（分离总消光 τ_t 与散射光学厚度 τ_s，纯吸收 σ_s=0 零模糊）、'
+  + 'fog.lightInscatter（P11a CSM/Local Shadow Atlas 阴影采样 + HG 相位 + airIndicesRead 空气内散射）、'
+  + 'fsss.variant（off / normalized_multiscale_a / paper_b Elek 2013 APSF）、fsss.transparentSources（条件 Pass P14e_FsssTransparent 透明霓虹/发光粒子雾晕）、'
   + 'lighting.analyticDiskLtc（解析三次特征根 ltc_disk，关闭时退回 12 边多边形对照）、'
   + 'lighting.areaLightShadows（面积光透视阴影槽位 + 各向异性 PCSS）、'
   + 'lighting.cosineSpaceQuadUv（P05a/P05b 与 F02 的余弦空间 tri_ray 透视反射 UV + 精确地平线裁剪，关闭时退回正交 quadCookie 作有符号 A/B 对照）、'
   + 'lighting.dynamicScreenPrefilter（P04d 按需 RGBA16F 可分离高斯 LOD0..3 预过滤，关闭时冻结图集）、'
-  + 'reflection.hiZTracing / virtualReprojection / historyMaxFrames / fallback=probe / planarReflection / planarHeight（§5.1-§5.3 7 级 Min/Max Hi-Z SSR + P09 独立高光时域解析 + Box/Sphere 视差校正探针 + 镜像平面反射）。'
-  + 'post.outputTransformCount≠1 与 fsss.variant=paper_b(enabled) 会被 setConfig 直接拒绝。';
+  + 'reflection.hiZTracing / virtualReprojection / historyMaxFrames / fallback=probe / planarReflection / planarHeight（§5.1-§5.3 7 级 Min/Max Hi-Z SSR + P09 独立高光时域解析 + Box/Sphere 视差校正探针 + 镜像平面反射）、'
+  + 'materials.transmission / water / skinDiffusion / extendedPbr / hair / decals / pom（§6.1-§6.5 24 B/sample 异构 GBuffer + 八面体法线 + 折射/水面 + Burley 皮肤扩散 + Clearcoat/Sheen/Anisotropy/Iridescence/Hair/Depth Decal/POM）、'
+  + 'transparency.mode / physicalSlices / virtualSlices / depthOffsetSlices / earlyOutDepth / particles / particlePreset（§3 AVBOIT 自适应体素无序透明 P14a-d + 确定性 Compute GPU 粒子，明确禁用 WOIT/MBOIT/WBOIT）。'
+  + 'post.outputTransformCount≠1 会被 setConfig 直接拒绝。';
 
 /** three r187 only honours 1 or 4 samples; 2x would be silently downgraded. */
 export const ANTIALIASING_MODES: readonly AntialiasingMode[] = [

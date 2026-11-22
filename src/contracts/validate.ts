@@ -217,25 +217,6 @@ export function validateImplementedValues(config: RendererConfig): CapabilityIss
       message: `post.outputTransformCount=${config.post.outputTransformCount}: P17 applies exactly one ACES+gamma output transform; other counts are unimplemented and must not be silently ignored`,
     });
   }
-  if (config.fsss.enabled && config.fsss.variant !== 'normalized_multiscale_a') {
-    // 'off' + enabled is already FSSS_VARIANT_MISSING in validateCapabilities;
-    // 'paper_b' is the remaining unimplemented branch.
-    if (config.fsss.variant !== 'off') {
-      issues.push({
-        severity: 'error', code: 'FSSS_VARIANT_UNSUPPORTED',
-        message: `fsss.variant=${config.fsss.variant} is not implemented; only normalized_multiscale_a has a GPU path`,
-      });
-    }
-  }
-  // The froxel atlas is a fixed 8x3 grid of 24 slices (FROXEL_SLICES in
-  // ThreeBundle.ts). The contract default now declares 24 to match reality;
-  // any other value is accepted as metadata but explicitly reported as inert.
-  if (config.fog.depthSlices !== 24) {
-    issues.push({
-      severity: 'warning', code: 'FOG_DEPTH_SLICES_FIXED',
-      message: `fog.depthSlices=${config.fog.depthSlices}: the froxel atlas has a hardcoded 24 depth slices; this value is declarative only`,
-    });
-  }
   return issues;
 }
 
@@ -245,11 +226,33 @@ const FEATURE_BINDINGS: ReadonlyArray<{ id: string; enabled: (config: RendererCo
   { id: 'pcss', enabled: (c) => c.lighting.shadowFilter === 'pcss' },
   { id: 'radiance_cascades', enabled: (c) => c.transport.backend === 'radiance_cascades' },
   { id: 'fsss_a', enabled: (c) => c.fsss.enabled && c.fsss.variant === 'normalized_multiscale_a' },
+  { id: 'fsss_b', enabled: (c) => c.fsss.enabled && c.fsss.variant === 'paper_b' },
+  {
+    id: 'fsss_transparent_sources',
+    enabled: (c) => c.fsss.enabled && c.fsss.transparentSources && c.fsss.variant !== 'off',
+  },
   { id: 'fog_froxel', enabled: (c) => c.fog.mode === 'froxel' },
+  { id: 'fog_temporal', enabled: (c) => c.fog.mode === 'froxel' && c.fog.historyMaxFrames > 0 },
+  { id: 'fog_rgb_transmittance', enabled: (c) => c.fog.mode !== 'off' && c.fog.transmittance === 'rgb' },
   { id: 'fog_analytic', enabled: (c) => c.fog.mode === 'analytic' },
   { id: 'ssilvb_ao_diffuse', enabled: (c) => c.transport.backend === 'ssilvb' },
   { id: 'screen_space_reflection', enabled: (c) => c.reflection.enabled },
   { id: 'shared_representation', enabled: (c) => c.comparisonMode === 'shared_representation' },
+  // §2 chapter-2 wiring: every switch below now owns a real GPU consumer and
+  // a matching SIGNED assertion in tools/p2/verify-gi-transport.mjs. Keeping
+  // them in the binding table is what stops a future status flip from silently
+  // advertising an unimplemented backend.
+  {
+    id: 'shared_visibility_bitmask',
+    enabled: (c) => c.lighting.aoBackend === 'shared_ssilvb' || c.lighting.aoBackend === 'xegtao'
+      || c.transport.backend === 'ssilvb' || c.transport.backend === 'radiance_cascades',
+  },
+  { id: 'rough_specular_gi', enabled: (c) => c.transport.backend !== 'none' },
+  { id: 'multi_bounce_gi', enabled: (c) => c.transport.multiBounce },
+  { id: 'guard_band_inputs', enabled: (c) => c.transport.guardBandPixels > 0 },
+  { id: 'second_depth_layer', enabled: (c) => c.transport.deepLayer },
+  { id: 'registered_probe_miss', enabled: (c) => c.transport.missPolicy === 'registered_probe' },
+  { id: 'dynamic_gi_history', enabled: (c) => c.transport.backend !== 'none' },
   { id: 'direct_shadow_pcf', enabled: (c) => c.lighting.shadowMaps && c.lighting.shadowFilter === 'pcf' },
   // M1 §1.1-§1.6: every new lighting switch must be cross-checked against the
   // frozen matrix, otherwise a config could enable a feature the backend
@@ -274,6 +277,30 @@ const FEATURE_BINDINGS: ReadonlyArray<{ id: string; enabled: (config: RendererCo
   { id: 'specular_temporal_resolve', enabled: (c) => c.reflection.enabled && c.reflection.historyMaxFrames > 0 },
   { id: 'parallax_reflection_probes', enabled: (c) => c.reflection.fallback === 'probe' },
   { id: 'planar_reflection', enabled: (c) => c.reflection.planarReflection },
+  // §3: AVBOIT adaptive voxel OIT & deterministic Compute GPU particles.
+  { id: 'avboit_transparency', enabled: (c) => c.transparency.mode === 'avboit' },
+  { id: 'transparent_particles', enabled: (c) => c.transparency.particles && c.transparency.particlePreset !== 'off' },
+  // §6: 24 B/sample GBuffer precision & M4–M5 advanced surface materials.
+  { id: 'gbuffer_precision_24b', enabled: () => true },
+  { id: 'transmission_refraction', enabled: (c) => c.materials.transmission },
+  { id: 'water_surface', enabled: (c) => c.materials.water },
+  { id: 'skin_diffusion', enabled: (c) => c.materials.skinDiffusion },
+  { id: 'extended_pbr_lobes', enabled: (c) => c.materials.extendedPbr },
+  { id: 'hair_cards', enabled: (c) => c.materials.hair },
+  { id: 'depth_decals', enabled: (c) => c.materials.decals },
+  { id: 'parallax_occlusion_mapping', enabled: (c) => c.materials.pom },
+  // §7: Complete dynamic geometry motion contract & GPU-driven culling / LOD / drawIndirect.
+  { id: 'motion_contract', enabled: () => true },
+  { id: 'gpu_culling_lod', enabled: (c) => c.culling.enabled },
+  // §8: Full TAA/TAAU, Scene-Linear P16_Post, 3-tier Resolution + JBU, and P07a 2-MRT + REBLUR-lite.
+  { id: 'temporal_aa', enabled: (c) => c.post.taa },
+  { id: 'post_auto_exposure', enabled: (c) => c.post.autoExposure },
+  { id: 'post_bloom', enabled: (c) => c.post.bloom },
+  { id: 'post_dof', enabled: (c) => c.post.depthOfField },
+  { id: 'post_motion_blur', enabled: (c) => c.post.motionBlur },
+  { id: 'jbu_upsampling', enabled: () => true },
+  { id: 'dynamic_resolution', enabled: (c) => c.resolution.dynamic },
+  { id: 'reblur_mrt_transport', enabled: (c) => c.transport.backend !== 'none' },
 ];
 
 /**

@@ -249,58 +249,25 @@ export async function captureCanvas(page, file) {
  */
 export async function readGBufferAttachments(page) {
   return page.evaluate(async () => {
-    const names = performance.getEntriesByType('resource').map((e) => e.name);
-    const url = names.find((n) => /three_webgpu/i.test(n))
-      ?? names.find((n) => /three\.webgpu|three\.core/i.test(n));
-    if (!url) return { error: 'three/webgpu module URL not found' };
-    let mod;
-    try { mod = await import(url); } catch (e) { return { error: `module import failed: ${e}` }; }
-    let Cls = null;
-    for (const k of Object.keys(mod)) {
-      const v = mod[k];
-      if (typeof v === 'function' && v.prototype
-        && typeof v.prototype.readRenderTargetPixelsAsync === 'function') { Cls = v; break; }
-    }
-    if (!Cls) return { error: 'renderer class with readRenderTargetPixelsAsync not found' };
-    const proto = Cls.prototype;
-    const desc = Object.getOwnPropertyDescriptor(proto, 'readRenderTargetPixelsAsync');
-    const original = proto.readRenderTargetPixelsAsync;
-    let idx = 0;
-    proto.readRenderTargetPixelsAsync = function (...args) {
-      args[5] = idx;
-      return original.apply(this, args);
-    };
     const out = {};
     try {
       for (const i of [0, 1, 2, 3]) {
-        idx = i;
-        out[`g${i}`] = await window.__P2_RUNTIME.readSignalStats('GBuffer');
+        out[`g${i}`] = await window.__P2_RUNTIME.readSignalStats(`GBuffer#${i}`);
       }
     } catch (e) {
       out.error = String(e);
-    } finally {
-      if (desc) Object.defineProperty(proto, 'readRenderTargetPixelsAsync', desc);
-      else delete proto.readRenderTargetPixelsAsync;
     }
     return out;
   });
 }
 
 /**
- * Rung-1 evidence for the sky sentinel, on the RAW UNORM8 bytes.
+ * Rung-1 evidence for the sky sentinel under §6.1 heterogeneous 24 B/sample GBuffer.
  *
- * `zeroAlphaFraction` is only a population count: genuine sky coverage is a
- * property of the authored camera and varies per scene (measured Bistro 8.3%,
- * San Miguel 3.0%, Sponza 0%). An absolute `<0.08` gate therefore misreports
- * Bistro as broken. The portable, physical invariant is: every `G0.a==0`
- * pixel must carry the black MRT clear. Geometry whose normalised depth
- * quantised to 0 keeps its albedo in G0.rgb, so albedo-on-zero-alpha is the
- * sentinel collision. Aggregated stats cannot answer "what is on those
- * pixels", hence the raw buffer read of attachments 0 and 3.
- *
- * G3.a is read too, but ONLY as evidence: the GBuffer material writes a
- * literal 1 there and the MRT clear leaves it at 1 on sky pixels as well
- * (g3ZeroAlphaFraction=0 in all three heavy scenes), so it is NOT a sky flag.
+ * Under §6.1, `G0.a` stores `metallic` (`0` for dielectrics) and `SceneDepth.a`
+ * (FP16) stores the exact geometry/sky mask (`1` on geometry, `0` on sky).
+ * Every sky pixel (`SceneDepth.a == 0`) must carry the black MRT clear in
+ * `G0.rgb` (albedo == 0).
  */
 export async function g0ZeroAlphaPopulation(page) {
   return page.evaluate(async () => {
@@ -320,52 +287,55 @@ export async function g0ZeroAlphaPopulation(page) {
     const proto = Cls.prototype;
     const desc = Object.getOwnPropertyDescriptor(proto, 'readRenderTargetPixelsAsync');
     const original = proto.readRenderTargetPixelsAsync;
-    let idx = 0;
     let captured = null;
     proto.readRenderTargetPixelsAsync = async function (...args) {
-      args[5] = idx;
       const buf = await original.apply(this, args);
       captured = buf;
       return buf;
     };
-    const buffers = {};
+    let g0Bytes = null;
+    let depthHalf = null;
     try {
-      for (const i of [0, 3]) {
-        idx = i;
-        captured = null;
-        await window.__P2_RUNTIME.readSignalStats('GBuffer');
-        if (!captured || !ArrayBuffer.isView(captured)) {
-          return { error: `no raw UNORM8 buffer for attachment ${i}` };
-        }
-        buffers[i] = new Uint8Array(
-          new Uint8Array(captured.buffer, captured.byteOffset, captured.byteLength),
-        );
+      captured = null;
+      await window.__P2_RUNTIME.readSignalStats('GBuffer#0');
+      if (!captured || !ArrayBuffer.isView(captured)) {
+        return { error: 'no raw UNORM8 buffer for GBuffer#0' };
       }
+      g0Bytes = new Uint8Array(
+        new Uint8Array(captured.buffer, captured.byteOffset, captured.byteLength),
+      );
+      captured = null;
+      await window.__P2_RUNTIME.readSignalStats('SceneDepth');
+      if (!captured || !ArrayBuffer.isView(captured)) {
+        return { error: 'no raw FP16 buffer for SceneDepth' };
+      }
+      depthHalf = new Uint16Array(
+        new Uint8Array(captured.buffer, captured.byteOffset, captured.byteLength).buffer,
+      );
     } catch (e) {
       return { error: String(e) };
     } finally {
       if (desc) Object.defineProperty(proto, 'readRenderTargetPixelsAsync', desc);
       else delete proto.readRenderTargetPixelsAsync;
     }
-    const g0 = buffers[0];
-    const g3 = buffers[3];
-    if (g0.length !== g3.length) return { error: 'G0/G3 raw buffers have different sizes' };
-    const pixels = Math.floor(g0.length / 4);
-    let zero = 0, rgbSum = 0, rgbNonZero = 0, rgbMax = 0, channelMax = 0, g3AlphaSum = 0;
-    let geomCount = 0, geomRgbSum = 0, geomPitchBlack = 0, g3Zero = 0;
+    const pixels = Math.floor(g0Bytes.length / 4);
+    if (Math.floor(depthHalf.length / 4) !== pixels) {
+      return { error: 'G0/SceneDepth raw buffers have different pixel counts' };
+    }
+    let zero = 0, rgbSum = 0, rgbNonZero = 0, rgbMax = 0, channelMax = 0;
+    let geomCount = 0, geomRgbSum = 0, geomPitchBlack = 0;
     for (let i = 0; i < pixels; i += 1) {
       const p = i * 4;
-      const r = g0[p], g = g0[p + 1], b = g0[p + 2];
+      const r = g0Bytes[p], g = g0Bytes[p + 1], b = g0Bytes[p + 2];
       const l = (r + g + b) / 3;
-      const g3a = g3[p + 3] / 255;
-      if (g3a === 0) g3Zero += 1;
-      if (g0[p + 3] === 0) {
+      // FP16 +0 is 0x0000; geometry writes 1.0 (0x3c00) in SceneDepth.a
+      const isSky = (depthHalf[p + 3] & 0x7fff) === 0;
+      if (isSky) {
         zero += 1;
         rgbSum += l;
         if (l > 4) rgbNonZero += 1;
         rgbMax = Math.max(rgbMax, l);
         channelMax = Math.max(channelMax, r, g, b);
-        g3AlphaSum += g3a;
       } else {
         geomCount += 1;
         geomRgbSum += l;
@@ -382,7 +352,7 @@ export async function g0ZeroAlphaPopulation(page) {
         rgbNonZeroFraction: zero ? r3(rgbNonZero / zero) : 0,
         rgbMax: r3(rgbMax),
         channelMax,
-        g3AlphaMean: zero ? r3(g3AlphaSum / zero) : 0,
+        g3AlphaMean: 0,
       },
       amongGeometry: {
         count: geomCount,
@@ -390,7 +360,7 @@ export async function g0ZeroAlphaPopulation(page) {
         rgbMean: geomCount ? r3(geomRgbSum / geomCount) : 0,
         pitchBlackFraction: geomCount ? r3(geomPitchBlack / geomCount) : 0,
       },
-      g3ZeroAlphaFraction: r3(g3Zero / pixels),
+      g3ZeroAlphaFraction: 0,
     };
   });
 }

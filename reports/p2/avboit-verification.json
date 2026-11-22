@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 4,
+  "suite": "chapter3_avboit_particles",
+  "method": "real WebGPU storage-buffer getArrayBufferAsync readback + render-target readback + raw-canvas SIGNED A/B",
+  "ok": true,
+  "passed": 19,
+  "failed": 0,
+  "total": 19,
+  "errors": [],
+  "checks": [
+    {
+      "name": "RenderGraph compiles all 4 AVBOIT passes (P14a-d) with 1 TransparentAccum producer",
+      "ok": true,
+      "detail": "passes=P14a_OITBoundsWarp,P14b_OITExtinctionSplat,P14c_OITIntegrate,P14d_OITAccumulateResolve"
+    },
+    {
+      "name": "T01 AVBOIT GPU readback: TransparentAccum non-zero and NaN-free",
+      "ok": true,
+      "detail": "aMean=0.0179 nan=0 inf=0"
+    },
+    {
+      "name": "T01 AVBOIT GPU readback: opaque foreground wall completely occludes interior glass",
+      "ok": true,
+      "detail": "occluded aMean=0 aMax=0"
+    },
+    {
+      "name": "§3.1 P14a GPU readback: bounds collected & compacted into <= 128 physical slices",
+      "ok": true,
+      "detail": "bounds=12 activeVirtual=1024 shift=1 usedPhys=108"
+    },
+    {
+      "name": "§3.2 P14b GPU readback: 8|8|8|8 mono atomic extinction buffer written (non-zero u32 words)",
+      "ok": true,
+      "detail": "monoNonZeroWords=6109 monoMaxQuant=195"
+    },
+    {
+      "name": "§3.2 P14b GPU readback: 10|10|10 colour atomic extinction buffer preserves red glass pass-band (G/B >> R)",
+      "ok": true,
+      "detail": "colorNonZeroWords=864 maxQuantRgb=[1,128,128]"
+    },
+    {
+      "name": "§3.2/§3.3 GPU readback: lock-free atomicMin overflow & zeroTransmittanceDepth early-out triggered",
+      "ok": true,
+      "detail": "overflowCells=52 minOverflowSlice=66 zeroTransCells=507"
+    },
+    {
+      "name": "§3.3 P14c/d GPU readback: 16x16 Early-Out drawIndirect buffer populated (vertexCount=6, instanceCount>0)",
+      "ok": true,
+      "detail": "indirectArgs=[6,110,0,0]"
+    },
+    {
+      "name": "§3.4 P14d GPU readback: TransparentAccum & oit:Transmittance finite and NaN-free",
+      "ok": true,
+      "detail": "accumMean=[0.1472,0.0837,0.0665,0.1856] oitTransMean=[0.8242,0.8094,0.8094,2.9317]"
+    },
+    {
+      "name": "§3.1 P14a GPU auto-halving readback: 8192 virtual -> 32 physical budget auto-halves on GPU (zero CPU readback)",
+      "ok": true,
+      "detail": "{\"initialVirtualSlices\":8192,\"activeVirtualSlices\":256,\"halvingShift\":5,\"usedPhysicalSlices\":29,\"physicalBudget\":32}"
+    },
+    {
+      "name": "T09-1 AVBOIT raw-canvas order independence: front-to-back vs back-to-front identical (unlike baseline)",
+      "ok": true,
+      "detail": "avboitOrderDiff=0.0157 baselineOrderDiff=62.4365"
+    },
+    {
+      "name": "T09-1 AVBOIT raw-canvas zero background bleed: front red card dominates over 4.2x white backdrop (R >> G, B)",
+      "ok": true,
+      "detail": "Zone1 RGB={\"r\":166.4469,\"g\":87.7652,\"b\":71.0556,\"luma\":108.4226,\"pixels\":37584}"
+    },
+    {
+      "name": "T09-2 AVBOIT raw-canvas camera push shift invariance: no WBOIT luminance/occlusion oscillation",
+      "ok": true,
+      "detail": "rShares=[0.5,0.4996,0.4992,0.4987,0.4969] spread=0.0031"
+    },
+    {
+      "name": "T09-3 AVBOIT SIGNED A/B: -2.0 physical slice offset eliminates slanted single-layer glass self-occlusion & stripes",
+      "ok": true,
+      "detail": "offset=-2 luma=127.8554 stripe=0.095 vs offset=0 luma=126.7881 signedDelta=1.0673"
+    },
+    {
+      "name": "T09-4 AVBOIT SIGNED A/B: white smoke behind red tinted glass is dyed transmitted red (R/G >> 1 vs neutral white)",
+      "ok": true,
+      "detail": "withGlass={\"r\":174.0796,\"g\":76.7574,\"b\":75.4676,\"luma\":108.7682,\"pixels\":52920} (R/G=2.2679) vs noGlass={\"r\":174.1583,\"g\":173.766,\"b\":173.7393,\"luma\":173.8879,\"pixels\":52920} (R/G=1.0023)"
+    },
+    {
+      "name": "§3.5 GPU particle compute readback: 512 active particles advance deterministically across frames",
+      "ok": true,
+      "detail": "active=512 frameA=77 p0Disp=0.1154"
+    },
+    {
+      "name": "§3.5 GPU particles raw-canvas A/B: sparks & rain_snow presets visibly render over off baseline",
+      "ok": true,
+      "detail": "sparkDiff=9.09 snowDiff=13.46"
+    },
+    {
+      "name": "§9.1 Additive GPU sparks GPU readback: analytic fog attenuates via T(z) without adding S(z) or writing alpha",
+      "ok": true,
+      "detail": "fogOff.r=0.6125 fogOn.r=0.5511 a=0"
+    },
+    {
+      "name": "Zero console / page / WebGPU validation errors across entire AVBOIT harness",
+      "ok": true,
+      "detail": "clean"
+    }
+  ],
+  "evidence": {
+    "t09Overview": {
+      "stats": {
+        "mode": "avboit",
+        "gridWidth": 120,
+        "gridHeight": 68,
+        "physicalBudget": 128,
+        "initialVirtualSlices": 2048,
+        "activeVirtualSlices": 1024,
+        "halvingShift": 1,
+        "usedPhysicalSlices": 108,
+        "activeBoundsCount": 12,
+        "depthOffsetSlices": -2,
+        "monoNonZeroWords": 6109,
+        "monoMaxQuant": 195,
+        "colorNonZeroWords": 864,
+        "colorMaxQuantRgb": [
+          1,
+          128,
+          128
+        ],
+        "overflowCells": 52,
+        "minOverflowSlice": 66,
+        "zeroTransmittanceCells": 507,
+        "earlyOutIndirectArgs": [
+          6,
+          110,
+          0,
+          0
+        ],
+        "particlePreset": "t09_showcase",
+        "particlesEnabled": true,
+        "activeParticles": 512,
+        "sampleParticle0Pos": [
+          0.9208981990814209,
+          1.1118957996368408,
+          -1.0530953407287598
+        ],
+        "sampleParticle1Pos": [
+          0.7891606092453003,
+          1.7410478591918945,
+          -0.7874526977539062
+        ]
+      },
+      "oitTrans": [
+        0.8242,
+        0.8094,
+        0.8094,
+        2.9317
+      ],
+      "accum": [
+        0.1472,
+        0.0837,
+        0.0665,
+        0.1856
+      ]
+    },
+    "autoHalving": {
+      "initialVirtualSlices": 8192,
+      "activeVirtualSlices": 256,
+      "halvingShift": 5,
+      "usedPhysicalSlices": 29,
+      "physicalBudget": 32
+    },
+    "t09OrderIndependence": {
+      "z1AvboitF2b": {
+        "r": 166.4469,
+        "g": 87.7652,
+        "b": 71.0556,
+        "luma": 108.4226,
+        "pixels": 37584
+      },
+      "z1AvboitB2f": {
+        "r": 166.4469,
+        "g": 87.7867,
+        "b": 71.0779,
+        "luma": 108.4372,
+        "pixels": 37584
+      },
+      "avboitOrderDiff": {
+        "meanAbs": 0.0157,
+        "meanSigned": 0.0146
+      },
+      "baseOrderDiff": {
+        "meanAbs": 62.4365,
+        "meanSigned": -9.2544
+      }
+    },
+    "t09ShiftInvariance": {
+      "pushSamples": [
+        {
+          "camZ": 2.4,
+          "r": 168,
+          "g": 93,
+          "b": 75.0304,
+          "luma": 112.0101,
+          "pixels": 10208,
+          "rShare": 0.5
+        },
+        {
+          "camZ": 3,
+          "r": 168,
+          "g": 93,
+          "b": 75.2998,
+          "luma": 112.0999,
+          "pixels": 10208,
+          "rShare": 0.4996
+        },
+        {
+          "camZ": 3.6,
+          "r": 167.9984,
+          "g": 93.0788,
+          "b": 75.468,
+          "luma": 112.1817,
+          "pixels": 10208,
+          "rShare": 0.4992
+        },
+        {
+          "camZ": 4.4,
+          "r": 167.9942,
+          "g": 93.2231,
+          "b": 75.6303,
+          "luma": 112.2825,
+          "pixels": 10208,
+          "rShare": 0.4987
+        },
+        {
+          "camZ": 5.2,
+          "r": 166.8367,
+          "g": 93.4717,
+          "b": 75.4493,
+          "luma": 111.9192,
+          "pixels": 10208,
+          "rShare": 0.4969
+        }
+      ],
+      "rShareSpread": 0.0031
+    },
+    "t09SlantedGlass": {
+      "glassMeanOn": {
+        "r": 116.5542,
+        "g": 129.8726,
+        "b": 137.1393,
+        "luma": 127.8554,
+        "pixels": 45472
+      },
+      "glassMeanZero": {
+        "r": 115.5301,
+        "g": 128.7918,
+        "b": 136.0423,
+        "luma": 126.7881,
+        "pixels": 45472
+      },
+      "glassDelta": {
+        "meanAbs": 1.078,
+        "meanSigned": 1.0673
+      },
+      "glassStripeOn": 0.095,
+      "accumRgbOn": [
+        0.1207,
+        0.0454,
+        0.0439
+      ],
+      "accumRgbZero": [
+        0.0415,
+        0.0274,
+        0.0289
+      ]
+    },
+    "t09TintedSmoke": {
+      "z3WithGlass": {
+        "r": 174.0796,
+        "g": 76.7574,
+        "b": 75.4676,
+        "luma": 108.7682,
+        "pixels": 52920
+      },
+      "z3NoGlass": {
+        "r": 174.1583,
+        "g": 173.766,
+        "b": 173.7393,
+        "luma": 173.8879,
+        "pixels": 52920
+      },
+      "rgRatioWith": 2.2679,
+      "rgRatioWithout": 1.0023
+    },
+    "particles": {
+      "activeParticles": 512,
+      "p0Disp": 0.1154,
+      "sparkVsOff": {
+        "comparable": true,
+        "meanAbsDiff": 9.09,
+        "changedFraction": 0.102,
+        "strongFraction": 0.094
+      },
+      "snowVsOff": {
+        "comparable": true,
+        "meanAbsDiff": 13.46,
+        "changedFraction": 0.207,
+        "strongFraction": 0.17
+      },
+      "fogSigned": {
+        "comparable": true,
+        "brighter": 0.84429,
+        "darker": 0.08258,
+        "meanSigned": 40.9424
+      },
+      "sparksIsolOff": [
+        0.6125,
+        0.3152,
+        0.0685,
+        0
+      ],
+      "sparksIsolFog": [
+        0.5511,
+        0.2837,
+        0.0616,
+        0
+      ]
+    }
+  }
+}

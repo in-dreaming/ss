@@ -34,16 +34,33 @@ import {
   LIGHT_DIRECTIONAL,
   LIGHT_DISK,
   LIGHT_HEMISPHERE,
+  LIGHT_POINT,
   LIGHT_PROJECTOR,
   LIGHT_RECT,
   LIGHT_SPHERE,
   LIGHT_SPOT,
   LIGHT_TUBE,
 } from './lightTypes.js';
+import { sampleVolumetricLocalShadow } from './shadowSampling.js';
 
 const PI = Math.PI;
-/** In-scattering albedo of the participating medium (scattering / extinction). */
-export const AIR_SCATTER_ALBEDO = 0.30;
+/** In-scattering single-scattering albedo (sigma_s / sigma_t) of clean water/haze mist. */
+export const AIR_SCATTER_ALBEDO = 0.78;
+
+/**
+ * §4.1 Henyey-Greenstein phase function `p_g(cosTheta)`:
+ *   p_g(mu) = (1 - g^2) / (4*pi * (1 + g^2 - 2*g*mu)^(3/2))
+ * Normalised over the sphere (`integral p_g dOmega = 1`).
+ * `cosTheta = dot(rayWorld, dirToLightWorld)` so looking toward a lamp (`+1`)
+ * produces the forward-scattering silver-lining / Tyndall peak when `g > 0`.
+ */
+export function henyeyGreensteinPhaseNode(cosTheta: TslNode, phaseG: TslNode): TslNode {
+  const g = clamp(phaseG, float(-0.92), float(0.92));
+  const mu = clamp(cosTheta, float(-1), float(1));
+  const g2 = g.mul(g);
+  const denom = max(float(1).add(g2).sub(g.mul(2).mul(mu)), float(0.0025));
+  return float(1).sub(g2).div(denom.mul(sqrt(denom)).mul(float(4 * PI)));
+}
 
 export interface AirScatterInputs {
   /** Screen UV of this froxel-tile pixel (NOT the froxel atlas UV). */
@@ -54,25 +71,24 @@ export interface AirScatterInputs {
   readonly rayWorld: TslNode;
   /** 0/1 config gate. OFF must produce exactly zero added radiance. */
   readonly enabled: TslUniform<number>;
+  /** §4.1: effective voxel Henyey-Greenstein anisotropy `g` (defaults to 0.45). */
+  readonly phaseG?: TslNode;
+  /** §4.1: 0/1 volumetric shadow sampling gate (defaults to 1). */
+  readonly shadowsEnabled?: TslNode;
 }
 
 /**
- * §1.7 / §1.8: consume the clustered `airIndicesRead` light table in P11a.
+ * §1.7 / §1.8 / §4.1: consume the clustered `airIndicesRead` light table in P11a.
  *
  * The opaque table is clipped by surface depth; the AIR table is not, so a
- * lamp that only illuminates the air in front of the visible wall survives
- * here. For each froxel cell we evaluate a CLOSEST-POINT closed-form solid
- * angle instead of the (much more expensive) fitted-LTC matrix integral:
+ * lamp that only illuminates the air in front of the visible wall (or sits
+ * completely off-screen behind a window grille!) survives here.
  *
- *   rect / disk : Omega ~ A * |cos| / (d_closest^2 + A/pi)
- *   tube        : Omega ~ 2r/d * [atan((L-z)/d) + atan((L+z)/d)]
- *                 (exact integral of r/(d^2 + l^2) along the segment)
- *   sphere/point: I / (d^2 + r^2)  (softened inverse square)
- *
- * Directional sun and hemisphere fill are deliberately skipped: their ambient
- * contribution is already carried by `fogColor * phase`, so adding them again
- * would double-bill the sky. Spot / projector get their cone envelope, all
- * finite lights get the same (1 - (d/R)^4)^2 range window as surface shading.
+ * §4.1 upgrades:
+ *   - Samples `light:LocalShadowAtlas` (`v3.w` shadowSlot) for spot & point
+ *     lights so occluded air stays dark and window slats carve real God Rays;
+ *   - Replaces the ad-hoc linear phase gain with the normalised
+ *     Henyey-Greenstein phase function `p_g(omega_i, omega_o)`.
  *
  * Must be called INSIDE a TSL Fn() scope (creates mutable shader variables).
  */
@@ -83,6 +99,8 @@ export function accumulateAirLightInscatter(
   const clusters = session.clusters;
   const u = clusters.uniforms;
   const viewZ = max(input.viewPosition.z.negate(), u.near);
+  const phaseG = input.phaseG ?? float(0.45);
+  const shadowsOn = input.shadowsEnabled ?? float(1);
   // Exact same cluster id as surface shading, so the air list and the direct
   // light loop can never disagree about which lamps are in this froxel.
   const clusterId = uint(clusters.clusterIdAt(input.screenUV, viewZ));
@@ -108,6 +126,7 @@ export function accumulateAirLightInscatter(
     const kind = v0.w;
     const nearCode = (code: number): TslNode =>
       step(float(code - 0.5), kind).mul(step(kind, float(code + 0.5)));
+    const isPoint = nearCode(LIGHT_POINT);
     const isRect = nearCode(LIGHT_RECT);
     const isDisk = nearCode(LIGHT_DISK);
     const isSphere = nearCode(LIGHT_SPHERE);
@@ -115,6 +134,7 @@ export function accumulateAirLightInscatter(
     const isCone = max(nearCode(LIGHT_SPOT), nearCode(LIGHT_PROJECTOR));
     const isArea = max(isRect, isDisk);
     const isGlobal = max(nearCode(LIGHT_DIRECTIONAL), nearCode(LIGHT_HEMISPHERE));
+    void isSphere;
 
     const centre = v0.xyz;
     const axis = normalize(v1.xyz);
@@ -124,13 +144,13 @@ export function accumulateAirLightInscatter(
     const halfHeight = max(v5.w, float(0.01));
     const radius = max(v3.z, float(0.02));
     const range = max(v1.w, float(0.1));
+    const shadowSlot = v3.w;
+
     /**
      * §1.9: a dynamic screen area light carries its P04d tile index in v7.x
      * (>= SCREEN_COOKIE_OFFSET). Sample the LOD3 cell centre — the spatially
      * uniform radiation mean of the whole screen — and colour the in-scattered
-     * radiance with it. This is the LV_Apply equivalent: fog in front of a
-     * screen that is entirely OUTSIDE the camera frustum still changes colour
-     * with the video frame, with no SSR / SSILVB dependency.
+     * radiance with it.
      */
     const dynamic = step(float(SCREEN_COOKIE_OFFSET - 0.5), v7.x)
       .mul(step(float(0), v7.x))
@@ -175,10 +195,15 @@ export function accumulateAirLightInscatter(
     const closestDistance = max(toClosest.length(), float(0.05));
     const L = toClosest.div(closestDistance);
 
-    // Emitting-side cosine; two-sided rect/disk emit from both hemispheres.
+    // Emitting-side cosine; two-sided rect/disk emit from both hemispheres,
+    // and omnidirectional emitters (point / sphere / tube) emit across 4*pi.
     const cosEmit = dot(axis, L.negate());
     const emitCos = mix(max(cosEmit, float(0)), abs(cosEmit), twoSided);
-    const frontMask = max(step(float(0), cosEmit), twoSided);
+    const frontMask = mix(
+      float(1),
+      max(step(float(0), cosEmit), twoSided),
+      max(isArea, isCone),
+    );
 
     const areaRect = float(4).mul(halfWidth).mul(halfHeight)
       .mul(mix(float(1), float(0.5), isTri));
@@ -203,8 +228,13 @@ export function accumulateAirLightInscatter(
       float(2 * PI),
     );
 
+    // Volumetric voxel softening: a finite 16x16 froxel cell cannot resolve a
+    // 0.1m point/spot singularity without exploding one voxel to clipped white
+    // (a blocky square at the spotlight apex). Clamp the volumetric solid-angle
+    // denominator radius to >= 0.42m and smoothly ramp spot cones off the apex.
+    const volRadius = max(radius, float(0.42));
     const omegaPunctual = float(1).div(
-      centreDistance.mul(centreDistance).add(radius.mul(radius)).add(float(1e-4)),
+      centreDistance.mul(centreDistance).add(volRadius.mul(volRadius)).add(float(1e-4)),
     );
     const omega = mix(
       mix(omegaPunctual, omegaArea, isArea),
@@ -220,25 +250,42 @@ export function accumulateAirLightInscatter(
 
     // Spot / projector cone envelope (axis is light -> scene, L is P -> light).
     const cosAngle = clamp(dot(axis, L.negate()), float(-1), float(1));
+    const coneWidth = max(v3.y.sub(v3.x), float(0.12));
     const coneT = clamp(
-      cosAngle.sub(v3.x).div(max(v3.y.sub(v3.x), float(1e-3))),
+      cosAngle.sub(v3.x).div(coneWidth),
       float(0), float(1),
     );
-    const cone = mix(float(1), coneT.mul(coneT).mul(float(3).sub(coneT.mul(2))), isCone);
-
-    // Anisotropic (Mie-like) phase gain: brighter when looking towards a lamp.
-    const lightDirWorld = session.envState.viewToWorldDir(L);
-    const phaseGain = float(1).add(
-      clamp(dot(input.rayWorld, lightDirWorld), float(-0.5), float(1)).mul(0.35),
+    const apexT = clamp(centreDistance.div(float(0.55)), float(0), float(1));
+    const apexSmooth = apexT.mul(apexT).mul(float(3).sub(apexT.mul(2)));
+    const cone = mix(
+      float(1),
+      coneT.mul(coneT).mul(float(3).sub(coneT.mul(2))).mul(apexSmooth),
+      isCone,
     );
+
+    // §4.1: Local Shadow Atlas visibility (spot tile / 6-face point cubemap).
+    const rawShadowVis = sampleVolumetricLocalShadow(
+      session,
+      input.viewPosition,
+      L,
+      shadowSlot,
+      isPoint,
+    );
+    const shadowVis = mix(float(1), rawShadowVis, shadowsOn);
+
+    // §4.1: Normalised Henyey-Greenstein phase function p_g(omega_i, omega_o).
+    // Physically normalised over the sphere (`integral p_g dOmega = 1`),
+    // matching exact volumetric single-scattering `q = sigma_s * E_i * p_g`.
+    const lightDirWorld = session.envState.viewToWorldDir(L);
+    const phasePg = henyeyGreensteinPhaseNode(dot(input.rayWorld, lightDirWorld), phaseG);
 
     scatter.addAssign(
       radiance
         .mul(omega)
         .mul(window)
         .mul(cone)
-        .mul(phaseGain)
-        .mul(float(AIR_SCATTER_ALBEDO).div(4 * PI))
+        .mul(shadowVis)
+        .mul(phasePg)
         .mul(float(1).sub(isGlobal)),
     );
   });

@@ -277,9 +277,9 @@ async function main(): Promise<void> {
   const index = parseSceneIndex(await readJson('scenes/index.json'));
   check('default startup scene is procedural T01', index.defaultStartupSceneId === 't01_color_bounce_box');
   check('default heavy scene is Bistro', index.defaultHeavySceneId === 'bistro_web');
-  check('registered scenes include the four asset scenes + the procedural T05 lighting lab',
-    index.scenes.length === 5
-      && ['t01_color_bounce_box', 't05_lighting_lab', 'bistro_web', 'sponza_intel_web', 'san_miguel_web']
+  check('registered scenes include the four asset scenes + the procedural T05, T09 & T12 labs',
+    index.scenes.length === 7
+      && ['t01_color_bounce_box', 't05_lighting_lab', 't09_avboit_lab', 't12_volumetric_lab', 'bistro_web', 'sponza_intel_web', 'san_miguel_web']
         .every((id) => index.scenes.some((s) => s.sceneId === id)),
     index.scenes.map((s) => s.sceneId).join(', '));
 
@@ -333,10 +333,12 @@ async function main(): Promise<void> {
       : (localBlockers.length > 0 ? 'degraded' : 'ready');
     check(`${scene.sceneId}: readiness matches its blockers`, manifest.readiness === expectedReadiness,
       `${manifest.readiness} vs ${expectedReadiness} (${localBlockers.map((b) => b.code).join(', ') || 'no blockers'})`);
-    // T01 and T05 are both zero-asset procedural scenes sharing
-    // scenes/procedural/manifest.json, so neither has a downloaded archive.
+    // T01, T05 and T09 are zero-asset procedural scenes sharing
+    // scenes/procedural/manifest.json, so none has a downloaded archive.
     const proceduralScene = scene.sceneId === 't01_color_bounce_box'
-      || scene.sceneId === 't05_lighting_lab';
+      || scene.sceneId === 't05_lighting_lab'
+      || scene.sceneId === 't09_avboit_lab'
+      || scene.sceneId === 't12_volumetric_lab';
     check(`${scene.sceneId}: readiness is not conflated with status`,
       manifest.status !== 'cooked' || manifest.readiness !== 'ready' || proceduralScene,
       `status=${manifest.status} readiness=${manifest.readiness}`);
@@ -409,8 +411,12 @@ async function main(): Promise<void> {
 
   const matrix = parseFeatureMatrix(FEATURE_MATRIX_P1);
   check('unsupported features all have reasons', matrix.features.filter((f) => f.status === 'unsupported').every((f) => f.reason !== null));
-  check('XeGTAO stays registered-only; M1 PCSS is implemented with a GPU-evidence reason',
-    matrix.features.find((f) => f.id === 'xegtao')?.status === 'unsupported'
+  // Chapter 2 (§2.4) promotes XeGTAO from a registered-only slot to a real
+  // independent GPU baseline, so it must now be `supported` with a GPU-harness
+  // reason rather than rejected by the feature guard.
+  check('chapter-2 XeGTAO is supported with GPU evidence; M1 PCSS keeps its GPU-evidence reason',
+    matrix.features.find((f) => f.id === 'xegtao')?.status === 'supported'
+      && /verify-gi-transport\.mjs/.test(matrix.features.find((f) => f.id === 'xegtao')?.reason ?? '')
       && matrix.features.find((f) => f.id === 'pcss')?.status === 'supported'
       && /verify-multi-light\.mjs/.test(matrix.features.find((f) => f.id === 'pcss')?.reason ?? ''));
   const defaultConfig = expandConfig();
@@ -419,7 +425,8 @@ async function main(): Promise<void> {
     featureIssues.filter((i) => i.severity === 'error').map((i) => i.code).join(', ') || 'no unsupported switches');
   const xegtaoConfig = expandConfig({ lighting: { ...DEFAULT_RENDERER_CONFIG.lighting, aoBackend: 'xegtao' } });
   const pcssConfig = expandConfig({ lighting: { ...DEFAULT_RENDERER_CONFIG.lighting, shadowFilter: 'pcss' } });
-  check('feature guard rejects xegtao', validateFeatureSupport(xegtaoConfig, matrix).some((i) => i.code === 'FEATURE_UNSUPPORTED'));
+  check('feature guard accepts the implemented XeGTAO baseline',
+    !validateFeatureSupport(xegtaoConfig, matrix).some((i) => i.code === 'FEATURE_UNSUPPORTED'));
   check('feature guard accepts the implemented pcss filter',
     !validateFeatureSupport(pcssConfig, matrix).some((i) => i.code === 'FEATURE_UNSUPPORTED'));
 

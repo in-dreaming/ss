@@ -1,7 +1,7 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { Box3, Vector3, type BufferGeometry, type Material, type Mesh } from 'three/webgpu';
+import { AnimationMixer, Box3, Vector3, type BufferGeometry, type Material, type Mesh } from 'three/webgpu';
 import type { SceneIndex } from '../contracts/index.js';
 import type { CameraSample } from '../core/InputSource.js';
 import type {
@@ -11,10 +11,20 @@ import type {
 } from '../platform/three/createPlatform.js';
 import type { PipelineMaterialAdapter } from '../render/graph/types.js';
 import type { LightSpec } from '../render/lighting/lightTypes.js';
+import type { LocalFogVolumeSpec } from '../render/fog/froxelMath.js';
+import type { DecalSpec } from '../render/materials/decals.js';
+import { isRefractiveOrWaterDesc } from '../render/features/gbufferFeature.js';
 import { parseGltfLights } from './gltfLights.js';
 import { extractGltfSurfaceDesc, type RawGltfMaterialLike } from './materialHeuristics.js';
 import { createProceduralRoom } from './proceduralRoom.js';
 import { createLightingLabScene } from './lightingLabScene.js';
+import { createAvboitLabScene } from './avboitLabScene.js';
+import { createVolumetricLabScene } from './volumetricLabScene.js';
+import { createMaterialsLabScene } from './materialsLabScene.js';
+import {
+  createDynamicGeometryLabScene,
+  type DynamicLabController,
+} from './dynamicGeometryLabScene.js';
 
 export interface LoadedSceneResult {
   readonly sceneEntry: SceneIndex['scenes'][number];
@@ -31,6 +41,14 @@ export interface LoadedSceneResult {
   readonly animatedItems: MeshRenderItem[];
   /** M1 §1.1: scene-declared static lights from an optional `lights.json`. */
   readonly sceneLights: LightSpec[];
+  /** §4.2: scene-declared local fog volumes voxelized into the 3D Froxel volume. */
+  readonly localFogVolumes: LocalFogVolumeSpec[];
+  /** §6.5: scene-declared depth-projected OBB decals. */
+  readonly decals: DecalSpec[];
+  /** §7: optional procedural dynamic geometry lab controller (`t07_dynamic_geometry_lab`). */
+  readonly dynamicLab?: DynamicLabController | undefined;
+  /** §7.1: optional glTF skeletal/morph AnimationMixer (e.g. Fox / MorphStressTest). */
+  readonly gltfMixer?: AnimationMixer | undefined;
   readonly logMessage: string;
 }
 
@@ -246,8 +264,13 @@ async function loadSceneLightRig(
 
 function populateQueues(platform: ThreePlatformContext, items: readonly MeshRenderItem[]): void {
   platform.queues.all = [...items];
-  platform.queues.opaque = items.filter((item) => !item.desc.transparent);
-  platform.queues.transparent = items.filter((item) => item.desc.transparent);
+  platform.queues.refractive = items.filter((item) => isRefractiveOrWaterDesc(item.desc));
+  platform.queues.opaque = items.filter(
+    (item) => !item.desc.transparent && !isRefractiveOrWaterDesc(item.desc),
+  );
+  platform.queues.transparent = items.filter(
+    (item) => item.desc.transparent && !isRefractiveOrWaterDesc(item.desc),
+  );
 }
 
 /**
@@ -271,6 +294,7 @@ export function clearLoadedScene(platform: ThreePlatformContext): void {
   platform.queues.all = [];
   platform.queues.opaque = [];
   platform.queues.transparent = [];
+  platform.queues.refractive = [];
 
   for (const child of [...platform.scene.children]) {
     platform.scene.remove(child);
@@ -285,7 +309,8 @@ export function rebindSceneMaterials(
     const prev = item.adapted;
     const next = adapter.adaptSurface(item.desc);
     item.mesh.material = next.main as Material;
-    item.mesh.layers.set(item.desc.transparent ? 1 : 0);
+    const isRefract = isRefractiveOrWaterDesc(item.desc);
+    item.mesh.layers.set(isRefract ? 2 : item.desc.transparent ? 1 : 0);
     item.adapted = next;
     prev.dispose();
   }
@@ -307,12 +332,19 @@ export async function loadSceneIntoPlatform(
     ? 'scenes/procedural/T01.replay.json'
     : sceneId === 't05_lighting_lab'
       ? 'scenes/procedural/T05.replay.json'
-      : `${entry.manifestPath.replace(/\/manifest\.json$/, '')}/${sceneId}.replay.json`;
+      : sceneId === 't09_avboit_lab'
+        || sceneId === 't12_volumetric_lab'
+        || sceneId === 't13_materials_lab'
+        || sceneId === 't07_dynamic_geometry_lab'
+        ? null
+        : `${entry.manifestPath.replace(/\/manifest\.json$/, '')}/${sceneId}.replay.json`;
   let loadedReplay: unknown = null;
-  try {
-    loadedReplay = await fetchJson<unknown>(`/${replayPath}`);
-  } catch {
-    /* T15 / provisional replays are optional */
+  if (replayPath !== null) {
+    try {
+      loadedReplay = await fetchJson<unknown>(`/${replayPath}`);
+    } catch {
+      /* T15 / provisional replays are optional */
+    }
   }
 
   if (sceneId === 't01_color_bounce_box') {
@@ -330,6 +362,21 @@ export async function loadSceneIntoPlatform(
       far: 1000,
     };
     const sceneLights = await loadSceneLightRig(sceneId, onLog);
+    // §4.2: T01.scene.json declares `local_fog_box` at [0, 1.4, -0.4] scale [3.2, 2.6, 3.2].
+    // Keep its default density gentle so existing T01 froxel-vs-analytic calibration holds,
+    // while genuinely voxelizing it into the 3D Froxel grid (zero screen-space alpha box).
+    const t01LocalFogVolumes: LocalFogVolumeSpec[] = [
+      {
+        id: 'local_fog_box',
+        kind: 'box',
+        center: [0, 1.4, -0.4],
+        halfExtents: [1.6, 1.3, 1.6],
+        falloff: 0.28,
+        sigmaA: [0.002, 0.002, 0.002],
+        sigmaS: [0.008, 0.009, 0.011],
+        phaseG: 0.45,
+      },
+    ];
     return {
       sceneEntry: entry,
       defaultCamera,
@@ -342,7 +389,9 @@ export async function loadSceneIntoPlatform(
       loadedReplay,
       animatedItems: room.animated,
       sceneLights,
-      logMessage: `scene ${sceneId}: procedural T01 colour-bounce room (opaque + transparent panel)`,
+      localFogVolumes: t01LocalFogVolumes,
+      decals: [],
+      logMessage: `scene ${sceneId}: procedural T01 colour-bounce room (opaque + transparent panel + local_fog_box)`,
     };
   }
 
@@ -372,7 +421,134 @@ export async function loadSceneIntoPlatform(
       loadedReplay,
       animatedItems: lab.animated,
       sceneLights,
+      localFogVolumes: [],
+      decals: [],
       logMessage: `scene ${sceneId}: procedural M1 lighting lab (${lab.items.length} meshes, zero external assets)`,
+    };
+  }
+
+  if (sceneId === 't09_avboit_lab') {
+    const lab = createAvboitLabScene(adapter);
+    for (const child of [...lab.scene.children]) platform.scene.add(child);
+    populateQueues(platform, lab.items);
+    const defaultCamera: CameraSample = {
+      position: [0.2, 1.32, 4.65],
+      target: [0.2, 1.22, -0.4],
+      fovDegrees: 54,
+      near: 0.05,
+      far: 100,
+    };
+    const sceneLights = await loadSceneLightRig(sceneId, onLog);
+    return {
+      sceneEntry: entry,
+      defaultCamera,
+      depthScale: 24,
+      shadowSetup: {
+        center: [0.2, 1.4, -0.2],
+        radius: 5.2,
+        lightDirection: [0.35, 0.85, 0.45],
+      },
+      loadedReplay,
+      animatedItems: lab.animated,
+      sceneLights,
+      localFogVolumes: [],
+      decals: [],
+      logMessage: `scene ${sceneId}: procedural T09 AVBOIT + GPU particle lab (${lab.items.length} meshes, ${lab.transparent.length} transparent)`,
+    };
+  }
+
+  if (sceneId === 't12_volumetric_lab') {
+    const lab = createVolumetricLabScene(adapter);
+    for (const child of [...lab.scene.children]) platform.scene.add(child);
+    populateQueues(platform, lab.items);
+    const defaultCamera: CameraSample = {
+      position: [0.0, 2.05, 7.6],
+      target: [0.0, 1.45, -3.2],
+      fovDegrees: 54,
+      near: 0.05,
+      far: 120,
+    };
+    const sceneLights = await loadSceneLightRig(sceneId, onLog);
+    return {
+      sceneEntry: entry,
+      defaultCamera,
+      depthScale: 40,
+      shadowSetup: {
+        center: [0, 1.8, -4.5],
+        radius: 13.0,
+        lightDirection: [-0.62, 0.68, -0.38],
+        focusCenter: [-1.5, 1.6, -4.2],
+        focusRadius: 8.5,
+      },
+      loadedReplay,
+      animatedItems: lab.animated,
+      sceneLights,
+      localFogVolumes: lab.localFogVolumes,
+      decals: [],
+      logMessage: `scene ${sceneId}: procedural T10–T12 volumetric fog / God Rays / FSSS-B lab (${lab.items.length} meshes, ${lab.localFogVolumes.length} local volumes)`,
+    };
+  }
+
+  if (sceneId === 't13_materials_lab') {
+    const lab = createMaterialsLabScene(platform, adapter);
+    populateQueues(platform, lab.items);
+    const defaultCamera: CameraSample = {
+      position: [0.0, 2.25, 6.2],
+      target: [0.0, 1.25, -2.5],
+      fovDegrees: 56,
+      near: 0.05,
+      far: 120,
+    };
+    const sceneLights = await loadSceneLightRig(sceneId, onLog);
+    return {
+      sceneEntry: entry,
+      defaultCamera,
+      depthScale: 36,
+      shadowSetup: {
+        center: [0, 1.5, -2.5],
+        radius: 14.0,
+        lightDirection: [0.42, 0.78, 0.45],
+        focusCenter: [0, 1.2, -2.2],
+        focusRadius: 10.5,
+      },
+      loadedReplay,
+      animatedItems: lab.animatedItems,
+      sceneLights,
+      localFogVolumes: [],
+      decals: lab.decals,
+      logMessage: `scene ${sceneId}: procedural T13 Chapter 6 M4 Materials Lab (${lab.items.length} meshes, ${platform.queues.refractive.length} refractive/water, ${lab.decals.length} decals)`,
+    };
+  }
+
+  if (sceneId === 't07_dynamic_geometry_lab') {
+    const lab = createDynamicGeometryLabScene(platform, adapter);
+    populateQueues(platform, lab.items);
+    const defaultCamera: CameraSample = {
+      position: [0.0, 2.55, 7.6],
+      target: [0.0, 1.2, -3.2],
+      fovDegrees: 54,
+      near: 0.05,
+      far: 120,
+    };
+    const sceneLights = await loadSceneLightRig(sceneId, onLog);
+    return {
+      sceneEntry: entry,
+      defaultCamera,
+      depthScale: 45,
+      shadowSetup: {
+        center: [0, 1.8, -3.5],
+        radius: 16.0,
+        lightDirection: [0.42, 0.80, 0.42],
+        focusCenter: [0, 1.2, -1.5],
+        focusRadius: 11.5,
+      },
+      loadedReplay,
+      animatedItems: [],
+      sceneLights,
+      localFogVolumes: [],
+      decals: [],
+      dynamicLab: lab,
+      logMessage: `scene ${sceneId}: procedural T07 Chapter 7 Dynamic Geometry + GPU Culling/LOD Lab (${lab.items.length} meshes, ${lab.crowdSpecs.length} GPU-culled LOD crowd instances)`,
     };
   }
 
@@ -413,7 +589,8 @@ export async function loadSceneIntoPlatform(
 
     const adapted = adapter.adaptSurface(desc);
     maybeMesh.material = adapted.main as Material;
-    maybeMesh.layers.set(desc.transparent ? 1 : 0);
+    const isRefract = isRefractiveOrWaterDesc(desc);
+    maybeMesh.layers.set(isRefract ? 2 : desc.transparent ? 1 : 0);
     // Dispose the temporary GLTFLoader MeshStandardMaterial wrapper (textures stay alive on adapted).
     if (Array.isArray(rawMat)) {
       for (const m of rawMat) m.dispose?.();
@@ -490,6 +667,15 @@ export async function loadSceneIntoPlatform(
     onLog(`glTF light import: ${importedLights.length} declared lights`);
   }
 
+  let gltfMixer: AnimationMixer | undefined;
+  if (Array.isArray(gltf.animations) && gltf.animations.length > 0) {
+    gltfMixer = new AnimationMixer(gltf.scene);
+    for (const clip of gltf.animations) {
+      gltfMixer.clipAction(clip).play();
+    }
+    onLog(`glTF animations: playing ${gltf.animations.length} clip(s)`);
+  }
+
   return {
     sceneEntry: entry,
     defaultCamera,
@@ -504,6 +690,9 @@ export async function loadSceneIntoPlatform(
     loadedReplay,
     animatedItems: [],
     sceneLights,
+    localFogVolumes: [],
+    decals: [],
+    gltfMixer,
     logMessage: `scene ${sceneId}: ${meshes} meshes (${transparentCount} transparent, ${implicitCutouts} alpha cutouts) from ${manifest.cooked.uri}, radius ${radius.toFixed(1)} m`,
   };
 }

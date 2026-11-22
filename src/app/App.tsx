@@ -291,6 +291,28 @@ export function App(): ReactElement {
     if (runtime) invoke(() => runtime.runBenchmark(arm));
   }, [invoke]);
 
+  const onBenchmarkSuite = useCallback((arms: readonly ('A' | 'B' | 'C' | 'D')[]): void => {
+    const runtime = runtimeRef.current;
+    if (runtime) invoke(() => runtime.runBenchmarkSuite({ arms }));
+  }, [invoke]);
+
+  const onDeterministicCapture = useCallback((enabled: boolean): void => {
+    runtimeRef.current?.setDeterministicCapture(enabled);
+  }, []);
+
+  const onSplitScreenPatch = useCallback(
+    (patch: Parameters<HudActions['onSplitScreenPatch']>[0]): void => {
+      const runtime = runtimeRef.current;
+      if (runtime) invoke(() => runtime.setSplitScreen(patch));
+    },
+    [invoke],
+  );
+
+  const onRefreshSplitCompare = useCallback((): void => {
+    const runtime = runtimeRef.current;
+    if (runtime) invoke(() => runtime.refreshSplitCompare());
+  }, [invoke]);
+
   const onExport = useCallback((): void => {
     const runtime = runtimeRef.current;
     if (runtime) invoke(() => runtime.exportResult());
@@ -394,6 +416,10 @@ export function App(): ReactElement {
     onConfigPatch,
     onConfigReset,
     onBenchmark,
+    onBenchmarkSuite,
+    onDeterministicCapture,
+    onSplitScreenPatch,
+    onRefreshSplitCompare,
     onExport,
     onCapture,
   };
@@ -455,6 +481,12 @@ export function App(): ReactElement {
       <SbChip label="scene" value={s.sceneId} />
       <SbChip label="input" value={s.inputMode} />
       <SbChip label="AA" value={s.antialiasing.mode} />
+      {s.deterministicCapture && (
+        <SbChip label="det" value={`f${s.deterministicSeedFrame}`} tone="supported" />
+      )}
+      {s.splitScreen.enabled && (
+        <SbChip label="split" value={`${Math.round(s.splitScreen.splitPosition * 100)}%`} tone="planned" />
+      )}
       <SbChip label="hash" value={s.configHash} />
       <SbChip label="lost" value={s.deviceLost ? '是' : '否'} tone={s.deviceLost ? 'unsupported' : 'supported'} />
       {s.error !== null && <span className="sb-chip sb-error"><i>error</i><b>{s.error}</b></span>}
@@ -507,9 +539,59 @@ export function App(): ReactElement {
     </header>
   );
 
+  const onSplitPointerDown = useCallback((event: React.PointerEvent<HTMLDivElement>): void => {
+    event.preventDefault();
+    event.stopPropagation();
+    const el = event.currentTarget;
+    el.setPointerCapture(event.pointerId);
+    let pendingPos: number | null = null;
+    let rafHandle = 0;
+    const flush = (): void => {
+      rafHandle = 0;
+      if (pendingPos === null) return;
+      const pos = pendingPos;
+      pendingPos = null;
+      void runtimeRef.current?.setSplitScreen({ splitPosition: pos });
+    };
+    const scheduleFromClientX = (clientX: number): void => {
+      const w = window.innerWidth || 1;
+      pendingPos = Math.min(0.95, Math.max(0.05, clientX / w));
+      if (!rafHandle) rafHandle = requestAnimationFrame(flush);
+    };
+    scheduleFromClientX(event.clientX);
+    const onMove = (e: PointerEvent): void => scheduleFromClientX(e.clientX);
+    const onUp = (e: PointerEvent): void => {
+      if (rafHandle) cancelAnimationFrame(rafHandle);
+      flush();
+      el.releasePointerCapture(e.pointerId);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  }, []);
+
   return (
     <div className="app">
       <div id="viewport" className="viewport" ref={canvasHostRef} />
+      {s.splitScreen.enabled && (
+        <div className="split-wipe-overlay" data-split-wipe="">
+          <div className="split-wipe-badge left">L · {s.splitScreen.leftLabel}</div>
+          <div className="split-wipe-badge right">R · {s.splitScreen.rightLabel}</div>
+          <div
+            className="split-wipe-handle"
+            data-split-handle=""
+            style={{ left: `${(s.splitScreen.splitPosition * 100).toFixed(2)}%` }}
+            onPointerDown={onSplitPointerDown}
+            title="左右拖动分界线对比"
+          >
+            <div className="split-wipe-line" />
+            <div className="split-wipe-knob">⇄</div>
+          </div>
+        </div>
+      )}
       <div className="hud-root" data-hud-root="">
         {!hudVisible && (
           <button type="button" className="hud-restore" onClick={() => setHudVisible(true)}>

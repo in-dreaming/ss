@@ -8,6 +8,114 @@
     "san_miguel_web": [],
     "sponza_intel_web": [],
     "t15_environment": [],
+    "t07_dynamic_geometry_lab": [
+      {
+        "id": "t07_key_warm",
+        "type": "point",
+        "enabled": true,
+        "intensity": 16.0,
+        "color": [1.0, 0.96, 0.90],
+        "position": [-2.2, 4.2, 4.2],
+        "range": 22.0
+      },
+      {
+        "id": "t07_fill_cool",
+        "type": "point",
+        "enabled": true,
+        "intensity": 12.0,
+        "color": [0.76, 0.88, 1.0],
+        "position": [3.4, 3.6, 3.6],
+        "range": 22.0
+      },
+      {
+        "id": "t07_crowd_rim",
+        "type": "point",
+        "enabled": true,
+        "intensity": 28.0,
+        "color": [0.95, 0.92, 0.86],
+        "position": [0.0, 7.2, -10.5],
+        "range": 32.0
+      }
+    ],
+    "t13_materials_lab": [
+      {
+        "id": "mat_gallery_key",
+        "type": "point",
+        "enabled": true,
+        "intensity": 12.0,
+        "color": [1.0, 0.96, 0.90],
+        "position": [-1.2, 3.6, 2.2],
+        "range": 18.0
+      },
+      {
+        "id": "mat_skin_key",
+        "type": "point",
+        "enabled": true,
+        "intensity": 9.5,
+        "color": [1.0, 0.93, 0.86],
+        "position": [3.0, 1.9, -3.7],
+        "range": 8.0
+      },
+      {
+        "id": "mat_skin_backlight",
+        "type": "point",
+        "enabled": true,
+        "intensity": 20.0,
+        "color": [1.0, 0.82, 0.68],
+        "position": [4.9, 1.55, -5.2],
+        "range": 6.5
+      },
+      {
+        "id": "mat_pom_raking_key",
+        "type": "point",
+        "enabled": true,
+        "intensity": 14.0,
+        "color": [1.0, 0.94, 0.84],
+        "position": [3.8, 2.2, 0.9],
+        "range": 10.0
+      }
+    ],
+    "t12_volumetric_lab": [
+      {
+        "id": "vol_offscreen_spot",
+        "type": "spot",
+        "enabled": true,
+        "intensity": 85.0,
+        "color": [1.0, 0.86, 0.64],
+        "position": [-6.9, 3.1, -4.4],
+        "direction": [0.92, -0.32, 0.22],
+        "innerConeDegrees": 18,
+        "outerConeDegrees": 44,
+        "range": 18,
+        "sourceRadius": 0.12,
+        "castShadow": true
+      },
+      {
+        "id": "vol_mid_cool_spot",
+        "type": "spot",
+        "enabled": true,
+        "intensity": 45.0,
+        "color": [0.58, 0.84, 1.0],
+        "position": [-0.2, 4.1, -4.0],
+        "direction": [0.05, -0.98, -0.18],
+        "innerConeDegrees": 16,
+        "outerConeDegrees": 42,
+        "range": 14,
+        "sourceRadius": 0.1,
+        "castShadow": true
+      },
+      {
+        "id": "vol_point_orb",
+        "type": "point",
+        "enabled": true,
+        "intensity": 18.0,
+        "color": [1.0, 0.62, 0.35],
+        "position": [-2.2, 1.35, -3.8],
+        "range": 8.5,
+        "sourceRadius": 0.1,
+        "castShadow": true
+      }
+    ],
     "t05_lighting_lab": [
       {
         "id": "lab_rect_softbox",

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { chromium } from 'playwright-core';
 import sharp from 'sharp';
 import { ROOT, writeJson } from '../cook/util.mjs';
-import { captureCanvas, froxelSliceBanding, g0ZeroAlphaPopulation, skySentinelVerdict } from './feature-probe.mjs';
+import { captureCanvas, diff, froxelSliceBanding, g0ZeroAlphaPopulation, skySentinelVerdict } from './feature-probe.mjs';
 
 /**
  * P3 rendering-correctness regression on real Chrome/WebGPU hardware.
@@ -40,38 +40,13 @@ const pushError = (message) => {
  */
 async function readGBufferAttachments(page) {
   return page.evaluate(async () => {
-    const names = performance.getEntriesByType('resource').map((e) => e.name);
-    const url = names.find((n) => /three_webgpu/i.test(n))
-      ?? names.find((n) => /three\.webgpu|three\.core/i.test(n));
-    if (!url) return { error: 'three/webgpu module URL not found' };
-    let mod;
-    let Cls = null;
-    try { mod = await import(url); } catch (e) { return { error: `module import failed: ${e}` }; }
-    for (const k of Object.keys(mod)) {
-      const v = mod[k];
-      if (typeof v === 'function' && v.prototype
-        && typeof v.prototype.readRenderTargetPixelsAsync === 'function') { Cls = v; break; }
-    }
-    if (!Cls) return { error: 'renderer class with readRenderTargetPixelsAsync not found' };
-    const proto = Cls.prototype;
-    const desc = Object.getOwnPropertyDescriptor(proto, 'readRenderTargetPixelsAsync');
-    const original = proto.readRenderTargetPixelsAsync;
-    let idx = 0;
-    proto.readRenderTargetPixelsAsync = function (...args) {
-      args[5] = idx; // force textureIndex (arg #6)
-      return original.apply(this, args);
-    };
     const out = {};
     try {
       for (const i of [0, 1, 2, 3]) {
-        idx = i;
-        out[`g${i}`] = await window.__P2_RUNTIME.readSignalStats('GBuffer');
+        out[`g${i}`] = await window.__P2_RUNTIME.readSignalStats(`GBuffer#${i}`);
       }
     } catch (e) {
       out.error = String(e);
-    } finally {
-      if (desc) Object.defineProperty(proto, 'readRenderTargetPixelsAsync', desc);
-      else delete proto.readRenderTargetPixelsAsync;
     }
     return out;
   });
@@ -79,7 +54,7 @@ async function readGBufferAttachments(page) {
 
 const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: FLAGS });
 const SIGNALS = [
-  'GBuffer', 'FogPrefix', 'FroxelGrid', 'FroxelInject',
+  'GBuffer', 'SceneDepth', 'FogPrefix', 'FroxelGrid', 'FroxelInject',
   'DirectionalRadiance', 'IndirectDiffuseIrradiance', 'ClearOpaqueHDR',
   'FoggedHDR', 'FinalHDR', 'History', 'GIHistory',
   // ThreeBundle.readSignalStats() supports these P3 dedicated signals too.
@@ -152,8 +127,8 @@ try {
     t01.FroxelGrid.max[2] < 0.8,
     `FroxelGrid.b max=${t01.FroxelGrid.max[2]}`);
   check('T01 is fully enclosed (no sky sentinel on geometry)',
-    t01.GBuffer.zeroAlphaFraction < 0.02,
-    `GBuffer zero-alpha fraction=${t01.GBuffer.zeroAlphaFraction}`);
+    t01.SceneDepth.zeroAlphaFraction < 0.02,
+    `SceneDepth zero-alpha fraction=${t01.SceneDepth.zeroAlphaFraction}`);
   check('GI resolve is bounded and GI history is separate from FinalHDR',
     Math.max(...t01.IndirectDiffuseIrradiance.mean.slice(0, 3)) < 2
       && Math.max(...t01.GIHistory.mean.slice(0, 3)) < 2,
@@ -230,6 +205,8 @@ try {
   // Froxel depth-slice contour banding A/B on raw-canvas FogPrefix transmittance:
   // without inter-slice trilinear interpolation, floor(d/maxD*24) creates hard
   // 5-12 level transmittance jumps across smooth surfaces (pre-fix T01: ~5510 px).
+  // Freeze sub-pixel Halton projection jitter so both raw captures are pixel-aligned.
+  await page.evaluate(() => window.__P2_RUNTIME.setDeterministicCapture(true, { seedFrame: 1 }));
   await page.evaluate(() => window.__P2_RUNTIME.setDebugSignal('FogPrefix'));
   await patch('fog', { mode: 'froxel' });
   await page.waitForTimeout(300);
@@ -239,7 +216,10 @@ try {
   await page.waitForTimeout(300);
   const t01AnaPrefix = path.join(CAPTURES, 'render-fogprefix-analytic.png');
   await captureCanvas(page, t01AnaPrefix);
-  await page.evaluate(() => window.__P2_RUNTIME.setDebugSignal(null));
+  await page.evaluate(() => {
+    window.__P2_RUNTIME.setDebugSignal(null);
+    window.__P2_RUNTIME.setDeterministicCapture(false);
+  });
   const t01SliceBand = await froxelSliceBanding(t01FroxPrefix, t01AnaPrefix);
   evidence.froxelSliceBanding = t01SliceBand;
   check('fog_froxel GPU/pixel A/B: trilinear slice interpolation eliminates depth-slice contour banding',
@@ -310,28 +290,40 @@ try {
     ssrHi.mean[3] > ssrOff.mean[3] + 0.01 && ssrOff.mean[3] < 0.01,
     `IndirectSpecularRadiance.a hi=${ssrHi.mean[3]} off=${ssrOff.mean[3]}; A3 dead confidence channel`);
 
-  // A2: u.jitter/u.frame are dead switches, so DirectionalRadiance is identical
-  // every frame and the GI short-history resolve converges to a fixed point.
+  // Chapter 2 rewrote P07a around ONE frame-invariant P04f shared visibility
+  // bitmask. With Chapter 8 Halton projection jitter now active by default,
+  // freeze sub-pixel camera jitter via deterministicCapture while verifying
+  // that P04f/P07a itself introduces zero frame-to-frame stochastic drift.
+  await page.evaluate(() => window.__P2_RUNTIME.setDeterministicCapture(true, { seedFrame: 1 }));
+  await page.waitForTimeout(300);
   const drFrames = [];
   for (let i = 0; i < 6; i += 1) {
     await page.waitForTimeout(400);
     drFrames.push(await readSig('DirectionalRadiance'));
   }
+  await page.evaluate(() => window.__P2_RUNTIME.setDeterministicCapture(false));
   const drSpread = Math.max(...drFrames.map((f) => f.mean[0])) - Math.min(...drFrames.map((f) => f.mean[0]));
   const drMaxSpread = Math.max(...drFrames.map((f) => f.max[0])) - Math.min(...drFrames.map((f) => f.max[0]));
-  // Step-6 rebaseline, 2026-11-12. The old `mean[0] spread > 0.001` gate sat
-  // exactly on the weak-effect floor: measured 0.00121 in the previous green
-  // round and 0.00098 in a flaky red one, with identical live jitter. The GI
-  // gather is a LOCAL bright-pixel effect, so its max channel carries ~20x the
-  // signal: measured max[0] spread 0.0161 (6 frames) / 0.0225 (12 frames),
-  // while a dead-jitter state would be bit-identical => max spread exactly 0.
-  // This is a STRICTER gate (0.002 on a 20x larger statistic), not a relaxation.
-  check('GI temporal: DirectionalRadiance is not identical across 6 frames (jitter/frame active)',
-    drMaxSpread > 0.002,
-    `DirectionalRadiance.r max-channel spread=${drMaxSpread.toFixed(5)} [GATE >0.002; dead jitter = exactly 0, `
-      + `measured live 0.0161/6f~0.0225/12f] mean-spread=${drSpread.toFixed(5)} [RECORD ONLY, weak aggregate `
-      + `0.00098-0.00121 straddles the old 0.001 gate] maxes=${drFrames.map((f) => f.max[0]).join(',')} `
-      + `means=${drFrames.map((f) => f.mean[0]).join(',')}; A2 dead temporal jitter`);
+  check('Chapter-2 shared visibility is frame-deterministic across 6 frames (SIGNED A/B precondition)',
+    drMaxSpread < 0.00002 && drSpread < 0.00002,
+    `DirectionalRadiance.r max-spread=${drMaxSpread.toFixed(6)} mean-spread=${drSpread.toFixed(6)} `
+      + `[GATE <2e-5; sector rotation is frame-invariant] maxes=${drFrames.map((f) => f.max[0]).join(',')} `
+      + `means=${drFrames.map((f) => f.mean[0]).join(',')}`);
+  // A deterministic field is not a DEAD field: switching the transport backend
+  // off must produce a SIGNED GPU-readback delta. The controlled temporal
+  // response is proved separately by transport.historyMaxFrames in
+  // tools/p2/verify-gi-transport.mjs (§2.6 step-response A/B).
+  await patch('transport', { backend: 'none' });
+  await page.waitForTimeout(400);
+  const drBackendOff = await readSig('DirectionalRadiance');
+  await patch('transport', { backend: 'ssilvb' });
+  await page.waitForTimeout(400);
+  const drBackendOn = await readSig('DirectionalRadiance');
+  check('Chapter-2 DirectionalRadiance is a LIVE transport: backend none -> ssilvb SIGNED GPU A/B',
+    drBackendOn.mean[0] > drBackendOff.mean[0] + 0.01
+      && drBackendOn.max[0] > drBackendOff.max[0] + 0.01,
+    `DirectionalRadiance.r mean ${drBackendOff.mean[0].toFixed(5)} -> ${drBackendOn.mean[0].toFixed(5)}, `
+      + `max ${drBackendOff.max[0].toFixed(5)} -> ${drBackendOn.max[0].toFixed(5)}`);
   // P07b is a temporal LOW-PASS: at steady state IDI converges to DR, so a
   // steady-state DR!=IDI gate would demand a defect. Prove the history mix with
   // a step transient instead: DR jumps immediately, IDI lags and decays.
@@ -375,17 +367,17 @@ try {
   // .a and PROTECT the .r depth semantics instead.
   const aoDepth = await readSig('AOFilteredDepth');
   const hiZ = await readSig('ConservativeHiZ');
-  const g0 = await readSig('GBuffer');
+  const sd = await readSig('SceneDepth');
   const aoOcclusionRange = aoDepth.max[3] - aoDepth.min[3];
   const aoOcclusionMean = aoDepth.mean[3];
-  const aoVsG0 = Math.abs(aoDepth.mean[0] - g0.mean[3]);
+  const aoVsDepth = Math.abs(aoDepth.mean[0] - sd.mean[0]);
   const aoVsHiZ = Math.abs(aoDepth.mean[0] - hiZ.mean[0]);
   check('AO/HiZ GPU readback: AOFilteredDepth.a carries a non-trivial AO occlusion field',
     aoOcclusionRange > 0.05 && aoOcclusionMean < 0.999,
     `AOFilteredDepth.a mean=${aoOcclusionMean} max-min=${aoOcclusionRange.toFixed(5)}; A5/S1-6 previously wrote no real AO visibility (flat / depth copy)`);
   check('AO/HiZ GPU readback: AOFilteredDepth.r stays a normalised depth signal (not replaced by AO)',
-    aoDepth.mean[0] > 0 && aoDepth.mean[0] < 1 && aoVsG0 < 0.15,
-    `AOFilteredDepth.r=${aoDepth.mean[0]} G0.a=${g0.mean[3]} |Δ|=${aoVsG0.toFixed(5)}; .r is read as view depth by P06/P07a/P08/P12 — must remain same magnitude as G0.a`);
+    aoDepth.mean[0] > 0 && aoDepth.mean[0] < 1 && aoVsDepth < 0.15,
+    `AOFilteredDepth.r=${aoDepth.mean[0]} SceneDepth.r=${sd.mean[0]} |Δ|=${aoVsDepth.toFixed(5)}; .r is read as view depth by P06/P07a/P08/P12 — must remain same magnitude as SceneDepth.r`);
   // A max-reduce hierarchy must RAISE the mean relative to the neighbourhood-
   // FILTERED (averaged) depth, and HiZ.a=1 is its channel contract. The old
   // `|Δ.r|>0.01` gate was calibrated against the PRE-FIX single-level
@@ -559,6 +551,39 @@ try {
     taaMeanL1 > 0.0001 || taaMaxDelta > 0.001,
     `FinalHDR meanL1=${taaMeanL1.toFixed(5)} maxDelta=${taaMaxDelta.toFixed(5)} (pre-fix 0: taaEnabled was a build-time JS let)`);
 
+  // Orbit-rotation & semi-transparent panel ghosting gate: rotating the camera
+  // around the room centre must NOT fabricate lateral `cameraVelocity` ghosts
+  // on stationary central surfaces or smear history across `transparent_panel`.
+  {
+    let orbitPose = null;
+    for (let k = 0; k <= 5; k += 1) {
+      const a = -0.20 + k * 0.08;
+      orbitPose = {
+        position: [Math.sin(a) * 4.0, 1.6, Math.cos(a) * 4.0],
+        target: [0, 1.2, 0],
+        fovDegrees: 60, near: 0.05, far: 1000,
+      };
+      await page.evaluate((pose) => {
+        window.__P2_RUNTIME.setCamera(pose, { preserveHistory: true });
+      }, orbitPose);
+      await forceStep();
+    }
+    const fOrbitMoving = path.join(CAPTURES, 'render-orbit-moving.png');
+    await captureCanvas(page, fOrbitMoving);
+    await page.evaluate((pose) => {
+      window.__P2_RUNTIME.setCamera(pose, { preserveHistory: false });
+    }, orbitPose);
+    for (let k = 0; k < 8; k += 1) await forceStep();
+    const fOrbitStatic = path.join(CAPTURES, 'render-orbit-static.png');
+    await captureCanvas(page, fOrbitStatic);
+    const orbitDiff = await diff(fOrbitMoving, fOrbitStatic);
+    await page.evaluate(() => window.__P2_RUNTIME.setPaused(false));
+    await page.evaluate(() => window.__P2_RUNTIME.resetCamera());
+    check('Orbit camera rotation + semi-transparent panel produces no phantom slab ghosting vs stationary ground truth',
+      orbitDiff.comparable && orbitDiff.meanAbsDiff < 2.0 && orbitDiff.strongFraction < 0.005,
+      `meanAbsDiff=${orbitDiff.meanAbsDiff} changedFraction=${orbitDiff.changedFraction} strongFraction=${orbitDiff.strongFraction} (duplicate cameraVelocity fabricated 30-50px ghosts on orbit)`);
+  }
+
   // Cornell Box GI colour bleeding: the lit red left wall (x=-2, normal +X)
   // transfers strong red indirect irradiance onto the adjacent left floor/back-wall
   // relative to the right side of the room (pre-fix dot(n,tapN) suppressed 90° walls).
@@ -661,12 +686,12 @@ try {
   await page.waitForTimeout(2500);
   const heavy = await readAll();
   evidence.sanMiguel = heavy;
-  const skyFraction = heavy.GBuffer.zeroAlphaFraction;
+  const skyFraction = heavy.SceneDepth.zeroAlphaFraction;
   // Camera-fit check only: the authored camera must fill the frame. This is
   // deliberately loose and is NOT a sky-sentinel correctness gate (sky coverage
   // varies per scene: Bistro 0.083, San Miguel 0.030, Sponza 0).
   check('San Miguel authored camera renders geometry, not mostly sky',
-    skyFraction < 0.45, `GBuffer sky fraction=${skyFraction}`);
+    skyFraction < 0.45, `SceneDepth sky fraction=${skyFraction}`);
   // GBUFFER_SKY_SENTINEL_DEPTH_COLLISION: G0.a is UNORM8 with DEPTH_SCALE =
   // authored far (286 m), so near-camera foliage used to quantise to 0 and be
   // treated as sky by every fullscreen pass. createGBufferMaterial now reserves
@@ -708,19 +733,19 @@ try {
   // using G1.rgb range as a PASS condition is the exact "supported backed by
   // a tautology" trap. Keep it RECORD-ONLY; the real gate is rough/metal.
   const gAttach = await readGBufferAttachments(page);
-  if (gAttach.error || !gAttach.g1 || !gAttach.g2) {
-    check('PBR: San Miguel GBuffer G1/G2 MRT attachments are readable', false,
-      `MRT attachment readback failed: ${gAttach.error ?? 'missing g1/g2'}`);
+  if (gAttach.error || !gAttach.g0 || !gAttach.g1 || !gAttach.g2) {
+    check('PBR: San Miguel GBuffer G0/G1/G2 MRT attachments are readable', false,
+      `MRT attachment readback failed: ${gAttach.error ?? 'missing g0/g1/g2'}`);
   } else {
     const rng = (s, c) => s.max[c] - s.min[c];
-    const normalRange = Math.max(rng(gAttach.g1, 0), rng(gAttach.g1, 1), rng(gAttach.g1, 2));
-    const roughRange = rng(gAttach.g1, 3);
-    const metalRange = rng(gAttach.g2, 3);
+    const normalRange = Math.max(rng(gAttach.g1, 0), rng(gAttach.g1, 1));
+    // §6.1 24 B/sample layout: G0.a = metallic, G1.b = roughness, G1.rg = Oct normal
+    const roughRange = rng(gAttach.g1, 2);
+    const metalRange = rng(gAttach.g0, 3);
     check('PBR: San Miguel GBuffer carries non-constant roughness/metallic (metallicRoughnessTexture consumed)',
       roughRange > 0.05 && metalRange > 0.02,
-      `G1.a(roughness) range=${roughRange.toFixed(4)} G2.a(metallic) range=${metalRange.toFixed(4)} [PASS condition]; `
-        + `G1.rgb span=${normalRange.toFixed(4)} [RECORD ONLY: geometry normals alone give >0.3, this CANNOT by itself prove normalMap(55) is bound]; `
-        + `B2 dropped channels; a flat G1.a/G2.a means the 2 metallicRoughnessTexture are still unconsumed`);
+      `G1.b(roughness) range=${roughRange.toFixed(4)} G0.a(metallic) range=${metalRange.toFixed(4)} [PASS condition]; `
+        + `G1.rg(octNormal) span=${normalRange.toFixed(4)} [RECORD ONLY]`);
   }
 } catch (error) {
   pushError(`harness: ${error.stack ?? error.message}`);

@@ -6,11 +6,20 @@ import {
   createForwardShadingFeature,
   FORWARD_OPAQUE_SIGNAL,
 } from '../features/forwardShadingFeature.js';
-import { createFroxelFogFeature } from '../features/froxelFogFeature.js';
+import {
+  createFroxelFogFeature,
+  FOG_LOCAL_SIGNALS,
+  FOG_TRANSMITTANCE_TAUS_SIGNAL,
+} from '../features/froxelFogFeature.js';
 import { createLightClusterFeature, LIGHT_CULL_SIGNAL } from '../features/lightClusterFeature.js';
 import { LOCAL_SHADOW_ATLAS_SIGNAL } from '../lighting/shadowAtlas.js';
 import { createPresentFeature } from '../features/presentFeature.js';
-import { createTemporalFeature } from '../features/temporalFeature.js';
+import {
+  buildPostProcessPassSpecs,
+  POST_LOCAL_SIGNALS,
+  POST_SIGNAL_FALLBACKS,
+} from '../features/postProcessFeature.js';
+import { createTemporalFeature, TEMPORAL_LOCAL_SIGNALS } from '../features/temporalFeature.js';
 import { createTransparencyFeature } from '../features/transparencyFeature.js';
 import type { FrameContext, PipelineDefinition } from '../graph/types.js';
 import type { RenderSession } from '../session/RenderSession.js';
@@ -46,8 +55,23 @@ export function createForwardBaselinePipeline(
   );
   const transparencyFeature = createTransparencyFeature(session);
   const temporalFeature = createTemporalFeature(session, true, false);
+  // Reuse the shared PostProcessFeature from ThreeBundle (zero duplicate Bloom/MB VRAM)
+  // while exposing non-OIT pass specs for the forward graph.
+  const sharedPost = bundle.postProcessFeature;
+  const postProcessFeature = {
+    id: sharedPost.id,
+    passes: buildPostProcessPassSpecs(false),
+    ...(sharedPost.update ? { update: sharedPost.update.bind(sharedPost) } : {}),
+    createExecutors: () => sharedPost.createExecutors(),
+  };
   const forwardGeomMask = clamp(texture(session.sceneDepth.textures[0]!, uv()).a, 0, 1);
-  const presentFeature = createPresentFeature(session, forwardGeomMask);
+  const presentFeature = createPresentFeature(
+    session,
+    forwardGeomMask,
+    false,
+    true,
+    sharedPost.adaptedExposureGain,
+  );
 
   // Sync FXAA toggle with bundle's present state when activated.
   const materialAdapter = createForwardMaterialAdapter(
@@ -84,6 +108,7 @@ export function createForwardBaselinePipeline(
       fogFeature,
       transparencyFeature,
       temporalFeature,
+      postProcessFeature,
       presentFeature,
     ],
     worldLightDirection: directLightingFeature.uniforms.lightDirection,
@@ -91,12 +116,18 @@ export function createForwardBaselinePipeline(
     localSignals: [
       FORWARD_OPAQUE_SIGNAL, LIGHT_CULL_SIGNAL,
       LOCAL_SHADOW_ATLAS_SIGNAL, AREA_LIGHT_PREFILTER_SIGNAL,
+      ...FOG_LOCAL_SIGNALS,
+      ...TEMPORAL_LOCAL_SIGNALS,
+      ...POST_LOCAL_SIGNALS,
     ],
     signalFallbacks: {
       [FORWARD_OPAQUE_SIGNAL]: 'zero',
       [LIGHT_CULL_SIGNAL]: 'zero',
       [LOCAL_SHADOW_ATLAS_SIGNAL]: 'white',
       [AREA_LIGHT_PREFILTER_SIGNAL]: 'zero',
+      [FOG_TRANSMITTANCE_TAUS_SIGNAL]: 'white',
+      ...Object.fromEntries(TEMPORAL_LOCAL_SIGNALS.map((s) => [s, 'zero' as const])),
+      ...POST_SIGNAL_FALLBACKS,
     },
     onActivate() {
       session.setMsaaSamples(0);

@@ -1,6 +1,5 @@
 import { Vector2, type Material } from 'three/webgpu';
 import {
-  decodeNormal,
   normalize,
   screenUV,
   uniform,
@@ -96,7 +95,7 @@ export function createShadowFeature(
     normalView?: TslNode,
   ): TslNode => {
     const position = viewPosition ?? session.viewPosition().position;
-    const nView = normalView ?? normalize(decodeNormal(session.gbufferSample(1).rgb));
+    const nView = normalView ?? session.decodeGBufferNormal();
     return buildSunShadowVisibility(session, position, nView, lightDirectionView, screenUV);
   };
 

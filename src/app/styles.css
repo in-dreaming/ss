@@ -838,3 +838,71 @@ kbd {
   color: var(--muted);
 }
 .graph-audit[open] > summary::before { transform: rotate(90deg); }
+
+/* ---------------------------------------------------------------- *
+ * §9.2 Split-Screen Wipe interactive divider overlay
+ * ---------------------------------------------------------------- */
+
+.split-wipe-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.split-wipe-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  cursor: ew-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+.split-wipe-line {
+  width: 2px;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.75);
+}
+
+.split-wipe-knob {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+  user-select: none;
+}
+
+.split-wipe-badge {
+  position: absolute;
+  top: 48px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #f1f5f9;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+}
+
+.split-wipe-badge.left { left: 16px; }
+.split-wipe-badge.right { right: 16px; }
+

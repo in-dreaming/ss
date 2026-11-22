@@ -26,9 +26,7 @@ import {
  * silently change nothing — rejected by validateImplementedValues()/setConfig.
  * Inert groups: post.{bloom,motionBlur,depthOfField,autoExposure} (post.taa is
  * read dynamically by P15 as a short-history ablation switch, NOT a full TAA
- * scheme); lighting.aoBackend switches none vs shared_ssilvb in P04a;
- * transport.{missPolicy,multiBounce,historyMaxFrames,deepLayer,guardBandPixels},
- * reflection.{source}, fog.{tilePixels,depthSlices(>24 only
+ * scheme); reflection.{source}, fog.{tilePixels,depthSlices(>24 only
  * declarative),historyMaxFrames,transmittance,scatterOpticalDepth},
  * fsss.{historyMaxFrames,transparentSources},
  * resolution.*, coordinates.* (incl. jitterOwner), benchmark.* (except historyStart).
@@ -58,6 +56,23 @@ import {
  * inert. u.jitter/u.frame are
  * sampled, but coordinates.jitterOwner still names no independent
  * temporal-output pass, so 'none' remains the honest default.
+ *
+ * Chapter 2 (§2.1-§2.6) removes the last transport inert group:
+ * lighting.aoBackend now has THREE real GPU paths (none / xegtao /
+ * shared_ssilvb); transport.backend has THREE (none / ssilvb /
+ * radiance_cascades). transport.{missPolicy,multiBounce,historyMaxFrames,
+ * deepLayer,guardBandPixels} are all consumed by P04f/P04j/P06/P07a/P07b.
+ * strict_screen still forbids deepLayer / guardBandPixels>0 /
+ * missPolicy!=zero_with_confidence / comparisonMode=expanded_inputs, so the
+ * expanded-input features require screen_projection / presentation / reference.
+ *
+ * Chapter 8 (§8.1-§8.4) removes the remaining post & resolution inert groups:
+ * - coordinates.jitterOwner defaults to 'temporal_output' (sole Halton(2,3)
+ *   projection jitter owner on the primary camera, frozen under deterministicCapture).
+ * - post.{taa,autoExposure,bloom,depthOfField,motionBlur} are all live WebGPU
+ *   passes in P15_TemporalOutput / P16a-d_Post (pruned at zero cost when off).
+ * - resolution.{internal,output,dynamic} drive the 3-tier display/render/signal
+ *   decoupling with TAAU upsampling and tangent-plane JBU.
  */
 export const rendererConfig = z.strictObject({
   schemaVersion,
@@ -174,8 +189,9 @@ export const rendererConfig = z.strictObject({
   }),
   fog: z.strictObject({
     mode: z.enum(['off', 'analytic', 'froxel']),
+    /** Screen-space XY tile size in pixels driving 3D Storage3DTexture dimensions. */
     tilePixels: z.number().int().min(4).max(64),
-    /** Froxel atlas is a fixed 8x3 = 24 slice grid; 24 is the only real value. */
+    /** Configurable 3D Froxel depth slice count (`Storage3DTexture.depth`, 8..128). */
     depthSlices: z.number().int().min(8).max(128),
     historyMaxFrames: z.number().int().min(0).max(64),
     maxDistanceMeters: z.number().gt(0),
@@ -198,6 +214,46 @@ export const rendererConfig = z.strictObject({
     opticalDepthPower: z.number().gt(0).max(8),
     historyMaxFrames: z.number().int().min(0).max(64),
     transparentSources: z.boolean(),
+  }),
+  /** §3 AVBOIT adaptive voxel OIT (Drobot SIGGRAPH 2025) & deterministic GPU particles. */
+  transparency: z.strictObject({
+    mode: z.enum(['avboit', 'baseline']),
+    physicalSlices: z.number().int().min(32).max(128),
+    virtualSlices: z.union([z.literal(1024), z.literal(2048), z.literal(4096), z.literal(8192)]),
+    depthOffsetSlices: z.number().min(-4).max(0),
+    earlyOutDepth: z.boolean(),
+    particles: z.boolean(),
+    particlePreset: z.enum(['off', 'smoke', 'sparks', 'rain_snow', 't09_showcase']),
+  }),
+  /** §6 GBuffer 24 B/sample precision upgrade & M4–M5 advanced surface materials. */
+  materials: z.strictObject({
+    /** §6.2: Screen-space glass transmission & Beer-Lambert volume refraction (`P14f_TransmissionWater`). */
+    transmission: z.boolean(),
+    /** §6.3: Physically-based water surface (Beer-Lambert depth, dual waves, Fresnel, SSR/planar, soft shore). */
+    water: z.boolean(),
+    /** §6.4: Profile-based separable SkinDiffusion + backlit ear translucency (`P07s_SkinDiffusion`). */
+    skinDiffusion: z.boolean(),
+    /** §6.5: Extended PBR lobes (Clearcoat / Sheen / Anisotropy / Iridescence). */
+    extendedPbr: z.boolean(),
+    /** §6.5: Dual-lobe Kajiya-Kay / Marschner hair cards. */
+    hair: z.boolean(),
+    /** §6.5: Depth-projected OBB decals via ping-pong GBuffer modification + reactive mask (`P03_Decal`). */
+    decals: z.boolean(),
+    /** §6.5: Parallax Occlusion Mapping (steep raymarch + grazing self-shadow + parallax velocity). */
+    pom: z.boolean(),
+  }),
+  /** §7.2 GPU-driven compute frustum/Hi-Z occlusion culling, distance LOD & drawIndirect. */
+  culling: z.strictObject({
+    /** Master switch for `P01c_GpuCull` + GPU `drawIndirect` / `drawIndexedIndirect`. */
+    enabled: z.boolean(),
+    /** 6-plane camera frustum culling inside `P01c_GpuCull`. */
+    frustumCulling: z.boolean(),
+    /** Previous-frame reprojected `ConservativeHiZ` occlusion culling inside `P01c_GpuCull`. */
+    occlusionCulling: z.boolean(),
+    /** Distance-based 3-tier LOD selection (`LOD0 / LOD1 / LOD2`) via compacted indirect buffers. */
+    lodEnabled: z.boolean(),
+    /** Multiplier scaling camera distance before LOD threshold comparison (`0.25..4`). */
+    lodBias: z.number().min(0.25).max(4),
   }),
   post: z.strictObject({
     taa: z.boolean(),
@@ -237,7 +293,7 @@ export const DEFAULT_RENDERER_CONFIG: RendererConfig = {
     units: 'meters',
     depth: 'forward_zero_to_one',
     velocity: 'current_minus_previous_uv',
-    jitterOwner: 'none',
+    jitterOwner: 'temporal_output',
   },
   lighting: {
     environmentDiffuse: false,
@@ -304,6 +360,31 @@ export const DEFAULT_RENDERER_CONFIG: RendererConfig = {
     opticalDepthPower: 1,
     historyMaxFrames: 0,
     transparentSources: false,
+  },
+  transparency: {
+    mode: 'avboit',
+    physicalSlices: 128,
+    virtualSlices: 2048,
+    depthOffsetSlices: -2.0,
+    earlyOutDepth: true,
+    particles: false,
+    particlePreset: 'off',
+  },
+  materials: {
+    transmission: true,
+    water: true,
+    skinDiffusion: true,
+    extendedPbr: true,
+    hair: true,
+    decals: true,
+    pom: true,
+  },
+  culling: {
+    enabled: true,
+    frustumCulling: true,
+    occlusionCulling: true,
+    lodEnabled: true,
+    lodBias: 1.0,
   },
   post: {
     taa: true,

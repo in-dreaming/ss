@@ -1,5 +1,5 @@
 {
-  "checkedAtUTC": "2026-11-16T11:32:33.709Z",
+  "checkedAtUTC": "2026-11-22T06:30:13.406Z",
   "ok": true,
   "passed": 12,
   "failed": 0,
@@ -9,37 +9,37 @@
     {
       "name": "5.1 ConservativeHiZ 6-level GPU readback preserves odd dimensions, excludes sky from minZ and grows maxZ monotonically",
       "ok": true,
-      "detail": "{\"levels\":[{\"mip\":0,\"size\":\"640x360\",\"minZ\":3.26172,\"meanMaxZ\":5.24336},{\"mip\":1,\"size\":\"320x180\",\"minZ\":3.26172,\"meanMaxZ\":5.31318},{\"mip\":2,\"size\":\"160x90\",\"minZ\":3.26172,\"meanMaxZ\":5.46675},{\"mip\":3,\"size\":\"80x45\",\"minZ\":3.26172,\"meanMaxZ\":5.69441},{\"mip\":4,\"size\":\"40x23\",\"minZ\":3.26172,\"meanMaxZ\":6.13012},{\"mip\":5,\"size\":\"20x12\",\"minZ\":3.26172,\"meanMaxZ\":7.02116}],\"pooledHiZMean\":[0.09491,5704.03908,5.31318,1]}"
+      "detail": "{\"levels\":[{\"mip\":0,\"size\":\"640x360\",\"minZ\":3.26367,\"meanMaxZ\":5.24255},{\"mip\":1,\"size\":\"320x180\",\"minZ\":3.26367,\"meanMaxZ\":5.31417},{\"mip\":2,\"size\":\"160x90\",\"minZ\":3.26367,\"meanMaxZ\":5.46799},{\"mip\":3,\"size\":\"80x45\",\"minZ\":3.26367,\"meanMaxZ\":5.69706},{\"mip\":4,\"size\":\"40x23\",\"minZ\":3.26367,\"meanMaxZ\":6.12447},{\"mip\":5,\"size\":\"20x12\",\"minZ\":3.26367,\"meanMaxZ\":7.02682}],\"pooledHiZMean\":[0.09495,5709.72838,5.31417,1]}"
     },
     {
       "name": "5.1 P08_Specular refl:HitBuffer GPU readback outputs finite positive 3D hitDistance and confidence",
       "ok": true,
-      "detail": "{\"mean\":[0.13227,0.13649,1.21974,0.07224],\"max\":[0.99756,0.71582,24.85938,0.95215]}"
+      "detail": "{\"mean\":[0.13137,0.13543,1.23625,0.07178],\"max\":[0.99756,0.71582,24.65625,0.95313]}"
     },
     {
       "name": "5.1 Hi-Z mip ray marching raw-canvas A/B eliminates venetian-blind scanline stripes vs legacy 24-step march",
       "ok": true,
-      "detail": "{\"legacy\":{\"specMaskOsc\":{\"osc\":1232,\"dips\":9},\"finalBlueOsc\":{\"osc\":127,\"dips\":7}},\"hiZ\":{\"specMaskOsc\":{\"osc\":192,\"dips\":1},\"finalBlueOsc\":{\"osc\":15,\"dips\":2}}}"
+      "detail": "{\"legacy\":{\"specMaskOsc\":{\"osc\":1223,\"dips\":9},\"finalBlueOsc\":{\"osc\":324,\"dips\":11}},\"hiZ\":{\"specMaskOsc\":{\"osc\":177,\"dips\":1},\"finalBlueOsc\":{\"osc\":27,\"dips\":3}}}"
     },
     {
       "name": "5.1 Hi-Z interval crossing rejects overhanging-panel silhouette back-wall false hits (2.png regression) while preserving true mirror RGB",
       "ok": true,
-      "detail": "{\"legacyGap\":[7.26842,4.67377,4.9481],\"hiZGap\":[3.14675,3.16214,3.20501],\"trueRed\":[176.15829,62.18259,61.70794],\"trueBlue\":[34.47409,44.49644,118.86014]}"
+      "detail": "{\"legacyGap\":[7.29784,4.59731,4.84988],\"hiZGap\":[2.36891,2.30824,2.24639],\"trueRed\":[179.65372,68.9383,68.38741],\"trueBlue\":[35.36814,44.83972,119.81487]}"
     },
     {
       "name": "5.2 specular temporal resolve executes P08 -> P09 -> P10 -> P16 and populates refl:SpecularHistory GPU signal",
       "ok": true,
-      "detail": "{\"order\":[16,17,18,23],\"specHistoryMean\":[0.01823,0.00633,0.01571,0.14167]}"
+      "detail": "{\"order\":[20,22,23,32],\"specHistoryMean\":[0.01832,0.00639,0.01583,0.13824]}"
     },
     {
       "name": "5.2 specular temporal resolve historyMaxFrames GPU readback shows instant jump at 0 and multi-frame exponential convergence at 24",
       "ok": true,
-      "detail": "{\"horizon0\":{\"base\":0.02193,\"f1\":0.03045,\"f4\":0.03045,\"f12\":0.03045},\"horizon24\":{\"base\":0.02188,\"f1\":0.02689,\"f4\":0.0276,\"f12\":0.02873}}"
+      "detail": "{\"horizon0\":{\"base\":0.02201,\"f1\":0.03064,\"f4\":0.03064,\"f12\":0.03064},\"horizon24\":{\"base\":0.022,\"f1\":0.02713,\"f4\":0.0277,\"f12\":0.02862}}"
     },
     {
       "name": "5.2 virtual hit-point reprojection raw-canvas A/B reduces mirror parallax error under sideways camera translation vs surface velocity",
       "ok": true,
-      "detail": "{\"virtualOn\":{\"rmse\":4.45202,\"l1\":0.62015},\"surfaceOnly\":{\"rmse\":6.53771,\"l1\":2.75656}}"
+      "detail": "{\"virtualOn\":{\"rmse\":2.5903,\"l1\":0.3237},\"surfaceOnly\":{\"rmse\":4.31919,\"l1\":1.19288}}"
     },
     {
       "name": "5.3 parallax-corrected probe P04e bakes refl:ProbeAtlas on demand with zero steady-state re-bakes on GPU readback",
@@ -49,7 +49,7 @@
     {
       "name": "5.3 Box and Sphere parallax-corrected probe raw-canvas A/B adds SIGNED left-RED and right-BLUE mirror reflections with SSR off",
       "ok": true,
-      "detail": "{\"box\":{\"bakeAfter1\":1,\"bakeAfter4\":1,\"dirtyAfterBake\":false,\"atlasMean\":[0.01551,0.01294,0.01578,0.125],\"clearMean\":[0.35523,0.22384,0.36367,1],\"dLeftRGB\":[170.02044,42.9783,42.39607],\"dRightRGB\":[42.3245,58.27416,159.24326]},\"sphere\":{\"bakeAfter1\":2,\"bakeAfter4\":2,\"dirtyAfterBake\":false,\"atlasMean\":[0.01551,0.01294,0.01578,0.125],\"clearMean\":[0.40042,0.18251,0.42013,1],\"dLeftRGB\":[177.7324,38.91781,38.2283],\"dRightRGB\":[40.1708,58.01904,165.7381]}}"
+      "detail": "{\"box\":{\"bakeAfter1\":1,\"bakeAfter4\":1,\"dirtyAfterBake\":false,\"atlasMean\":[0.01551,0.01294,0.01578,0.125],\"clearMean\":[0.35269,0.22185,0.36118,1],\"dLeftRGB\":[175.05199,45.04831,45.67012],\"dRightRGB\":[43.70849,61.12017,168.71201]},\"sphere\":{\"bakeAfter1\":2,\"bakeAfter4\":2,\"dirtyAfterBake\":false,\"atlasMean\":[0.01551,0.01294,0.01578,0.125],\"clearMean\":[0.39767,0.18091,0.41789,1],\"dLeftRGB\":[181.97053,41.40778,41.78477],\"dRightRGB\":[41.49488,60.8875,175.5267]}}"
     },
     {
       "name": "5.3 planar reflection enforces STRICT_SCREEN_PLANAR_REFLECTION rejection and binds zero GPU signal when disabled",
@@ -59,7 +59,7 @@
     {
       "name": "5.3 planar reflection P07d raw-canvas A/B recovers SIGNED off-frustum left-RED and right-BLUE mirror reflection when SSR GPU readback is zero",
       "ok": true,
-      "detail": "{\"offFrustumSsrMean\":[0,0,0,0],\"planarDisabledRt\":[0,0,0,0],\"planarEnabledRt\":[0.06117,0.01264,0.06182,0.40798],\"dPlanarLeft\":[100.84763,10.09487,10.01239],\"dPlanarRight\":[10.35564,15.9684,94.50002]}"
+      "detail": "{\"offFrustumSsrMean\":[0,0,0,0],\"planarDisabledRt\":[0,0,0,0],\"planarEnabledRt\":[0.06117,0.01264,0.06182,0.40798],\"dPlanarLeft\":[103.85713,10.68437,10.88587],\"dPlanarRight\":[10.64517,16.72389,100.67124]}"
     },
     {
       "name": "Chapter-5 SSR browser session emitted zero console or WebGPU validation errors",
@@ -75,26 +75,26 @@
           "width": 640,
           "height": 360,
           "mean": [
-            0.08739,
-            5734.19497,
-            5.24336,
-            0.65033
+            0.08738,
+            5740.45378,
+            5.24255,
+            0.64995
           ],
           "min": [
             0,
-            3.26172,
+            3.26367,
             0,
             0
           ],
           "max": [
-            0.64746,
+            0.64795,
             16384,
-            38.84375,
+            38.875,
             1
           ],
           "nanCount": 0,
           "infCount": 0,
-          "zeroAlphaFraction": 0.34967,
+          "zeroAlphaFraction": 0.35005,
           "mipLevel": 0
         },
         {
@@ -102,26 +102,26 @@
           "width": 320,
           "height": 180,
           "mean": [
-            0.08855,
-            5704.03908,
-            5.31318,
-            0.65217
+            0.08857,
+            5709.72838,
+            5.31417,
+            0.65182
           ],
           "min": [
             0,
-            3.26172,
+            3.26367,
             0,
             0
           ],
           "max": [
-            0.64746,
+            0.64795,
             16384,
-            38.84375,
+            38.875,
             1
           ],
           "nanCount": 0,
           "infCount": 0,
-          "zeroAlphaFraction": 0.34783,
+          "zeroAlphaFraction": 0.34818,
           "mipLevel": 1
         },
         {
@@ -129,26 +129,26 @@
           "width": 160,
           "height": 90,
           "mean": [
-            0.09111,
-            5644.00644,
-            5.46675,
-            0.65583
+            0.09114,
+            5649.69617,
+            5.46799,
+            0.65549
           ],
           "min": [
             0,
-            3.26172,
+            3.26367,
             0,
             0
           ],
           "max": [
-            0.64746,
+            0.64795,
             16384,
-            38.84375,
+            38.875,
             1
           ],
           "nanCount": 0,
           "infCount": 0,
-          "zeroAlphaFraction": 0.34417,
+          "zeroAlphaFraction": 0.34451,
           "mipLevel": 2
         },
         {
@@ -156,26 +156,26 @@
           "width": 80,
           "height": 45,
           "mean": [
-            0.09491,
-            5552.90921,
-            5.69441,
-            0.66139
+            0.09495,
+            5557.46421,
+            5.69706,
+            0.66111
           ],
           "min": [
             0,
-            3.26172,
+            3.26367,
             0,
             0
           ],
           "max": [
-            0.64746,
+            0.64795,
             16384,
-            38.84375,
+            38.875,
             1
           ],
           "nanCount": 0,
           "infCount": 0,
-          "zeroAlphaFraction": 0.33861,
+          "zeroAlphaFraction": 0.33889,
           "mipLevel": 3
         },
         {
@@ -183,26 +183,26 @@
           "width": 40,
           "height": 23,
           "mean": [
-            0.10217,
-            5222.94741,
-            6.13012,
-            0.68152
+            0.10208,
+            5240.75196,
+            6.12447,
+            0.68043
           ],
           "min": [
             0,
-            3.26172,
+            3.26367,
             0,
             0
           ],
           "max": [
-            0.64746,
+            0.64795,
             16384,
-            38.84375,
+            38.875,
             1
           ],
           "nanCount": 0,
           "infCount": 0,
-          "zeroAlphaFraction": 0.31848,
+          "zeroAlphaFraction": 0.31957,
           "mipLevel": 4
         },
         {
@@ -210,21 +210,21 @@
           "width": 20,
           "height": 12,
           "mean": [
-            0.11702,
-            4646.96628,
-            7.02116,
+            0.11712,
+            4646.97238,
+            7.02682,
             0.71667
           ],
           "min": [
             0,
-            3.26172,
+            3.26367,
             0,
             0
           ],
           "max": [
-            0.64746,
+            0.64795,
             16384,
-            38.84375,
+            38.875,
             1
           ],
           "nanCount": 0,
@@ -238,10 +238,10 @@
         "width": 1280,
         "height": 720,
         "mean": [
-          0.13227,
-          0.13649,
-          1.21974,
-          0.07224
+          0.13137,
+          0.13543,
+          1.23625,
+          0.07178
         ],
         "min": [
           0,
@@ -252,68 +252,68 @@
         "max": [
           0.99756,
           0.71582,
-          24.85938,
-          0.95215
+          24.65625,
+          0.95313
         ],
         "nanCount": 0,
         "infCount": 0,
-        "zeroAlphaFraction": 0.73517
+        "zeroAlphaFraction": 0.73706
       },
       "marchLegacy": {
         "specMaskOsc": {
-          "osc": 1232,
+          "osc": 1223,
           "dips": 9
         },
         "finalBlueOsc": {
-          "osc": 127,
-          "dips": 7
+          "osc": 324,
+          "dips": 11
         }
       },
       "marchHiZ": {
         "specMaskOsc": {
-          "osc": 192,
+          "osc": 177,
           "dips": 1
         },
         "finalBlueOsc": {
-          "osc": 15,
-          "dips": 2
+          "osc": 27,
+          "dips": 3
         }
       },
       "overhangUnderpass": {
         "legacy": {
           "png": "G:\\work\\tech\\tools\\ss\\reports\\p2\\captures\\ssr-5_1-overhang-legacy24.png",
           "underpassGap": [
-            7.26842,
-            4.67377,
-            4.9481
+            7.29784,
+            4.59731,
+            4.84988
           ],
           "trueRedMirror": [
-            171.31346,
-            59.05879,
-            58.49564
+            174.99875,
+            66.54508,
+            65.8845
           ],
           "trueBlueMirror": [
-            36.68041,
-            47.89559,
-            141.72067
+            37.5446,
+            48.07359,
+            141.32267
           ]
         },
         "hiZ": {
           "png": "G:\\work\\tech\\tools\\ss\\reports\\p2\\captures\\ssr-5_1-overhang-hiz7.png",
           "underpassGap": [
-            3.14675,
-            3.16214,
-            3.20501
+            2.36891,
+            2.30824,
+            2.24639
           ],
           "trueRedMirror": [
-            176.15829,
-            62.18259,
-            61.70794
+            179.65372,
+            68.9383,
+            68.38741
           ],
           "trueBlueMirror": [
-            34.47409,
-            44.49644,
-            118.86014
+            35.36814,
+            44.83972,
+            119.81487
           ]
         }
       }
@@ -324,10 +324,10 @@
         "width": 1280,
         "height": 720,
         "mean": [
-          0.01823,
-          0.00633,
-          0.01571,
-          0.14167
+          0.01832,
+          0.00639,
+          0.01583,
+          0.13824
         ],
         "min": [
           0,
@@ -336,35 +336,35 @@
           0
         ],
         "max": [
-          0.90137,
-          0.88184,
-          0.87158,
-          0.95166
+          33.875,
+          33.40625,
+          33.53125,
+          0.95215
         ],
         "nanCount": 0,
         "infCount": 0,
-        "zeroAlphaFraction": 0.45073
+        "zeroAlphaFraction": 0.55956
       },
       "horizon0": {
-        "base": 0.02193,
-        "f1": 0.03045,
-        "f4": 0.03045,
-        "f12": 0.03045
+        "base": 0.02201,
+        "f1": 0.03064,
+        "f4": 0.03064,
+        "f12": 0.03064
       },
       "horizon24": {
-        "base": 0.02188,
-        "f1": 0.02689,
-        "f4": 0.0276,
-        "f12": 0.02873
+        "base": 0.022,
+        "f1": 0.02713,
+        "f4": 0.0277,
+        "f12": 0.02862
       },
       "panParallaxError": {
         "virtualOn": {
-          "rmse": 4.45202,
-          "l1": 0.62015
+          "rmse": 2.5903,
+          "l1": 0.3237
         },
         "surfaceOnly": {
-          "rmse": 6.53771,
-          "l1": 2.75656
+          "rmse": 4.31919,
+          "l1": 1.19288
         }
       }
     },
@@ -381,20 +381,20 @@
             0.125
           ],
           "clearMean": [
-            0.35523,
-            0.22384,
-            0.36367,
+            0.35269,
+            0.22185,
+            0.36118,
             1
           ],
           "dLeftRGB": [
-            170.02044,
-            42.9783,
-            42.39607
+            175.05199,
+            45.04831,
+            45.67012
           ],
           "dRightRGB": [
-            42.3245,
-            58.27416,
-            159.24326
+            43.70849,
+            61.12017,
+            168.71201
           ]
         },
         "sphere": {
@@ -408,20 +408,20 @@
             0.125
           ],
           "clearMean": [
-            0.40042,
-            0.18251,
-            0.42013,
+            0.39767,
+            0.18091,
+            0.41789,
             1
           ],
           "dLeftRGB": [
-            177.7324,
-            38.91781,
-            38.2283
+            181.97053,
+            41.40778,
+            41.78477
           ],
           "dRightRGB": [
-            40.1708,
-            58.01904,
-            165.7381
+            41.49488,
+            60.8875,
+            175.5267
           ]
         }
       },
@@ -445,14 +445,14 @@
         0.40798
       ],
       "dPlanarLeft": [
-        100.84763,
-        10.09487,
-        10.01239
+        103.85713,
+        10.68437,
+        10.88587
       ],
       "dPlanarRight": [
-        10.35564,
-        15.9684,
-        94.50002
+        10.64517,
+        16.72389,
+        100.67124
       ]
     }
   }

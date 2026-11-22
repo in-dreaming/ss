@@ -2,6 +2,8 @@ import { Vector2, type Vector3 } from 'three/webgpu';
 import type { Milestone } from '../../contracts/index.js';
 import type { PbrSurfaceDesc } from '../../platform/three/createPlatform.js';
 import { makePassSpec, type RenderFeature } from '../features/types.js';
+import { guardBandScale } from '../transport/incrementalInputs.js';
+import { haltonJitterUvCpu } from '../reconstruction/taa.js';
 import type {
   LocalSignal,
   PassExecutor,
@@ -57,9 +59,27 @@ export function assembleFeaturePipeline<TResources>(
   const executors = new Map<string, PassExecutor<TResources>>();
 
   executors.set('P00_Update', (outerCtx) => {
+    // §8.3: Synchronise 3-tier resolution targets (`displaySize` / `renderSize` / `signalSize`)
+    // before computing per-frame Halton jitter & guard band.
+    session.syncResolutionConfig(outerCtx.config);
+
     const f = session.frameUniforms;
-    f.frame.value = outerCtx.frameIndex;
-    f.jitter.value = new Vector2(outerCtx.history.jitterUV[0], outerCtx.history.jitterUV[1]);
+    // §9.2: `history.frameId` tracks `frameIndex` normally and pins to the
+    // deterministic seed frame when `deterministicCapture` is enabled.
+    f.frame.value = outerCtx.history.frameId;
+    const [renderW, renderH] = session.resolutionTiers.renderSize;
+    // §8.1: Single jitter owner (`temporal_output`): Halton(2, 3) sub-pixel
+    // projection jitter active iff `post.taa` is on and `deterministicCapture` is off.
+    const taaJitter = outerCtx.config.coordinates.jitterOwner === 'temporal_output'
+      ? haltonJitterUvCpu(
+          outerCtx.history.frameId,
+          renderW,
+          renderH,
+          outerCtx.config.post.taa,
+          session.deterministicCapture,
+        )
+      : ([0, 0] as const);
+    f.jitter.value.set(taaJitter[0], taaJitter[1]);
     f.exposure.value = outerCtx.history.exposureScale;
     f.strictMiss.value = outerCtx.config.inputMode === 'strict_screen' ? 1 : 0;
 
@@ -79,6 +99,14 @@ export function assembleFeaturePipeline<TResources>(
     }
 
     session.platform.camera.layers.set(0);
+    const strict = outerCtx.config.inputMode === 'strict_screen';
+    session.setGuardBandScale(
+      guardBandScale(
+        renderW,
+        renderH,
+        strict ? 0 : outerCtx.config.transport.guardBandPixels,
+      ),
+    );
     session.updateFrameMatrices(worldLightDirection.value);
   });
 

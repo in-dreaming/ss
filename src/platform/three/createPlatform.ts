@@ -1,13 +1,16 @@
 import {
   Color,
   DataTexture,
+  FloatType,
   HalfFloatType,
   LinearFilter,
   LinearSRGBColorSpace,
   MeshBasicNodeMaterial,
+  NearestFilter,
   NoToneMapping,
   PerspectiveCamera,
   QuadMesh,
+  RGFormat,
   RGBAFormat,
   RenderTarget,
   Scene,
@@ -38,6 +41,8 @@ export interface PbrSurfaceDesc {
   readonly implicitAlphaMask: boolean;
   readonly side?: number | undefined;
   readonly noShadowCast: boolean;
+  /** Exclude transparent-sunlight roofs & emissive lamps from screen-space contact shadows. */
+  readonly noContactShadow?: boolean | undefined;
   readonly map: Texture | null;
   readonly normalMap: Texture | null;
   readonly metallicRoughnessMap: Texture | null;
@@ -49,6 +54,51 @@ export interface PbrSurfaceDesc {
    * P06_Source, because an analytic proxy light already carries its energy.
    */
   readonly emissiveProxyCoupled?: boolean | undefined;
+  /**
+   * §3.2 AVBOIT coloured transmission filter tint (e.g. `[0.95, 0.08, 0.08]` for
+   * red stained glass). When set on a transparent surface, extinction is
+   * splatted into the 10|10|10 colour buffer so background smoke/geometry
+   * inherits the transmitted filter colour.
+   */
+  readonly transmissionTint?: readonly [number, number, number] | undefined;
+  // --- §6.1 Material AO ----------------------------------------------------
+  readonly aoMap?: Texture | null | undefined;
+  readonly aoMapIntensity?: number | undefined;
+  // --- §6.2 Glass Transmission & Volume (KHR_materials_transmission/volume/ior)
+  readonly transmission?: number | undefined;
+  readonly ior?: number | undefined;
+  readonly thickness?: number | undefined;
+  readonly attenuationColor?: readonly [number, number, number] | undefined;
+  readonly attenuationDistance?: number | undefined;
+  // --- §6.3 Water Surface --------------------------------------------------
+  readonly isWater?: boolean | undefined;
+  readonly waterAbsorption?: readonly [number, number, number] | undefined;
+  readonly waterScatterColor?: readonly [number, number, number] | undefined;
+  readonly waterWaveStrength?: number | undefined;
+  readonly waterShoreDepth?: number | undefined;
+  // --- §6.4 Skin Subsurface Scattering (SkinDiffusion) ---------------------
+  readonly skinProfile?: number | undefined;
+  readonly subsurfaceRadius?: number | undefined;
+  readonly subsurfaceColor?: readonly [number, number, number] | undefined;
+  readonly subsurfaceThickness?: number | undefined;
+  // --- §6.5 Extended PBR Lobes (KHR_materials_clearcoat/sheen/anisotropy/iridescence)
+  readonly clearcoat?: number | undefined;
+  readonly clearcoatRoughness?: number | undefined;
+  readonly sheen?: number | undefined;
+  readonly sheenColor?: readonly [number, number, number] | undefined;
+  readonly sheenRoughness?: number | undefined;
+  readonly anisotropy?: number | undefined;
+  readonly anisotropyRotation?: number | undefined;
+  readonly iridescence?: number | undefined;
+  readonly iridescenceIOR?: number | undefined;
+  readonly iridescenceThickness?: number | undefined;
+  // --- §6.5 Dual-Lobe Hair Cards -------------------------------------------
+  readonly isHair?: boolean | undefined;
+  readonly hairShift?: number | undefined;
+  readonly hairSecondaryTint?: number | undefined;
+  // --- §6.5 Parallax Occlusion Mapping (POM) -------------------------------
+  readonly heightMap?: Texture | null | undefined;
+  readonly pomScale?: number | undefined;
 }
 
 export interface MeshRenderItem {
@@ -66,6 +116,8 @@ export interface MeshRenderItem {
 export interface SceneRenderQueues {
   opaque: MeshRenderItem[];
   transparent: MeshRenderItem[];
+  /** §6.2 / §6.3 Layer-2 refractive glass & water surfaces (`P14f_TransmissionWater`). */
+  refractive: MeshRenderItem[];
   all: MeshRenderItem[];
 }
 
@@ -80,6 +132,8 @@ export interface RenderTargetOptions {
   readonly count?: number | undefined;
   readonly depth?: boolean | undefined;
   readonly hdr?: boolean | undefined;
+  readonly float32?: boolean | undefined;
+  readonly nearest?: boolean | undefined;
 }
 
 export function makeRenderTarget(
@@ -87,15 +141,61 @@ export function makeRenderTarget(
   height: number,
   opts: RenderTargetOptions = {},
 ): RenderTarget {
+  const filter = opts.nearest ? NearestFilter : LinearFilter;
   return new RenderTarget(Math.max(1, width), Math.max(1, height), {
     count: opts.count ?? 1,
     depthBuffer: opts.depth ?? false,
     format: RGBAFormat,
-    type: opts.hdr === false ? UnsignedByteType : HalfFloatType,
-    minFilter: LinearFilter,
-    magFilter: LinearFilter,
+    type: opts.float32 ? FloatType : (opts.hdr === false ? UnsignedByteType : HalfFloatType),
+    minFilter: filter,
+    magFilter: filter,
     generateMipmaps: false,
   });
+}
+
+/**
+ * §6.1 / doc §4.3 24 B/sample heterogeneous 4-MRT GBuffer RenderTarget:
+ *  - G0 (`output`): `rgba8unorm`  (4 B) — linear BaseColor.rgb + Metallic.a
+ *  - G1 (`g1`):     `rgba16float` (8 B) — Octahedral viewNormal.rg + Roughness.b + MetaFlags.a
+ *  - G2 (`g2`):     `rgba16float` (8 B) — Unclamped linear HDR Emissive.rgb + MaterialAO.a
+ *  - G3 (`g3`):     `rg16float`   (4 B) — Unclamped signed float UV velocity.rg
+ *
+ * All four attachments use `NearestFilter` (linear filtering across folded
+ * octahedral normal seams or integer metadata flags corrupts samples).
+ */
+export function makeGBufferRenderTarget(
+  width: number,
+  height: number,
+  depth = true,
+): RenderTarget {
+  const rt = new RenderTarget(Math.max(1, width), Math.max(1, height), {
+    count: 4,
+    depthBuffer: depth,
+    format: RGBAFormat,
+    type: UnsignedByteType,
+    minFilter: NearestFilter,
+    magFilter: NearestFilter,
+    generateMipmaps: false,
+  });
+  const specs = [
+    { name: 'output', format: RGBAFormat, type: UnsignedByteType },
+    { name: 'g1', format: RGBAFormat, type: HalfFloatType },
+    { name: 'g2', format: RGBAFormat, type: HalfFloatType },
+    { name: 'g3', format: RGFormat, type: HalfFloatType },
+  ] as const;
+  for (let i = 0; i < specs.length; i += 1) {
+    const tex = rt.textures[i];
+    const spec = specs[i]!;
+    if (tex) {
+      tex.name = spec.name;
+      tex.format = spec.format;
+      tex.type = spec.type;
+      tex.minFilter = NearestFilter;
+      tex.magFilter = NearestFilter;
+      tex.generateMipmaps = false;
+    }
+  }
+  return rt;
 }
 
 /**
@@ -167,6 +267,7 @@ export function createThreePlatform(host: HTMLElement): ThreePlatformContext {
   const queues: SceneRenderQueues = {
     opaque: [],
     transparent: [],
+    refractive: [],
     all: [],
   };
 

@@ -39,7 +39,15 @@ export function createAreaLightPrefilterFeature(session: RenderSession): RenderF
     },
     createExecutors(): ReadonlyMap<string, PassExecutor<RenderSession>> {
       const executors = new Map<string, PassExecutor<RenderSession>>();
-      executors.set('P04d_AreaLightPrefilter', () => prefilter.run());
+      executors.set('P04d_AreaLightPrefilter', () => {
+        const before = prefilter.state().dispatchCount;
+        prefilter.run();
+        if (prefilter.state().dispatchCount !== before) {
+          // §4.3: dynamic screen radiance changed — invalidate 3D Froxel
+          // temporal history so fog colour flips immediately without ghosting.
+          session.froxelVolume.invalidateHistory('lighting_revision');
+        }
+      });
       return executors;
     },
   };

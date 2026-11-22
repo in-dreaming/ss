@@ -48,6 +48,10 @@ import {
 } from './lightShapes.js';
 import { cosineTexturedQuad } from './ltcTexturedQuad.js';
 import { buildLocalShadowVisibility } from './shadowSampling.js';
+import {
+  evaluateExtendedPbrTsl,
+  evaluateHairDualLobeTsl,
+} from '../materials/extendedBrdf.js';
 
 export interface DirectLightInputs {
   readonly P: TslNode;
@@ -58,7 +62,7 @@ export interface DirectLightInputs {
   readonly metallic: TslNode;
   readonly screenUV: TslNode;
   readonly viewZ: TslNode;
-  /** One for forward fragments, G0-alpha geometry mask for deferred fullscreen passes. */
+  /** One for forward fragments, sceneDepth-alpha geometry mask for deferred fullscreen passes. */
   readonly surfaceMask: TslNode;
   /** Primary-sun visibility (PCF / PCSS / CSM), evaluated once per fragment. */
   readonly sunVisibility: TslNode;
@@ -75,6 +79,12 @@ export interface DirectLightInputs {
   readonly cosineQuadEnabled: TslUniform<number>;
   /** AOFilteredDepth.a in deferred; 1 in forward (no AO target there). */
   readonly ao: TslNode;
+  /** §6.5 Optional extended PBR / Hair MaterialRecord selector & runtime gates. */
+  readonly materialId?: TslNode | undefined;
+  readonly isExtendedBrdf?: TslNode | undefined;
+  readonly isHair?: TslNode | undefined;
+  readonly extendedPbrEnabled?: TslUniform<number> | undefined;
+  readonly hairEnabled?: TslUniform<number> | undefined;
 }
 
 export interface DirectLightAccumulation {
@@ -115,6 +125,13 @@ export function accumulateDirectLights(
     input.roughness,
   );
   const worldNormal = session.envState.viewToWorldDir(input.N);
+  const matRec = input.materialId ? session.materials.readRecordTsl(input.materialId) : null;
+  const runExtPbr = (input.isExtendedBrdf && input.extendedPbrEnabled)
+    ? input.isExtendedBrdf.mul(input.extendedPbrEnabled)
+    : null;
+  const runHair = (input.isHair && input.hairEnabled)
+    ? input.isHair.mul(input.hairEnabled)
+    : null;
 
   clusters.forEachLight(input.screenUV, input.viewZ, (li) => {
     const v0 = clusters.lightField(li, 0);
@@ -212,6 +229,42 @@ export function accumulateDirectLights(
 
     const lightDiffuse = brdf.diffuse.toVar('lightDiffuse');
     const lightSpecular = brdf.specular.toVar('lightSpecular');
+
+    // §6.5 Extended PBR lobes (Clearcoat / Sheen / Anisotropy / Iridescence)
+    // Branch-guarded so standard PBR pixels pay zero extra ALU.
+    if (matRec && runExtPbr) {
+      If(runExtPbr.mul(float(1).sub(isExtended)).greaterThan(0.5), () => {
+        const ext = evaluateExtendedPbrTsl({
+          N: input.N,
+          V: input.V,
+          L,
+          albedo: input.albedo,
+          roughness: input.roughness,
+          metallic: input.metallic,
+          radiance,
+          rec: matRec,
+        });
+        lightDiffuse.assign(ext.diffuse);
+        lightSpecular.assign(ext.specular);
+      });
+    }
+    // §6.5 Dual-lobe Hair Cards (Kajiya-Kay / Marschner R + TRT lobes)
+    if (matRec && runHair) {
+      If(runHair.mul(float(1).sub(isExtended)).greaterThan(0.5), () => {
+        const hair = evaluateHairDualLobeTsl({
+          N: input.N,
+          V: input.V,
+          L,
+          albedo: input.albedo,
+          roughness: input.roughness,
+          radiance,
+          rec: matRec,
+        });
+        lightDiffuse.assign(hair.diffuse);
+        lightSpecular.assign(hair.specular);
+      });
+    }
+
     // Extended lights replace the punctual approximation entirely.
     If(isExtended.greaterThan(0.5), () => {
       lightDiffuse.assign(vec3(0));

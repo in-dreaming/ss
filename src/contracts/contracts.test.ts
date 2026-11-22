@@ -14,6 +14,7 @@ import {
   parseProceduralScene,
   parseRegistry,
   parseReplay,
+  strictScreenConfigIssues,
   validateCapabilities,
   validateEnvironment,
   validateFeatureSupport,
@@ -163,15 +164,28 @@ describe('frozen contracts (doc 16)', () => {
     expect(validateRegistry(registry).some((i) => i.code === 'DEPTH_HIERARCHY_ALIAS')).toBe(true);
   });
 
-  it('feature matrix marks XeGTAO as registered-only and PCSS as implemented', () => {
+  it('feature matrix declares the chapter-2 GI/AO backends supported with GPU evidence', () => {
     const matrix = parseFeatureMatrix(FEATURE_MATRIX_P1);
-    const xegtao = matrix.features.find((f) => f.id === 'xegtao');
-    expect(xegtao?.status).toBe('unsupported');
-    expect(xegtao?.reason).toBeTruthy();
+    // §2.4 / §2.5 / §2.1 are no longer registered-only slots. A `supported`
+    // label is only honest when the reason names the harness that proved it.
+    for (const id of ['xegtao', 'radiance_cascades', 'shared_representation',
+      'shared_visibility_bitmask', 'rough_specular_gi', 'multi_bounce_gi',
+      'guard_band_inputs', 'second_depth_layer', 'registered_probe_miss',
+      'dynamic_gi_history']) {
+      const entry = matrix.features.find((f) => f.id === id);
+      expect(entry?.status, id).toBe('supported');
+      expect(entry?.reason, id).toMatch(/verify-gi-transport\.mjs|GPU|SIGNED|readback/i);
+    }
     // M1 §1.5 is now backed by tools/p2/verify-multi-light.mjs GPU readback.
     const pcss = matrix.features.find((f) => f.id === 'pcss');
     expect(pcss?.status).toBe('supported');
     expect(pcss?.reason).toMatch(/blocker search/i);
+    // §7.1 / §7.2 dynamic geometry motion contract & GPU culling/LOD
+    for (const id of ['motion_contract', 'gpu_culling_lod']) {
+      const entry = matrix.features.find((f) => f.id === id);
+      expect(entry?.status, id).toBe('supported');
+      expect(entry?.reason, id).toMatch(/verify-dynamic-geometry\.mjs|drawIndirect|Skinned/i);
+    }
   });
 
   it('replay is fully deterministic and frames 120/240 carry the light step', () => {
@@ -219,15 +233,54 @@ describe('frozen contracts (doc 16)', () => {
     const matrix = parseFeatureMatrix(FEATURE_MATRIX_P1);
     expect(validateFeatureSupport(DEFAULT_RENDERER_CONFIG, matrix).filter((i) => i.severity === 'error')).toHaveLength(0);
 
+    // §2.4 / §2.5 flipped from `unsupported` to `supported`: selecting either
+    // backend must now pass the feature guard AND bind to a declared matrix row.
     const xegtao = expandConfig({ lighting: { ...DEFAULT_RENDERER_CONFIG.lighting, aoBackend: 'xegtao' } });
-    expect(validateFeatureSupport(xegtao, matrix).some((i) => i.code === 'FEATURE_UNSUPPORTED')).toBe(true);
+    expect(validateFeatureSupport(xegtao, matrix).filter((i) => i.severity === 'error')).toHaveLength(0);
     const pcss = expandConfig({ lighting: { ...DEFAULT_RENDERER_CONFIG.lighting, shadowFilter: 'pcss' } });
     expect(validateFeatureSupport(pcss, matrix).some((i) => i.code === 'FEATURE_UNSUPPORTED')).toBe(false);
     const cascades = expandConfig({ transport: { ...DEFAULT_RENDERER_CONFIG.transport, backend: 'radiance_cascades' } });
-    expect(validateFeatureSupport(cascades, matrix).some((i) => i.code === 'FEATURE_UNSUPPORTED')).toBe(true);
+    expect(validateFeatureSupport(cascades, matrix).filter((i) => i.severity === 'error')).toHaveLength(0);
+    // Every chapter-2 switch is cross-checked against the truth table.
+    const expanded = expandConfig({
+      inputMode: 'presentation',
+      comparisonMode: 'expanded_inputs',
+      transport: {
+        ...DEFAULT_RENDERER_CONFIG.transport,
+        backend: 'radiance_cascades',
+        multiBounce: true,
+        deepLayer: true,
+        guardBandPixels: 32,
+        missPolicy: 'registered_probe',
+        historyMaxFrames: 32,
+      },
+    });
+    expect(validateFeatureSupport(expanded, matrix).filter((i) => i.severity === 'error')).toHaveLength(0);
+    expect(validateCapabilities(expanded, caps).some((i) => i.code === 'STRICT_SCREEN_VIOLATION')).toBe(false);
+    expect(strictScreenConfigIssues(expanded)).toEqual([]);
 
     const stale = { ...matrix, threeRevision: 'r186' };
     expect(validateFeatureSupport(DEFAULT_RENDERER_CONFIG, stale).some((i) => i.code === 'FEATURE_MATRIX_REVISION_MISMATCH')).toBe(true);
+
+    // §4 volumetric fog + FSSS-B + transparentSources must pass feature validation
+    const volCfg = expandConfig({
+      fog: {
+        ...DEFAULT_RENDERER_CONFIG.fog,
+        mode: 'froxel',
+        tilePixels: 8,
+        depthSlices: 48,
+        historyMaxFrames: 8,
+        transmittance: 'rgb',
+        scatterOpticalDepth: true,
+      },
+      fsss: {
+        ...DEFAULT_RENDERER_CONFIG.fsss,
+        enabled: true,
+        variant: 'paper_b',
+        transparentSources: true,
+      },
+    });
+    expect(validateFeatureSupport(volCfg, matrix).filter((i) => i.severity === 'error')).toHaveLength(0);
   });
 
   it('scene manifest and procedural scene parsers reject unknown fields', () => {

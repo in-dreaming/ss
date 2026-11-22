@@ -1,0 +1,659 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAtUTC": "2026-11-22T06:37:02.492Z",
+  "method": "SIGNED WebGPU GPU readback + raw-canvas A/B verification (Chapter 8: TAA/TAAU, P16_Post, 3-Tier Resolution + JBU, P07a 2-MRT + REBLUR-lite)",
+  "ok": true,
+  "passed": 17,
+  "failed": 0,
+  "total": 17,
+  "errors": [],
+  "checks": [
+    {
+      "name": "§8.4 P07a_Transport fused into single-pass 2-MRT (P07a_SH removed, 2 attachments)",
+      "ok": true,
+      "detail": "hasP07a=true hasP07a_SH=false mrtCount=2"
+    },
+    {
+      "name": "§8.4 2-MRT attachment #0 (DirectionalRadiance) & #1 (signed transport:DirectionalSH) GPU readback both valid",
+      "ok": true,
+      "detail": "radLuma=0.2043 shX=[-0.906, 0.916]"
+    },
+    {
+      "name": "§8.4 REBLUR-lite encodes converged temporal age in IndirectDiffuseIrradiance.a",
+      "ok": true,
+      "detail": "ageMean=0.9813 ageMax=1.0000"
+    },
+    {
+      "name": "§8.3 AOFilteredDepth upgraded from 1/4 to 1/2 resolution with valid normalized depth & AO",
+      "ok": true,
+      "detail": "aoSize=640x360 renderSize=1280x720 aoMean=0.8273 aoDepth=0.2243 sdDepth=0.2246"
+    },
+    {
+      "name": "§8.3 signalSize (transport.scale=0.5) & reflectionSignalSize (reflection.scale=1.0) decouple cleanly and upsampled back to renderSize via tangent-plane JBU GPU readback",
+      "ok": true,
+      "detail": "signal=640x360 reflHit=1280x720 idi=1280x720 idiLuma=0.0978"
+    },
+    {
+      "name": "§8.3 reflection.scale=0.5 independently resizes refl:HitBuffer with nearest-texel P09 resolve & zero NaNs",
+      "ok": true,
+      "detail": "dir=1280x720 reflHit=640x360 spec=1280x720"
+    },
+    {
+      "name": "§8.3 Dynamic resolution GPU readback decouples renderSize (0.75x GBuffer) from displaySize (1.0x TAAU FinalHDR)",
+      "ok": true,
+      "detail": "gbuf=960x540 finalHDR=1280x720 taauVsNativeMAD=4.110"
+    },
+    {
+      "name": "§8.1 Halton(2,3) projection jitter advances across frames with ZERO fake velocity on static geometry",
+      "ok": true,
+      "detail": "uniquePhases=4/4 maxStaticVelRG=0.00e+0"
+    },
+    {
+      "name": "§8.1 deterministicCapture freezes Halton jitterUV=[0,0] with exact 0.000000 consecutive-frame diff",
+      "ok": true,
+      "detail": "jitter=[0, 0] detMAD=0.000000"
+    },
+    {
+      "name": "§8.1 TAA ON vs OFF produces measurable sub-pixel anti-aliasing raw-canvas A/B delta",
+      "ok": true,
+      "detail": "changedFrac=0.70% MAD=0.330"
+    },
+    {
+      "name": "§8.2 All four P16_Post passes are pruned at zero GPU cost when disabled",
+      "ok": true,
+      "detail": "activeP16Post=none"
+    },
+    {
+      "name": "§8.2 Bloom (Karis 13-tap + 3×3 Tent) GPU readback lifts post:PostHDR & raw canvas while keeping SourceRadiance strictly isolated (T14)",
+      "ok": true,
+      "detail": "baseLuma=0.2804 bloomLuma=0.3388 canvasMAD=1.600 T14_srcDelta=0.00e+0"
+    },
+    {
+      "name": "§8.2 Auto Exposure Compute 64-bin atomicAdd GPU readback histogram adapts in SIGNED opposite directions to real scene radiance (dark > bright)",
+      "ok": true,
+      "detail": "samples=9216 bins(dark/bright)=37/40 targetExp(dark/bright)=1.696/0.252 adapted=1.696/0.252"
+    },
+    {
+      "name": "§8.2 Auto Exposure preserves manual exposureEV (+2 EV) as true exposure compensation without cancelling it out",
+      "ok": true,
+      "detail": "targetDriftRel=2.49% postLuma(EV0/EV+2)=0.3216/1.2879"
+    },
+    {
+      "name": "§8.2 Depth of Field (layered CoC) produces signed bokeh raw-canvas A/B delta & valid post:ImportanceFeedback [0.35, 1.0]",
+      "ok": true,
+      "detail": "dofMAD=0.440 cocMean=0.148 importance=[0.813, 1.000]"
+    },
+    {
+      "name": "§8.2 Motion Blur (Jimenez Tile Dilate + depth-aware blur) blurs moving pixels & writes post:ImportanceFeedback even with DOF off",
+      "ok": true,
+      "detail": "mbSpeedNormMax=1.000 mbMAD=14.160 impRange=[0.350, 1.000]"
+    },
+    {
+      "name": "Zero console / WebGPU validation errors across entire Chapter 8 suite",
+      "ok": true,
+      "detail": "errors=0"
+    }
+  ],
+  "evidence": {
+    "section84": {
+      "activeIds": [
+        "P00_Update",
+        "P01c_GpuCull",
+        "P01_Shadow",
+        "P02_GBuffer",
+        "P03_Decal",
+        "P03_Velocity",
+        "P04b_HiZ",
+        "P04f_SharedVisibility",
+        "P04a_AODepth",
+        "P04d_AreaLightPrefilter",
+        "P04e_ReflectionProbe",
+        "P04c_LightCull",
+        "P05a_DirectDiffuse",
+        "P05b_DirectSpecular",
+        "P06_Source",
+        "P07a_Transport",
+        "P07b_DiffuseResolve",
+        "P07s_SkinDiffusion",
+        "P07d_PlanarReflection",
+        "P07c_ReflectionSource",
+        "P08_Specular",
+        "P07e_RoughSpecular",
+        "P09_SpecularResolve",
+        "P10_OpaqueCompose",
+        "P12_FogCompose",
+        "P14a_OITBoundsWarp",
+        "P14b_OITExtinctionSplat",
+        "P14c_OITIntegrate",
+        "P14d_OITAccumulateResolve",
+        "P14f_TransmissionWater",
+        "P15_TemporalOutput",
+        "P16_HistoryCopy",
+        "P17_Present",
+        "P18_Metrics"
+      ],
+      "ch8": {
+        "autoExposure": {
+          "enabled": false,
+          "bins": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "totalSamples": 0,
+          "activePixels": 0,
+          "nonZeroBins": 0,
+          "adaptedExposure": 1,
+          "targetExposure": 1,
+          "avgLuminance": 0.24
+        },
+        "resolution": {
+          "enabled": false,
+          "currentScale": 1,
+          "emaFrameMs": 14.467450918282807,
+          "targetFrameMs": 16.666666666666668,
+          "scaleChanges": 0,
+          "renderSize": [
+            1280,
+            720
+          ],
+          "signalSize": [
+            1280,
+            720
+          ],
+          "displaySize": [
+            1280,
+            720
+          ]
+        },
+        "jitterUV": [
+          0.00009765625,
+          0.00038580246913580234
+        ],
+        "lightingRevision": 1,
+        "p07aMrtAttachments": 2
+      },
+      "dirRad": {
+        "signal": "DirectionalRadiance",
+        "width": 1280,
+        "height": 720,
+        "mean": [
+          0.24453,
+          0.19498,
+          0.17872,
+          0.78251
+        ],
+        "min": [
+          0,
+          0,
+          0,
+          0.25
+        ],
+        "max": [
+          1.61523,
+          1.36426,
+          1.23535,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "dirSh": {
+        "signal": "transport:DirectionalSH",
+        "width": 1280,
+        "height": 720,
+        "mean": [
+          -0.02516,
+          0.03006,
+          -0.19174,
+          0.99006
+        ],
+        "min": [
+          -0.90576,
+          -0.90576,
+          -0.90576,
+          0.11957
+        ],
+        "max": [
+          0.91602,
+          0.90576,
+          0.90576,
+          1.57031
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      },
+      "idi": {
+        "signal": "IndirectDiffuseIrradiance",
+        "width": 1280,
+        "height": 720,
+        "mean": [
+          0.24316,
+          0.19373,
+          0.1776,
+          0.98129
+        ],
+        "min": [
+          0,
+          0,
+          0,
+          0.27661
+        ],
+        "max": [
+          1.25684,
+          1.18359,
+          1.07129,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0
+      }
+    },
+    "section83": {
+      "aoHalfCheck": {
+        "ao": {
+          "signal": "AOFilteredDepth",
+          "width": 640,
+          "height": 360,
+          "mean": [
+            0.22426,
+            -0.00917,
+            0.03946,
+            0.82731
+          ],
+          "min": [
+            0.13306,
+            -1,
+            -1,
+            0.2002
+          ],
+          "max": [
+            0.31836,
+            1,
+            0.98828,
+            1
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0
+        },
+        "sd": {
+          "signal": "SceneDepth",
+          "width": 1280,
+          "height": 720,
+          "mean": [
+            0.2246,
+            4.49202,
+            0.87684,
+            1
+          ],
+          "min": [
+            0.13306,
+            2.66211,
+            0,
+            1
+          ],
+          "max": [
+            0.3186,
+            6.375,
+            1,
+            1
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0
+        },
+        "res": {
+          "enabled": false,
+          "currentScale": 1,
+          "emaFrameMs": 14.467450918282807,
+          "targetFrameMs": 16.666666666666668,
+          "scaleChanges": 0,
+          "renderSize": [
+            1280,
+            720
+          ],
+          "signalSize": [
+            1280,
+            720
+          ],
+          "displaySize": [
+            1280,
+            720
+          ]
+        }
+      },
+      "halfSignal": {
+        "res": {
+          "enabled": false,
+          "currentScale": 1,
+          "emaFrameMs": 14.562246944350822,
+          "targetFrameMs": 16.666666666666668,
+          "scaleChanges": 0,
+          "renderSize": [
+            1280,
+            720
+          ],
+          "signalSize": [
+            640,
+            360
+          ],
+          "displaySize": [
+            1280,
+            720
+          ]
+        },
+        "dir": {
+          "signal": "DirectionalRadiance",
+          "width": 640,
+          "height": 360,
+          "mean": [
+            0.10291,
+            0.08139,
+            0.07475,
+            0.81896
+          ],
+          "min": [
+            0,
+            0,
+            0,
+            0.25
+          ],
+          "max": [
+            0.73145,
+            0.68848,
+            0.62305,
+            1
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0
+        },
+        "idi": {
+          "signal": "IndirectDiffuseIrradiance",
+          "width": 1280,
+          "height": 720,
+          "mean": [
+            0.11738,
+            0.09317,
+            0.08561,
+            0.95917
+          ],
+          "min": [
+            0,
+            0,
+            0,
+            0.27686
+          ],
+          "max": [
+            0.65576,
+            0.61719,
+            0.55908,
+            1
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0
+        },
+        "hit": {
+          "signal": "refl:HitBuffer",
+          "width": 1280,
+          "height": 720,
+          "mean": [
+            0.36376,
+            0.3476,
+            1.29902,
+            0.17383
+          ],
+          "min": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0.99707,
+            0.99854,
+            4.66797,
+            0.88574
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0.27729
+        }
+      },
+      "taauState": {
+        "res": {
+          "enabled": true,
+          "currentScale": 0.75,
+          "emaFrameMs": 2.199589506987998,
+          "targetFrameMs": 16.666666666666668,
+          "scaleChanges": 1,
+          "renderSize": [
+            960,
+            540
+          ],
+          "signalSize": [
+            960,
+            540
+          ],
+          "displaySize": [
+            1280,
+            720
+          ]
+        },
+        "gbuf": {
+          "signal": "GBuffer#0",
+          "width": 960,
+          "height": 540,
+          "mean": [
+            0.64428,
+            0.62419,
+            0.4868,
+            0.03534
+          ],
+          "min": [
+            0.09804,
+            0.12157,
+            0.12157,
+            0
+          ],
+          "max": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0.96466
+        },
+        "finalHdr": {
+          "signal": "FinalHDR",
+          "width": 1280,
+          "height": 720,
+          "mean": [
+            0.36049,
+            0.26056,
+            0.23014,
+            1
+          ],
+          "min": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "max": [
+            206,
+            197.75,
+            190.25,
+            1
+          ],
+          "nanCount": 0,
+          "infCount": 0,
+          "zeroAlphaFraction": 0
+        }
+      },
+      "taauVsNative": {
+        "comparable": true,
+        "meanAbsDiff": 4.11,
+        "changedFraction": 0.219,
+        "strongFraction": 0.021
+      }
+    },
+    "section81": {
+      "jitterSamples": [
+        [
+          -0.000146484375,
+          -0.00018004115226337452
+        ],
+        [
+          0.000244140625,
+          0.0002829218106995885
+        ],
+        [
+          -0.000244140625,
+          -0.0004886831275720165
+        ],
+        [
+          0.000146484375,
+          -0.000025720164609053535
+        ]
+      ],
+      "maxStaticVel": 0,
+      "detDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0,
+        "changedFraction": 0,
+        "strongFraction": 0
+      },
+      "taaAb": {
+        "comparable": true,
+        "meanAbsDiff": 0.33,
+        "changedFraction": 0.007,
+        "strongFraction": 0.002
+      }
+    },
+    "section82": {
+      "prunedAllPost": true,
+      "bloom": {
+        "baseLuma": 0.280405174,
+        "bloomLuma": 0.33883261600000003,
+        "bloomDiff": {
+          "comparable": true,
+          "meanAbsDiff": 1.6,
+          "changedFraction": 0.036,
+          "strongFraction": 0.013
+        },
+        "srcIsolationDelta": 0
+      },
+      "autoExposure": {
+        "dark": {
+          "totalSamples": 9216,
+          "nonZeroBins": 37,
+          "targetExposure": 1.696158766746521,
+          "adaptedExposure": 1.6961115598678589
+        },
+        "bright": {
+          "totalSamples": 9216,
+          "nonZeroBins": 40,
+          "targetExposure": 0.2520860433578491,
+          "adaptedExposure": 0.2523825466632843
+        },
+        "aeCanvasDiff": {
+          "comparable": true,
+          "meanAbsDiff": 68.93,
+          "changedFraction": 0.974,
+          "strongFraction": 0.82
+        }
+      },
+      "dof": {
+        "dofDiff": {
+          "comparable": true,
+          "meanAbsDiff": 0.44,
+          "changedFraction": 0.008,
+          "strongFraction": 0.001
+        },
+        "cocMean": 0.1483,
+        "importanceRange": [
+          0.8125,
+          1
+        ]
+      },
+      "motionBlur": {
+        "mbDiff": {
+          "comparable": true,
+          "meanAbsDiff": 14.16,
+          "changedFraction": 0.467,
+          "strongFraction": 0.221
+        },
+        "speedNormMax": 1
+      }
+    }
+  }
+}

@@ -22,11 +22,19 @@ import {
   type SceneIndex,
 } from '../contracts/index.js';
 import { buildResultRecord, downloadText, framesCsv, passStatsCsv } from '../benchmark/export.js';
+import {
+  ARM_PROFILES,
+  buildBenchmarkSchedule,
+  summarizeBenchmarkSuite,
+  type BenchmarkArmId,
+  type BenchmarkSuiteResult,
+} from '../benchmark/runner.js';
 import { InputSource, type CameraSample, type InputSourceMode } from '../core/InputSource.js';
 import type { PbrSurfaceDesc } from '../platform/three/createPlatform.js';
 import { asComputeRenderer } from '../platform/three/tsl.js';
 import { readRenderTargetStats } from '../platform/three/readback.js';
 import { LIGHT_STRIDE, type LightSpec } from '../render/lighting/lightTypes.js';
+import type { DecalSpec } from '../render/materials/decals.js';
 import {
   defaultSceneReflectionProbes,
   type ReflectionProbeSpec,
@@ -37,9 +45,15 @@ import { FrameTimingRecorder } from '../render/graph/timing.js';
 import type { CompiledGraph, FrameContext, FrameTiming } from '../render/graph/types.js';
 import { createDeferredPipeline } from '../render/pipelines/deferredScreenSpace.js';
 import { createForwardBaselinePipeline } from '../render/pipelines/forwardBaseline.js';
+import { createIndependentBaselinePipeline } from '../render/pipelines/independentBaseline.js';
 import { createThreeBundle, type ThreeBundle } from '../render/three/ThreeBundle.js';
 import { EnvironmentManager } from '../scene/EnvironmentManager.js';
 import { ReplayAnimator } from '../scene/ReplayAnimator.js';
+import type {
+  DynamicDemoStatePatch,
+  DynamicLabController,
+} from '../scene/dynamicGeometryLabScene.js';
+import type { AnimationMixer } from 'three/webgpu';
 import {
   clearLoadedScene,
   loadSceneIntoPlatform,
@@ -50,12 +64,15 @@ import type {
   AntialiasingMode,
   AntialiasingState,
   AreaLightPrefilterStats,
+  BenchmarkSuiteOptions,
   BlockerSummary,
   CameraState,
   RuntimeApi,
   RuntimeOptions,
   RuntimeStatus,
   ScreenRgb,
+  SplitScreenRightMode,
+  SplitScreenState,
 } from './types.js';
 
 const TAA_NOTE = 'TAA / 时域抗锯齿本轮明确不接入（改动大且需要完整 motion vector 与 history 稳定性）。'
@@ -115,6 +132,8 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
   let compiled: CompiledGraph | null = null;
   let executors: Map<string, (ctx: FrameContext<ThreeBundle>) => void | Promise<void>> = new Map();
   let controls: OrbitControls | null = null;
+  let resizeObserver: ResizeObserver | null = null;
+  let operationQueue: Promise<unknown> = Promise.resolve();
   let raf = 0;
   let running = false;
   let rendering = false;
@@ -139,7 +158,17 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
   let sceneLoading = false;
   let sceneLoadMessage: string | null = null;
   let sceneLightRig: readonly LightSpec[] = [];
+  let sceneDefaultDecals: readonly DecalSpec[] = [];
   let activeLightRig: string | null = null;
+  let autoEnabledT09Particles = false;
+  let activeDynamicLab: DynamicLabController | null = null;
+  let activeGltfMixer: AnimationMixer | null = null;
+  /**
+   * §2.3 T15 diagnostic: force the single directional sun intensity so the
+   * browser harness can build a REAL black field and a light-off step on GPU.
+   * `null` restores the authored sun. Never used by the HUD or benchmarks.
+   */
+  let sunIntensityOverride: number | null = null;
   let antialiasing: AntialiasingState = aaState('fxaa');
   let orbitEnabled = true;
   let defaultCamera: CameraSample = {
@@ -151,6 +180,15 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
   };
 
   const frames: FrameTiming[] = [];
+  const presentationIntervals: number[] = [];
+  let lastFrameEndMs = 0;
+  let splitEnabled = false;
+  let splitPosition = 0.5;
+  let splitRightPipelineId = 'three_independent_baseline';
+  let splitRightMode: SplitScreenRightMode = 'pipeline';
+  let benchmarkRunning = false;
+  let benchmarkProgress: string | null = null;
+  let lastBenchmarkSuite: BenchmarkSuiteResult | null = null;
   const timingRecorder = new FrameTimingRecorder();
   const input = new InputSource([960, 540]);
   const registry = new PipelineRegistry();
@@ -182,6 +220,24 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
       far: camera?.far ?? defaultCamera.far,
       orbitEnabled: orbitEnabled && controls?.enabled === true,
       control: 'orbit',
+    };
+  }
+
+  function splitRightLabel(): string {
+    if (splitRightMode === 'ablation_no_gi') return `${pipelineId} (No GI)`;
+    if (splitRightMode === 'ablation_no_fog') return `${pipelineId} (No Fog)`;
+    if (splitRightMode === 'ablation_no_ssr') return `${pipelineId} (No SSR)`;
+    return splitRightPipelineId;
+  }
+
+  function splitSnapshot(): SplitScreenState {
+    return {
+      enabled: splitEnabled,
+      splitPosition,
+      leftLabel: pipelineId,
+      rightPipelineId: splitRightPipelineId,
+      rightMode: splitRightMode,
+      rightLabel: splitRightLabel(),
     };
   }
 
@@ -221,6 +277,13 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
       sceneLoadMessage,
       lightCount: bundle?.session.lights.count ?? 0,
       lightingRevision: bundle?.session.lights.currentRevision ?? 0,
+      mediumRevision: bundle?.session.froxelVolume.mediumRevision ?? 0,
+      deterministicCapture: input.isDeterministicCapture,
+      deterministicSeedFrame: input.deterministicSeedFrame,
+      splitScreen: splitSnapshot(),
+      benchmarkRunning,
+      benchmarkProgress,
+      lastBenchmarkSuite,
       log: [...logs],
     };
   }
@@ -334,6 +397,7 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
     }
 
     if (rebindScene && definition.materialAdapter) {
+      bundle.session.materials.reset();
       rebindSceneMaterials(bundle.platform, definition.materialAdapter);
     }
 
@@ -350,6 +414,7 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
   async function loadScene(id: string): Promise<void> {
     if (!bundle || !sceneIndex) throw new Error('runtime not started');
     sceneId = id;
+    bundle.session.avboit.sceneId = id;
     sceneLoading = true;
     const entry = sceneIndex.scenes.find((item) => item.sceneId === id);
     sceneLoadMessage = entry ? `正在加载 ${entry.displayName}…` : `正在加载 ${id}…`;
@@ -359,10 +424,39 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
     try {
       const definition = registry.get<ThreeBundle, PbrSurfaceDesc>(pipelineId);
       const adapter = definition.materialAdapter ?? bundle.deferredMaterialAdapter;
+      bundle.session.materials.reset();
+      bundle.session.decals.clear();
+      bundle.session.dynamicMotion.clear();
+      bundle.session.gpuCulling.clear();
+      activeDynamicLab = null;
+      activeGltfMixer = null;
       const loaded = await loadSceneIntoPlatform(id, sceneIndex, bundle.platform, adapter, log);
       sceneJson = loaded.sceneEntry;
       defaultCamera = loaded.defaultCamera;
       replayAnimator.bind(loaded.animatedItems);
+      sceneDefaultDecals = loaded.decals;
+      bundle.session.decals.setDecals(loaded.decals);
+      activeDynamicLab = loaded.dynamicLab ?? null;
+      activeGltfMixer = loaded.gltfMixer ?? null;
+
+      // §7.1: register all dynamic meshes (Skinned / Morph / Instanced / Batched, plus
+      // rigid node-animated glTF meshes driven by AnimationMixer; ReplayAnimator scenes
+      // already write explicit motionUniform so they are not double-counted).
+      const forceGltfRigid = activeGltfMixer !== null;
+      for (const item of bundle.platform.queues.opaque) {
+        bundle.session.dynamicMotion.registerMesh(item.mesh, forceGltfRigid);
+      }
+      if (activeDynamicLab) {
+        const st = activeDynamicLab.getState();
+        bundle.session.dynamicMotion.setInstanceIds(activeDynamicLab.instancedMesh, st.instancedIds);
+        bundle.session.dynamicMotion.setInstanceIds(activeDynamicLab.batchedMesh, st.batchedIds);
+      }
+
+      // §7.2: register opaque scene meshes & optional 3-tier LOD indirect crowd
+      bundle.session.gpuCulling.rebuildFromScene(bundle.platform.queues.opaque);
+      if (activeDynamicLab) {
+        bundle.session.gpuCulling.setCrowdInstances(activeDynamicLab.crowdSpecs);
+      }
 
       sceneLightRig = loaded.sceneLights;
       if (activeLightRig !== null) {
@@ -370,6 +464,9 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
         activeLightRig = null;
       }
       bundle.session.lights.setSceneLights(sceneLightRig);
+      bundle.session.froxelVolume.setLocalVolumes(null);
+      bundle.session.froxelVolume.setGlobalMedium(null);
+      bundle.session.froxelVolume.setSceneDefaultVolumes(loaded.localFogVolumes);
       bundle.setDepthScale(loaded.depthScale);
       bundle.setShadowFrustum(
         loaded.shadowSetup.center,
@@ -397,6 +494,36 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
         input.useLive();
         log(`replay attached: ${(replayJson as Replay).replayId}, ${(replayJson as Replay).frameCount} frames`);
       }
+      if (id === 't09_avboit_lab' && (!config.transparency.particles || config.transparency.particlePreset === 'off')) {
+        // Automatically enable the 4-emitter GPU particle showcase when entering
+        // the T09 AVBOIT & GPU Particles lab so smoke, additive sparks and snow
+        // are visible immediately without manual two-step HUD toggling.
+        config = parseConfig({
+          ...config,
+          transparency: {
+            ...config.transparency,
+            particles: true,
+            particlePreset: 't09_showcase',
+          },
+        });
+        autoEnabledT09Particles = true;
+        compile();
+        applyConfigUniforms();
+      } else if (id !== 't09_avboit_lab' && autoEnabledT09Particles) {
+        autoEnabledT09Particles = false;
+        if (config.transparency.particlePreset === 't09_showcase') {
+          config = parseConfig({
+            ...config,
+            transparency: {
+              ...config.transparency,
+              particles: false,
+              particlePreset: 'off',
+            },
+          });
+          compile();
+          applyConfigUniforms();
+        }
+      }
       sceneLoadMessage = null;
       bundle.resetHistory();
       log(`scene ready: ${id}`);
@@ -417,12 +544,36 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
     if (!bundle) return null;
 
     const sampled = input.sample(index);
-    const replayFrame = sampled.replayFrame ?? syntheticReplayFrame(index);
+    const authoredFrame = sampled.replayFrame ?? syntheticReplayFrame(index);
+    // §2.3: inject a scripted directional state so `directLightingFeature`
+    // derives a zero-intensity sun (real GPU black field / light-off step).
+    // Keeping it in the replay frame means the normal light-buffer path, CSM
+    // slot allocation and lightingRevision invalidation all run unchanged.
+    const replayFrame = sunIntensityOverride === null ? authoredFrame : {
+      ...authoredFrame,
+      lights: [
+        {
+          lightId: 'chapter2_sun_switch',
+          enabled: true,
+          type: 'directional' as const,
+          intensity: sunIntensityOverride,
+          position: [0.4, 0.8, 0.3] as [number, number, number],
+          color: [1, 1, 1] as [number, number, number],
+        },
+        ...authoredFrame.lights.filter((light) => light.type !== 'directional'),
+      ],
+    };
     const composedEnvironment = envManager.composeFrameEnvironment(config, replayFrame);
     const activeReplaySpec = replayJson && typeof replayJson === 'object' && 'animations' in replayJson
       ? (replayJson as Replay)
       : null;
     replayAnimator.drive(replayFrame, activeReplaySpec, index, sampled.mode === 'replay');
+    if (activeDynamicLab) {
+      activeDynamicLab.step(index, bundle.session.dynamicMotion, bundle.session.gpuCulling);
+    }
+    if (activeGltfMixer) {
+      activeGltfMixer.update(1 / 60);
+    }
 
     if (sampled.mode === 'live' && controls?.enabled) {
       controls.update();
@@ -472,7 +623,10 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
     };
   }
 
-  async function renderFrame(index: number): Promise<void> {
+  async function renderFrame(
+    index: number,
+    opts?: { readonly resolveGpuTimestamp?: boolean },
+  ): Promise<void> {
     if (!bundle || !compiled) return;
     const ctx = frameContext(index);
     if (!ctx) return;
@@ -487,25 +641,68 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
       await executor(ctx);
       end();
     }
-    if (index % 30 === 0) {
+    const shouldResolveGpu = opts?.resolveGpuTimestamp === true || index % 30 === 0;
+    let frameGpuMs: number | null = opts?.resolveGpuTimestamp ? null : gpuFrameMs;
+    if (shouldResolveGpu) {
       try {
-        gpuFrameMs = (await bundle.renderer.resolveTimestampsAsync('render')) ?? null;
+        const resolved = (await bundle.renderer.resolveTimestampsAsync('render')) ?? null;
+        gpuFrameMs = resolved;
+        frameGpuMs = resolved;
       } catch (error) {
         gpuFrameMs = null;
+        frameGpuMs = null;
         log(`timestamp query unavailable: ${(error as Error).message}`);
       }
     }
+    const frameEndMs = performance.now();
+    if (lastFrameEndMs > 0) {
+      presentationIntervals.push(frameEndMs - lastFrameEndMs);
+      while (presentationIntervals.length > 600) presentationIntervals.shift();
+    }
+    lastFrameEndMs = frameEndMs;
     lastTiming = timingRecorder.finish({
       frameIndex: index,
-      gpuTotalMs: gpuFrameMs,
-      cpuFrameMs: performance.now() - start,
+      gpuTotalMs: frameGpuMs,
+      cpuFrameMs: frameEndMs - start,
     });
+    // §8.3: Feed measured frame time into the closed-loop dynamic resolution controller.
+    bundle.session.recordFrameTimeMs(frameGpuMs ?? (frameEndMs - start), config);
     frames.push(lastTiming);
     while (frames.length > 600) frames.shift();
   }
 
+  /** Serialize async runtime operations (split-screen / benchmark / suite) to avoid re-entrancy. */
+  function withOperationLock<T>(fn: () => Promise<T>): Promise<T> {
+    const next = operationQueue.then(fn, fn);
+    operationQueue = next.then(
+      () => undefined,
+      () => undefined,
+    );
+    return next;
+  }
+
+  /** Execute a single frame safely while holding the `rendering` guard. */
+  async function renderFrameGuarded(
+    index: number,
+    opts?: { readonly resolveGpuTimestamp?: boolean },
+  ): Promise<void> {
+    await waitForIdleRender();
+    rendering = true;
+    try {
+      await renderFrame(index, opts);
+    } finally {
+      rendering = false;
+    }
+  }
+
   async function loop(): Promise<void> {
-    if (!running || rendering) return;
+    if (!running) return;
+    if (rendering) {
+      // Another guarded operation (e.g. benchmark or split compare) currently owns
+      // the renderer; keep the RAF heartbeat alive instead of terminating the loop.
+      raf = requestAnimationFrame(() => void loop());
+      return;
+    }
     rendering = true;
     try {
       if ((!paused || stepOnce) && status.phase === 'ready') {
@@ -579,10 +776,11 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
         : 'unknown';
       log(`renderer ${device.backend}, adapter ${device.adapter}`);
 
-      // Register both the primary Deferred Screen-Space pipeline AND the
-      // heterogeneous Forward PBR Baseline pipeline in PipelineRegistry.
+      // Register the primary Deferred Screen-Space pipeline, the heterogeneous
+      // Forward PBR Baseline, AND the §9.1 Three.js Independent Baseline (Arm A).
       registry.register(createDeferredPipeline(bundle));
       registry.register(createForwardBaselinePipeline(bundle));
+      registry.register(createIndependentBaselinePipeline(bundle));
 
       const initialPipelineId = registry.has(config.pipelineId)
         ? config.pipelineId
@@ -607,7 +805,8 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
 
       let lastWidth = options.canvasHost.clientWidth;
       let lastHeight = options.canvasHost.clientHeight;
-      const observer = new ResizeObserver(() => {
+      resizeObserver?.disconnect();
+      resizeObserver = new ResizeObserver(() => {
         const width = options.canvasHost.clientWidth;
         const height = options.canvasHost.clientHeight;
         if (width <= 0 || height <= 0 || (width === lastWidth && height === lastHeight)) return;
@@ -616,7 +815,7 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
         bundle?.resize(width, height);
         input.setRenderSize([width, height]);
       });
-      observer.observe(options.canvasHost);
+      resizeObserver.observe(options.canvasHost);
 
       running = true;
       emit('ready');
@@ -629,7 +828,60 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
     }
   }
 
-  async function buildResult(arm: 'A' | 'B' | 'C' | 'D', runId: string): Promise<ResultRecord> {
+  function estimateMemoryBytes(): {
+    textureBytes: number;
+    geometryBytes: number;
+    renderTargetBytes: number;
+    totalBytes: number;
+  } {
+    const w = options.canvasHost.clientWidth || 960;
+    const h = options.canvasHost.clientHeight || 540;
+    const renderTargetBytes = (bundle?.signals.size ?? 0) * w * h * 8;
+    let geometryBytes = 0;
+    let textureBytes = 0;
+    const seenGeos = new Set<unknown>();
+    const seenTex = new Set<unknown>();
+    for (const item of bundle?.platform.queues.all ?? []) {
+      const geo = item.mesh.geometry;
+      if (geo && !seenGeos.has(geo)) {
+        seenGeos.add(geo);
+        for (const attr of Object.values(geo.attributes)) {
+          if (attr?.array?.byteLength) geometryBytes += attr.array.byteLength;
+        }
+        if (geo.index?.array?.byteLength) geometryBytes += geo.index.array.byteLength;
+      }
+      for (const tex of [item.desc.map, item.desc.normalMap, item.desc.metallicRoughnessMap, item.desc.emissiveMap]) {
+        if (tex && !seenTex.has(tex)) {
+          seenTex.add(tex);
+          const img = (tex as unknown as { image?: { width?: number; height?: number } }).image;
+          const tw = img?.width ?? 256;
+          const th = img?.height ?? 256;
+          textureBytes += tw * th * 4;
+        }
+      }
+    }
+    return {
+      textureBytes,
+      geometryBytes,
+      renderTargetBytes,
+      totalBytes: textureBytes + geometryBytes + renderTargetBytes,
+    };
+  }
+
+  function inferActiveArm(): 'A' | 'B' | 'C' | 'D' {
+    if (pipelineId === 'three_independent_baseline' || config.comparisonMode === 'independent') return 'A';
+    if (config.comparisonMode === 'shared_infrastructure') return 'B';
+    if (config.comparisonMode === 'expanded_inputs') return 'D';
+    return 'C';
+  }
+
+  async function buildResult(
+    arm: 'A' | 'B' | 'C' | 'D',
+    runId: string,
+    framesSlice: readonly FrameTiming[] = frames,
+    intervalsSlice: readonly number[] = presentationIntervals,
+  ): Promise<ResultRecord> {
+    const mem = estimateMemoryBytes();
     return buildResultRecord({
       runId,
       config: {
@@ -643,7 +895,8 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
       },
       sceneJson: sceneJson ?? {},
       replayJson: replayJson ?? {},
-      frames,
+      frames: framesSlice,
+      presentationIntervalsMs: intervalsSlice,
       browser: navigator.userAgent,
       os: navigator.platform || 'unknown',
       gpu: device.adapter === 'unknown' ? null : device.adapter,
@@ -658,19 +911,104 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
         ],
         display: [options.canvasHost.clientWidth || 960, options.canvasHost.clientHeight || 540],
       },
-      memoryEstimates: {
-        textureBytes: 0,
-        geometryBytes: 0,
-        renderTargetBytes:
-          (bundle?.signals.size ?? 0)
-          * (options.canvasHost.clientWidth || 960)
-          * (options.canvasHost.clientHeight || 540)
-          * 8,
-        totalBytes: 0,
-      },
+      memoryEstimates: mem,
       historyStart: config.benchmark.historyStart,
       notes: `arm ${arm}; pipeline=${pipelineId} (${compiled?.passes.length ?? 0} active passes); AA=${antialiasing.mode}; per-pass GPU attribution unavailable on three r187 public API`,
     });
+  }
+
+  /** Wait until any in-flight rAF render finishes so pipeline/config swaps never race. */
+  async function waitForIdleRender(): Promise<void> {
+    while (rendering) {
+      await new Promise((resolve) => setTimeout(resolve, 4));
+    }
+  }
+
+  /**
+   * §9.2 Render the right-side Split-Screen comparison arm into
+   * `session.splitCompareTarget` with identical camera & frameIndex, then
+   * restore the left-side pipeline & config seamlessly.
+   */
+  async function refreshSplitCompareInternal(): Promise<void> {
+    if (!bundle || !splitEnabled) return;
+    const wasPaused = paused;
+    paused = true;
+    await waitForIdleRender();
+    const savedPipelineId = pipelineId;
+    const savedConfig = config;
+    const savedFrameIndex = frameIndex;
+    const savedDebugSignal = debugSignal;
+    try {
+      bundle.session.splitState.enabled.value = 0;
+      debugSignal = null;
+      let targetPipelineId = savedPipelineId;
+      let targetConfig = savedConfig;
+      if (splitRightMode === 'pipeline') {
+        if (registry.has(splitRightPipelineId)) {
+          targetPipelineId = splitRightPipelineId;
+        }
+      } else if (splitRightMode === 'ablation_no_gi') {
+        targetConfig = parseConfig({
+          ...savedConfig,
+          transport: { ...savedConfig.transport, backend: 'none' },
+        });
+      } else if (splitRightMode === 'ablation_no_fog') {
+        targetConfig = parseConfig({
+          ...savedConfig,
+          fog: { ...savedConfig.fog, mode: 'off' },
+        });
+      } else if (splitRightMode === 'ablation_no_ssr') {
+        targetConfig = parseConfig({
+          ...savedConfig,
+          reflection: { ...savedConfig.reflection, enabled: false },
+        });
+      }
+
+      if (targetPipelineId !== pipelineId || targetConfig !== config) {
+        config = targetConfig;
+        activatePipeline(targetPipelineId, true);
+        applyAntialiasing();
+      }
+      // Render 2 warm frames on the right arm so temporal/filter outputs settle
+      // at the exact same camera, then copy linear FinalHDR into splitCompareTarget.
+      await renderFrameGuarded(savedFrameIndex);
+      await renderFrameGuarded(savedFrameIndex + 1);
+      bundle.session.snapshotFinalToSplitCompare();
+    } finally {
+      config = savedConfig;
+      debugSignal = savedDebugSignal;
+      if (pipelineId !== savedPipelineId) {
+        activatePipeline(savedPipelineId, true);
+        applyAntialiasing();
+      } else {
+        activatePipeline(savedPipelineId, false);
+      }
+      bundle.session.splitState.splitPos.value = splitPosition;
+      bundle.session.splitState.enabled.value = splitEnabled ? 1 : 0;
+      // Re-render left side so the canvas immediately shows the composite wipe.
+      await renderFrameGuarded(savedFrameIndex);
+      frameIndex = savedFrameIndex + 1;
+      paused = wasPaused;
+      emit();
+    }
+  }
+
+  /** Apply an Arm A/B/C/D profile (pipeline + comparisonMode + configPatch). */
+  async function applyArmProfile(arm: BenchmarkArmId, baseConfig: RendererConfig): Promise<void> {
+    const profile = ARM_PROFILES[arm];
+    const patched = profile.applyToConfig(baseConfig);
+    const targetPipeline = registry.has(patched.pipelineId)
+      ? patched.pipelineId
+      : 'deferred_screen_space';
+    const switchedPipeline = targetPipeline !== pipelineId;
+    const prevInputMode = config.inputMode;
+    config = parseConfig({ ...patched, pipelineId: targetPipeline });
+    gpuFrameMs = null;
+    activatePipeline(targetPipeline, switchedPipeline);
+    applyAntialiasing();
+    if (config.inputMode !== prevInputMode) {
+      await refreshEnvironment(true);
+    }
   }
 
   /** M1 §1.8: rig presets carry lighting config overrides; remember the
@@ -822,34 +1160,402 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
       log(`orbit controls ${enabled ? 'enabled' : 'disabled'}`);
       emit();
     },
-    async runBenchmark(arm, count = 120) {
-      const wasPaused = paused;
-      paused = false;
-      const before = frames.length;
-      for (let i = 0; i < count; i += 1) {
-        await renderFrame(frameIndex);
-        frameIndex += 1;
+    setDeterministicCapture(enabled, opts) {
+      const seedFrame = opts?.seedFrame ?? frameIndex;
+      input.setDeterministicCapture(enabled, seedFrame);
+      if (bundle) {
+        bundle.session.deterministicCapture = enabled;
+        // Flush pre-capture jittered temporal/GI/specular histories when entering
+        // deterministic capture so the frozen unjittered frame reaches an exact
+        // 0.000000 fixed point cleanly.
+        if (enabled) {
+          bundle.resetHistory();
+        }
       }
-      paused = wasPaused;
-      const record = await buildResult(arm, `p3-${arm}-${Date.now()}`);
-      log(`benchmark ${arm}: ${count} frames, ${frames.length - before} samples`);
+      log(`deterministicCapture=${enabled} (seedFrame=${seedFrame})`);
       emit();
-      return record;
+    },
+    async setSplitScreen(patch) {
+      const needRefresh =
+        (patch.enabled !== undefined && patch.enabled !== splitEnabled)
+        || (patch.rightPipelineId !== undefined && patch.rightPipelineId !== splitRightPipelineId)
+        || (patch.rightMode !== undefined && patch.rightMode !== splitRightMode);
+      if (patch.enabled !== undefined) splitEnabled = patch.enabled;
+      if (patch.splitPosition !== undefined) {
+        splitPosition = Math.min(0.95, Math.max(0.05, patch.splitPosition));
+      }
+      if (patch.rightPipelineId !== undefined && registry.has(patch.rightPipelineId)) {
+        splitRightPipelineId = patch.rightPipelineId;
+      }
+      if (patch.rightMode !== undefined) {
+        splitRightMode = patch.rightMode;
+      }
+      if (bundle) {
+        bundle.session.splitState.splitPos.value = splitPosition;
+        bundle.session.splitState.enabled.value = splitEnabled ? 1 : 0;
+      }
+      if (splitEnabled && needRefresh) {
+        await withOperationLock(() => refreshSplitCompareInternal());
+      } else {
+        if (paused && bundle) {
+          await renderFrameGuarded(frameIndex);
+        }
+        emit();
+      }
+    },
+    async refreshSplitCompare() {
+      await withOperationLock(() => refreshSplitCompareInternal());
+    },
+    runBenchmark(arm, count) {
+      return withOperationLock(async () => {
+        const wasPaused = paused;
+        paused = true;
+        await waitForIdleRender();
+        const savedSplit = splitEnabled;
+        if (bundle && savedSplit) bundle.session.splitState.enabled.value = 0;
+
+        const measuredFrames: FrameTiming[] = [];
+        const measuredIntervals: number[] = [];
+        try {
+          if (count !== undefined) {
+            gpuFrameMs = null;
+            let prevEnd = performance.now();
+            for (let i = 0; i < count; i += 1) {
+              await renderFrameGuarded(frameIndex, { resolveGpuTimestamp: true });
+              const now = performance.now();
+              if (i > 0) measuredIntervals.push(now - prevEnd);
+              prevEnd = now;
+              if (lastTiming) measuredFrames.push(lastTiming);
+              frameIndex += 1;
+            }
+            const record = await buildResult(arm, `p3-${arm}-${Date.now()}`, measuredFrames, measuredIntervals);
+            log(`benchmark ${arm}: ${count} frames, ${measuredFrames.length} samples`);
+            return record;
+          }
+
+          // Full Doc §13.3 single-arm benchmark driven by config.benchmark.*
+          benchmarkRunning = true;
+          const bm = config.benchmark;
+          const baseConfig = config;
+          const savedPipelineId = pipelineId;
+          try {
+            await applyArmProfile(arm, baseConfig);
+            const warmup = Math.max(0, bm.warmupFrames);
+            const preRoll = Math.max(0, bm.historyPreRollFrames);
+            const measureStart = Math.max(0, bm.measureStartFrame);
+            const capture = Math.max(1, bm.captureFrames);
+
+            benchmarkProgress = `Arm ${arm}: warmup (${warmup}f)`;
+            emit();
+            for (let i = 0; i < warmup; i += 1) {
+              await renderFrameGuarded(i);
+              await new Promise<void>((r) => requestAnimationFrame(() => r()));
+            }
+
+            benchmarkProgress = `Arm ${arm}: pre-roll (${preRoll}f, ${bm.historyStart})`;
+            emit();
+            const preRollBase = Math.max(0, measureStart - preRoll);
+            for (let i = 0; i < preRoll; i += 1) {
+              await renderFrameGuarded(preRollBase + i);
+              await new Promise<void>((r) => requestAnimationFrame(() => r()));
+            }
+
+            if (bm.historyStart === 'cold' && bundle) {
+              bundle.session.resetImageHistoryOnly();
+            }
+
+            gpuFrameMs = null;
+            benchmarkProgress = `Arm ${arm}: measuring (${capture}f @ f${measureStart})`;
+            emit();
+            let prevEnd = performance.now();
+            for (let i = 0; i < capture; i += 1) {
+              await renderFrameGuarded(measureStart + i, { resolveGpuTimestamp: true });
+              await new Promise<void>((r) => requestAnimationFrame(() => r()));
+              const now = performance.now();
+              if (i > 0) measuredIntervals.push(now - prevEnd);
+              prevEnd = now;
+              if (lastTiming) measuredFrames.push(lastTiming);
+            }
+            frameIndex = measureStart + capture;
+            const record = await buildResult(arm, `p3-${arm}-${Date.now()}`, measuredFrames, measuredIntervals);
+            log(
+              `benchmark ${arm} (${bm.historyStart}): warmup=${warmup} preRoll=${preRoll} capture=${capture} gpuP50=${record.gpuMs.p50?.toFixed(2) ?? 'n/a'}ms`,
+            );
+            return record;
+          } finally {
+            const restoreEnv = config.inputMode !== baseConfig.inputMode;
+            config = baseConfig;
+            gpuFrameMs = null;
+            activatePipeline(savedPipelineId, true);
+            applyAntialiasing();
+            if (restoreEnv) await refreshEnvironment(true);
+            benchmarkRunning = false;
+            benchmarkProgress = null;
+          }
+        } finally {
+          if (bundle && savedSplit) bundle.session.splitState.enabled.value = 1;
+          paused = wasPaused;
+          emit();
+        }
+      });
+    },
+    runBenchmarkSuite(opts) {
+      return withOperationLock(async () => {
+        const wasPaused = paused;
+        paused = true;
+        await waitForIdleRender();
+        const savedSplit = splitEnabled;
+        const savedPipelineId = pipelineId;
+        const savedConfig = config;
+        const savedFrameIndex = frameIndex;
+        if (bundle && savedSplit) bundle.session.splitState.enabled.value = 0;
+
+        const bm = config.benchmark;
+        const arms = opts?.arms ?? (['A', 'C'] as const);
+        const warmupFrames = Math.max(0, opts?.warmupFrames ?? bm.warmupFrames);
+        const historyPreRollFrames = Math.max(0, opts?.historyPreRollFrames ?? bm.historyPreRollFrames);
+        const measureStartFrame = Math.max(0, opts?.measureStartFrame ?? bm.measureStartFrame);
+        const captureFrames = Math.max(1, opts?.captureFrames ?? bm.captureFrames);
+        const repeats = Math.max(1, opts?.repeats ?? bm.repeats);
+        const ordering = opts?.ordering ?? bm.ordering;
+        const historyStart = opts?.historyStart ?? bm.historyStart;
+
+        const schedule = buildBenchmarkSchedule(arms, repeats, ordering, bm.seed);
+
+        benchmarkRunning = true;
+        const runs: Array<{
+          stepIndex: number;
+          repeatIndex: number;
+          arm: BenchmarkArmId;
+          record: ResultRecord;
+          rawCpuMs: number[];
+          rawGpuMs: number[];
+          rawPresentationMs: number[];
+        }> = [];
+        try {
+          for (let idx = 0; idx < schedule.length; idx += 1) {
+            const entry = schedule[idx]!;
+            const profile = ARM_PROFILES[entry.arm];
+            benchmarkProgress = `[${idx + 1}/${schedule.length}] Arm ${entry.arm} (${profile.pipelineId}) r${entry.repeatIndex + 1}`;
+            emit();
+
+            await applyArmProfile(entry.arm, savedConfig);
+            for (let i = 0; i < warmupFrames; i += 1) {
+              await renderFrameGuarded(i);
+              await new Promise<void>((r) => requestAnimationFrame(() => r()));
+            }
+
+            const preRollBase = Math.max(0, measureStartFrame - historyPreRollFrames);
+            for (let i = 0; i < historyPreRollFrames; i += 1) {
+              await renderFrameGuarded(preRollBase + i);
+              await new Promise<void>((r) => requestAnimationFrame(() => r()));
+            }
+
+            if (historyStart === 'cold' && bundle) {
+              bundle.session.resetImageHistoryOnly();
+            }
+
+            // Flush cached GPU timestamp before measurement so zero warmup/prior-arm
+            // values can ever leak into this arm's percentiles.
+            gpuFrameMs = null;
+            const runFrames: FrameTiming[] = [];
+            const runIntervals: number[] = [];
+            let prevEnd = performance.now();
+            for (let i = 0; i < captureFrames; i += 1) {
+              await renderFrameGuarded(measureStartFrame + i, { resolveGpuTimestamp: true });
+              await new Promise<void>((r) => requestAnimationFrame(() => r()));
+              const now = performance.now();
+              if (i > 0) runIntervals.push(now - prevEnd);
+              prevEnd = now;
+              if (lastTiming) runFrames.push(lastTiming);
+            }
+
+            const record = await buildResult(
+              entry.arm,
+              `suite-${entry.arm}-r${entry.repeatIndex}-${Date.now()}`,
+              runFrames,
+              runIntervals,
+            );
+            runs.push({
+              stepIndex: entry.stepIndex,
+              repeatIndex: entry.repeatIndex,
+              arm: entry.arm,
+              record,
+              rawCpuMs: runFrames.map((f) => f.cpuFrameMs),
+              rawGpuMs: runFrames.map((f) => f.gpuTotalMs).filter((v): v is number => v !== null),
+              rawPresentationMs: runIntervals,
+            });
+          }
+
+          const suite = summarizeBenchmarkSuite({
+            suiteId: `suite-${sceneId}-${Date.now()}`,
+            ordering,
+            seed: bm.seed,
+            repeats,
+            historyStart,
+            warmupFrames,
+            historyPreRollFrames,
+            measureStartFrame,
+            captureFrames,
+            schedule,
+            runs,
+          });
+          lastBenchmarkSuite = suite;
+          log(
+            `benchmark suite done (${ordering}, ${historyStart}, ${runs.length} runs, C vs A GPU P95=${suite.armCvsArmA.gpuP95DeltaPct?.toFixed(1) ?? 'n/a'}%)`,
+          );
+          return suite;
+        } finally {
+          const restoreEnv = config.inputMode !== savedConfig.inputMode;
+          config = savedConfig;
+          gpuFrameMs = null;
+          activatePipeline(savedPipelineId, true);
+          applyAntialiasing();
+          if (restoreEnv) await refreshEnvironment(true);
+          frameIndex = savedFrameIndex;
+          if (bundle && savedSplit) bundle.session.splitState.enabled.value = 1;
+          benchmarkRunning = false;
+          benchmarkProgress = null;
+          paused = wasPaused;
+          emit();
+        }
+      });
     },
     async exportResult() {
-      const record = await buildResult('C', `p3-export-${Date.now()}`);
+      const arm = inferActiveArm();
+      const record = await buildResult(arm, `p3-export-${arm}-${Date.now()}`);
       downloadText('run.json', JSON.stringify(record, null, 2));
+      downloadText('config.json', JSON.stringify(config, null, 2));
       downloadText('frames.csv', framesCsv(frames), 'text/csv');
       downloadText('pass_stats.csv', passStatsCsv(frames), 'text/csv');
-      log('result package exported');
+      log(`result package exported (arm ${arm})`);
     },
     async captureImage() {
       if (!bundle) return '';
       return bundle.renderer.domElement.toDataURL('image/png');
     },
+    async captureLinearHDR(signal = 'FinalHDR') {
+      if (!bundle) throw new Error('runtime not started');
+      await waitForIdleRender();
+      rendering = true;
+      try {
+        const hdr = await bundle.readSignalFloat32(signal);
+        return {
+          width: hdr.width,
+          height: hdr.height,
+          floats: Array.from(hdr.data),
+        };
+      } finally {
+        rendering = false;
+      }
+    },
     async readSignalStats(signal) {
       if (!bundle) throw new Error('runtime not started');
-      return bundle.readSignalStats(signal);
+      await waitForIdleRender();
+      rendering = true;
+      try {
+        return await bundle.readSignalStats(signal);
+      } finally {
+        rendering = false;
+      }
+    },
+    readMaterialsStats() {
+      if (!bundle) throw new Error('runtime not started');
+      return bundle.readMaterialsStats();
+    },
+    setDecals(decals) {
+      if (!bundle) throw new Error('runtime not started');
+      bundle.session.decals.setDecals(decals === null ? sceneDefaultDecals : decals);
+      emit();
+    },
+    async readSharedVisibilityStats() {
+      if (!bundle) throw new Error('runtime not started');
+      return bundle.readSharedVisibilityStats();
+    },
+    async readAvboitStats() {
+      if (!bundle) throw new Error('runtime not started');
+      return bundle.readAvboitStats();
+    },
+    async readFroxelStats() {
+      if (!bundle) throw new Error('runtime not started');
+      return bundle.readFroxelStats();
+    },
+    setLocalFogVolumes(volumes) {
+      if (!bundle) throw new Error('runtime not started');
+      bundle.session.froxelVolume.setLocalVolumes(volumes);
+      emit();
+    },
+    setGlobalFogMedium(overrides) {
+      if (!bundle) throw new Error('runtime not started');
+      bundle.session.froxelVolume.setGlobalMedium(overrides);
+      emit();
+    },
+    setFogAutoReset(enabled) {
+      if (!bundle) throw new Error('runtime not started');
+      bundle.session.froxelVolume.setAutoResetEnabled(enabled);
+    },
+    setTransparentMeshOrder(mode) {
+      if (!bundle) throw new Error('runtime not started');
+      const meshes: Array<{ mesh: import('three/webgpu').Mesh; z: number }> = [];
+      bundle.platform.camera.updateMatrixWorld();
+      const invCam = bundle.platform.camera.matrixWorldInverse;
+      bundle.platform.scene.traverse((obj) => {
+        const m = obj as import('three/webgpu').Mesh;
+        if (!m.isMesh || !m.layers.isEnabled(1)) return;
+        const p = m.position.clone().applyMatrix4(invCam);
+        meshes.push({ mesh: m, z: -p.z });
+      });
+      meshes.sort((a, b) => (mode === 'front_to_back' ? a.z - b.z : b.z - a.z));
+      meshes.forEach((entry, idx) => {
+        entry.mesh.renderOrder = idx + 1;
+        const parent = entry.mesh.parent;
+        if (parent) {
+          parent.remove(entry.mesh);
+          parent.add(entry.mesh);
+        }
+      });
+      return meshes.length;
+    },
+    setMeshVisibility(name, visible) {
+      if (!bundle) throw new Error('runtime not started');
+      let found = false;
+      bundle.platform.scene.traverse((obj) => {
+        if (obj.name === name || obj.userData?.['t09Role'] === name) {
+          obj.visible = visible;
+          found = true;
+        }
+      });
+      return found;
+    },
+    readUniform(name: string) {
+      if (!bundle) return null;
+      const uniform = bundle.uniforms[name] as { value?: unknown } | undefined;
+      if (!uniform || typeof uniform.value !== 'number') return null;
+      return uniform.value;
+    },
+    setSunIntensity(
+      value: number | null,
+      sunOptions?: { readonly muteEmissive?: boolean; readonly preserveHistory?: boolean },
+    ) {
+      sunIntensityOverride = value === null ? null : Math.max(0, value);
+      if (bundle) {
+        const emissiveScale = value === null ? 1 : (sunOptions?.muteEmissive ? 0 : 1);
+        for (const item of bundle.session.platform.queues.all) {
+          const adaptedMain = item.adapted.main as unknown as {
+            userData?: Record<string, unknown>;
+          } | undefined;
+          const node = adaptedMain?.userData?.['enjinEmissiveScale'] as
+            { value: number } | undefined;
+          if (node) node.value = emissiveScale;
+        }
+        if (sunOptions?.preserveHistory) {
+          bundle.session.suppressNextLightingReset = true;
+        } else {
+          bundle.session.suppressNextLightingReset = false;
+          bundle.session.invalidateLightingHistory();
+        }
+      }
+      log(`chapter2 sun intensity ${sunIntensityOverride === null ? 'restored' : `-> ${sunIntensityOverride}`}`);
     },
     setLights(lights: readonly ReplayFrameLight[] | null) {
       if (!bundle) throw new Error('runtime not started');
@@ -1041,6 +1747,36 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
       if (!bundle) throw new Error('runtime not started');
       return bundle.session.reflectionProbes.readStats();
     },
+    readDynamicMotionStats() {
+      if (!bundle) throw new Error('runtime not started');
+      return bundle.readDynamicMotionStats();
+    },
+    async readGpuCullingStats() {
+      if (!bundle) throw new Error('runtime not started');
+      return bundle.readGpuCullingStats();
+    },
+    async readChapter8Stats() {
+      if (!bundle) throw new Error('runtime not started');
+      return bundle.readChapter8Stats();
+    },
+    setDynamicScaleOverride(scale: number | null) {
+      if (!bundle) throw new Error('runtime not started');
+      const changed = bundle.setDynamicScaleOverride(scale);
+      if (changed) emit();
+      return changed;
+    },
+    setDynamicDemoState(patch: DynamicDemoStatePatch) {
+      if (!bundle) throw new Error('runtime not started');
+      if (!activeDynamicLab) return;
+      activeDynamicLab.applyPatch(patch, bundle.session.dynamicMotion);
+      if (patch.resetDemo) {
+        bundle.session.dynamicMotion.resetHistory();
+      }
+      emit();
+    },
+    getDynamicDemoState() {
+      return activeDynamicLab ? { ...activeDynamicLab.getState() } : null;
+    },
     status: () => status,
     subscribe(listener) {
       listeners.add(listener);
@@ -1050,6 +1786,8 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
     dispose() {
       running = false;
       cancelAnimationFrame(raf);
+      resizeObserver?.disconnect();
+      resizeObserver = null;
       controls?.dispose();
       if (bundle) clearLoadedScene(bundle.platform);
       bundle?.dispose();

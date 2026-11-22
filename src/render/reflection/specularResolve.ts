@@ -23,10 +23,10 @@ import {
   Fn,
   abs,
   clamp,
-  decodeNormal,
   dot,
   dotMatrixRows,
   float,
+  floor,
   max,
   min,
   mix,
@@ -41,9 +41,12 @@ import {
   type TslNode,
   type TslUniform,
 } from '../../platform/three/tsl.js';
-import { MOTION_UV_RANGE } from '../features/gbufferFeature.js';
 import type { LocalSignal } from '../graph/types.js';
 import type { RenderSession } from '../session/RenderSession.js';
+import {
+  hitDistanceFilterRadiusTsl,
+  reblurAntiLagFactorTsl,
+} from '../reconstruction/reblurLite.js';
 
 export const SSR_HIT_BUFFER_SIGNAL: LocalSignal = 'refl:HitBuffer';
 export const SPECULAR_HISTORY_SIGNAL: LocalSignal = 'refl:SpecularHistory';
@@ -203,10 +206,10 @@ export function buildSpecularResolveNode(
     const cVp = session.viewPosition();
     const origin = cVp.position.xyz;
     const centerDepth = cVp.normDepth;
-    const n = normalize(decodeNormal(session.gbufferSample(1).rgb));
+    const n = session.decodeGBufferNormal();
     const albedo = session.gbufferSample(0).rgb;
-    const roughness = session.gbufferSample(1).a;
-    const metallic = session.gbufferSample(2).a;
+    const roughness = session.gbufferSample(1).b;
+    const metallic = session.gbufferSample(0).a;
 
     const viewDir = normalize(origin);
     const cosV = clamp(dot(n, viewDir.negate()), 0, 1);
@@ -214,9 +217,25 @@ export function buildSpecularResolveNode(
     const gloss = clamp(float(1).sub(roughness.mul(0.88)), 0, 1);
     const fresnel = F0.add(vec3(1).sub(F0).mul(pow(float(1).sub(cosV), 5))).mul(gloss);
 
-    // Spatial kernel radius scales with roughness: 0 on mirror-smooth surfaces
-    // (preserving crisp 1-px reflections), widening up to ~2.5 px on rough gloss.
-    const spatialSpread = clamp(roughness.sub(0.06).mul(3.2), 0, 2.5);
+    // §8.3 / §8.4: NEVER bilinearly filter `refl:HitBuffer` — averaging a valid
+    // hit UV with a miss `(0, 0)` fabricates garbage UVs at silhouettes when
+    // `reflection.scale < 1`. Snap every hit-buffer lookup to the exact center
+    // of the nearest `reflectionSignalResolution` texel (discrete nearest fetch).
+    const hitGrid = max(f.reflectionSignalResolution, vec2(2, 2));
+    const sampleHitNearest = (coord: TslNode): TslNode => {
+      const snapped = clamp(
+        floor(coord.mul(hitGrid)).add(0.5).div(hitGrid),
+        vec2(0.5).div(hitGrid),
+        vec2(1).sub(vec2(0.5).div(hitGrid)),
+      );
+      return session.sampleSignalLevel(SSR_HIT_BUFFER_SIGNAL, snapped, 0);
+    };
+
+    // §8.4 REBLUR-lite: Hit-distance-guided spatial kernel scaling.
+    // Pre-read center hit distance so contact reflections (`hitDistance → 0`)
+    // collapse spatial reuse toward 0 px and stay crisp even on glossy floors.
+    const centerHitPre = sampleHitNearest(uv());
+    const spatialSpread = hitDistanceFilterRadiusTsl(centerHitPre.b, roughness, 2.5);
 
     let spatialColor = vec3(0);
     let spatialConf = float(0);
@@ -249,8 +268,8 @@ export function buildSpecularResolveNode(
             vec2(0.999),
           );
 
-      // Variance neighborhood always samples the true 3x3 pixel grid.
-      const vHit = session.sampleSignalLevel(SSR_HIT_BUFFER_SIGNAL, varianceUV, 0);
+      // Variance neighborhood always samples the true 3x3 pixel grid (nearest hit texel).
+      const vHit = sampleHitNearest(varianceUV);
       const vConf = clamp(vHit.a, 0, 1);
       const vSrc = session.sampleSignalLevel('ReflectionSourceHDR', clamp(vHit.rg, vec2(0.001), vec2(0.999)), 0).rgb;
       const vSpec = vSrc.mul(fresnel).mul(uniforms.ssrStrength).mul(vConf);
@@ -271,14 +290,14 @@ export function buildSpecularResolveNode(
         hitDistWeight = hitDistWeight.add(w0.mul(hitMask0));
         spatialWeightSum = spatialWeightSum.add(w0);
       } else {
-        const adjN = normalize(decodeNormal(session.gbufferSample(1, varianceUV).rgb));
+        const adjN = session.decodeGBufferNormal(varianceUV);
         minNormalDot = min(minNormalDot, max(dot(n, adjN), float(0)));
-        const sHit = session.sampleSignalLevel(SSR_HIT_BUFFER_SIGNAL, spatialUV, 0);
+        const sHit = sampleHitNearest(spatialUV);
         const sConf = clamp(sHit.a, 0, 1);
         const sSrc = session.sampleSignalLevel('ReflectionSourceHDR', clamp(sHit.rg, vec2(0.001), vec2(0.999)), 0).rgb;
         const sSpec = sSrc.mul(fresnel).mul(uniforms.ssrStrength).mul(sConf);
-        const tapN = normalize(decodeNormal(session.gbufferSample(1, spatialUV).rgb));
-        const tapDepth = session.gbufferSample(0, spatialUV).a;
+        const tapN = session.decodeGBufferNormal(spatialUV);
+        const tapDepth = session.viewPositionAt(spatialUV).normDepth;
         const normalW = pow(max(dot(n, tapN), float(0)), 8);
         const depthW = clamp(float(1).sub(abs(tapDepth.sub(centerDepth)).mul(60)), 0, 1);
         const roughGate = step(0.08, roughness);
@@ -303,7 +322,7 @@ export function buildSpecularResolveNode(
     // convex spheres (`minNormalDot < 0.994`) focus the virtual image near
     // `R / 2 << hitDist` right behind the surface (`flatness -> 0`).
     const surfaceVelocity = session.sampleSignalLevel('VelocityBuffer', uv(), 0).rg;
-    const surfacePrevUV = uv().sub(surfaceVelocity).add(f.jitter.mul(texel));
+    const surfacePrevUV = uv().sub(surfaceVelocity);
 
     const flatness = clamp(minNormalDot.sub(0.992).div(0.006), 0, 1);
     const dSurf = max(origin.length(), float(0.05));
@@ -314,9 +333,8 @@ export function buildSpecularResolveNode(
     const prevNdc = prevClip.xyz.div(safeW);
     const rawVirtualUV = vec2(prevNdc.x.mul(0.5).add(0.5), float(0.5).sub(prevNdc.y.mul(0.5)));
     const hitG3 = session.gbufferSample(3, centerHitUV);
-    const hitDynamic = step(0.5, float(1).sub(clamp(hitG3.b, 0, 1)));
-    const hitObjMotion = hitG3.rg.sub(0.5).mul(2 * MOTION_UV_RANGE).mul(hitDynamic);
-    const virtualPrevUV = rawVirtualUV.sub(hitObjMotion).add(f.jitter.mul(texel));
+    const hitObjMotion = hitG3.rg;
+    const virtualPrevUV = rawVirtualUV.sub(hitObjMotion);
 
     const useVirtual = step(0.15, centerConf)
       .mul(step(float(0.001), prevClip.w))
@@ -343,8 +361,8 @@ export function buildSpecularResolveNode(
     // different surface normal or large depth jump (e.g. an occluding foreground
     // sphere in the previous frame), discard the occluded history sample!
     const clampedReprojUV = clamp(reprojUV, vec2(0.001), vec2(0.999));
-    const reprojN = normalize(decodeNormal(session.gbufferSample(1, clampedReprojUV).rgb));
-    const reprojDepth = session.gbufferSample(0, clampedReprojUV).a;
+    const reprojN = session.decodeGBufferNormal(clampedReprojUV);
+    const reprojDepth = session.viewPositionAt(clampedReprojUV).normDepth;
     const reprojGeomOk = step(float(0.94), max(dot(n, reprojN), float(0)))
       .mul(clamp(float(1).sub(abs(reprojDepth.sub(centerDepth)).mul(18)), 0, 1));
 
@@ -371,12 +389,19 @@ export function buildSpecularResolveNode(
       flatness,
     );
     const motionDamp = clamp(float(1).sub(motionLen.mul(3.5)), 0.25, 1).mul(curvedMovingDamp);
+    // §8.4 REBLUR-lite dual fast/slow anti-lag on specular radiance: drops stale
+    // mirror highlights faster when the reflected light or object moves abruptly.
+    const specLumaCur = dot(currentRGB, vec3(0.2126, 0.7152, 0.0722));
+    const specLumaHist = dot(clippedHistRGB, vec3(0.2126, 0.7152, 0.0722));
+    const specAntiLag = reblurAntiLagFactorTsl(specLumaCur, specLumaHist, 0.12, 0.35);
+    const antiLagDamp = float(1).sub(specAntiLag.mul(0.55));
     const wHist = clamp(
       uniforms.specHistoryAlpha
         .mul(uniforms.specHistoryValid)
         .mul(inBounds)
         .mul(reprojGeomOk)
         .mul(motionDamp)
+        .mul(antiLagDamp)
         .mul(geometryMask),
       0,
       0.95,

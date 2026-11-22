@@ -4,7 +4,6 @@ import {
   If,
   abs,
   clamp,
-  decodeNormal,
   dot,
   dotMatrixRows,
   float,
@@ -32,7 +31,10 @@ import {
   specularHistoryAlphaFromMaxFrames,
 } from '../reflection/specularResolve.js';
 import { buildSsrHitTraceNode } from '../reflection/ssrRayMarch.js';
+import { evalIridescenceFresnelTsl } from '../materials/extendedBrdf.js';
 import type { RenderSession } from '../session/RenderSession.js';
+import { SKIN_DIFFUSED_SIGNAL } from './skinDiffusionFeature.js';
+import { ROUGH_SPECULAR_SIGNAL, ssrWeightNode } from './ssilvbTransportFeature.js';
 import { makePassSpec, type RenderFeature } from './types.js';
 
 export const REFLECTION_LOCAL_SIGNALS: readonly LocalSignal[] = [
@@ -124,6 +126,10 @@ export const REFLECTION_COMPOSE_PASS_SPECS: readonly RenderPassSpec[] = [
         'IndirectSpecularRadiance',
         REFLECTION_PROBE_ATLAS_SIGNAL,
         PLANAR_REFLECTION_SIGNAL,
+        // §2.2 wide SH2 lobe; 'zero' fallback when the transport backend is off.
+        ROUGH_SPECULAR_SIGNAL,
+        // §6.4 skin subsurface diffused irradiance; 'zero' fallback when skin is off/absent.
+        SKIN_DIFFUSED_SIGNAL,
       ],
     },
   ),
@@ -222,7 +228,8 @@ export function createReflectionComposeFeature(
 
       executors.set('P04e_ReflectionProbe', (ctx) => {
         const active = ctx.config.inputMode !== 'strict_screen'
-          && ctx.config.reflection.fallback === 'probe';
+          && (ctx.config.reflection.fallback === 'probe'
+            || ctx.config.transport.missPolicy === 'registered_probe');
         const sun = readSunState();
         probes.runProbeCapture(active, sun.dir, sun.color, sun.intensity);
       });
@@ -233,8 +240,9 @@ export function createReflectionComposeFeature(
           const direct = session.sampleSignal('DirectDiffuseIrradiance').rgb;
           const spec = session.sampleSignal('DirectSpecularRadiance').rgb;
           const gi = session.sampleSignal('IndirectDiffuseIrradiance').rgb;
-          const albedo = session.gbufferSample(0).rgb;
-          const metallic = session.gbufferSample(2).a;
+          const g0 = session.gbufferSample(0);
+          const albedo = g0.rgb;
+          const metallic = g0.a;
           const emission = session.gbufferSample(2).rgb;
           const envRaw = max(env.envTexNode.rgb.mul(env.envIntensity), vec3(0));
           const envAvg = envRaw.div(vec3(1).add(envRaw.div(4)));
@@ -288,21 +296,38 @@ export function createReflectionComposeFeature(
 
       executors.set(
         'P10_OpaqueCompose',
-        session.writeSignalPass('ClearOpaqueHDR', () => Fn(() => {
-          const directDiffuse = session.sampleSignal('DirectDiffuseIrradiance').rgb;
-          const directSpecular = session.sampleSignal('DirectSpecularRadiance').rgb;
-          const giIncoming = session.sampleSignal('IndirectDiffuseIrradiance').rgb;
-          const ssr = session.sampleSignal('IndirectSpecularRadiance');
+        session.writeSignalPass('ClearOpaqueHDR', () => {
+          const directDiffuseNode = session.sampleSignal('DirectDiffuseIrradiance');
+          const directSpecularNode = session.sampleSignal('DirectSpecularRadiance');
+          const giIncomingNode = session.sampleSignal('IndirectDiffuseIrradiance');
+          const ssrNode = session.sampleSignal('IndirectSpecularRadiance');
+          const aoJbuNode = session.sampleAoJbu();
+          const roughSpecNode = session.sampleSignal(ROUGH_SPECULAR_SIGNAL);
+          const skinSampleNode = session.sampleSignal(SKIN_DIFFUSED_SIGNAL);
+          const g0Node = session.gbufferSample(0);
+          const g1Node = session.gbufferSample(1);
+          const g2Node = session.gbufferSample(2);
+          const meta = session.gbufferMeta();
+          const cVp = session.viewPosition();
+          const nView = session.decodeGBufferNormal();
+
+          return Fn(() => {
+          const directDiffuse = directDiffuseNode.rgb;
+          const directSpecular = directSpecularNode.rgb;
+          const giIncoming = giIncomingNode.rgb;
+          const ssr = ssrNode;
           const ssrRadiance = ssr.rgb;
           const ssrConfidence = clamp(ssr.a, 0, 1);
-          const emission = session.gbufferSample(2).rgb;
-          const albedo = session.gbufferSample(0).rgb;
-          const metallic = session.gbufferSample(2).a;
-          const roughness = session.gbufferSample(1).a;
-          const ao = clamp(session.sampleSignal('AOFilteredDepth').a, 0, 1);
+          const g0 = g0Node;
+          const g1 = g1Node;
+          const g2 = g2Node;
+          const emission = g2.rgb;
+          const albedo = g0.rgb;
+          const metallic = g0.a;
+          const roughness = g1.b;
+          const materialAO = clamp(g2.a, 0, 1);
+          const ao = clamp(aoJbuNode.mul(materialAO), 0, 1);
 
-          const cVp = session.viewPosition();
-          const nView = normalize(decodeNormal(session.gbufferSample(1).rgb));
           const viewRay = normalize(cVp.position.xyz);
           const worldPos = env.viewToWorldPos(cVp.position.xyz);
           const worldN = env.viewToWorldDir(nView);
@@ -348,9 +373,16 @@ export function createReflectionComposeFeature(
           const primarySpecConf = max(ssrConfidence, planarConf);
 
           // --- §5.3 Box/Sphere Parallax-Corrected Probe / Environment -----
-          const diffuse = directDiffuse.add(
+          const rawDiffuse = directDiffuse.add(
             giIncoming.mul(albedo).mul(float(1).sub(metallic)),
           );
+          // §6.4 Screen-space Burley skin diffusion replaces ONLY diffuse
+          // irradiance on skin pixels; directSpecular and indirect specular
+          // remain completely unblurred and sharp!
+          const skinSample = skinSampleNode;
+          const skinGate = session.allUniforms['skinDiffusionEnabled'] ?? float(1);
+          const useSkin = meta.isSkin.mul(skinGate).mul(step(float(0.5), skinSample.a));
+          const diffuse = mix(rawDiffuse, skinSample.rgb, useSkin);
           const envDiffRaw = max(env.envTexNode.rgb.mul(env.envIntensity), vec3(0));
           const envDiffAvg = envDiffRaw.div(vec3(1).add(envDiffRaw.div(4)));
           const envReflRaw = max(env.envReflTexNode.rgb.mul(env.envIntensity), vec3(0));
@@ -380,17 +412,77 @@ export function createReflectionComposeFeature(
           });
 
           const fallbackRadiance = mix(missEnv, missProbe, isProbeFallback).mul(fallbackOn);
-          const specular = primarySpecRad.add(
-            envSpecular.add(fallbackRadiance).mul(float(1).sub(primarySpecConf)),
+          // §2.2: continuous roughness hand-off between screen-space sharp SSR /
+          // planar reflection and the SH2 wide indirect lobe (`ssrWeightNode`
+          // is 1 below r=0.12 and 0 above r=0.48, C1 smooth). Off-screen IBL and
+          // local parallax probes fill ONLY the unresolved screen-space miss
+          // `(1 - screenSpecConf)` so rough metals/dielectrics never lose their
+          // environment / probe specular when `ssrW -> 0` or `backend = 'none'`.
+          const roughSpecSample = roughSpecNode;
+          const roughSpec = roughSpecSample.rgb;
+          const roughSpecConf = clamp(roughSpecSample.a, 0, 1);
+          const ssrW = ssrWeightNode(roughness);
+          const screenSpecRad = mix(roughSpec, primarySpecRad, ssrW);
+          const screenSpecConf = clamp(mix(roughSpecConf, primarySpecConf, ssrW), 0, 1);
+          const baseSpecular = screenSpecRad.add(
+            envSpecular.add(fallbackRadiance).mul(float(1).sub(screenSpecConf)),
           );
+
+          // §6.5 Indirect Extended PBR lobes (Iridescence, Sheen, Clearcoat) with
+          // strict energy conservation when extended PBR is active.
+          const finalDiffuse = diffuse.add(envDiffuse).toVar('composeFinalDiff');
+          const finalSpecular = baseSpecular.toVar('composeFinalSpec');
+          const extGate = session.allUniforms['extendedPbrEnabled'] ?? float(1);
+          If(meta.isExtendedBrdf.mul(extGate).greaterThan(0.5), () => {
+            const matRec = session.materials.readRecordTsl(meta.materialId);
+            const cc = clamp(matRec.m0.x, float(0), float(1));
+            const ccRough = clamp(matRec.m0.y, float(0.03), float(1));
+            const sheen = clamp(matRec.m0.z, float(0), float(1));
+            const sheenColor = clamp(matRec.m1.xyz, vec3(0), vec3(1));
+            const irid = clamp(matRec.m2.y, float(0), float(1));
+            const iridIOR = max(matRec.m2.z, float(1.05));
+            const iridThick = max(matRec.m2.w, float(50));
+
+            // Indirect Iridescence thin-film Fresnel tint over indirect specular
+            If(irid.greaterThan(0.001), () => {
+              const iridF = evalIridescenceFresnelTsl(cosV, iridIOR, iridThick, F0);
+              const fresnelRatio = iridF.div(max(specFresnel, vec3(0.02)));
+              // Also lift grazing thin-film specular reflection using GI/studio irradiance
+              const grazingFilm = iridF.mul(max(giIncoming, vec3(0.18))).mul(ao).mul(0.55);
+              finalSpecular.assign(
+                mix(finalSpecular, finalSpecular.mul(clamp(fresnelRatio, vec3(0.25), vec3(2.8))).add(grazingFilm), irid),
+              );
+            });
+
+            // Indirect Sheen grazing velvet lift (energy-conserving albedo scaling)
+            If(sheen.greaterThan(0.001), () => {
+              const grazing = pow(float(1).sub(cosV), 3);
+              const sheenAmb = max(giIncoming, vec3(0.12)).mul(sheenColor).mul(sheen).mul(grazing).mul(ao).mul(0.5);
+              const sheenScale = clamp(float(1).sub(sheen.mul(grazing).mul(0.35)), float(0.45), float(1));
+              finalDiffuse.assign(finalDiffuse.mul(sheenScale).add(sheenAmb));
+            });
+
+            // Indirect Clearcoat dielectric lobe (F0 = 0.04) + base attenuation
+            If(cc.greaterThan(0.001), () => {
+              const fCc = float(0.04).add(float(0.96).mul(pow(float(1).sub(cosV), 5)));
+              const ccCoatRefl = mix(envReflAvg, envDiffAvg, clamp(ccRough.mul(ccRough), 0, 1));
+              const ccIndirect = max(primarySpecRad, ccCoatRefl.mul(envAllowed))
+                .mul(fCc).mul(cc).mul(ao);
+              const atten = float(1).sub(cc.mul(fCc));
+              finalDiffuse.assign(finalDiffuse.mul(atten));
+              finalSpecular.assign(finalSpecular.mul(atten).add(ccIndirect));
+            });
+          });
+
           return max(
             vec4(
-              diffuse.add(directSpecular).add(specular).add(emission).add(envDiffuse).mul(geometryMask),
+              finalDiffuse.add(directSpecular).add(finalSpecular).add(emission).mul(geometryMask),
               1,
             ),
             vec4(0),
           );
-        })()),
+        })();
+        }),
       );
 
       return executors;

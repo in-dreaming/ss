@@ -2,14 +2,21 @@ import { Color, Vector3 } from 'three/webgpu';
 import {
   Fn,
   clamp,
-  decodeNormal,
+  dFdx,
+  dFdy,
+  dot,
   float,
   max,
+  min,
   normalize,
   pow,
   screenUV,
+  sqrt,
   step,
   uniform,
+  uv,
+  vec2,
+  vec3,
   vec4,
   type TslUniform,
 } from '../../platform/three/tsl.js';
@@ -20,7 +27,14 @@ import type { FrameContext, PassExecutor, RenderPassSpec } from '../graph/types.
 import type { RenderSession } from '../session/RenderSession.js';
 import type { ShadowFeature } from './shadowFeature.js';
 import { AREA_LIGHT_PREFILTER_SIGNAL } from './areaLightPrefilterFeature.js';
+import { DECAL_REACTIVE_SIGNAL } from './decalFeature.js';
 import { LIGHT_CULL_SIGNAL } from './lightClusterFeature.js';
+import { SHARED_VISIBILITY_SIGNAL } from '../transport/sharedVisibility.js';
+import {
+  MULTI_BOUNCE_MAX_ALBEDO,
+  MULTI_BOUNCE_MAX_CONFIDENCE,
+  MULTI_BOUNCE_MAX_GAIN,
+} from '../transport/multiBounce.js';
 import { makePassSpec, type RenderFeature } from './types.js';
 
 export const DIRECT_LIGHTING_PASS_SPECS: readonly RenderPassSpec[] = [
@@ -29,30 +43,34 @@ export const DIRECT_LIGHTING_PASS_SPECS: readonly RenderPassSpec[] = [
     'P05a Direct diffuse irradiance · clustered multi-light GGX + LTC',
     'direct',
     'M1',
-    ['GBufferDepth'],
+    ['GBufferDepth', 'AOFilteredDepth'],
     ['DirectDiffuseIrradiance'],
     'direct',
-    { optionalReads: ['ShadowDepth', LOCAL_SHADOW_ATLAS_SIGNAL, LIGHT_CULL_SIGNAL, AREA_LIGHT_PREFILTER_SIGNAL] },
+    { optionalReads: ['ShadowDepth', LOCAL_SHADOW_ATLAS_SIGNAL, LIGHT_CULL_SIGNAL, AREA_LIGHT_PREFILTER_SIGNAL, DECAL_REACTIVE_SIGNAL] },
   ),
   makePassSpec(
     'P05b_DirectSpecular',
     'P05b Direct specular radiance · clustered multi-light GGX',
     'direct',
     'M1',
-    ['GBufferDepth'],
+    ['GBufferDepth', 'AOFilteredDepth'],
     ['DirectSpecularRadiance'],
     'direct',
-    { optionalReads: ['ShadowDepth', LOCAL_SHADOW_ATLAS_SIGNAL, LIGHT_CULL_SIGNAL, AREA_LIGHT_PREFILTER_SIGNAL] },
+    { optionalReads: ['ShadowDepth', LOCAL_SHADOW_ATLAS_SIGNAL, LIGHT_CULL_SIGNAL, AREA_LIGHT_PREFILTER_SIGNAL, DECAL_REACTIVE_SIGNAL] },
   ),
   makePassSpec(
     'P06_Source',
     'P06 SourceRadiance (contact shadow before GI)',
     'source',
     'M2',
-    ['DirectDiffuseIrradiance', 'AOFilteredDepth', 'GBufferDepth'],
+    ['DirectDiffuseIrradiance', 'AOFilteredDepth', 'GBufferDepth', 'VelocityBuffer'],
     ['SourceRadiance'],
     'source',
-    { optionalReads: ['ShadowDepth', LOCAL_SHADOW_ATLAS_SIGNAL] },
+    {
+      optionalReads: ['ShadowDepth', LOCAL_SHADOW_ATLAS_SIGNAL, SHARED_VISIBILITY_SIGNAL],
+      historyReads: ['GIHistory'],
+      usesHistory: true,
+    },
   ),
 ];
 
@@ -69,6 +87,12 @@ export interface DirectLightingUniforms {
   readonly analyticDiskEnabled: TslUniform<number>;
   /** §1.9 cosine-space textured quad gate (shared by deferred and forward). */
   readonly cosineQuadEnabled: TslUniform<number>;
+  /** §2.3 controlled multi-bounce feedback gate + history validity. */
+  readonly multiBounceOn: TslUniform<number>;
+  readonly multiBounceHistoryValid: TslUniform<number>;
+  /** §6.5 extended PBR (Clearcoat/Sheen/Anisotropy/Iridescence) & Hair gates. */
+  readonly extendedPbrEnabled: TslUniform<number>;
+  readonly hairEnabled: TslUniform<number>;
 }
 
 export interface DirectLightingFeature extends RenderFeature {
@@ -97,6 +121,10 @@ export function createDirectLightingFeature(
     shapesEnabled: uniform(1),
     analyticDiskEnabled: uniform(1),
     cosineQuadEnabled: uniform(1),
+    multiBounceOn: uniform(0),
+    multiBounceHistoryValid: uniform(0),
+    extendedPbrEnabled: uniform(1),
+    hairEnabled: uniform(1),
   };
 
   session.registerUniforms({
@@ -109,6 +137,16 @@ export function createDirectLightingFeature(
     shapesEnabled: uniforms.shapesEnabled,
     analyticDiskEnabled: uniforms.analyticDiskEnabled,
     cosineQuadEnabled: uniforms.cosineQuadEnabled,
+    multiBounceOn: uniforms.multiBounceOn,
+    multiBounceHistoryValid: uniforms.multiBounceHistoryValid,
+    extendedPbrEnabled: uniforms.extendedPbrEnabled,
+    hairEnabled: uniforms.hairEnabled,
+  });
+
+  session.onResetHistory(() => {
+    // A camera/disocclusion/lighting-revision reset must drop the feedback,
+    // otherwise a light-off step would keep re-injecting stale energy.
+    uniforms.multiBounceHistoryValid.value = 0;
   });
 
   session.onShadowFrustumChange((snap) => {
@@ -167,6 +205,10 @@ export function createDirectLightingFeature(
       uniforms.shapesEnabled.value = ctx.config.lighting.extendedLightShapes ? 1 : 0;
       uniforms.analyticDiskEnabled.value = ctx.config.lighting.analyticDiskLtc ? 1 : 0;
       uniforms.cosineQuadEnabled.value = ctx.config.lighting.cosineSpaceQuadUv ? 1 : 0;
+      uniforms.multiBounceOn.value = ctx.config.transport.multiBounce ? 1 : 0;
+      uniforms.extendedPbrEnabled.value = ctx.config.materials.extendedPbr ? 1 : 0;
+      uniforms.hairEnabled.value = ctx.config.materials.hair ? 1 : 0;
+      if (ctx.history.resetReason === null) uniforms.multiBounceHistoryValid.value = 1;
 
       const d = uniforms.lightDirection.value;
       const c = uniforms.lightColor.value;
@@ -195,6 +237,8 @@ export function createDirectLightingFeature(
     createExecutors(): ReadonlyMap<string, PassExecutor<RenderSession>> {
       const executors = new Map<string, PassExecutor<RenderSession>>();
       const geometryMask = session.geometryMask();
+      const f = session.frameUniforms;
+      const field = session.sharedVisibility;
       const ltcEnabled = uniforms.ltcEnabled;
       const iesEnabled = uniforms.iesEnabled;
       const shapesEnabled = uniforms.shapesEnabled;
@@ -203,13 +247,31 @@ export function createDirectLightingFeature(
 
       const surfaceInputs = () => {
         const { position, z } = session.viewPosition();
+        const g0 = session.gbufferSample(0);
+        const g1 = session.gbufferSample(1);
+        const g2 = session.gbufferSample(2);
+        const meta = session.gbufferMeta();
+        const nView = session.decodeGBufferNormal();
+        // §8.1 Specular AA (Tokuyoshi / Kaplanyan normal-derivative variance):
+        // widens high-frequency hair-strand specular roughness prior to shading
+        // to suppress sub-pixel hair shimmer alongside TAA reactive protection.
+        const dndx = dFdx(nView);
+        const dndy = dFdy(nView);
+        const normalVariance = min(
+          dot(dndx, dndx).add(dot(dndy, dndy)).mul(0.25),
+          float(0.18),
+        );
+        const baseRough = clamp(g1.b, 0.04, 1);
+        const aaRoughness = sqrt(
+          clamp(baseRough.mul(baseRough).add(normalVariance.mul(meta.isHair)), 0.0016, 1),
+        );
         return {
           P: position.xyz,
-          N: normalize(decodeNormal(session.gbufferSample(1).rgb)),
+          N: nView,
           V: normalize(position.xyz.mul(-1)),
-          albedo: session.gbufferSample(0).rgb,
-          roughness: session.gbufferSample(1).a,
-          metallic: session.gbufferSample(2).a,
+          albedo: g0.rgb,
+          roughness: aaRoughness,
+          metallic: g0.a,
           screenUV,
           viewZ: z,
           surfaceMask: geometryMask,
@@ -219,7 +281,12 @@ export function createDirectLightingFeature(
           shapesEnabled,
           analyticDiskEnabled,
           cosineQuadEnabled,
-          ao: clamp(session.sampleSignal('AOFilteredDepth').a, 0, 1),
+          ao: clamp(session.sampleAoJbu().mul(clamp(g2.a, 0, 1)), 0, 1),
+          materialId: meta.materialId,
+          isExtendedBrdf: meta.isExtendedBrdf,
+          isHair: meta.isHair,
+          extendedPbrEnabled: uniforms.extendedPbrEnabled,
+          hairEnabled: uniforms.hairEnabled,
         };
       };
 
@@ -239,31 +306,72 @@ export function createDirectLightingFeature(
         })()),
       );
 
-      executors.set(
-        'P06_Source',
-        session.writeSignalPass('SourceRadiance', () => {
-          const direct = session.sampleSignal('DirectDiffuseIrradiance').rgb;
-          // §1.7 FLAG_EMISSIVE_PROXY_COUPLED: G3.a = 0.5 marks a small, bright
-          // emissive fixture whose energy is carried by an analytic proxy
-          // light. Its G2 emission stays visible to the camera / bloom but is
-          // MASKED here so P06_Source never double-bills it into SSILVB/SSR
-          // (which would produce fireflies and an out-of-view blackout).
-          const g3 = session.gbufferSample(3);
-          const proxyMask = step(0.75, g3.a);
-          const emission = session.gbufferSample(2).rgb.mul(proxyMask);
-          const ao = clamp(session.sampleSignal('AOFilteredDepth').a, 0, 1);
-          const occlusion = pow(ao, 1.5);
-          // NO contact term here. Screen-space contact shadow is folded into
-          // the sun visibility by shadowSampling.buildSunShadowVisibility, so
-          // it already reached `direct` (P05a/P05b) and forward F02. Applying
-          // it again would double-darken direct light AND dim emissive
-          // surfaces, which must never receive a shadow.
-          return max(
-            vec4(direct.add(emission).mul(occlusion).mul(geometryMask), 1),
-            vec4(0),
-          );
-        }),
-      );
+      const writeSourceBase = session.writeSignalPass('SourceRadiance', () => {
+        const direct = session.sampleSignal('DirectDiffuseIrradiance').rgb;
+        // §1.7 / §6.1 FLAG_EMISSIVE_PROXY_COUPLED (G1.a bit 5): marks a small,
+        // bright emissive fixture whose energy is carried by an analytic proxy
+        // light. Its G2 emission stays visible to the camera / bloom but is
+        // MASKED here so P06_Source never double-bills it into SSILVB/SSR.
+        const meta = session.gbufferMeta();
+        const proxyMask = float(1).sub(meta.isProxyCoupled);
+        const g2 = session.gbufferSample(2);
+        const emission = g2.rgb.mul(proxyMask);
+        const materialAO = clamp(g2.a, 0, 1);
+        const ao = clamp(session.sampleAoJbu().mul(materialAO), 0, 1);
+        const occlusion = pow(ao, 1.5);
+        // NO contact term here. Screen-space contact shadow is folded into
+        // the sun visibility by shadowSampling.buildSunShadowVisibility, so
+        // it already reached `direct` (P05a/P05b) and forward F02. Applying
+        // it again would double-darken direct light AND dim emissive
+        // surfaces, which must never receive a shadow.
+
+        // §2.3 controlled chromatic multi-bounce feedback:
+        // L_source = L_e + E_direct_occluded + (rho_rgb * (1 - metallic) / pi) * w_valid * E_indirect,t-1.
+        // Every RGB channel gain is strictly bounded by MULTI_BOUNCE_MAX_GAIN
+        // (< 0.22), preserving surface colour absorption across bounces and
+        // excluding metallic surfaces without any per-frame hard clamp.
+        // Emissive radiance `L_e` and already-occluded GI feedback are NOT
+        // multiplied by local AO (`doc §6.2`).
+        const g0 = session.gbufferSample(0);
+        const albedo = g0.rgb;
+        const metallic = clamp(g0.a, 0, 1);
+        const diffuseRho = min(
+          max(albedo.mul(float(1).sub(metallic)), vec3(0)),
+          vec3(MULTI_BOUNCE_MAX_ALBEDO),
+        );
+        const validity = min(
+          clamp(field.readField1(uv()).z, 0, 1),
+          float(MULTI_BOUNCE_MAX_CONFIDENCE),
+        );
+        const gainRgb = min(
+          diffuseRho.mul(validity).div(Math.PI),
+          vec3(MULTI_BOUNCE_MAX_GAIN),
+        ).mul(uniforms.multiBounceOn).mul(uniforms.multiBounceHistoryValid);
+        const velocity = session.sampleSignal('VelocityBuffer').rg;
+        const rawUV = uv().sub(velocity);
+        const inBounds = step(0, rawUV.x).mul(step(rawUV.x, 1))
+          .mul(step(0, rawUV.y)).mul(step(rawUV.y, 1));
+        const previous = session
+          .sampleSignal('GIHistory', clamp(rawUV, vec2(0), vec2(1)))
+          .rgb.mul(inBounds);
+        const feedback = previous.mul(gainRgb);
+        const sourceRgb = direct.mul(occlusion).add(emission).add(feedback);
+        return max(
+          vec4(sourceRgb.mul(geometryMask), 1),
+          vec4(0),
+        );
+      });
+
+      executors.set('P06_Source', () => {
+        writeSourceBase();
+        // Build the 4-level Tent-filtered SourceRadiance mip chain (`doc §5.1 P06`)
+        // so P07a / RC cone gathers never pinhole-project sharp rectangular ghosts.
+        session.sourcePyramid.build(
+          session.platform.renderer,
+          session.platform.quad,
+          session.pool.resolve('SourceRadiance'),
+        );
+      });
 
       return executors;
     },

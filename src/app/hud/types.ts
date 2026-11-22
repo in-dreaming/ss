@@ -1,5 +1,6 @@
 import type { FeatureMatrix, RendererConfig } from '../../contracts/index.js';
-import type { RuntimeStatus } from '../../runtime/types.js';
+import type { BenchmarkArmId } from '../../benchmark/runner.js';
+import type { RuntimeStatus, SplitScreenState } from '../../runtime/types.js';
 
 export type PageId = 'overview' | 'scene' | 'render' | 'graph' | 'diagnostics' | 'benchmark';
 
@@ -69,6 +70,12 @@ export interface HudActions {
   readonly onConfigPatch: (path: readonly string[], value: unknown) => void;
   readonly onConfigReset: () => void;
   readonly onBenchmark: (arm: 'A' | 'B' | 'C' | 'D') => void;
+  readonly onBenchmarkSuite: (arms: readonly BenchmarkArmId[]) => void;
+  readonly onDeterministicCapture: (enabled: boolean) => void;
+  readonly onSplitScreenPatch: (
+    patch: Partial<Pick<SplitScreenState, 'enabled' | 'splitPosition' | 'rightPipelineId' | 'rightMode'>>,
+  ) => void;
+  readonly onRefreshSplitCompare: () => void;
   readonly onExport: () => void;
   readonly onCapture: () => void;
 }

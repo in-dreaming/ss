@@ -45,6 +45,7 @@ import type {
 } from '../graph/types.js';
 import type { RenderSession } from '../session/RenderSession.js';
 import type { DirectLightingFeature } from './directLightingFeature.js';
+import { isRefractiveOrWaterDesc } from './gbufferFeature.js';
 import type { ShadowFeature } from './shadowFeature.js';
 import { createBoundTransparentMaterial } from './transparencyFeature.js';
 import { makePassSpec, type RenderFeature } from './types.js';
@@ -108,16 +109,32 @@ export function createForwardMaterialAdapter(
   return {
     id: 'forward_pbr_adapter',
     adaptSurface(desc: PbrSurfaceDesc): AdaptedMeshMaterials {
-      if (desc.transparent) {
+      if (desc.transparent || isRefractiveOrWaterDesc(desc)) {
+        const isWater = desc.isWater === true;
+        const attCol = desc.attenuationColor ?? desc.baseColor;
+        const forwardBase = isWater
+          ? new Color(0.18, 0.48, 0.56)
+          : isRefractiveOrWaterDesc(desc)
+            ? new Color(
+                desc.baseColor[0] * (0.45 + 0.55 * attCol[0]),
+                desc.baseColor[1] * (0.45 + 0.55 * attCol[1]),
+                desc.baseColor[2] * (0.45 + 0.55 * attCol[2]),
+              )
+            : new Color(desc.baseColor[0], desc.baseColor[1], desc.baseColor[2]);
+        const forwardOpacity = isWater
+          ? 0.52
+          : isRefractiveOrWaterDesc(desc)
+            ? Math.max(0.24, Math.min(0.68, 1 - (desc.transmission ?? 0.85) * 0.65))
+            : desc.opacity;
         const transMat = createBoundTransparentMaterial(
           {
             map: desc.map,
             normalMap: desc.normalMap,
             emissiveMap: desc.emissiveMap,
-            baseColor: new Color(desc.baseColor[0], desc.baseColor[1], desc.baseColor[2]),
+            baseColor: forwardBase,
             baseColorFactor: desc.baseColorFactor,
             emissive: new Color(desc.emissive[0], desc.emissive[1], desc.emissive[2]),
-            opacity: desc.opacity,
+            opacity: forwardOpacity,
             alphaTest: desc.alphaTest,
             side: desc.side,
           },
@@ -238,26 +255,30 @@ export function createForwardMaterialAdapter(
         });
         shadowMat.alphaTest = cutoff;
 
+        const selfLum = (desc.emissive[0] + desc.emissive[1] + desc.emissive[2]) > 0.05 || Boolean(desc.emissiveMap);
+        const casterFlag = (desc.noContactShadow === true || selfLum) ? 0 : 1;
         depthMat = new MeshBasicNodeMaterial();
         depthMat.side = material.side;
         assignMaterialNodes(depthMat, {
           colorNode: vec4(
             clamp(positionView.z.mul(-1).div(f.depthScale), 0, 1),
             positionView.z.mul(-1),
-            0,
+            casterFlag,
             1,
           ),
           opacityNode: texture(desc.map, uv()).a.mul(fa),
         });
         depthMat.alphaTest = cutoff;
       } else if (desc.side !== undefined) {
+        const selfLum = (desc.emissive[0] + desc.emissive[1] + desc.emissive[2]) > 0.05 || Boolean(desc.emissiveMap);
+        const casterFlag = (desc.noContactShadow === true || selfLum) ? 0 : 1;
         depthMat = new MeshBasicNodeMaterial();
         depthMat.side = desc.side as Side;
         assignMaterialNodes(depthMat, {
           colorNode: vec4(
             clamp(positionView.z.mul(-1).div(f.depthScale), 0, 1),
             positionView.z.mul(-1),
-            0,
+            casterFlag,
             1,
           ),
         });
@@ -295,7 +316,11 @@ export function createForwardShadingFeature(session: RenderSession): RenderFeatu
         session.clearSignalOverride('GBufferDepth');
         const opaque = session.platform.queues.opaque;
         for (const item of opaque) {
-          item.mesh.material = (item.adapted.depth ?? session.defaultDepthMaterial) as Material;
+          const d = item.desc;
+          const selfLum = (d.emissive[0] + d.emissive[1] + d.emissive[2]) > 0.05 || Boolean(d.emissiveMap);
+          const noContact = d.noContactShadow === true || selfLum;
+          const fallbackDepth = noContact ? session.noCasterDepthMaterial : session.defaultDepthMaterial;
+          item.mesh.material = (item.adapted.depth ?? fallbackDepth) as Material;
         }
         session.platform.camera.layers.set(0);
         session.platform.renderer.setRenderTarget(session.sceneDepth);
@@ -311,7 +336,7 @@ export function createForwardShadingFeature(session: RenderSession): RenderFeatu
       executors.set(
         'P03_Velocity',
         session.writeSignalPass('VelocityBuffer', () => {
-          const { z, geom, position } = session.viewPosition();
+          const { geom, position } = session.viewPosition();
           const clip = dotMatrixRows(f.prevRows, position);
           const safeW = mix(float(0.0001), clip.w, step(float(0.0001), abs(clip.w)));
           const prevNdc = clip.xyz.div(safeW);
@@ -319,8 +344,7 @@ export function createForwardShadingFeature(session: RenderSession): RenderFeatu
           const cameraMotion = uv().sub(prevUV);
           const valid = step(0, clip.w).mul(step(0, prevUV.x)).mul(step(prevUV.x, 1))
             .mul(step(0, prevUV.y)).mul(step(prevUV.y, 1));
-          const cameraVelocity = f.cameraMotionUV.div(max(z, 0.5)).mul(0.5);
-          return vec4(cameraMotion.mul(valid).add(cameraVelocity).mul(geom), 0, 1);
+          return vec4(cameraMotion.mul(valid).mul(geom), 0, 1);
         }),
       );
 

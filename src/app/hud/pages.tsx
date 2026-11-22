@@ -18,11 +18,15 @@ import {
   LIGHT_RIG_OPTIONS,
   MAX_LIGHTS_OPTIONS,
   MISS_POLICY_OPTIONS,
+  PARTICLE_PRESET_OPTIONS,
   PIPELINE_OPTIONS,
   REFLECTION_FALLBACK_OPTIONS,
   SHADOW_CASCADE_OPTIONS,
   SHADOW_FILTER_OPTIONS,
+  SPLIT_RIGHT_MODE_OPTIONS,
+  TRANSPARENCY_MODE_OPTIONS,
   TRANSPORT_BACKEND_OPTIONS,
+  VIRTUAL_SLICE_OPTIONS,
   featureClass,
   featureLabel,
   fmtVec3,
@@ -421,13 +425,14 @@ export function RenderPage({ ctx }: { ctx: PageCtx }): ReactElement {
       </Section>
 
       <Section title="transport" defaultOpen>
+        <Hint>§2：P04f 一次 compute 追踪写出真实 u32 可见性位掩码，P04a / P06 / P07a / P07a_SH / P07e 共享读取；backend=radiance_cascades 切到 P07f-i 三层区间级联；aoBackend=xegtao 切到 P04g-i 独立对照基线。下列控件均已接通 GPU，不再是 inert 元数据。</Hint>
         {dd('cfg-transport-backend', 'backend', config.transport.backend, TRANSPORT_BACKEND_OPTIONS, ['transport', 'backend'])}
         {slider('cfg-transport-scale', 'scale', config.transport.scale, 0.05, 1, 0.05, ['transport', 'scale'], two)}
-        {dd('cfg-missPolicy', 'missPolicy', config.transport.missPolicy, MISS_POLICY_OPTIONS, ['transport', 'missPolicy'], true)}
-        {toggle('cfg-multiBounce', 'multiBounce', config.transport.multiBounce, ['transport', 'multiBounce'], undefined, true)}
-        {toggle('cfg-deepLayer', 'deepLayer', config.transport.deepLayer, ['transport', 'deepLayer'], undefined, true)}
-        {slider('cfg-historyMaxFrames', 'historyMaxFrames', config.transport.historyMaxFrames, 0, 64, 1, ['transport', 'historyMaxFrames'], int, true)}
-        {slider('cfg-guardBand', 'guardBandPixels', config.transport.guardBandPixels, 0, 64, 1, ['transport', 'guardBandPixels'], int, true)}
+        {dd('cfg-missPolicy', 'missPolicy', config.transport.missPolicy, MISS_POLICY_OPTIONS, ['transport', 'missPolicy'])}
+        {toggle('cfg-multiBounce', 'multiBounce', config.transport.multiBounce, ['transport', 'multiBounce'], '§2.3：P06_Source 前帧反馈，增益 min(ρ·validity/π, 0.92·0.75/π) < 1，黑场不自亮、恒定场不发散')}
+        {toggle('cfg-deepLayer', 'deepLayer', config.transport.deepLayer, ['transport', 'deepLayer'], '§2.6：P04j BackSide 第二深度层写入 u32 掩码高 16 bit；strict_screen 禁止，需先切 screen_projection / presentation')}
+        {slider('cfg-historyMaxFrames', 'historyMaxFrames', config.transport.historyMaxFrames, 0, 64, 1, ['transport', 'historyMaxFrames'], int)}
+        {slider('cfg-guardBand', 'guardBandPixels', config.transport.guardBandPixels, 0, 64, 1, ['transport', 'guardBandPixels'], int)}
       </Section>
 
       <Section title="reflection" defaultOpen>
@@ -443,13 +448,13 @@ export function RenderPage({ ctx }: { ctx: PageCtx }): ReactElement {
 
       <Section title="fog" defaultOpen>
         {dd('cfg-fog-mode', 'mode', config.fog.mode, FOG_MODE_OPTIONS, ['fog', 'mode'])}
-        {slider('cfg-fog-tile', 'tilePixels', config.fog.tilePixels, 4, 64, 1, ['fog', 'tilePixels'], int, true)}
-        {slider('cfg-fog-slices', 'depthSlices', config.fog.depthSlices, 8, 128, 1, ['fog', 'depthSlices'], int, true)}
+        {slider('cfg-fog-tile', 'tilePixels', config.fog.tilePixels, 4, 64, 1, ['fog', 'tilePixels'], int)}
+        {slider('cfg-fog-slices', 'depthSlices', config.fog.depthSlices, 8, 128, 1, ['fog', 'depthSlices'], int)}
         {slider('cfg-fog-distance', 'maxDistanceMeters', config.fog.maxDistanceMeters, 1, 500, 1, ['fog', 'maxDistanceMeters'], int)}
-        {dd('cfg-fog-transmittance', 'transmittance', config.fog.transmittance, FOG_TRANSMITTANCE_OPTIONS, ['fog', 'transmittance'], true)}
-        {toggle('cfg-fog-scatter', 'scatterOpticalDepth', config.fog.scatterOpticalDepth, ['fog', 'scatterOpticalDepth'], undefined, true)}
-        {toggle('cfg-fog-light-inscatter', 'lightInscatter', config.fog.lightInscatter, ['fog', 'lightInscatter'], '§1.7 P11a 消费 airIndicesRead：按最近点立体角加入面/管/点光源空气内散射')}
-        {slider('cfg-fog-history', 'historyMaxFrames', config.fog.historyMaxFrames, 0, 64, 1, ['fog', 'historyMaxFrames'], int, true)}
+        {dd('cfg-fog-transmittance', 'transmittance', config.fog.transmittance, FOG_TRANSMITTANCE_OPTIONS, ['fog', 'transmittance'])}
+        {toggle('cfg-fog-scatter', 'scatterOpticalDepth', config.fog.scatterOpticalDepth, ['fog', 'scatterOpticalDepth'], '§4.4 分离总消光 τ_t 与散射光学厚度 τ_s（纯吸收 σ_s=0 时 FSSS 严格零模糊）')}
+        {toggle('cfg-fog-light-inscatter', 'lightInscatter', config.fog.lightInscatter, ['fog', 'lightInscatter'], '§1.7/§4.1 P11a 消费 airIndicesRead + Shadow Atlas + HG 相位计算空气内散射与体积光束')}
+        {slider('cfg-fog-history', 'historyMaxFrames', config.fog.historyMaxFrames, 0, 64, 1, ['fog', 'historyMaxFrames'], int)}
       </Section>
 
       <Section title="fsss" defaultOpen>
@@ -460,32 +465,104 @@ export function RenderPage({ ctx }: { ctx: PageCtx }): ReactElement {
         {slider('cfg-fsss-mip', 'mipLevels', config.fsss.mipLevels, 1, 12, 1, ['fsss', 'mipLevels'], int)}
         {slider('cfg-fsss-spread', 'spreadScreenFraction', config.fsss.spreadScreenFraction, 0, 1, 0.01, ['fsss', 'spreadScreenFraction'], two)}
         {slider('cfg-fsss-optical', 'opticalDepthPower', config.fsss.opticalDepthPower, 0.1, 8, 0.1, ['fsss', 'opticalDepthPower'], (v) => v.toFixed(1))}
-        {toggle('cfg-fsss-transparent', 'transparentSources', config.fsss.transparentSources, ['fsss', 'transparentSources'], undefined, true)}
+        {toggle('cfg-fsss-transparent', 'transparentSources', config.fsss.transparentSources, ['fsss', 'transparentSources'], '§4.5 条件 Pass P14e_FsssTransparent：让透明霓虹与发光粒子参与雾中多尺度光晕扩散')}
         {slider('cfg-fsss-history', 'historyMaxFrames', config.fsss.historyMaxFrames, 0, 64, 1, ['fsss', 'historyMaxFrames'], int, true)}
       </Section>
 
-      <Section title="post" defaultOpen>
-        {toggle('cfg-post-taa', 'taa', config.post.taa, ['post', 'taa'], 'P15 的 short-history 时域消融开关（非独立 TAA 方案）')}
-        {toggle('cfg-post-bloom', 'bloom', config.post.bloom, ['post', 'bloom'], undefined, true)}
-        {toggle('cfg-post-motionBlur', 'motionBlur', config.post.motionBlur, ['post', 'motionBlur'], undefined, true)}
-        {toggle('cfg-post-dof', 'depthOfField', config.post.depthOfField, ['post', 'depthOfField'], undefined, true)}
-        {toggle('cfg-post-autoExposure', 'autoExposure', config.post.autoExposure, ['post', 'autoExposure'], undefined, true)}
-        {slider('cfg-post-exposure', 'exposureEV', config.post.exposureEV, -24, 24, 0.5, ['post', 'exposureEV'], (v) => v.toFixed(1))}
-        {slider('cfg-post-transforms', 'outputTransformCount', config.post.outputTransformCount, 0, 4, 1, ['post', 'outputTransformCount'], int, true)}
-        <Hint>post.taa 只是配置契约中的开关，<b>不属于</b>本次可选的 AA 模式（off/msaa4/fxaa/msaa4+fxaa）；TAA 本轮明确不接入。</Hint>
+      <Section title="transparency (AVBOIT & GPU particles)" defaultOpen>
+        {dd('cfg-trans-mode', 'mode', config.transparency.mode, TRANSPARENCY_MODE_OPTIONS, ['transparency', 'mode'])}
+        {ddNum('cfg-trans-virtualSlices', 'virtualSlices', config.transparency.virtualSlices, VIRTUAL_SLICE_OPTIONS, ['transparency', 'virtualSlices'])}
+        {slider('cfg-trans-physicalSlices', 'physicalSlices', config.transparency.physicalSlices, 32, 128, 16, ['transparency', 'physicalSlices'], int)}
+        {slider('cfg-trans-depthOffset', 'depthOffsetSlices', config.transparency.depthOffsetSlices, -4, 0, 0.25, ['transparency', 'depthOffsetSlices'], two)}
+        {toggle('cfg-trans-earlyOut', 'earlyOutDepth', config.transparency.earlyOutDepth, ['transparency', 'earlyOutDepth'], 'P14c/d 16×16 零透射率 Tile drawIndirect 硬件深度预写 Early-Out')}
+        <Toggle
+          key="cfg-trans-particles"
+          label="particles"
+          checked={config.transparency.particles}
+          hint="§3.5 确定性 Compute GPU 粒子系统（直连 AVBOIT 无序累积，零 CPU 排序）"
+          onChange={(next) => {
+            const nextPreset = next && config.transparency.particlePreset === 'off'
+              ? (s.sceneId === 't09_avboit_lab' ? 't09_showcase' : 'smoke')
+              : config.transparency.particlePreset;
+            patch(['transparency'], {
+              ...config.transparency,
+              particles: next,
+              particlePreset: nextPreset,
+            });
+          }}
+        />
+        <DD
+          ctx={ctx}
+          id="cfg-trans-particlePreset"
+          label="particlePreset"
+          value={config.transparency.particlePreset}
+          options={PARTICLE_PRESET_OPTIONS}
+          onSelect={(v) => {
+            patch(['transparency'], {
+              ...config.transparency,
+              particles: v !== 'off',
+              particlePreset: v,
+            });
+          }}
+        />
+        <Hint>§3 唯一 OIT 方案：AVBOIT（SIGGRAPH 2025），明确禁止 WOIT/MBOIT/WBOIT；超物理预算时 GPU 内自动折半重映射虚拟切片（零 CPU readback）。</Hint>
       </Section>
 
-      <Section title="benchmark" defaultOpen={false}>
+      <Section title="materials (M4 · §6)" defaultOpen>
+        {toggle('cfg-mat-transmission', 'transmission', config.materials.transmission, ['materials', 'transmission'], '§6.2 KHR_materials_transmission + volume Snell 折射、Beer-Lambert 吸收与前景深度拒绝')}
+        {toggle('cfg-mat-water', 'water', config.materials.water, ['materials', 'water'], '§6.3 独立水面着色（RGB 深度吸收、双层波浪、Fresnel 反射与岸边软过渡）')}
+        {toggle('cfg-mat-skin', 'skinDiffusion', config.materials.skinDiffusion, ['materials', 'skinDiffusion'], '§6.4 屏幕空间可分离 Burley RGB 皮肤漫反射扩散 + 边界隔离 + 背光薄耳透射')}
+        {toggle('cfg-mat-extpbr', 'extendedPbr', config.materials.extendedPbr, ['materials', 'extendedPbr'], '§6.5 Clearcoat / Sheen / Anisotropy / Iridescence 扩展 PBR 分支')}
+        {toggle('cfg-mat-hair', 'hair', config.materials.hair, ['materials', 'hair'], '§6.5 头发双瓣高光（Kajiya-Kay / Marschner R + TRT）')}
+        {toggle('cfg-mat-decals', 'decals', config.materials.decals, ['materials', 'decals'], '§6.5 深度投影 OBB 贴花（修改 GBuffer + Reactive Mask）')}
+        {toggle('cfg-mat-pom', 'pom', config.materials.pom, ['materials', 'pom'], '§6.5 12 层陡峭视差遮蔽映射（POM + 高度法线 + 自阴影 + 视差运动矢量）')}
+        <Hint>§6.1 GBuffer 已固定升级为精确 24 B/sample 异构 4-MRT（rgba8unorm + rgba16f Oct 法线 + rgba16f HDR 自发光/AO + rg16f 无截断速度）。</Hint>
+      </Section>
+
+      <Section title="culling (M5 · §7.2)" defaultOpen>
+        {toggle('cfg-cull-enabled', 'enabled', config.culling.enabled, ['culling', 'enabled'], 'P01c_GpuCull Compute 裁剪与 WebGPU drawIndexedIndirect 总开关')}
+        {toggle('cfg-cull-frustum', 'frustumCulling', config.culling.frustumCulling, ['culling', 'frustumCulling'], 'WebGPU [0,1] Z 6 平面视锥裁剪')}
+        {toggle('cfg-cull-occlusion', 'occlusionCulling', config.culling.occlusionCulling, ['culling', 'occlusionCulling'], '前帧重投影 6 级 ConservativeHiZ 遮挡裁剪（保护近平面与屏幕边界）')}
+        {toggle('cfg-cull-lod', 'lodEnabled', config.culling.lodEnabled, ['culling', 'lodEnabled'], 'GPU 距离 3 级 LOD 选择（LOD0 / LOD1 / LOD2）与原子流紧缩')}
+        {slider('cfg-cull-lodbias', 'lodBias', config.culling.lodBias, 0.25, 4.0, 0.05, ['culling', 'lodBias'], (v) => `${v.toFixed(2)}×`)}
+        <Hint>§7.1 动态几何运动合同（骨骼/Morph/Instanced/Batched 前帧状态 + Reactive 重置）常驻 P02_GBuffer/P03_Velocity，不依赖非标准 Mesh Shader。</Hint>
+      </Section>
+
+      <Section title="post (M1/M3 · §8.1–§8.2)" defaultOpen>
+        {toggle('cfg-post-taa', 'taa', config.post.taa, ['post', 'taa'], '§8.1 完整 TAA/TAAU：Halton(2,3) 投影抖动 + Catmull-Rom 5-tap + YCoCg 3×3 方差裁剪 + ΔV 显露检测 + 统一 Reactive Mask')}
+        {toggle('cfg-post-autoExposure', 'autoExposure', config.post.autoExposure, ['post', 'autoExposure'], '§8.2 P16a Compute 64-bin 对数亮度直方图 + 裁剪百分位眼适应（场景线性域）')}
+        {toggle('cfg-post-bloom', 'bloom', config.post.bloom, ['post', 'bloom'], '§8.2 P16d Karis 抗萤火虫 13-tap 降采样 + 3×3 Tent 4 级上采样 Bloom（与 FSSS 独立）')}
+        {toggle('cfg-post-dof', 'depthOfField', config.post.depthOfField, ['post', 'depthOfField'], '§8.2 P16c 薄透镜物理有符号 CoC 前后景分层散景（结合 OIT 光学深度与重要性反馈）')}
+        {toggle('cfg-post-motionBlur', 'motionBlur', config.post.motionBlur, ['post', 'motionBlur'], '§8.2 P16b Jimenez TileMaxVel 扩张 + 深度感知双向重构运动模糊')}
+        {slider('cfg-post-exposure', 'exposureEV', config.post.exposureEV, -24, 24, 0.5, ['post', 'exposureEV'], (v) => v.toFixed(1))}
+        {slider('cfg-post-transforms', 'outputTransformCount', config.post.outputTransformCount, 0, 4, 1, ['post', 'outputTransformCount'], int, true)}
+        <Hint>§8.2 所有后处理均在 Scene-Linear HDR 域运行，全关时经 RenderGraph 条件裁剪实现零开销 passthrough，且绝不污染 SourceRadiance（T14）；P17_Present 执行唯一一次 ACES + Gamma。</Hint>
+      </Section>
+
+      <Section title="resolution (M3 · §8.3)" defaultOpen={false}>
+        {toggle('cfg-res-dynamic', 'dynamic', config.resolution.dynamic, ['resolution', 'dynamic'], '§8.3 闭环动态分辨率缩放（0.5×–1.0×，平滑保留 Display-tier TemporalHistory 供 TAAU 重采样）')}
+        {slider('cfg-res-dpr', 'devicePixelRatio', config.resolution.devicePixelRatio, 0.5, 2.0, 0.25, ['resolution', 'devicePixelRatio'], (v) => `${v.toFixed(2)}×`)}
+        <Hint>三级分辨率解耦：displaySize（TAAU/Post/Present） / renderSize（GBuffer/光照） / signalSize（transport.scale 与 reflection.scale 独立驱动 + 切平面感知 JBU 升采）。</Hint>
+      </Section>
+
+      <Section title="benchmark（§9.2 接线）" defaultOpen={false}>
+        <Toggle
+          key="cfg-bench-det"
+          label="deterministicCapture"
+          checked={s.deterministicCapture}
+          hint="冻结 jitterUV=[0,0] 与帧随机种子，消除 TEMPORAL_AB_NOISE_FLOOR，但保持完整着色器正常渲染"
+          onChange={actions.onDeterministicCapture}
+        />
         {slider('cfg-bench-tick', 'tickRateHz', config.benchmark.tickRateHz, 1, 1000, 1, ['benchmark', 'tickRateHz'], int, true)}
-        {slider('cfg-bench-seed', 'seed', config.benchmark.seed, 0, 100000, 1, ['benchmark', 'seed'], int, true)}
-        {slider('cfg-bench-repeats', 'repeats', config.benchmark.repeats, 1, 16, 1, ['benchmark', 'repeats'], int, true)}
-        {slider('cfg-bench-capture', 'captureFrames', config.benchmark.captureFrames, 1, 5000, 1, ['benchmark', 'captureFrames'], int, true)}
-        {slider('cfg-bench-warmup', 'warmupFrames', config.benchmark.warmupFrames, 0, 1000, 1, ['benchmark', 'warmupFrames'], int, true)}
-        {slider('cfg-bench-preroll', 'historyPreRollFrames', config.benchmark.historyPreRollFrames, 0, 1000, 1, ['benchmark', 'historyPreRollFrames'], int, true)}
-        {slider('cfg-bench-measure', 'measureStartFrame', config.benchmark.measureStartFrame, 0, 1000, 1, ['benchmark', 'measureStartFrame'], int, true)}
-        {dd('cfg-bench-ordering', 'ordering', config.benchmark.ordering, BENCHMARK_ORDERING_OPTIONS, ['benchmark', 'ordering'], true)}
+        {slider('cfg-bench-seed', 'seed', config.benchmark.seed, 0, 100000, 1, ['benchmark', 'seed'], int)}
+        {slider('cfg-bench-repeats', 'repeats', config.benchmark.repeats, 1, 16, 1, ['benchmark', 'repeats'], int)}
+        {slider('cfg-bench-capture', 'captureFrames', config.benchmark.captureFrames, 1, 5000, 1, ['benchmark', 'captureFrames'], int)}
+        {slider('cfg-bench-warmup', 'warmupFrames', config.benchmark.warmupFrames, 0, 1000, 1, ['benchmark', 'warmupFrames'], int)}
+        {slider('cfg-bench-preroll', 'historyPreRollFrames', config.benchmark.historyPreRollFrames, 0, 1000, 1, ['benchmark', 'historyPreRollFrames'], int)}
+        {slider('cfg-bench-measure', 'measureStartFrame', config.benchmark.measureStartFrame, 0, 1000, 1, ['benchmark', 'measureStartFrame'], int)}
+        {dd('cfg-bench-ordering', 'ordering', config.benchmark.ordering, BENCHMARK_ORDERING_OPTIONS, ['benchmark', 'ordering'])}
         {dd('cfg-bench-historyStart', 'historyStart', config.benchmark.historyStart, HISTORY_START_OPTIONS, ['benchmark', 'historyStart'])}
-        {toggle('cfg-bench-images', 'captureImagesDuringTiming', config.benchmark.captureImagesDuringTiming, ['benchmark', 'captureImagesDuringTiming'], undefined, true)}
+        {toggle('cfg-bench-images', 'captureImagesDuringTiming', config.benchmark.captureImagesDuringTiming, ['benchmark', 'captureImagesDuringTiming'], '计时阶段固定禁止截屏（无运行时消费者）', true)}
       </Section>
 
       <BtnRow>
@@ -660,37 +737,159 @@ export function DiagnosticsPage({ ctx }: { ctx: PageCtx }): ReactElement {
  * ------------------------------------------------------------------ */
 
 export function BenchmarkPage({ ctx }: { ctx: PageCtx }): ReactElement {
-  const { config, actions, capture } = ctx;
+  const { s, config, actions, capture } = ctx;
   const bench = config.benchmark;
+  const split = s.splitScreen;
+  const suite = s.lastBenchmarkSuite;
   return (
     <>
       {ctx.actionError !== null && <ErrorBox>操作错误：{ctx.actionError}</ErrorBox>}
 
-      <Section title="A / B / C / D 基准" defaultOpen>
+      <Section title="同屏分界线对比（Split-Screen Wipe · §9.2）" defaultOpen badge={split.enabled ? `${Math.round(split.splitPosition * 100)}%` : 'OFF'}>
+        <Toggle
+          label="启用同屏分屏对比"
+          checked={split.enabled}
+          hint="左半屏为当前主视图，右半屏为对照管线或单特性的同步捕获缓冲；画布中央竖线可实时拖拽"
+          onChange={(enabled) => actions.onSplitScreenPatch({ enabled })}
+        />
+        <DD
+          ctx={ctx}
+          id="split-right-mode"
+          label="右半屏模式"
+          value={split.rightMode}
+          options={SPLIT_RIGHT_MODE_OPTIONS}
+          onSelect={(v) => actions.onSplitScreenPatch({
+            rightMode: v as typeof split.rightMode,
+          })}
+        />
+        {split.rightMode === 'pipeline' && (
+          <DD
+            ctx={ctx}
+            id="split-right-pipeline"
+            label="右半屏对照管线"
+            value={split.rightPipelineId}
+            options={PIPELINE_OPTIONS}
+            onSelect={(rightPipelineId) => actions.onSplitScreenPatch({ rightPipelineId })}
+          />
+        )}
+        <Slider
+          label="分界线位置"
+          value={split.splitPosition}
+          min={0.05}
+          max={0.95}
+          step={0.01}
+          format={(v) => `${Math.round(v * 100)}%`}
+          onChange={(splitPosition) => actions.onSplitScreenPatch({ splitPosition })}
+        />
+        <BtnRow>
+          <button
+            type="button"
+            className="btn"
+            disabled={!split.enabled}
+            onClick={actions.onRefreshSplitCompare}
+          >
+            刷新右侧对比帧
+          </button>
+        </BtnRow>
+        <div className="status-grid">
+          <Stat label="左半屏" value={split.leftLabel} />
+          <Stat label="右半屏" value={split.rightLabel} />
+        </div>
+      </Section>
+
+      <Section title="确定性捕获与 A / B / C / D 基准（§9.2）" defaultOpen badge={s.benchmarkRunning ? 'RUNNING' : undefined}>
+        <Toggle
+          label="deterministicCapture（确定性捕获模式）"
+          checked={s.deterministicCapture}
+          hint="冻结 jitterUV=[0,0] 与帧随机种子，彻底消除 TEMPORAL_AB_NOISE_FLOOR；关闭后恢复正常时域抖动"
+          onChange={actions.onDeterministicCapture}
+        />
+        {s.benchmarkProgress !== null && (
+          <MetaLine>进度：<b className="mono">{s.benchmarkProgress}</b></MetaLine>
+        )}
         <Hint>
-          四组对照臂由运行时按 config.benchmark 的顺序策略执行，各自生成 ResultRecord
-          （逐帧与逐 pass 统计）。执行期间请保持画面可见，避免后台节流影响计时。
+          四组对照臂由运行时严格按 Doc §13.3 执行 warmup → historyPreRoll → Cold/Warm 分支 →
+          measureStartFrame 起 captureFrames 帧统计。Arm A = Three.js 官方独立基线（SSGI+SSR+TRAA），
+          Arm C = 统一共享表征管线。
         </Hint>
         <BtnRow>
           {(['A', 'B', 'C', 'D'] as const).map((arm) => (
-            <button type="button" key={arm} className="btn" onClick={() => actions.onBenchmark(arm)}>
+            <button
+              type="button"
+              key={arm}
+              className="btn"
+              disabled={s.benchmarkRunning}
+              onClick={() => actions.onBenchmark(arm)}
+            >
               Benchmark {arm}
             </button>
           ))}
+        </BtnRow>
+        <BtnRow>
+          <button
+            type="button"
+            className="btn"
+            disabled={s.benchmarkRunning}
+            onClick={() => actions.onBenchmarkSuite(['A', 'C'])}
+          >
+            运行 A vs C ({bench.ordering})
+          </button>
+          <button
+            type="button"
+            className="btn"
+            disabled={s.benchmarkRunning}
+            onClick={() => actions.onBenchmarkSuite(['A', 'B', 'C', 'D'])}
+          >
+            运行 A/B/C/D 全臂 Suite
+          </button>
         </BtnRow>
         <div className="status-grid">
           <Stat label="tickRateHz" value={String(bench.tickRateHz)} />
           <Stat label="seed" value={String(bench.seed)} />
           <Stat label="repeats" value={String(bench.repeats)} />
           <Stat label="ordering" value={bench.ordering} />
+          <Stat label="warmupFrames" value={String(bench.warmupFrames)} />
+          <Stat label="preRollFrames" value={String(bench.historyPreRollFrames)} />
+          <Stat label="measureStart" value={String(bench.measureStartFrame)} />
           <Stat label="captureFrames" value={String(bench.captureFrames)} />
           <Stat label="historyStart" value={bench.historyStart} />
-          <Stat label="warmupFrames" value={String(bench.warmupFrames)} />
           <Stat
-            label="captureImagesDuringTiming"
-            value={bench.captureImagesDuringTiming ? '是' : '否'}
+            label="detSeed"
+            value={s.deterministicCapture ? `f${s.deterministicSeedFrame}` : 'OFF'}
+            tone={s.deterministicCapture ? 'supported' : ''}
           />
         </div>
+        {suite !== null && (
+          <div className="table-wrap" style={{ marginTop: 8 }}>
+            <table className="table">
+              <thead>
+                <tr><th>Arm</th><th>Pipeline</th><th>GPU P50</th><th>GPU P95</th><th>CPU P50</th><th>Present P50</th></tr>
+              </thead>
+              <tbody>
+                {suite.arms.map((row) => (
+                  <tr key={row.arm}>
+                    <td className="mono">{row.arm}</td>
+                    <td className="code">{row.pipelineId}</td>
+                    <td className="mono">{row.gpuMs.p50 === null ? 'N/A' : `${row.gpuMs.p50.toFixed(2)}ms`}</td>
+                    <td className="mono">{row.gpuMs.p95 === null ? 'N/A' : `${row.gpuMs.p95.toFixed(2)}ms`}</td>
+                    <td className="mono">{row.cpuMs.p50 === null ? 'N/A' : `${row.cpuMs.p50.toFixed(2)}ms`}</td>
+                    <td className="mono">{row.presentationIntervalMs.p50 === null ? 'N/A' : `${row.presentationIntervalMs.p50.toFixed(2)}ms`}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <MetaLine>
+              Arm C vs Arm A：GPU P95{' '}
+              <b className="mono">
+                {suite.armCvsArmA.gpuP95DeltaPct === null ? 'N/A' : `${suite.armCvsArmA.gpuP95DeltaPct.toFixed(1)}%`}
+              </b>
+              {' · '}CPU P95{' '}
+              <b className="mono">
+                {suite.armCvsArmA.cpuP95DeltaPct === null ? 'N/A' : `${suite.armCvsArmA.cpuP95DeltaPct.toFixed(1)}%`}
+              </b>
+            </MetaLine>
+          </div>
+        )}
       </Section>
 
       <Section title="导出结果" defaultOpen>

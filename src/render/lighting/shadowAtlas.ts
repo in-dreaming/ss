@@ -170,6 +170,8 @@ export class ShadowAtlasController {
   constructor(private readonly session: RenderSession) {
     this.localTarget = makeRenderTarget(LOCAL_ATLAS_SIZE, LOCAL_ATLAS_SIZE, {
       hdr: true,
+      float32: true,
+      nearest: true,
       depth: true,
     });
     // Register the private atlas as a declared pipeline-local signal so the
@@ -529,26 +531,37 @@ export class ShadowAtlasController {
   private cascadeSplits(ctx: FrameContext<RenderSession>): [number, number, number, number] {
     const cam = this.session.platform.camera;
     const near = Math.max(0.05, cam.near);
-    // The scene-declared shadow focus (setShadowFrustum) is the authoritative
-    // extent of shadow-receiving geometry. Using the raw camera far plane
-    // (e.g. 1000 m for the lab) fits a 400 m ortho cascade for a 44 m scene,
-    // so the whole room covers <0.1% of the atlas and blocker search finds
-    // nothing. Clamp to the fitted shadow camera's depth range instead.
-    const focusFar = Math.max(20, this.session.shadowFrustum.camera.far);
-    const far = Math.min(Math.max(near * 4, cam.far), focusFar);
+    const frustum = this.session.shadowFrustum;
+    const camPos = new Vector3().setFromMatrixPosition(cam.matrixWorld);
+    const fullBoundRadius = Math.max(frustum.sceneRadius, frustum.sceneFocusRadius);
+    const sceneMaxViewZ = Math.max(
+      near + 4,
+      camPos.distanceTo(frustum.sceneFocusCenter) + fullBoundRadius * 1.1,
+    );
+    const focusFar = Math.max(20, frustum.camera.far);
+    const far = Math.min(Math.max(near * 4, cam.far), focusFar, sceneMaxViewZ);
     const n = ctx.config.lighting.shadowCascades;
     const splits = [far, far, far, far];
+    if (n <= 1) return splits as [number, number, number, number];
+    // Practical split (`lambda = 0.65`) concentrating Cascade 0/1 tightly on
+    // foreground receivers while reaching full `far` on the final cascade.
     for (let i = 0; i < n; i += 1) {
       const t = (i + 1) / n;
       const uniformPart = near + (far - near) * t;
       const logPart = near * (far / near) ** t;
-      splits[i] = uniformPart * 0.5 + logPart * 0.5;
+      splits[i] = i === n - 1
+        ? far
+        : uniformPart * 0.35 + logPart * 0.65;
     }
     return splits as [number, number, number, number];
   }
 
   private buildCascades(sun: LightSpec, splits: readonly number[], count: number): void {
     const cam = this.session.platform.camera;
+    const frustum = this.session.shadowFrustum;
+    const sceneCenter = frustum.sceneFocusCenter;
+    const fullSceneRadius = Math.max(1.0, frustum.sceneRadius);
+    const focusBoundRadius = Math.max(1.0, frustum.sceneFocusRadius);
     const lightDir = new Vector3(...sun.position).normalize();
     const tanHalf = Math.tan((cam.fov * Math.PI) / 360);
     const aspect = cam.aspect;
@@ -556,20 +569,31 @@ export class ShadowAtlasController {
     for (let i = 0; i < count; i += 1) {
       const z0 = i === 0 ? Math.max(0.05, cam.near) : splits[i - 1]!;
       const z1 = splits[i]!;
-      // Rotation-invariant CSM bounding sphere. The old code measured the
-      // WORLD-space AABB diagonal of the 8 frustum corners: its length changes
-      // with camera yaw, so radius / texel snapping / cascade fit shimmered
-      // whenever the camera rotated. In VIEW space the far corners sit at
-      // (+/-tanHalf*aspect*z1, +/-tanHalf*z1, -(z1-z0)/2) around the slice
-      // midpoint, which gives a closed form independent of camera rotation.
       const halfW = tanHalf * aspect * z1;
       const halfH = tanHalf * z1;
-      const radius = Math.max(0.5, Math.hypot(halfW, halfH, (z1 - z0) * 0.5));
+      const rawRadius = Math.max(0.5, Math.hypot(halfW, halfH, (z1 - z0) * 0.5));
       const centre = new Vector3(0, 0, -(z0 + z1) * 0.5).applyMatrix4(cam.matrixWorld);
+
+      // Single-map mode (`count === 1`) covers the whole scene radius so far
+      // corridors keep shadows; multi-cascade mode clamps near cascades to the
+      // tighter `focusBoundRadius` and only widens the final cascade to `fullSceneRadius`.
+      const capRadius = (count === 1 || i === count - 1) ? fullSceneRadius : focusBoundRadius;
+      const radius = count === 1
+        ? fullSceneRadius
+        : Math.min(rawRadius, capRadius);
+      if (count === 1 || rawRadius >= capRadius) {
+        centre.copy(sceneCenter);
+      } else {
+        const toSlice = centre.clone().sub(sceneCenter);
+        const maxOffset = Math.max(0, capRadius - radius);
+        if (toSlice.length() > maxOffset) {
+          toSlice.setLength(maxOffset);
+          centre.copy(sceneCenter).add(toSlice);
+        }
+      }
+
       const camera = this.csmCameras[i]!;
-      // Keep tall occluders outside the small near cascades inside the light
-      // camera's depth range (the old 1.5*radius+5 clipped some of them).
-      const far = radius * 4 + 20;
+      const far = Math.max(radius, fullSceneRadius) * 3.0 + 12;
       camera.left = -radius;
       camera.right = radius;
       camera.top = radius;

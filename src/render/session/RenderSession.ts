@@ -15,15 +15,17 @@ import {
   assignMaterialNodes,
   atan,
   clamp,
-  decodeNormal,
   dot,
   float,
   makeFullscreenMaterial,
+  max,
+  mix,
   modelViewProjection,
   normalize,
   positionView,
   reflect,
   screenUV,
+  step,
   texture,
   textureLevel,
   uniform,
@@ -38,6 +40,7 @@ import {
   type TslUniform,
 } from '../../platform/three/tsl.js';
 import {
+  makeGBufferRenderTarget,
   makeRenderTarget,
   type RenderTargetOptions,
   type ThreePlatformContext,
@@ -48,7 +51,12 @@ import {
   ShadowFrustumController,
   type ShadowFrustumSnapshot,
 } from '../../platform/three/frameMatrices.js';
-import { constantSignalStats, readRenderTargetStats } from '../../platform/three/readback.js';
+import {
+  constantSignalStats,
+  readRenderTargetFloat32,
+  readRenderTargetStats,
+  type LinearHdrReadback,
+} from '../../platform/three/readback.js';
 import type { FrameSignal, RendererConfig } from '../../contracts/index.js';
 import type { SignalStats } from '../../runtime/types.js';
 import { ResourcePool } from '../graph/ResourcePool.js';
@@ -69,10 +77,27 @@ import { AreaLightPrefilter } from '../lighting/areaLightPrefilter.js';
 import { ShadowAtlasController } from '../lighting/shadowAtlas.js';
 import { ConservativeHiZPyramid } from '../reflection/hizPyramid.js';
 import { ReflectionProbeController } from '../reflection/reflectionProbes.js';
+import { SharedVisibilityField } from '../transport/sharedVisibility.js';
+import { SourceRadiancePyramid } from '../transport/sourcePyramid.js';
+import { XegtaoDepthPyramid } from '../transport/xegtaoDepthPyramid.js';
+import { FroxelVolumeState } from '../fog/froxelVolume.js';
+import { AvboitState } from '../transparency/avboitState.js';
+import { MaterialRecordDatabase } from '../materials/materialRecords.js';
+import { DecalDatabase } from '../materials/decals.js';
+import { octDecode, unpackG1MetaTsl, type G1MetaTsl } from '../materials/octNormal.js';
+import { DynamicMotionSystem } from '../geometry/motionContract.js';
+import { GpuCullingSystem } from '../geometry/gpuCulling.js';
 import {
   SPECULAR_HISTORY_SIGNAL,
   SSR_HIT_BUFFER_SIGNAL,
 } from '../reflection/specularResolve.js';
+import {
+  DynamicResolutionController,
+  computeResolutionTiers,
+  jointBilateralUpsampleTsl,
+  type DynamicResolutionStats,
+  type ResolutionTiers,
+} from '../reconstruction/jointBilateralUpsample.js';
 import type {
   CompiledGraph,
   GraphSignal,
@@ -88,11 +113,11 @@ export const FROXEL_TILE_H = 45;
 export const FROXEL_ATLAS_W = FROXEL_TILE_W * FROXEL_COLS;
 export const FROXEL_ATLAS_H = FROXEL_TILE_H * FROXEL_ROWS;
 
-const FULLRES_HDR_SIGNALS: readonly FrameSignal[] = [
+/** §8.3: Render-tier (internal shading resolution) HDR signals. */
+const RENDER_HDR_SIGNALS: readonly FrameSignal[] = [
   'DirectDiffuseIrradiance',
   'DirectSpecularRadiance',
   'SourceRadiance',
-  'DirectionalRadiance',
   'IndirectDiffuseIrradiance',
   'IndirectSpecularRadiance',
   'ReflectionSourceHDR',
@@ -100,13 +125,26 @@ const FULLRES_HDR_SIGNALS: readonly FrameSignal[] = [
   'OpaqueFogHDR',
   'FogPrefix',
   'FoggedHDR',
-  'FinalHDR',
   'GIHistory',
+];
+
+/** §8.3: Display-tier (TAAU output + temporal display history) HDR signals. */
+const DISPLAY_HDR_SIGNALS: readonly FrameSignal[] = [
+  'FinalHDR',
   'TemporalHistory',
 ];
 
-const QUARTER_HDR_SIGNALS: readonly FrameSignal[] = [
+/** §8.3: Signal-tier (`transport.scale`) HDR signals. */
+const SIGNAL_HDR_SIGNALS: readonly FrameSignal[] = [
+  'DirectionalRadiance',
+];
+
+/** §8.3: Half-resolution (`1/2 × 1/2` of renderSize) signals aligned 1:1 with `P04f`. */
+const HALF_HDR_SIGNALS: readonly FrameSignal[] = [
   'AOFilteredDepth',
+];
+
+const QUARTER_HDR_SIGNALS: readonly FrameSignal[] = [
   'ConservativeHiZ',
 ];
 
@@ -119,8 +157,19 @@ const FIXED_LAYOUT_SIGNALS = new Set<GraphSignal>([
 ]);
 
 export interface SharedFrameUniforms {
+  /** Render-tier resolution (`renderSize`). */
   readonly resolution: TslUniform<Vector2>;
+  /** §8.3 Display-tier resolution (`displaySize`, TAAU & Post output). */
+  readonly displayResolution: TslUniform<Vector2>;
+  /** §8.3 Signal-tier resolution (`signalSize`, `transport.scale` / `reflection.scale`). */
+  /** §8.3 Transport signal-tier grid size (`P07a_Transport`). */
+  readonly signalResolution: TslUniform<Vector2>;
+  /** §8.3 Reflection signal-tier grid size (`P08_SSR`, independent of `transport.scale`). */
+  readonly reflectionSignalResolution: TslUniform<Vector2>;
+  /** §8.3 Active internal-to-display ratio (`renderSize.x / displaySize.x`). */
+  readonly renderScale: TslUniform<number>;
   readonly frame: TslUniform<number>;
+  /** §8.1 Current-frame Halton sub-pixel jitter in UV units (`[-0.5/W, +0.5/W]`). */
   readonly jitter: TslUniform<Vector2>;
   readonly exposure: TslUniform<number>;
   readonly strictMiss: TslUniform<number>;
@@ -131,9 +180,15 @@ export interface SharedFrameUniforms {
   readonly cameraMotionUV: TslUniform<Vector2>;
   readonly lightRows: MatrixRowUniforms;
   readonly prevRows: MatrixRowUniforms;
+  /** §7.1 / §7.2: previous-frame world-to-clip matrix rows (`P_{t-1} * V_{t-1}`). */
+  readonly prevWorldToClipRows: MatrixRowUniforms;
+  /** §7.2: current-frame world-to-clip matrix rows (`P_t * V_t`). */
+  readonly currWorldToClipRows: MatrixRowUniforms;
   readonly camWorldRow0: TslUniform<Vector4>;
   readonly camWorldRow1: TslUniform<Vector4>;
   readonly camWorldRow2: TslUniform<Vector4>;
+  /** §2.6 Guard-band viewport inset scale (`[1, 1]` when guardBandPixels === 0). */
+  readonly guardScale: TslUniform<Vector2>;
 }
 
 export interface SharedEnvironmentState {
@@ -149,6 +204,7 @@ export interface SharedEnvironmentState {
   readonly giMissFallbackOn: TslUniform<number>;
   equirectUV(direction: TslNode): TslNode;
   viewToWorldDir(viewDir: TslNode): TslNode;
+  worldToViewDir(worldDir: TslNode): TslNode;
   viewToWorldPos(viewPos: TslNode): TslNode;
 }
 
@@ -178,10 +234,22 @@ export class RenderSession {
   readonly gbuffer: RenderTarget;
   readonly sceneDepth: RenderTarget;
   readonly froxelInject: RenderTarget;
+  /** §9.2: full-res RGBA16F right-hand comparison buffer for GPU Split-Screen Wipe. */
+  readonly splitCompareTarget: RenderTarget;
+  /** §9.2: GPU Split-Screen Wipe uniforms consumed by P17_Present. */
+  readonly splitState: {
+    readonly enabled: TslUniform<number>;
+    readonly splitPos: TslUniform<number>;
+    readonly dividerWidth: TslUniform<number>;
+  };
+  /** §9.2: first-class deterministic capture flag (freezes stochastic frame seeds). */
+  deterministicCapture = false;
   readonly shadowFrustum = new ShadowFrustumController();
   readonly matrixTracker: FrameMatrixTracker;
   readonly defaultShadowMaterial: MeshBasicNodeMaterial;
   readonly defaultDepthMaterial: MeshBasicNodeMaterial;
+  /** Depth material with `.b = 0` so `noShadowCast` roofs/lamps never cast screen contact shadows. */
+  readonly noCasterDepthMaterial: MeshBasicNodeMaterial;
   /** M1 §1.1: CPU-side scene/replay light database and its GPU storage buffer. */
   readonly lights = new LightDatabase();
   /** M1 §1.2: clustered light list tables, built once the depth target exists. */
@@ -209,8 +277,31 @@ export class RenderSession {
   readonly shadowAtlas: ShadowAtlasController;
   /** §5.1: 6-level conservative Min/Max Hi-Z depth pyramid (`1/2 .. 1/64`). */
   readonly hizPyramid: ConservativeHiZPyramid;
+  /** §2.4: 5-level depth-similarity weighted depth pyramid for XeGTAO. */
+  readonly xegtaoPyramid: XegtaoDepthPyramid;
+  /** §5.1 P06: 4-level Tent-filtered SourceRadiance pyramid for cone-traced GI. */
+  readonly sourcePyramid: SourceRadiancePyramid;
   /** §5.3: Box/Sphere Parallax-Corrected Reflection Probes + Planar Reflection controller. */
   readonly reflectionProbes: ReflectionProbeController;
+  /** §2.1: one shared `u32` visibility bitmask + AO / bent / SH field storage. */
+  readonly sharedVisibility: SharedVisibilityField;
+  /** §4: real 3D StorageTexture Froxel volume (CSM/local shadow + local fog volumes + temporal + RGB/tau_s). */
+  readonly froxelVolume: FroxelVolumeState;
+  /** §3: AVBOIT adaptive voxel OIT + deterministic Compute GPU particles. */
+  readonly avboit: AvboitState;
+  /** §6.4 / §6.5: GPU MaterialRecord storage table (clearcoat/sheen/anisotropy/iridescence/skin/hair). */
+  readonly materials = new MaterialRecordDatabase();
+  /** §6.5: GPU OBB depth-projected decal storage database (`P03_Decal`). */
+  readonly decals = new DecalDatabase();
+  /** §7.1: Per-object dynamic motion contract (Skinned / Morph / Instanced / Batched + Reactive reset). */
+  readonly dynamicMotion = new DynamicMotionSystem();
+  /** §7.2: GPU compute frustum + prev-frame Hi-Z occlusion culling + 3-tier LOD indirect draw. */
+  readonly gpuCulling: GpuCullingSystem;
+  /** §8.3: Closed-loop dynamic resolution controller & 3-tier sizing state. */
+  readonly dynamicResolution = new DynamicResolutionController(60);
+  resolutionTiers: ResolutionTiers;
+  /** §8.4: Monotonically incremented on lighting revisions so REBLUR-lite decouples geometric AO from lighting resets. */
+  lightingRevision = 0;
 
   readonly frameUniforms: SharedFrameUniforms;
   readonly envState: SharedEnvironmentState;
@@ -218,46 +309,109 @@ export class RenderSession {
   /** Aggregated uniform dictionary exposed for diagnostics / legacy handle view. */
   readonly allUniforms: Record<string, TslUniform<any>> = {};
 
-  private readonly boundSignalNodes = new Map<GraphSignal, TslTextureNode[]>();
+  /** Keyed by `signal` or `signal#attachmentIndex` for multi-attachment RTs. */
+  private readonly boundSignalNodes = new Map<string, TslTextureNode[]>();
   private readonly boundEnvNodes: TslTextureNode[] = [];
   private readonly activeFallbackPolicies = new Map<GraphSignal, SignalFallbackPolicy>();
-  private readonly localResizerSpecs = new Map<LocalSignal, 'render' | 'half' | 'quarter'>();
+  private readonly perSignalFallbacks = new Map<string, RenderTarget>();
+  private readonly localResizerSpecs = new Map<LocalSignal, 'render' | 'half' | 'quarter' | 'signal' | 'refl_signal' | 'display'>();
+  private readonly resampleTexNode: TslTextureNode;
+  private readonly resampleMaterial: MeshBasicNodeMaterial;
+  private appliedDpr = 1;
   private readonly resetListeners: Array<() => void> = [];
+  private readonly resizeListeners: Array<(width: number, height: number) => void> = [];
+  private readonly disposeListeners: Array<() => void> = [];
   private readonly fxaaListeners: Array<(enabled: boolean) => void> = [];
   private readonly frustumListeners: Array<(snap: ShadowFrustumSnapshot) => void> = [];
+  private readonly ownedMaterials: MeshBasicNodeMaterial[] = [];
   private fxaaEnabledState = false;
+  private guardScaleState: [number, number] = [1, 1];
+  private hostWidth: number;
+  private hostHeight: number;
+  private lastResolutionConfig: Pick<RendererConfig, 'resolution' | 'transport' | 'reflection'>;
+  /** Diagnostic gate used by T15 step-decay harness to observe natural GI decay without forced reset. */
+  suppressNextLightingReset = false;
 
   constructor(platform: ThreePlatformContext, initialConfig: RendererConfig) {
     this.platform = platform;
-    const { width, height } = platform;
+    this.hostWidth = platform.width;
+    this.hostHeight = platform.height;
+    this.lastResolutionConfig = {
+      resolution: initialConfig.resolution,
+      transport: initialConfig.transport,
+      reflection: initialConfig.reflection,
+    };
+    this.resolutionTiers = computeResolutionTiers(
+      this.hostWidth,
+      this.hostHeight,
+      initialConfig,
+      this.dynamicResolution.currentScale,
+    );
+    const [dispW, dispH] = this.resolutionTiers.displaySize;
+    const [renderW, renderH] = this.resolutionTiers.renderSize;
+    const [sigW, sigH] = this.resolutionTiers.signalSize;
 
-    this.gbuffer = makeRenderTarget(width, height, { count: 4, depth: true, hdr: false });
-    const gbufferNames = ['output', 'g1', 'g2', 'g3'] as const;
-    for (let i = 0; i < 4; i += 1) {
-      const tex = this.gbuffer.textures[i];
-      if (tex) tex.name = gbufferNames[i]!;
-    }
-    this.sceneDepth = makeRenderTarget(width, height, { hdr: true, depth: true });
+    this.gbuffer = makeGBufferRenderTarget(renderW, renderH, true);
+    this.sceneDepth = makeRenderTarget(renderW, renderH, {
+      hdr: true,
+      depth: true,
+      nearest: true,
+    });
     this.froxelInject = makeRenderTarget(FROXEL_ATLAS_W, FROXEL_ATLAS_H, { hdr: true });
+    this.splitCompareTarget = makeRenderTarget(dispW, dispH, { hdr: true });
+    this.splitState = {
+      enabled: uniform(0),
+      splitPos: uniform(0.5),
+      dividerWidth: uniform(0.002),
+    };
 
-    for (const signal of FULLRES_HDR_SIGNALS) {
-      this.pool.registerSingle(signal, makeRenderTarget(width, height, { hdr: true }));
+    for (const signal of RENDER_HDR_SIGNALS) {
+      this.pool.registerSingle(signal, makeRenderTarget(renderW, renderH, { hdr: true }));
+    }
+    for (const signal of DISPLAY_HDR_SIGNALS) {
+      this.pool.registerSingle(signal, makeRenderTarget(dispW, dispH, { hdr: true }));
+    }
+    for (const signal of SIGNAL_HDR_SIGNALS) {
+      // §8.4: `DirectionalRadiance` is a 2-attachment RGBA16F MRT so `P07a_Transport`
+      // writes both diffuse irradiance (`#0: output`) and signed L1 anisotropy
+      // (`#1: directionalSh`) in a single 16-bin pass.
+      const rt = signal === 'DirectionalRadiance'
+        ? makeRenderTarget(sigW, sigH, { hdr: true, count: 2 })
+        : makeRenderTarget(sigW, sigH, { hdr: true });
+      if (signal === 'DirectionalRadiance') {
+        if (rt.textures[0]) rt.textures[0].name = 'output';
+        if (rt.textures[1]) rt.textures[1].name = 'directionalSh';
+      }
+      this.pool.registerSingle(signal, rt);
+    }
+    for (const signal of HALF_HDR_SIGNALS) {
+      this.pool.registerSingle(
+        signal,
+        makeRenderTarget(Math.max(2, Math.ceil(renderW / 2)), Math.max(2, Math.ceil(renderH / 2)), { hdr: true }),
+      );
     }
     for (const signal of QUARTER_HDR_SIGNALS) {
       this.pool.registerSingle(
         signal,
-        makeRenderTarget(Math.ceil(width / 4), Math.ceil(height / 4), { hdr: true }),
+        makeRenderTarget(Math.max(2, Math.ceil(renderW / 4)), Math.max(2, Math.ceil(renderH / 4)), { hdr: true }),
       );
     }
 
     // `depth: true` already gives the atlas a depth renderbuffer for z-testing.
     // Attaching a full DepthTexture here wasted ~16 MiB of VRAM: no shader ever
     // sampled it (shadow depth is stored in the COLOR attachment instead).
-    const shadowTarget = makeRenderTarget(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE, { hdr: true, depth: true });
+    // 32-bit float (`FloatType`) + `NearestFilter`: eliminates fp16 depth
+    // quantization shadow-acne stripes on walls and forbids hardware filter-before-compare.
+    const shadowTarget = makeRenderTarget(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE, {
+      hdr: true,
+      float32: true,
+      nearest: true,
+      depth: true,
+    });
     this.pool.registerSingle('ShadowDepth', shadowTarget);
-    this.pool.registerSingle('VelocityBuffer', makeRenderTarget(width, height, { hdr: true }));
+    this.pool.registerSingle('VelocityBuffer', makeRenderTarget(renderW, renderH, { hdr: true }));
     this.pool.registerSingle('FroxelGrid', makeRenderTarget(FROXEL_ATLAS_W, FROXEL_ATLAS_H, { hdr: true }));
-    this.pool.registerSingle('TransparentAccum', makeRenderTarget(width, height, { hdr: true, depth: true }));
+    this.pool.registerSingle('TransparentAccum', makeRenderTarget(renderW, renderH, { hdr: true, depth: true }));
     this.pool.registerSingle('GBufferDepth', this.gbuffer);
 
     this.matrixTracker = new FrameMatrixTracker(platform.camera);
@@ -274,27 +428,51 @@ export class RenderSession {
       row2: uniform(new Vector4(0, 0, 1, 0)),
       row3: uniform(new Vector4(0, 0, 0, 1)),
     };
+    const prevWorldToClipRows: MatrixRowUniforms = {
+      row0: uniform(new Vector4(1, 0, 0, 0)),
+      row1: uniform(new Vector4(0, 1, 0, 0)),
+      row2: uniform(new Vector4(0, 0, 1, 0)),
+      row3: uniform(new Vector4(0, 0, 0, 1)),
+    };
+    const currWorldToClipRows: MatrixRowUniforms = {
+      row0: uniform(new Vector4(1, 0, 0, 0)),
+      row1: uniform(new Vector4(0, 1, 0, 0)),
+      row2: uniform(new Vector4(0, 0, 1, 0)),
+      row3: uniform(new Vector4(0, 0, 0, 1)),
+    };
 
+    const [reflSigW, reflSigH] = this.resolutionTiers.reflectionSignalSize;
     this.frameUniforms = {
-      resolution: uniform(new Vector2(width, height)),
+      resolution: uniform(new Vector2(renderW, renderH)),
+      displayResolution: uniform(new Vector2(dispW, dispH)),
+      signalResolution: uniform(new Vector2(sigW, sigH)),
+      reflectionSignalResolution: uniform(new Vector2(reflSigW, reflSigH)),
+      renderScale: uniform(this.resolutionTiers.renderScale),
       frame: uniform(0),
       jitter: uniform(new Vector2(0, 0)),
       exposure: uniform(1),
       strictMiss: uniform(initialConfig.inputMode === 'strict_screen' ? 1 : 0),
       depthScale: uniform(100),
       camTanHalfFov: uniform(Math.tan((60 * Math.PI) / 360)),
-      camAspect: uniform(width / height),
+      camAspect: uniform(renderW / renderH),
       camWorldPos: uniform(new Vector3(0, 1.6, 4)),
       cameraMotionUV: uniform(new Vector2(0, 0)),
       lightRows,
       prevRows,
+      prevWorldToClipRows,
+      currWorldToClipRows,
       camWorldRow0: uniform(new Vector4(1, 0, 0, 0)),
       camWorldRow1: uniform(new Vector4(0, 1, 0, 0)),
       camWorldRow2: uniform(new Vector4(0, 0, 1, 0)),
+      guardScale: uniform(new Vector2(1, 1)),
     };
 
     this.registerUniforms({
       resolution: this.frameUniforms.resolution,
+      displayResolution: this.frameUniforms.displayResolution,
+      signalResolution: this.frameUniforms.signalResolution,
+      reflectionSignalResolution: this.frameUniforms.reflectionSignalResolution,
+      renderScale: this.frameUniforms.renderScale,
       frame: this.frameUniforms.frame,
       jitter: this.frameUniforms.jitter,
       exposure: this.frameUniforms.exposure,
@@ -315,6 +493,9 @@ export class RenderSession {
       camWorldRow0: this.frameUniforms.camWorldRow0,
       camWorldRow1: this.frameUniforms.camWorldRow1,
       camWorldRow2: this.frameUniforms.camWorldRow2,
+      guardScale: this.frameUniforms.guardScale,
+      splitEnabled: this.splitState.enabled,
+      splitPos: this.splitState.splitPos,
     });
 
     this.defaultShadowMaterial = new MeshBasicNodeMaterial();
@@ -327,6 +508,16 @@ export class RenderSession {
 
     this.defaultDepthMaterial = new MeshBasicNodeMaterial();
     assignMaterialNodes(this.defaultDepthMaterial, {
+      colorNode: vec4(
+        clamp(positionView.z.mul(-1).div(this.frameUniforms.depthScale), 0, 1),
+        positionView.z.mul(-1),
+        1,
+        1,
+      ),
+    });
+
+    this.noCasterDepthMaterial = new MeshBasicNodeMaterial();
+    assignMaterialNodes(this.noCasterDepthMaterial, {
       colorNode: vec4(
         clamp(positionView.z.mul(-1).div(this.frameUniforms.depthScale), 0, 1),
         positionView.z.mul(-1),
@@ -357,6 +548,22 @@ export class RenderSession {
         ),
       );
 
+    // Transpose of orthonormal upper-3x3 `camera.matrixWorld` (world -> view).
+    // Rows of camWorldRows are world X/Y/Z basis expressed in view space, so
+    // world -> view multiplies by COLUMNS (`r0.c * w.x + r1.c * w.y + r2.c * w.z`).
+    const worldToViewDir = (w: TslNode): TslNode => {
+      const r0 = this.frameUniforms.camWorldRow0;
+      const r1 = this.frameUniforms.camWorldRow1;
+      const r2 = this.frameUniforms.camWorldRow2;
+      return normalize(
+        vec3(
+          w.x.mul(r0.x).add(w.y.mul(r1.x)).add(w.z.mul(r2.x)),
+          w.x.mul(r0.y).add(w.y.mul(r1.y)).add(w.z.mul(r2.y)),
+          w.x.mul(r0.z).add(w.y.mul(r1.z)).add(w.z.mul(r2.z)),
+        ),
+      );
+    };
+
     const viewToWorldPos = (v: TslNode): TslNode =>
       vec3(
         dot(vec4(v, 1), this.frameUniforms.camWorldRow0),
@@ -372,9 +579,7 @@ export class RenderSession {
       ),
     );
     const g1Tex = this.gbuffer.textures[1]!;
-    const decodedViewNormal = normalize(
-      decodeNormal(texture(g1Tex, uv()).rgb).add(vec3(0, 0, 0.0001)),
-    );
+    const decodedViewNormal = octDecode(texture(g1Tex, uv()).rg);
     const envSurfaceDir = viewToWorldDir(decodedViewNormal);
     const envReflDir = viewToWorldDir(reflect(viewRayDir, decodedViewNormal));
     const envMissDir = viewToWorldDir(viewRayDir);
@@ -397,6 +602,7 @@ export class RenderSession {
       giMissFallbackOn,
       equirectUV,
       viewToWorldDir,
+      worldToViewDir,
       viewToWorldPos,
     };
 
@@ -430,10 +636,33 @@ export class RenderSession {
     this.clusters = new LightClusterResources(this, this.lights);
     this.shadowAtlas = new ShadowAtlasController(this);
     this.areaLightPrefilter = new AreaLightPrefilter(platform);
-    this.hizPyramid = new ConservativeHiZPyramid(width, height, this.sceneDepth);
+    this.hizPyramid = new ConservativeHiZPyramid(renderW, renderH, this.sceneDepth);
+    this.xegtaoPyramid = new XegtaoDepthPyramid(renderW, renderH, this.sceneDepth);
+    this.sourcePyramid = new SourceRadiancePyramid(
+      renderW,
+      renderH,
+      this.pool.current('SourceRadiance'),
+      this.sceneDepth.textures[0]!,
+    );
     this.reflectionProbes = new ReflectionProbeController(this);
-    this.ensureLocalSignalTarget(SSR_HIT_BUFFER_SIGNAL, 'render', { hdr: true });
+    // Pre-allocate post:ImportanceFeedback before SharedVisibilityField so P04f
+    // can consume the previous frame's motion/DOF importance feedback (§8.2).
+    this.ensureLocalSignalTarget('post:ImportanceFeedback', 'quarter', { hdr: true });
+    this.sharedVisibility = new SharedVisibilityField(this);
+    this.froxelVolume = new FroxelVolumeState(this, initialConfig);
+    this.avboit = new AvboitState(this);
+    this.gpuCulling = new GpuCullingSystem(this);
+    this.gpuCulling.syncConfig(initialConfig.culling);
+    this.ensureLocalSignalTarget(SSR_HIT_BUFFER_SIGNAL, 'refl_signal', { hdr: true });
     this.ensureLocalSignalTarget(SPECULAR_HISTORY_SIGNAL, 'render', { hdr: true });
+
+    // §8.3: Reusable GPU bilinear resample material for smooth history transfer
+    // across dynamic-resolution scale changes (never zeroing GI/Specular/PrevVel).
+    this.resampleTexNode = texture(this.pool.current('GIHistory').textures[0]!, uv());
+    this.resampleMaterial = makeFullscreenMaterial(() => this.resampleTexNode);
+    this.onDispose(() => {
+      this.resampleMaterial.dispose();
+    });
   }
 
   /**
@@ -473,6 +702,27 @@ export class RenderSession {
     this.resetListeners.push(listener);
   }
 
+  onResize(listener: (width: number, height: number) => void): void {
+    this.resizeListeners.push(listener);
+  }
+
+  onDispose(listener: () => void): void {
+    this.disposeListeners.push(listener);
+  }
+
+  setGuardBandScale(scale: readonly [number, number]): void {
+    const sx = Math.max(0.5, Math.min(1, scale[0]));
+    const sy = Math.max(0.5, Math.min(1, scale[1]));
+    if (
+      Math.abs(this.guardScaleState[0] - sx) > 1e-6
+      || Math.abs(this.guardScaleState[1] - sy) > 1e-6
+    ) {
+      this.guardScaleState = [sx, sy];
+      this.frameUniforms.guardScale.value.set(sx, sy);
+      this.resetHistory();
+    }
+  }
+
   onFxaaChange(listener: (enabled: boolean) => void): void {
     this.fxaaListeners.push(listener);
     listener(this.fxaaEnabledState);
@@ -498,17 +748,67 @@ export class RenderSession {
   /** Allocate a pipeline-local transient signal RT on demand (e.g. 'fwd:SceneHDR'). */
   ensureLocalSignalTarget(
     signal: LocalSignal,
-    scale: 'render' | 'half' | 'quarter' = 'render',
+    scale: 'render' | 'half' | 'quarter' | 'signal' | 'refl_signal' | 'display' = 'render',
     opts: RenderTargetOptions = { hdr: true },
   ): RenderTarget {
     if (this.pool.has(signal)) return this.pool.current(signal);
-    const divisor = scale === 'quarter' ? 4 : scale === 'half' ? 2 : 1;
-    const w = divisor > 1 ? Math.ceil(this.platform.width / divisor) : this.platform.width;
-    const h = divisor > 1 ? Math.ceil(this.platform.height / divisor) : this.platform.height;
+    const [w, h] = this.computeTierExtent(scale);
     const rt = makeRenderTarget(w, h, opts);
     this.pool.registerSingle(signal, rt);
     this.localResizerSpecs.set(signal, scale);
     return rt;
+  }
+
+  private computeTierExtent(
+    scale: 'render' | 'half' | 'quarter' | 'signal' | 'refl_signal' | 'display',
+  ): readonly [number, number] {
+    const [dispW, dispH] = this.resolutionTiers.displaySize;
+    const [renderW, renderH] = this.resolutionTiers.renderSize;
+    const [sigW, sigH] = this.resolutionTiers.signalSize;
+    const [reflSigW, reflSigH] = this.resolutionTiers.reflectionSignalSize;
+    if (scale === 'display') return [dispW, dispH];
+    if (scale === 'signal') return [sigW, sigH];
+    if (scale === 'refl_signal') return [reflSigW, reflSigH];
+    if (scale === 'half') return [Math.max(2, Math.ceil(renderW / 2)), Math.max(2, Math.ceil(renderH / 2))];
+    if (scale === 'quarter') return [Math.max(2, Math.ceil(renderW / 4)), Math.max(2, Math.ceil(renderH / 4))];
+    return [renderW, renderH];
+  }
+
+  /**
+   * §8.3: Tangent-plane + normal-consistency 2×2 Joint Bilateral Upsample of
+   * half-resolution `AOFilteredDepth.a`. Uses a single packed texture fetch per
+   * tap (halving bandwidth) paired with the co-located 2×2 representative normal
+   * from `SharedVisibilityField` and unjittered view-space reconstruction.
+   */
+  sampleAoJbu(coords?: TslNode): TslNode {
+    const c = coords ?? uv();
+    const vp = this.viewPositionAt(c);
+    const centerN = this.decodeGBufferNormal(c);
+    const halfSize = max(this.frameUniforms.resolution.mul(0.5), vec2(2, 2));
+    const upsampled = jointBilateralUpsampleTsl({
+      coordinate: c,
+      lowSize: halfSize,
+      centerPos: vp.position.xyz,
+      centerNormal: centerN,
+      centerZ: max(vp.z, float(0.05)),
+      tanHalfFov: this.frameUniforms.camTanHalfFov,
+      aspect: this.frameUniforms.camAspect,
+      jitterUV: this.frameUniforms.jitter,
+      sampleLowGuideAndValue: (tapUV) => {
+        const s = this.sampleSignalLevel('AOFilteredDepth', tapUV, 0);
+        return {
+          z: max(s.r.mul(this.frameUniforms.depthScale), float(0.02)),
+          geom: step(0.0001, s.r),
+          value: s,
+          // §8.3: Decode co-located 2×2 guide normal packed in AOFilteredDepth.gb
+          // (zero extra storage-buffer bindings in P05a/P05b/P06/P10).
+          normal: octDecode(vec2(s.g, s.b)),
+        };
+      },
+      planeSigma: 0.04,
+      normalPower: 8,
+    });
+    return clamp(mix(float(1), upsampled.a, step(0.5, vp.geom)), 0, 1);
   }
 
   /**
@@ -516,12 +816,25 @@ export class RenderSession {
    * Automatically tracks `pool` fallback/passthrough overrides when passes are skipped!
    */
   sampleSignal(signal: GraphSignal, coords?: TslNode): TslTextureNode {
+    return this.sampleSignalAttachment(signal, 0, coords);
+  }
+
+  /**
+   * Explicit attachment lookup for multi-attachment RenderTargets. Participates
+   * in dynamic `ResourcePool` fallback rebinding exactly like `sampleSignal`.
+   */
+  sampleSignalAttachment(
+    signal: GraphSignal,
+    attachmentIndex: number,
+    coords?: TslNode,
+  ): TslTextureNode {
     const activeTarget = this.pool.resolve(signal);
-    const tex = activeTarget.textures[0]!;
+    const tex = activeTarget.textures[attachmentIndex] ?? activeTarget.textures[0]!;
     const node = texture(tex, coords ?? uv());
-    const list = this.boundSignalNodes.get(signal) ?? [];
+    const key = `${signal}#${attachmentIndex}`;
+    const list = this.boundSignalNodes.get(key) ?? [];
     list.push(node);
-    this.boundSignalNodes.set(signal, list);
+    this.boundSignalNodes.set(key, list);
     return node;
   }
 
@@ -534,14 +847,30 @@ export class RenderSession {
     const activeTarget = this.pool.resolve(signal);
     const tex = activeTarget.textures[0]!;
     const node = textureLevel(tex, coords ?? uv(), level);
-    const list = this.boundSignalNodes.get(signal) ?? [];
+    const key = `${signal}#0`;
+    const list = this.boundSignalNodes.get(key) ?? [];
     list.push(node);
-    this.boundSignalNodes.set(signal, list);
+    this.boundSignalNodes.set(key, list);
     return node;
   }
 
   gbufferSample(attachmentIndex: 0 | 1 | 2 | 3, coords?: TslNode): TslTextureNode {
     return texture(this.gbuffer.textures[attachmentIndex]!, coords ?? uv());
+  }
+
+  /** §6.1: Decode octahedral view-space normal from `G1.rg` (`rgba16float`, NearestFilter). */
+  decodeGBufferNormal(coords?: TslNode): TslNode {
+    return octDecode(this.gbufferSample(1, coords).rg);
+  }
+
+  /** Explicit-LOD octahedral normal decode (safe inside non-uniform WGSL control flow). */
+  decodeGBufferNormalLevel(coords: TslNode, level: TslInput = 0): TslNode {
+    return octDecode(textureLevel(this.gbuffer.textures[1]!, coords, level).rg);
+  }
+
+  /** §6.1: Unpack exact 11-bit materialId + flags from `G1.a`. */
+  gbufferMeta(coords?: TslNode): G1MetaTsl {
+    return unpackG1MetaTsl(this.gbufferSample(1, coords).a);
   }
 
   viewPositionAt(sampleUV: TslNode): {
@@ -552,7 +881,10 @@ export class RenderSession {
   } {
     const sd = texture(this.sceneDepth.textures[0]!, sampleUV);
     const z = sd.g;
-    const ndc = vec2(sampleUV.x.mul(2).sub(1), float(1).sub(sampleUV.y.mul(2)));
+    // §8.1: Undo sub-pixel projection jitter so view-space reconstruction matches
+    // the exact unjittered world ray (`jitter == (0,0)` when TAA off / deterministic).
+    const unjittered = sampleUV.sub(this.frameUniforms.jitter);
+    const ndc = vec2(unjittered.x.mul(2).sub(1), float(1).sub(unjittered.y.mul(2)));
     return {
       z,
       normDepth: sd.r,
@@ -570,14 +902,16 @@ export class RenderSession {
     return this.viewPositionAt(uv());
   }
 
-  geometryMask(): TslNode {
-    const g0Alpha = texture(this.gbuffer.textures[0]!, uv()).a;
-    return clamp(g0Alpha.mul(100000), 0, 1);
+  /** §6.1: Geometry mask now comes from 1x fp16 `sceneDepth.a` (G0.a carries metallic). */
+  geometryMask(coords?: TslNode): TslNode {
+    const sdAlpha = texture(this.sceneDepth.textures[0]!, coords ?? uv()).a;
+    return clamp(sdAlpha.mul(100000), 0, 1);
   }
 
   /** Helper to create a fullscreen pass executor writing to `signal`. */
   writeSignalPass(signal: GraphSignal, build: () => TslNode): () => void {
     const material = makeFullscreenMaterial(build);
+    this.ownedMaterials.push(material);
     return () => {
       this.clearSignalOverride(signal);
       const target = this.pool.current(signal);
@@ -597,10 +931,41 @@ export class RenderSession {
     this.rebindSignalNodes(signal);
   }
 
+  /**
+   * Per-signal 1x1 semantic fallback RenderTarget (`8 B` VRAM each).
+   * Three.js r187 `NodeBuilder` deduplicates `TextureNode` bindings by texture
+   * object identity at WGSL compile time; sharing one global `fallbacks.zero`
+   * across multiple optional signals in the same pass would silently alias them
+   * onto one binding and break later independent `rebindSignalNodes()` calls.
+   */
+  private getPerSignalFallback(
+    signal: GraphSignal,
+    kind: 'zero' | 'white' | 'identity_fog',
+  ): RenderTarget {
+    const key = `${signal}::${kind}`;
+    let rt = this.perSignalFallbacks.get(key);
+    if (!rt) {
+      rt = makeRenderTarget(1, 1, { hdr: true });
+      const prev = this.platform.renderer.getRenderTarget();
+      this.platform.renderer.setRenderTarget(rt);
+      if (kind === 'white') {
+        this.platform.renderer.setClearColor(new Color(1, 1, 1), 1);
+      } else if (kind === 'identity_fog') {
+        this.platform.renderer.setClearColor(new Color(0, 0, 0), 1);
+      } else {
+        this.platform.renderer.setClearColor(new Color(0, 0, 0), 0);
+      }
+      this.platform.renderer.clear();
+      this.platform.renderer.setRenderTarget(prev);
+      this.perSignalFallbacks.set(key, rt);
+    }
+    return rt;
+  }
+
   /** Bind semantic `zero` fallback RT to `signal` and rebind all sampling nodes. */
   bindZeroFallback(signal: GraphSignal): void {
     this.platform.ensureFallbacksCleared();
-    this.pool.setOverride(signal, this.platform.fallbacks.zero);
+    this.pool.setOverride(signal, this.getPerSignalFallback(signal, 'zero'));
     this.activeFallbackPolicies.set(signal, 'zero');
     this.rebindSignalNodes(signal);
   }
@@ -640,10 +1005,10 @@ export class RenderSession {
         continue;
       }
       const fbTarget = policy === 'white'
-        ? this.platform.fallbacks.white
+        ? this.getPerSignalFallback(signal, 'white')
         : policy === 'identity_fog'
-          ? this.platform.fallbacks.identityFog
-          : this.platform.fallbacks.zero;
+          ? this.getPerSignalFallback(signal, 'identity_fog')
+          : this.getPerSignalFallback(signal, 'zero');
       this.pool.setOverride(signal, fbTarget);
       this.rebindSignalNodes(signal);
     }
@@ -653,14 +1018,23 @@ export class RenderSession {
       this.pool.setOverride(signal, this.pool.resolve(target));
       this.rebindSignalNodes(signal);
     }
+
+    // §7.2: If P04b_HiZ is pruned from the active graph, invalidate GPU occlusion
+    // culling Hi-Z readiness so re-enabling it later never reads a stale frame.
+    if (!compiled.passes.some((p) => p.id === 'P04b_HiZ')) {
+      this.gpuCulling.invalidateHiZ();
+    }
   }
 
   private rebindSignalNodes(signal: GraphSignal): void {
-    const nodes = this.boundSignalNodes.get(signal);
-    if (!nodes || nodes.length === 0) return;
-    const tex = this.pool.resolve(signal).textures[0];
-    for (const node of nodes) {
-      node.value = tex;
+    const resolved = this.pool.resolve(signal);
+    for (const [key, nodes] of this.boundSignalNodes) {
+      if (key !== signal && !key.startsWith(`${signal}#`)) continue;
+      const index = key === signal ? 0 : Number(key.slice(signal.length + 1)) || 0;
+      const tex = resolved.textures[index] ?? resolved.textures[0];
+      for (const node of nodes) {
+        node.value = tex;
+      }
     }
   }
 
@@ -683,7 +1057,9 @@ export class RenderSession {
   }
 
   setMsaaSamples(samples: number): void {
-    this.gbuffer.samples = samples >= 4 ? 4 : 0;
+    const s = samples >= 4 ? 4 : 0;
+    this.gbuffer.samples = s;
+    this.avboit.accumTarget.samples = s;
   }
 
   debugTarget(signal: FrameSignal | string | null): RenderTarget {
@@ -697,13 +1073,34 @@ export class RenderSession {
   }
 
   async readSignalStats(
-    signal: GraphSignal | 'GBuffer' | 'FroxelInject' | 'History' | 'GIHistory',
+    signal: GraphSignal | 'GBuffer' | 'GBuffer#0' | 'GBuffer#1' | 'GBuffer#2' | 'GBuffer#3' | 'SceneDepth' | 'FroxelInject' | 'History' | 'GIHistory',
   ): Promise<SignalStats> {
-    if (signal === 'GBuffer') {
-      return readRenderTargetStats(this.platform.renderer, this.gbuffer, signal);
+    if (signal === 'GBuffer' || signal === 'GBuffer#0') {
+      return readRenderTargetStats(this.platform.renderer, this.gbuffer, signal, 0);
+    }
+    if (signal === 'GBuffer#1') {
+      return readRenderTargetStats(this.platform.renderer, this.gbuffer, signal, 1);
+    }
+    if (signal === 'GBuffer#2') {
+      return readRenderTargetStats(this.platform.renderer, this.gbuffer, signal, 2);
+    }
+    if (signal === 'GBuffer#3') {
+      return readRenderTargetStats(this.platform.renderer, this.gbuffer, signal, 3);
+    }
+    if (signal === 'SceneDepth') {
+      return readRenderTargetStats(this.platform.renderer, this.sceneDepth, signal, 0);
     }
     if (signal === 'FroxelInject') {
       return readRenderTargetStats(this.platform.renderer, this.froxelInject, signal);
+    }
+    if (signal === 'transport:DirectionalSH') {
+      const policy = this.activeFallbackPolicies.get('DirectionalRadiance');
+      if (typeof policy === 'string') {
+        const baseTarget = this.pool.current('DirectionalRadiance');
+        return constantSignalStats(signal, baseTarget.width, baseTarget.height, [0, 0, 0, 0]);
+      }
+      const target = this.pool.resolve('DirectionalRadiance');
+      return readRenderTargetStats(this.platform.renderer, target, signal, target.textures.length > 1 ? 1 : 0);
     }
     const mapped: GraphSignal = signal === 'History' ? 'TemporalHistory' : signal;
     const policy = this.activeFallbackPolicies.get(mapped);
@@ -720,11 +1117,77 @@ export class RenderSession {
     return readRenderTargetStats(this.platform.renderer, target, signal);
   }
 
+  /** §9.3: Read full-resolution linear Float32 RGBA pixels from a RenderTarget signal. */
+  async readSignalFloat32(
+    signal: GraphSignal | 'History' | 'FinalHDR' | 'IndirectDiffuseIrradiance' | 'ClearOpaqueHDR' | 'FoggedHDR' | 'FogPrefix' = 'FinalHDR',
+  ): Promise<LinearHdrReadback> {
+    const mapped: GraphSignal = (signal === 'History' ? 'TemporalHistory' : signal) as GraphSignal;
+    const target = this.pool.resolve(mapped);
+    return readRenderTargetFloat32(this.platform.renderer, target, signal);
+  }
+
+  private splitCopyMaterial: MeshBasicNodeMaterial | null = null;
+  private splitCopyTexNode: TslTextureNode | null = null;
+
+  /**
+   * §9.2: Copy the current `FinalHDR` (with sky background baked in linear space)
+   * into `splitCompareTarget` so `P17_Present` can wipe seamlessly between two
+   * arms/pipelines without re-executing both on every slider drag.
+   */
+  snapshotFinalToSplitCompare(): void {
+    const finalTex = this.pool.resolve('FinalHDR').textures[0]!;
+    if (!this.splitCopyMaterial || !this.splitCopyTexNode) {
+      const srcNode = texture(finalTex, uv());
+      const depthMask = clamp(texture(this.sceneDepth.textures[0]!, uv()).a.mul(100000), 0, 1);
+      const transCov = step(float(0.004), this.sampleSignal('TransparentAccum', uv()).a);
+      const refractCov = this.pool.has('mat:RefractionHDR')
+        ? step(float(0.004), this.sampleSignal('mat:RefractionHDR', uv()).a)
+        : float(0);
+      const geomMask = max(depthMask, max(transCov, refractCov));
+      const skyLinear = max(
+        this.envState.envMissTexNode.rgb.mul(this.envState.envIntensity).mul(this.frameUniforms.exposure),
+        vec3(0),
+      );
+      const withSky = mix(
+        srcNode.rgb,
+        mix(srcNode.rgb, skyLinear, this.envState.envBackgroundOn),
+        float(1).sub(geomMask),
+      );
+      this.splitCopyTexNode = srcNode;
+      this.splitCopyMaterial = makeFullscreenMaterial(() => vec4(max(withSky, vec3(0)), 1));
+      this.ownedMaterials.push(this.splitCopyMaterial);
+    } else {
+      this.splitCopyTexNode.value = finalTex;
+    }
+    this.platform.quad.material = this.splitCopyMaterial;
+    this.platform.renderer.setRenderTarget(this.splitCompareTarget);
+    this.platform.quad.render(this.platform.renderer);
+    this.platform.renderer.setRenderTarget(null);
+  }
+
+  /**
+   * Doc §13.3 Cold-history contract: clear ALL temporal image histories
+   * (TemporalHistory, GIHistory, SpecularHistory, FroxelVolume 3D history)
+   * while PRESERVING previous-frame camera & rigid/skinned motion matrices
+   * from replay frame `measureStartFrame - 1` so cold starts produce ZERO
+   * artificial velocity spike.
+   */
+  resetImageHistoryOnly(): void {
+    for (const listener of this.resetListeners) {
+      listener();
+    }
+    this.pool.invalidateAll('cold_benchmark_start');
+    this.froxelVolume.invalidateHistory('cold_benchmark_start');
+    this.gpuCulling.invalidateHiZ();
+  }
+
   resetHistory(): void {
     for (const listener of this.resetListeners) {
       listener();
     }
     this.pool.invalidateAll('reset');
+    this.froxelVolume.invalidateHistory('reset');
+    this.gpuCulling.invalidateHiZ();
     this.matrixTracker.reset(this.platform.camera);
   }
 
@@ -734,17 +1197,26 @@ export class RenderSession {
    * matrices (that would be a different kind of discontinuity).
    */
   invalidateLightingHistory(): void {
+    this.lightingRevision += 1;
+    if (this.suppressNextLightingReset) {
+      this.suppressNextLightingReset = false;
+      return;
+    }
     for (const listener of this.resetListeners) {
       listener();
     }
     this.pool.invalidateAll('lighting_revision');
+    this.froxelVolume.invalidateHistory('lighting_revision');
   }
 
   updateFrameMatrices(worldLightDir: Vector3): void {
+    const j = this.frameUniforms.jitter.value;
     const res = this.matrixTracker.update(
       this.platform.camera,
       this.shadowFrustum.camera,
       worldLightDir,
+      this.guardScaleState,
+      [j.x, j.y],
     );
     this.frameUniforms.lightRows.row0.value = res.lightRows[0];
     this.frameUniforms.lightRows.row1.value = res.lightRows[1];
@@ -755,6 +1227,16 @@ export class RenderSession {
     this.frameUniforms.prevRows.row1.value = res.prevRows[1];
     this.frameUniforms.prevRows.row2.value = res.prevRows[2];
     this.frameUniforms.prevRows.row3.value = res.prevRows[3];
+
+    this.frameUniforms.prevWorldToClipRows.row0.value = res.prevWorldToClipRows[0];
+    this.frameUniforms.prevWorldToClipRows.row1.value = res.prevWorldToClipRows[1];
+    this.frameUniforms.prevWorldToClipRows.row2.value = res.prevWorldToClipRows[2];
+    this.frameUniforms.prevWorldToClipRows.row3.value = res.prevWorldToClipRows[3];
+
+    this.frameUniforms.currWorldToClipRows.row0.value = res.currWorldToClipRows[0];
+    this.frameUniforms.currWorldToClipRows.row1.value = res.currWorldToClipRows[1];
+    this.frameUniforms.currWorldToClipRows.row2.value = res.currWorldToClipRows[2];
+    this.frameUniforms.currWorldToClipRows.row3.value = res.currWorldToClipRows[3];
 
     this.frameUniforms.camWorldPos.value.copy(res.camWorldPos);
     this.frameUniforms.cameraMotionUV.value.set(res.cameraMotionUV[0], res.cameraMotionUV[1]);
@@ -770,50 +1252,262 @@ export class RenderSession {
 
     this.frameUniforms.camTanHalfFov.value = res.camTanHalfFov;
     this.frameUniforms.camAspect.value = res.camAspect;
+    this.froxelVolume.syncPrevCamera(
+      res.prevViewRows,
+      res.prevCamWorldPos,
+      res.prevCamTanHalfFov,
+      res.prevCamAspect,
+    );
+    this.gpuCulling.syncFrameCamera({
+      frustumPlanes: res.frustumPlanes,
+      prevViewRow2: res.prevViewRows[2],
+      prevCamWorldPos: res.prevCamWorldPos,
+      camWorldPos: res.camWorldPos,
+      nearPlane: this.platform.camera.near,
+    });
+  }
+
+  /**
+   * §8.3: Synchronise 3-tier resolution targets (`displaySize` / `renderSize` /
+   * `signalSize`) whenever config (`resolution.*`, `transport.scale`,
+   * `reflection.scale`) or dynamic resolution scale changes.
+   *
+   * Smooth scaling contract: when only `renderScale` changes (display size
+   * unchanged), `FinalHDR` & `TemporalHistory` remain at `displaySize` so
+   * TAAU smoothly resamples across scale transitions without flashing black.
+   */
+  syncResolutionConfig(
+    config: Pick<RendererConfig, 'resolution' | 'transport' | 'reflection'>,
+  ): boolean {
+    this.lastResolutionConfig = {
+      resolution: config.resolution,
+      transport: config.transport,
+      reflection: config.reflection,
+    };
+    const next = computeResolutionTiers(
+      this.hostWidth,
+      this.hostHeight,
+      config,
+      this.dynamicResolution.currentScale,
+    );
+    const prev = this.resolutionTiers;
+    const displayChanged = next.displaySize[0] !== prev.displaySize[0]
+      || next.displaySize[1] !== prev.displaySize[1];
+    const renderChanged = next.renderSize[0] !== prev.renderSize[0]
+      || next.renderSize[1] !== prev.renderSize[1];
+    const signalChanged = next.signalSize[0] !== prev.signalSize[0]
+      || next.signalSize[1] !== prev.signalSize[1];
+    const reflSignalChanged = next.reflectionSignalSize[0] !== prev.reflectionSignalSize[0]
+      || next.reflectionSignalSize[1] !== prev.reflectionSignalSize[1];
+    const dprChanged = Math.abs(next.devicePixelRatio - this.appliedDpr) > 1e-4;
+    if (!displayChanged && !renderChanged && !signalChanged && !reflSignalChanged && !dprChanged) {
+      this.frameUniforms.renderScale.value = next.renderScale;
+      return false;
+    }
+    this.applyResolutionTiers(next, displayChanged, renderChanged, signalChanged, reflSignalChanged, dprChanged);
+    return true;
+  }
+
+  /** §8.3: Feed measured frame time into closed-loop dynamic resolution controller. */
+  recordFrameTimeMs(
+    frameMs: number,
+    config: Pick<RendererConfig, 'resolution' | 'transport' | 'reflection'>,
+  ): boolean {
+    if (this.dynamicResolution.recordFrameMs(frameMs, config.resolution.dynamic)) {
+      return this.syncResolutionConfig(config);
+    }
+    return false;
+  }
+
+  /** §8.3: Deterministic override for GPU verification & HUD testing. */
+  setDynamicScaleOverride(
+    scale: number | null,
+    config?: Pick<RendererConfig, 'resolution' | 'transport' | 'reflection'>,
+  ): boolean {
+    this.dynamicResolution.setManualScale(scale);
+    return this.syncResolutionConfig(config ?? this.lastResolutionConfig);
+  }
+
+  getResolutionStats(config?: Pick<RendererConfig, 'resolution'>): DynamicResolutionStats {
+    return {
+      enabled: config?.resolution.dynamic ?? this.lastResolutionConfig.resolution.dynamic,
+      currentScale: this.dynamicResolution.currentScale,
+      emaFrameMs: this.dynamicResolution.emaFrameMs,
+      targetFrameMs: this.dynamicResolution.targetFrameMs,
+      scaleChanges: this.dynamicResolution.scaleChanges,
+      renderSize: this.resolutionTiers.renderSize,
+      signalSize: this.resolutionTiers.signalSize,
+      displaySize: this.resolutionTiers.displaySize,
+    };
+  }
+
+  /**
+   * §8.3: Smoothly resample a render-tier history RT onto a new resolution via
+   * GPU bilinear blit instead of calling `.setSize()` (which zeroes VRAM and
+   * would poison the next frame's temporal blend with black pixels).
+   */
+  private resizeHistoryWithResample(signal: GraphSignal, nextW: number, nextH: number): void {
+    if (!this.pool.has(signal)) return;
+    const oldRT = this.pool.current(signal);
+    if (oldRT.width === nextW && oldRT.height === nextH) return;
+    const nextRT = makeRenderTarget(nextW, nextH, { hdr: true });
+    if (oldRT.width > 0 && oldRT.height > 0 && oldRT.textures[0]) {
+      const prevQuadMat = this.platform.quad.material;
+      this.resampleTexNode.value = oldRT.textures[0];
+      this.platform.quad.material = this.resampleMaterial;
+      this.platform.renderer.setRenderTarget(nextRT);
+      this.platform.quad.render(this.platform.renderer);
+      this.platform.renderer.setRenderTarget(null);
+      this.platform.quad.material = prevQuadMat;
+    }
+    const prev = this.pool.replaceSingle(signal, nextRT);
+    this.rebindSignalNodes(signal);
+    prev.dispose();
+  }
+
+  private applyResolutionTiers(
+    next: ResolutionTiers,
+    displayChanged: boolean,
+    renderChanged: boolean,
+    signalChanged: boolean,
+    reflSignalChanged: boolean,
+    dprChanged: boolean,
+  ): void {
+    this.resolutionTiers = next;
+    const [dispW, dispH] = next.displaySize;
+    const [renderW, renderH] = next.renderSize;
+    const [sigW, sigH] = next.signalSize;
+    const [reflSigW, reflSigH] = next.reflectionSignalSize;
+
+    if (dprChanged) {
+      this.appliedDpr = next.devicePixelRatio;
+      this.platform.renderer.setPixelRatio(this.appliedDpr);
+    }
+
+    if (displayChanged) {
+      this.platform.resize(dispW, dispH);
+      this.splitCompareTarget.setSize(dispW, dispH);
+      for (const signal of DISPLAY_HDR_SIGNALS) {
+        this.pool.current(signal).setSize(dispW, dispH);
+      }
+    }
+
+    const RESAMPLED_HISTORY_SIGNALS = new Set<GraphSignal>([
+      'GIHistory',
+      SPECULAR_HISTORY_SIGNAL,
+      'temporal:PrevVelocity',
+      'transport:GIFastHistory',
+    ]);
+
+    if (renderChanged) {
+      this.gbuffer.setSize(renderW, renderH);
+      this.sceneDepth.setSize(renderW, renderH);
+      this.transparencyContext.sceneDepthTexNode.value = this.sceneDepth.textures[0];
+
+      for (const signal of RENDER_HDR_SIGNALS) {
+        if (!displayChanged && RESAMPLED_HISTORY_SIGNALS.has(signal)) {
+          this.resizeHistoryWithResample(signal, renderW, renderH);
+        } else {
+          this.pool.current(signal).setSize(renderW, renderH);
+        }
+      }
+      for (const signal of HALF_HDR_SIGNALS) {
+        this.pool.current(signal).setSize(Math.max(2, Math.ceil(renderW / 2)), Math.max(2, Math.ceil(renderH / 2)));
+      }
+      for (const signal of QUARTER_HDR_SIGNALS) {
+        this.pool.current(signal).setSize(Math.max(2, Math.ceil(renderW / 4)), Math.max(2, Math.ceil(renderH / 4)));
+      }
+      for (const signal of ['VelocityBuffer', 'TransparentAccum'] as const) {
+        this.pool.current(signal).setSize(renderW, renderH);
+      }
+      this.clusters.resize(renderW, renderH);
+      this.hizPyramid.resize(renderW, renderH);
+      this.xegtaoPyramid.resize(renderW, renderH);
+      this.sourcePyramid.resize(renderW, renderH);
+      this.sharedVisibility.resize(renderW, renderH);
+      this.froxelVolume.resizeCanvas(renderW, renderH);
+      this.avboit.resize(renderW, renderH);
+    }
+
+    if (signalChanged) {
+      for (const signal of SIGNAL_HDR_SIGNALS) {
+        this.pool.current(signal).setSize(sigW, sigH);
+      }
+    }
+
+    for (const [localSignal, scale] of this.localResizerSpecs) {
+      if (!this.pool.has(localSignal)) continue;
+      const shouldResize = (scale === 'display' && displayChanged)
+        || (scale === 'signal' && signalChanged)
+        || (scale === 'refl_signal' && reflSignalChanged)
+        || ((scale === 'render' || scale === 'half' || scale === 'quarter') && renderChanged);
+      if (shouldResize) {
+        const [lw, lh] = this.computeTierExtent(scale);
+        if (!displayChanged && scale === 'render' && RESAMPLED_HISTORY_SIGNALS.has(localSignal)) {
+          this.resizeHistoryWithResample(localSignal, lw, lh);
+        } else {
+          this.pool.current(localSignal).setSize(lw, lh);
+        }
+      }
+    }
+
+    this.frameUniforms.resolution.value.set(renderW, renderH);
+    this.frameUniforms.displayResolution.value.set(dispW, dispH);
+    this.frameUniforms.signalResolution.value.set(sigW, sigH);
+    this.frameUniforms.reflectionSignalResolution.value.set(reflSigW, reflSigH);
+    this.frameUniforms.renderScale.value = next.renderScale;
+    this.frameUniforms.camAspect.value = dispW / dispH;
+
+    for (const listener of this.resizeListeners) {
+      listener(renderW, renderH);
+    }
+    if (displayChanged) {
+      this.resetHistory();
+    } else if (renderChanged) {
+      // Smooth dynamic-resolution transition: display-tier `TemporalHistory` stays
+      // intact while render-tier GI/Specular/PrevVelocity histories were GPU-resampled.
+      this.gpuCulling.invalidateHiZ();
+    }
   }
 
   resize(nextWidth: number, nextHeight: number): void {
     const w = Math.max(2, Math.floor(nextWidth));
     const h = Math.max(2, Math.floor(nextHeight));
-    if (this.platform.renderer.domElement.width === w && this.platform.renderer.domElement.height === h) {
+    if (
+      this.hostWidth === w
+      && this.hostHeight === h
+      && this.platform.renderer.domElement.width === w
+      && this.platform.renderer.domElement.height === h
+    ) {
       return;
     }
-    this.platform.resize(w, h);
-    this.gbuffer.setSize(w, h);
-    this.sceneDepth.setSize(w, h);
-    this.transparencyContext.sceneDepthTexNode.value = this.sceneDepth.textures[0];
-
-    for (const signal of FULLRES_HDR_SIGNALS) {
-      this.pool.current(signal).setSize(w, h);
-    }
-    for (const signal of QUARTER_HDR_SIGNALS) {
-      this.pool.current(signal).setSize(Math.ceil(w / 4), Math.ceil(h / 4));
-    }
-    for (const signal of ['VelocityBuffer', 'TransparentAccum'] as const) {
-      this.pool.current(signal).setSize(w, h);
-    }
-    for (const [localSignal, scale] of this.localResizerSpecs) {
-      if (this.pool.has(localSignal)) {
-        const divisor = scale === 'quarter' ? 4 : scale === 'half' ? 2 : 1;
-        this.pool.current(localSignal).setSize(
-          divisor > 1 ? Math.ceil(w / divisor) : w,
-          divisor > 1 ? Math.ceil(h / divisor) : h,
-        );
-      }
-    }
-
-    this.frameUniforms.resolution.value = new Vector2(w, h);
-    this.frameUniforms.camAspect.value = w / h;
-    this.clusters.resize(w, h);
-    this.hizPyramid.resize(w, h);
-    this.resetHistory();
+    this.hostWidth = w;
+    this.hostHeight = h;
+    const next = computeResolutionTiers(
+      w,
+      h,
+      this.lastResolutionConfig,
+      this.dynamicResolution.currentScale,
+    );
+    this.applyResolutionTiers(next, true, true, true, true, false);
   }
 
   dispose(): void {
+    for (const listener of this.disposeListeners) {
+      listener();
+    }
     this.pool.disposeAll((rt) => rt.dispose());
+    for (const rt of this.perSignalFallbacks.values()) rt.dispose();
+    this.perSignalFallbacks.clear();
     this.shadowAtlas.dispose();
     this.hizPyramid.dispose();
+    this.xegtaoPyramid.dispose();
+    this.sourcePyramid.dispose();
     this.reflectionProbes.dispose();
+    this.sharedVisibility.dispose();
+    this.froxelVolume.dispose();
+    this.avboit.dispose();
+    this.gpuCulling.dispose();
     this.iesAtlas.dispose();
     this.cookieAtlas.dispose();
     this.areaLightPrefilter.dispose();
@@ -821,8 +1515,14 @@ export class RenderSession {
     // RectAreaLightTexturesLib; disposing them would break a later runtime.
     this.froxelInject.dispose();
     this.sceneDepth.dispose();
+    this.splitCompareTarget.dispose();
+    for (const mat of this.ownedMaterials) {
+      mat.dispose();
+    }
+    this.ownedMaterials.length = 0;
     this.defaultShadowMaterial.dispose();
     this.defaultDepthMaterial.dispose();
+    this.noCasterDepthMaterial.dispose();
     this.platform.dispose();
   }
 }

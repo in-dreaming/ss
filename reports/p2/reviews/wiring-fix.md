@@ -38,6 +38,10 @@
 `fsss.historyMaxFrames / transparentSources`、
 `resolution.* / coordinates.* / benchmark.*（除 historyStart）`。
 
+> **章节 2 更新（`docs/todo_features.md` §2.1–§2.6 完成后）**：上表中的
+> `lighting.aoBackend` 与 `transport.missPolicy / multiBounce / historyMaxFrames / deepLayer / guardBandPixels`
+> **已不再是 inert**，详见本文 §5。本节保留的是该轮接线审查时的历史事实，不是当前状态。
+
 会被 `setConfig` 直接拒绝：`post.outputTransformCount !== 1`、`fsss.variant='paper_b'` 且 `enabled=true`。
 
 ## 4. 诚实边界
@@ -46,3 +50,30 @@
 - 本文件只记录接线与契约层事实；逐特性 GPU 效果证据见 `reports/p2/reviews/shader-fix.md`、
   `reports/p2/render-verification.json`、`reports/p2/runtime-smoke.json`。
 - `goSignal` 仍为 `false`；§15.3 质量 gate 未过（缺 offline path-traced reference 与收敛判据）。
+
+## 5. 章节 2 接线闭环（后续轮次，本节为当前状态）
+
+原 R-01 / R-04 中「`lighting.aoBackend` 与 transport 五个字段无 GPU 消费者」的判定已被真实实现推翻：
+
+| 层面 | 章节 2 后的真值 |
+|---|---|
+| `lighting.aoBackend` | `none / xegtao / shared_ssilvb` 三条独立 GPU 路径：`P04f` 共享 `u32` 位掩码；`P04g-i` 自建 5 级加权深度 Mip + 3 切片 Horizon + 双边降噪。 |
+| `transport.backend` | `none / ssilvb / radiance_cascades` 三条独立 GPU 路径：`P07f/g/h/i` 三层区间级联 + 有序合并；`P07a_Transport` 用两个预编译材质按 backend 确定性选择，规避 three r187 动态 uniform 混合折叠。 |
+| `transport.missPolicy` | `zero_with_confidence / environment_fallback / registered_probe` 三条 GPU 分支，`P07a_Transport` 消费。 |
+| `transport.multiBounce` | `P06_Source` 消费 `GIHistory`，增益 $\min(\rho\cdot\text{validity}/\pi, 0.92\cdot0.75/\pi)<1$。 |
+| `transport.historyMaxFrames` | `historyAlphaFromMaxFrames()` 每帧驱动 `P07b` 的 `giHistoryAlpha` uniform（0 → 0，64 → 0.95）。 |
+| `transport.deepLayer` | `P04j_DepthPeel` BackSide 第二深度层写 `u32` 掩码高 16 bit。 |
+| `transport.guardBandPixels` | `guardBandScale()` inset 虚拟扩展视口 + 带外置信度衰减，由 `P04f` 消费。 |
+
+对应改动：`src/contracts/validate.ts` 新增 `FEATURE_BINDINGS`；`src/contracts/feature-matrix.ts` 把
+`shared_representation` / `xegtao` / `radiance_cascades` 与 7 个章节 2 新 id 置为 `supported`；
+`src/app/hud/constants.ts` / `pages.tsx` 解禁两个后端选项与 5 个控件并更新 `INERT_CONFIG_NOTE`；
+`src/renderer-config.ts`（`src/contracts/renderer-config.ts`）头部注释移除最后一个 transport inert 组；
+`src/runtime/{types,createRuntime}.ts` 暴露 `readSharedVisibilityStats()` / `setSunIntensity()` 供 GPU harness 构造黑场与阶跃。
+
+`strict_screen` 仍以 `CONFIG_REJECTED` / `STRICT_SCREEN_VIOLATION` 拒绝 `deepLayer`、
+`guardBandPixels>0`、非 `zero_with_confidence` 的 `missPolicy` 与 `comparisonMode='expanded_inputs'`；
+章节 2 验收在 `presentation` 输入模式下进行并反向断言这三条拒绝规则。
+证据：`tools/p2/verify-gi-transport.mjs` → `reports/p2/gi-transport-verification.json`（25/25），
+`tools/verify-p2.ts` 的 `evidenceMatrix` 为每个新 `supported` id 绑定一条有符号 GPU 断言，
+`tools/p2/sync-readiness.mjs` 的 `verification.giChapter2` 同步该报告。

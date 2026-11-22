@@ -45,8 +45,20 @@ export class ShadowFrustumController {
   private focusRadius = 10;
   private readonly activeLightDir = new Vector3(0.4, 0.8, 0.3).normalize();
   private shadowFar = 200;
-  private shadowFilterRadius = 2.0;
-  private shadowNormalBias = 0.035;
+  private shadowFilterRadius = 1.25;
+  private shadowNormalBias = 0.025;
+
+  get sceneFocusCenter(): Readonly<Vector3> {
+    return this.focusCenter;
+  }
+
+  get sceneFocusRadius(): number {
+    return this.focusRadius;
+  }
+
+  get sceneRadius(): number {
+    return this.radius;
+  }
 
   constructor() {
     this.camera = new OrthographicCamera(-10, 10, 10, -10, 0.1, 200);
@@ -100,8 +112,8 @@ export class ShadowFrustumController {
     this.camera.updateProjectionMatrix();
 
     this.shadowFar = far;
-    this.shadowFilterRadius = r <= 6 ? 2.6 : 1.35;
-    this.shadowNormalBias = Math.min(0.12, Math.max(0.012, (2 * r / SHADOW_MAP_SIZE) * 1.5));
+    this.shadowFilterRadius = 1.15;
+    this.shadowNormalBias = Math.min(0.08, Math.max(0.010, (2 * r / SHADOW_MAP_SIZE) * 1.4));
     this.activeLightDir.copy(dir);
 
     return {
@@ -114,9 +126,45 @@ export class ShadowFrustumController {
   }
 }
 
+/** Extract the 6 normalized inward-pointing world-space frustum planes for WebGPU [0,1] NDC. */
+export function extractWebGpuFrustumPlanes(
+  vp: Matrix4,
+): [Vector4, Vector4, Vector4, Vector4, Vector4, Vector4] {
+  const [r0, r1, r2, r3] = matrixRows(vp);
+  const norm = (x: number, y: number, z: number, w: number): Vector4 => {
+    const inv = 1 / Math.max(Math.hypot(x, y, z), 1e-8);
+    return new Vector4(x * inv, y * inv, z * inv, w * inv);
+  };
+  return [
+    // Left:   w + x >= 0
+    norm(r3.x + r0.x, r3.y + r0.y, r3.z + r0.z, r3.w + r0.w),
+    // Right:  w - x >= 0
+    norm(r3.x - r0.x, r3.y - r0.y, r3.z - r0.z, r3.w - r0.w),
+    // Bottom: w + y >= 0
+    norm(r3.x + r1.x, r3.y + r1.y, r3.z + r1.z, r3.w + r1.w),
+    // Top:    w - y >= 0
+    norm(r3.x - r1.x, r3.y - r1.y, r3.z - r1.z, r3.w - r1.w),
+    // Near (WebGPU z >= 0): row2
+    norm(r2.x, r2.y, r2.z, r2.w),
+    // Far  (WebGPU w - z >= 0): row3 - row2
+    norm(r3.x - r2.x, r3.y - r2.y, r3.z - r2.z, r3.w - r2.w),
+  ];
+}
+
 export interface FrameMatrixResult {
   readonly lightRows: [Vector4, Vector4, Vector4, Vector4];
   readonly prevRows: [Vector4, Vector4, Vector4, Vector4];
+  /** §7.1: previous-frame world->clip rows (`P_{t-1} * V_{t-1}`) for exact per-vertex motion vectors & Hi-Z culling. */
+  readonly prevWorldToClipRows: [Vector4, Vector4, Vector4, Vector4];
+  /** §7.2: current-frame world->clip rows (`P_t * V_t`). */
+  readonly currWorldToClipRows: [Vector4, Vector4, Vector4, Vector4];
+  /** §7.2: 6 normalized inward world-space frustum planes (WebGPU [0,1] Z) for GPU compute culling. */
+  readonly frustumPlanes: [Vector4, Vector4, Vector4, Vector4, Vector4, Vector4];
+  /** §4.3: previous-frame world->view rows (top 3 rows of prevCameraWorld^-1) for 3D Froxel & Hi-Z reprojection. */
+  readonly prevViewRows: [Vector4, Vector4, Vector4];
+  readonly prevCamWorldPos: Vector3;
+  readonly prevCamTanHalfFov: number;
+  readonly prevCamAspect: number;
   readonly camWorldRows: [Vector4, Vector4, Vector4, Vector4];
   readonly camWorldPos: Vector3;
   readonly cameraMotionUV: [number, number];
@@ -131,25 +179,52 @@ export interface FrameMatrixResult {
  */
 export class FrameMatrixTracker {
   private readonly previousCameraWorld = new Matrix4();
+  private readonly previousProjectionMatrix = new Matrix4();
+  private previousTanHalfFov = Math.tan((60 * Math.PI) / 360);
+  private previousAspect = 16 / 9;
   private readonly scratchA = new Matrix4();
   private readonly scratchB = new Matrix4();
+  private readonly scratchC = new Matrix4();
 
   constructor(initialCamera: PerspectiveCamera) {
+    initialCamera.coordinateSystem = WebGPUCoordinateSystem;
+    initialCamera.updateProjectionMatrix();
+    initialCamera.updateMatrixWorld(true);
     this.previousCameraWorld.copy(initialCamera.matrixWorld);
+    this.previousProjectionMatrix.copy(initialCamera.projectionMatrix);
+    this.previousTanHalfFov = Math.tan((initialCamera.fov * Math.PI) / 360);
+    this.previousAspect = initialCamera.aspect;
   }
 
   reset(camera: PerspectiveCamera): void {
+    camera.coordinateSystem = WebGPUCoordinateSystem;
+    camera.updateProjectionMatrix();
     camera.updateMatrixWorld(true);
     this.previousCameraWorld.copy(camera.matrixWorld);
+    this.previousProjectionMatrix.copy(camera.projectionMatrix);
+    this.previousTanHalfFov = Math.tan((camera.fov * Math.PI) / 360);
+    this.previousAspect = camera.aspect;
   }
 
   update(
     camera: PerspectiveCamera,
     shadowCamera: OrthographicCamera,
     worldLightDirection: Vector3,
+    guardScale: readonly [number, number] = [1, 1],
+    jitterUV: readonly [number, number] = [0, 0],
   ): FrameMatrixResult {
     camera.coordinateSystem = WebGPUCoordinateSystem;
     camera.updateProjectionMatrix();
+    const sx = Math.max(0.5, Math.min(1, guardScale[0]));
+    const sy = Math.max(0.5, Math.min(1, guardScale[1]));
+    if (sx < 0.999999 || sy < 0.999999) {
+      // §2.6 Guard band: expand the internal raster frustum by 1/guardScale so
+      // P02_GBuffer / P05 / P06_Source genuinely rasterise and shade off-screen
+      // border geometry around the visible [edge, 1 - edge] viewport inset.
+      camera.projectionMatrix.elements[0]! *= sx;
+      camera.projectionMatrix.elements[5]! *= sy;
+      camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    }
     camera.updateMatrixWorld(true);
 
     const lightVP = this.scratchA
@@ -158,33 +233,74 @@ export class FrameMatrixTracker {
     const lightRows = matrixRows(lightVP);
 
     const prevView = this.scratchB.copy(this.previousCameraWorld).invert();
-    const prevVP = this.scratchA
-      .multiplyMatrices(camera.projectionMatrix, prevView)
-      .multiply(camera.matrixWorld);
+    const prevViewAll = matrixRows(prevView);
+    const prevViewRows: [Vector4, Vector4, Vector4] = [
+      prevViewAll[0],
+      prevViewAll[1],
+      prevViewAll[2],
+    ];
+    // §8.1: Exact UNJITTERED previous & current world->clip matrices so G3.rg
+    // object motion and P03_Velocity camera motion experience ZERO fake jitter.
+    const prevWorldToClip = this.scratchC.multiplyMatrices(this.previousProjectionMatrix, prevView);
+    const prevWorldToClipRows = matrixRows(prevWorldToClip);
+    const prevVP = this.scratchA.multiplyMatrices(prevWorldToClip, camera.matrixWorld);
     const prevRows = matrixRows(prevVP);
+
+    const viewOfCamera = this.scratchB.copy(camera.matrixWorld).invert();
+    const currWorldToClip = this.scratchA.multiplyMatrices(camera.projectionMatrix, viewOfCamera);
+    const currWorldToClipRows = matrixRows(currWorldToClip);
+    const frustumPlanes = extractWebGpuFrustumPlanes(currWorldToClip);
 
     const curPos = new Vector3().setFromMatrixPosition(camera.matrixWorld);
     const prevPos = new Vector3().setFromMatrixPosition(this.previousCameraWorld);
+    const prevTanHalfFov = this.previousTanHalfFov;
+    const prevAspect = this.previousAspect;
     const deltaWorld = curPos.clone().sub(prevPos);
-    const viewRotInv = this.scratchB.extractRotation(camera.matrixWorld).invert();
+    const viewRotInv = this.scratchC.extractRotation(camera.matrixWorld).invert();
     deltaWorld.applyMatrix4(viewRotInv);
     const cameraMotionUV: [number, number] = [-deltaWorld.x, deltaWorld.y];
 
+    const baseTanHalfFov = Math.tan((camera.fov * Math.PI) / 360);
+    const camTanHalfFov = baseTanHalfFov / sy;
+    const camAspect = camera.aspect * (sy / sx);
+
     this.previousCameraWorld.copy(camera.matrixWorld);
+    // Persist the UNJITTERED projection matrix for next frame's reprojection.
+    this.previousProjectionMatrix.copy(camera.projectionMatrix);
+    this.previousTanHalfFov = camTanHalfFov;
+    this.previousAspect = camAspect;
+
+    // §8.1: Inject Halton(2, 3) sub-pixel jitter STRICTLY into the raster
+    // projection matrix AFTER unjittered reprojection matrices are captured.
+    // Because clip.w = -view.z, shifting screenUV by (+jx, +jy) requires
+    // P[8] -= 2*jx and P[9] += 2*jy.
+    const jx = jitterUV[0];
+    const jy = jitterUV[1];
+    if (Math.abs(jx) > 1e-9 || Math.abs(jy) > 1e-9) {
+      camera.projectionMatrix.elements[8]! -= 2 * jx;
+      camera.projectionMatrix.elements[9]! += 2 * jy;
+      camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    }
 
     const camWorldRows = matrixRows(camera.matrixWorld);
-    const viewOfCamera = this.scratchB.copy(camera.matrixWorld).invert();
     const lightDirectionView = worldLightDirection.clone().transformDirection(viewOfCamera);
 
     return {
       lightRows,
       prevRows,
+      prevWorldToClipRows,
+      currWorldToClipRows,
+      frustumPlanes,
+      prevViewRows,
+      prevCamWorldPos: prevPos,
+      prevCamTanHalfFov: prevTanHalfFov,
+      prevCamAspect: prevAspect,
       camWorldRows,
       camWorldPos: curPos,
       cameraMotionUV,
       lightDirectionView,
-      camTanHalfFov: Math.tan((camera.fov * Math.PI) / 360),
-      camAspect: camera.aspect,
+      camTanHalfFov,
+      camAspect,
     };
   }
 }

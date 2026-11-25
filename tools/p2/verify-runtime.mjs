@@ -487,10 +487,10 @@ try {
   check('AA fxaa per-pixel A/B differs from off',
     aaFxaaDiff.comparable && aaFxaaDiff.meanAbsDiff > 0.05,
     `off-vs-fxaa=${JSON.stringify(aaFxaaDiff)}`);
-  check('TAA explicitly not offered', await page.evaluate(() => {
+  check('TAA note documents §8.1 TAA/TAAU integration and AA options', await page.evaluate(() => {
     const note = window.__P2_RUNTIME.status().antialiasing.taaNote;
-    return /TAA/.test(note) && /不接入/.test(note);
-  }), 'taaNote documents the exclusion');
+    return /TAA/.test(note) && /config\.post\.taa/.test(note);
+  }), 'taaNote documents §8.1 TAA/TAAU & AA mode relationship');
   await page.evaluate(() => window.__P2_RUNTIME.setAntialiasing('fxaa'));
 
   // ---- P3: live camera (P1-style orbit) ----------------------------------

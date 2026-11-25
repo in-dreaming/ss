@@ -37,19 +37,21 @@ const r5 = (x) => Math.round(x * 100000) / 100000;
 const { browser, page, errors } = await openRuntime({ viewport: { width: 960, height: 540 } });
 
 // Chapter 2 introduced a real `transport.historyMaxFrames -> giHistoryAlpha`
-// feedback in P07b (default 8 frames => alpha 0.888). This harness measures
-// DIRECT lighting: `stage()` pins exactly ONE frame, so a long indirect-history
-// filter leaks the preceding stage's GI field into the next raw-canvas capture
-// and inflates the A/A' noise floor above the signed A/B signal. Pin a ZERO
-// length history for EVERY stage so the A/B is deterministic and still asserts
-// the same signed physical directions on GPU readback + raw canvas.
+// feedback in P07b (default 8 frames => alpha 0.888), and Chapter 8 enabled
+// `post.taa` with per-frame Halton projection jitter by default. This harness
+// measures DIRECT lighting: `stage()` pins exactly ONE frame, so temporal GI
+// feedback or Halton jitter inflates the A/A' noise floor above the signed A/B
+// signal. Pin ZERO history + deterministic capture (jitter=[0,0], TAA off) for
+// EVERY stage so A/B is deterministic and asserts exact signed GPU readback.
 await page.evaluate(() => {
   const api = window.__P2_RUNTIME;
   const c = api.getConfig();
   api.setConfig({
     ...c,
     transport: { ...c.transport, historyMaxFrames: 0, multiBounce: false },
+    post: { ...c.post, taa: false },
   });
+  api.setDeterministicCapture(true, { seedFrame: 1 });
 });
 
 async function pin() {
@@ -1457,9 +1459,9 @@ try {
     return { diffuse: d.mean, atlas: pre.atlas.mean, nan: d.nanCount + pre.atlas.nanCount };
   });
   // Zero-copy GPU Texture binding: construct a 1x1 pure-green RGBA8 DataTexture
-  // via Vite's shared `three/webgpu` module and bind it directly into slot 0.
+  // via Vite's shared `tsl.ts` re-export of `three/webgpu` (avoids stale `/@id/` 504s).
   await page.evaluate(async () => {
-    const mod = await import('/@id/three/webgpu');
+    const mod = await import('/src/platform/three/tsl.ts');
     const data = new Uint8Array([0, 255, 0, 255]);
     const tex = new mod.DataTexture(data, 1, 1, mod.RGBAFormat, mod.UnsignedByteType);
     tex.magFilter = mod.LinearFilter;

@@ -153,8 +153,10 @@ export class ShadowAtlasController {
   private readonly clearMaterial: MeshBasicNodeMaterial;
   /** light id -> slot last frame; newly allocated slots MUST be refreshed. */
   private previousSlots = new Map<string, number>();
+  /** light id -> spatial/range signature; moving/edited lights refresh immediately. */
+  private previousLightSigs = new Map<string, string>();
   private jobs: ShadowJob[] = [];
-  private cursor = 0;
+  private faceCursor = 0;
   private activeLocalCount = 0;
   private refreshedLocalCount = 0;
   /** Diagnostic overrides must survive `update()` re-applying config each frame. */
@@ -404,23 +406,52 @@ export class ShadowAtlasController {
       if (!locals.some((entry) => entry.spec.id === id)) this.session.shadowSlots.delete(id);
     }
     this.activeLocalCount = locals.length;
-    const budget = Math.max(0, Math.min(locals.length, cfg.localShadowBudget));
-    const roundRobin = locals.length > 0
-      ? Array.from({ length: budget }, (_, i) => locals[(this.cursor + i) % locals.length]!)
-      : [];
-    if (locals.length > 0) this.cursor = (this.cursor + budget) % locals.length;
-    // A freshly allocated (or re-allocated) slot has NO cached depth yet. It
-    // must be rendered this frame regardless of the round-robin budget,
-    // otherwise it stays an identity/white tile until its turn arrives.
-    const bySlot = new Map<number, LocalLightEntry>();
-    for (const entry of roundRobin) bySlot.set(entry.slot, entry);
+    const lightSig = (entry: LocalLightEntry): string => {
+      const s = entry.spec;
+      return `${entry.slot}|${s.kind}|${s.position.join(',')}|${(s.direction ?? []).join(',')}|${s.range ?? ''}|${s.outerConeDegrees ?? ''}|${s.width ?? ''}|${s.height ?? ''}|${s.sourceRadius ?? ''}`;
+    };
+
+    // Track per-face refresh jobs:
+    //  1) Newly allocated or moved/edited lights MUST render ALL their faces
+    //     immediately so cached atlas tiles are never blank or stale.
+    //  2) Already-cached unchanged local lights amortise per-FACE updates under
+    //     `localShadowBudget` (e.g. 2 faces/frame instead of 12 cube-faces/frame
+    //     for Bistro's static point lights), keeping steady-state job counts
+    //     strictly deterministic across cascade-count/config changes.
+    const immediateEntries = new Set<LocalLightEntry>();
+    const cachedFaces: Array<{ entry: LocalLightEntry; face: number }> = [];
     for (const entry of locals) {
-      if (this.previousSlots.get(entry.spec.id) !== entry.slot) bySlot.set(entry.slot, entry);
+      const sig = lightSig(entry);
+      const isNewOrMoved = this.previousSlots.get(entry.spec.id) !== entry.slot
+        || this.previousLightSigs.get(entry.spec.id) !== sig;
+      if (isNewOrMoved) {
+        immediateEntries.add(entry);
+      } else {
+        for (let f = 0; f < entry.faces; f += 1) {
+          cachedFaces.push({ entry, face: f });
+        }
+      }
     }
-    const refresh = [...bySlot.values()];
-    for (const entry of refresh) this.buildLocal(entry);
-    this.refreshedLocalCount = refresh.length;
+
+    const refreshedLightIds = new Set<string>();
+    for (const entry of immediateEntries) {
+      this.buildLocal(entry);
+      refreshedLightIds.add(entry.spec.id);
+    }
+
+    const faceBudget = Math.min(cachedFaces.length, Math.max(0, cfg.localShadowBudget));
+    if (faceBudget > 0 && cachedFaces.length > 0) {
+      for (let i = 0; i < faceBudget; i += 1) {
+        const pick = cachedFaces[(this.faceCursor + i) % cachedFaces.length]!;
+        this.buildLocal(pick.entry, pick.face);
+        refreshedLightIds.add(pick.entry.spec.id);
+      }
+      this.faceCursor = (this.faceCursor + faceBudget) % cachedFaces.length;
+    }
+
+    this.refreshedLocalCount = refreshedLightIds.size;
     this.previousSlots = new Map(locals.map((entry) => [entry.spec.id, entry.slot]));
+    this.previousLightSigs = new Map(locals.map((entry) => [entry.spec.id, lightSig(entry)]));
 
     // Retire slots whose light disappeared so no stale VP can ever be sampled.
     const activeSlots = new Set<number>();
@@ -640,7 +671,7 @@ export class ShadowAtlasController {
     }
   }
 
-  private buildLocal(entry: LocalLightEntry): void {
+  private buildLocal(entry: LocalLightEntry, onlyFace?: number): void {
     const { spec, slot, faces } = entry;
     const position = new Vector3(...spec.position);
     const range = Math.max(1, spec.range ?? 40);
@@ -673,7 +704,9 @@ export class ShadowAtlasController {
     const shapeCode = spec.kind === 'rect' ? 1
       : spec.kind === 'disk' ? 2 : spec.kind === 'tube' ? 3
         : spec.kind === 'projector' ? 4 : 0;
-    for (let face = 0; face < faces; face += 1) {
+    const startFace = onlyFace !== undefined ? onlyFace : 0;
+    const endFace = onlyFace !== undefined ? onlyFace + 1 : faces;
+    for (let face = startFace; face < endFace; face += 1) {
       const s = slot + face;
       const camera = this.localCameras[s]!;
       const cone = Math.min(85, Math.max(5, spec.outerConeDegrees ?? 45));

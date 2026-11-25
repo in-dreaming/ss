@@ -58,7 +58,10 @@ import { RC_CASCADE_SIGNALS, RC_MERGED_SIGNAL } from './radianceCascadesFeature.
 import { historyAlphaFromMaxFrames, type MissPolicy } from '../transport/incrementalInputs.js';
 import { RC_CASCADES, cascadeAtlasLayout } from '../transport/radianceCascades.js';
 import { VISIBILITY_BINS, sectorElevation, sectorWeight } from '../transport/visibilityBitmask.js';
-import { jointBilateralUpsampleTsl } from '../reconstruction/jointBilateralUpsample.js';
+import {
+  jointBilateralUpsampleDualTsl,
+  jointBilateralUpsampleTsl,
+} from '../reconstruction/jointBilateralUpsample.js';
 import {
   reblurAgeRelaxedLumaPhiTsl,
   reblurDualHistoryTsl,
@@ -357,11 +360,21 @@ export function createSsilvbTransportFeature(
             .div(max(rawPeak, float(0.0001)));
           const primarySrc = mix(rawPrimary, rawPrimary.mul(hotspotScale), step(float(1.5), rawPeak));
 
-          const deepGeom = session.sampleSignalAttachment(DEEP_LAYER_SIGNAL, 0, sampleUV);
-          const deepN = normalize(decodeNormal(deepGeom.rgb).add(vec3(0, 0, 0.0001)));
-          const deepCos = clamp(dot(deepN, omega.negate()).add(0.2), 0, 1);
-          const deepSrc = session.sampleSignalAttachment(DEEP_LAYER_SIGNAL, 1, sampleUV).rgb
-            .mul(hit.valid).mul(deepBlocked).mul(open).mul(deepCos).mul(distAtten).mul(1.8);
+          // Uniform-gated deep-layer fetch: skips 2 texture loads/bin (32/pixel)
+          // whenever `deepLayerOn == 0` (e.g. `strict_screen` mode).
+          const deepSrc = Fn(() => {
+            const out = vec3(0).toVar('binDeepSrc');
+            If(uniforms.deepLayerOn.greaterThan(0.5), () => {
+              const deepGeom = session.sampleSignalAttachmentLevel(DEEP_LAYER_SIGNAL, 0, sampleUV, 0);
+              const deepN = normalize(decodeNormal(deepGeom.rgb).add(vec3(0, 0, 0.0001)));
+              const deepCos = clamp(dot(deepN, omega.negate()).add(0.2), 0, 1);
+              out.assign(
+                session.sampleSignalAttachmentLevel(DEEP_LAYER_SIGNAL, 1, sampleUV, 0).rgb
+                  .mul(hit.valid).mul(deepBlocked).mul(open).mul(deepCos).mul(distAtten).mul(1.8),
+              );
+            });
+            return out;
+          })();
 
           const directScreenTerm = primarySrc.mul(
             blocked.add(open.mul(float(1).sub(deepBlocked))),
@@ -376,8 +389,15 @@ export function createSsilvbTransportFeature(
 
           // Tangent-plane directional deviation for L1 so a uniform white-furnace
           // hemisphere preserves `|l1| = 0` and exact `E/pi = L0` energy conservation.
-          const tangentDir = tangent.mul(Math.cos(angle) * sinZ)
+          // Prefer the actual hit direction `omega` projected onto the tangent plane
+          // when a valid hit exists so P04f IGN azimuth jitter / rotation stays aligned.
+          const fallbackTangent = tangent.mul(Math.cos(angle) * sinZ)
             .add(bitangent.mul(Math.sin(angle) * sinZ));
+          const omegaTangentRaw = omega.sub(n.mul(dot(omega, n)));
+          const omegaTangentLen = length(omegaTangentRaw);
+          const omegaTangent = omegaTangentRaw.div(max(omegaTangentLen, float(1e-4))).mul(sinZ);
+          const useHitDir = hit.valid.mul(step(float(1e-3), omegaTangentLen));
+          const tangentDir = mix(fallbackTangent, omegaTangent, useHitDir);
           l0 = l0.add(radiance.mul(w));
           l1Raw = l1Raw.add(tangentDir.mul(luma(radiance).mul(w)));
           wsum = wsum.add(w);
@@ -714,7 +734,9 @@ export function createSsilvbTransportFeature(
         let l1: TslNode;
         let confidence: TslNode;
         if (useJbu) {
-          const radUp = jointBilateralUpsampleTsl({
+          // Single-pass dual JBU: evaluates the 4-tap `AOFilteredDepth` guide and
+          // tangent-plane/normal weights ONCE to upsample both L0 and signed L1.
+          const dualUp = jointBilateralUpsampleDualTsl({
             coordinate: uv(),
             lowSize: max(f.signalResolution, vec2(2, 2)),
             centerPos: cVp.position.xyz,
@@ -723,42 +745,22 @@ export function createSsilvbTransportFeature(
             tanHalfFov: f.camTanHalfFov,
             aspect: f.camAspect,
             jitterUV: f.jitter,
-            sampleLowGuideAndValue: (tapUV) => {
+            sampleLowGuideAndDualValues: (tapUV) => {
               const aoD = session.sampleSignalLevel('AOFilteredDepth', tapUV, 0);
               return {
                 z: max(aoD.r.mul(f.depthScale), float(0.02)),
                 geom: step(0.0001, aoD.r),
                 normal: octDecode(vec2(aoD.g, aoD.b)),
-                value: session.sampleSignalLevel('DirectionalRadiance', tapUV, 0),
+                valueA: session.sampleSignalAttachmentLevel('DirectionalRadiance', 0, tapUV, 0),
+                valueB: session.sampleSignalAttachmentLevel('DirectionalRadiance', 1, tapUV, 0),
               };
             },
             planeSigma: 0.04,
             normalPower: 8,
           });
-          const shUp = jointBilateralUpsampleTsl({
-            coordinate: uv(),
-            lowSize: max(f.signalResolution, vec2(2, 2)),
-            centerPos: cVp.position.xyz,
-            centerNormal: n,
-            centerZ: max(cVp.z, float(0.05)),
-            tanHalfFov: f.camTanHalfFov,
-            aspect: f.camAspect,
-            jitterUV: f.jitter,
-            sampleLowGuideAndValue: (tapUV) => {
-              const aoD = session.sampleSignalLevel('AOFilteredDepth', tapUV, 0);
-              return {
-                z: max(aoD.r.mul(f.depthScale), float(0.02)),
-                geom: step(0.0001, aoD.r),
-                normal: octDecode(vec2(aoD.g, aoD.b)),
-                value: session.sampleSignalAttachment('DirectionalRadiance', 1, tapUV),
-              };
-            },
-            planeSigma: 0.04,
-            normalPower: 8,
-          });
-          l0 = radUp.rgb;
-          confidence = clamp(radUp.a, 0, 1);
-          l1 = shUp.xyz;
+          l0 = dualUp.valueA.rgb;
+          confidence = clamp(dualUp.valueA.a, 0, 1);
+          l1 = dualUp.valueB.xyz;
         } else {
           const radSample = session.sampleSignal('DirectionalRadiance');
           const shSample = session.sampleSignalAttachment('DirectionalRadiance', 1);

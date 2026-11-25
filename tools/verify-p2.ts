@@ -761,7 +761,7 @@ async function main(): Promise<void> {
     resolvedP1Blockers: readiness.resolvedP1Blockers.map((entry) => entry.code),
     runtimeSmokeOk: runtimeOk,
     goSignal: readiness.goSignal,
-    phaseBoundary: '§1–§7 & §9 implemented and verified on real Chrome/WebGPU with Blender 5.2.3 LTS Cycles-OPTIX 4096-SPP offline references, Arm A/C/D ABBA benchmarks, deterministicCapture, GPU split-screen wipe and M0–M5 quality gates (goSignal=true). Chapter 8 (TAA/TAAU, P16 post-processing, dynamic resolution) remains explicitly open.',
+    phaseBoundary: 'v1.0 §1–§9 100% implemented and verified on real Chrome/WebGPU (including Chapter 8 TAA/TAAU, P16 post-processing, 3-tier dynamic resolution, Blender 5.2.3 LTS Cycles-OPTIX 4096-SPP offline references, Arm A/C/D ABBA benchmarks, deterministicCapture, GPU split-screen wipe and M0–M5 quality gates with goSignal=true). v2.0 roadmap tracked in docs/todo_features2.md.',
   };
   const { writeFile, mkdir } = await import('node:fs/promises');
   await mkdir(abs('reports/p2'), { recursive: true });

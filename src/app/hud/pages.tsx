@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import { isScientificNeutralPost } from '../../contracts/index.js';
 import { Combobox } from '../components/Combobox.js';
 import { GraphView } from '../components/GraphView.js';
 import type { GraphCallbacks } from '../components/GraphView.js';
@@ -536,7 +537,17 @@ export function RenderPage({ ctx }: { ctx: PageCtx }): ReactElement {
         {toggle('cfg-post-motionBlur', 'motionBlur', config.post.motionBlur, ['post', 'motionBlur'], '§8.2 P16b Jimenez TileMaxVel 扩张 + 深度感知双向重构运动模糊')}
         {slider('cfg-post-exposure', 'exposureEV', config.post.exposureEV, -24, 24, 0.5, ['post', 'exposureEV'], (v) => v.toFixed(1))}
         {slider('cfg-post-transforms', 'outputTransformCount', config.post.outputTransformCount, 0, 4, 1, ['post', 'outputTransformCount'], int, true)}
-        <Hint>§8.2 所有后处理均在 Scene-Linear HDR 域运行，全关时经 RenderGraph 条件裁剪实现零开销 passthrough，且绝不污染 SourceRadiance（T14）；P17_Present 执行唯一一次 ACES + Gamma。</Hint>
+        <div className="btn-row">
+          <button
+            type="button"
+            className="btn"
+            disabled={isScientificNeutralPost(config)}
+            onClick={actions.onScientificNeutralPost}
+          >
+            {isScientificNeutralPost(config) ? '科学中性已就绪（零艺术后处理）' : '一键切回科学中性（关全艺术后处理）'}
+          </button>
+        </div>
+        <Hint>§8.2 / v2.0 §0.2.2：三域分离（Domain A 场景线性 HDR → Domain B 唯一一次 ACES+Gamma → Domain C 显示域），全关时经 RenderGraph 条件裁剪实现零开销 passthrough，且绝不污染 SourceRadiance（T14）。</Hint>
       </Section>
 
       <Section title="resolution (M3 · §8.3)" defaultOpen={false}>

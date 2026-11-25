@@ -20,7 +20,6 @@ import {
   abs,
   clamp,
   dot,
-  dotMatrixRows,
   exp,
   float,
   makeFullscreenMaterial,
@@ -39,7 +38,8 @@ import {
 import { makeRenderTarget } from '../../platform/three/createPlatform.js';
 import type { LocalSignal, PassExecutor, RenderPassSpec } from '../graph/types.js';
 import { LIGHT_DIRECTIONAL, LIGHT_HEMISPHERE, LIGHT_POINT, LIGHT_SPOT } from '../lighting/lightTypes.js';
-import { physicalDistanceAttenuation } from '../lighting/brdf.js';
+import { physicalDistanceAttenuation, spotConeAttenuation } from '../lighting/brdf.js';
+import { sampleSunShadowThicknessMeters } from '../lighting/shadowSampling.js';
 import type { RenderSession } from '../session/RenderSession.js';
 import { LIGHT_CULL_SIGNAL } from './lightClusterFeature.js';
 import { SKIN_DIFFUSION_KERNEL } from '../materials/skinDiffusion.js';
@@ -181,19 +181,11 @@ export function createSkinDiffusionFeature(session: RenderSession): RenderFeatur
           const V = normalize(vp.position.xyz.negate());
           const albedo = session.gbufferSample(0).rgb;
 
-          // Estimate sun-space shadow thickness when ShadowDepth is active
-          const lClip = dotMatrixRows(f.lightRows, vec4(vp.position.xyz, 1));
-          const lNdc = lClip.xyz.div(max(abs(lClip.w), float(0.0001)));
-          const lUV = vec2(lNdc.x.mul(0.5).add(0.5), float(0.5).sub(lNdc.y.mul(0.5)));
-          const inShadowMap = step(float(0.005), lUV.x).mul(step(lUV.x, float(0.995)))
-            .mul(step(float(0.005), lUV.y)).mul(step(lUV.y, float(0.995)))
-            .mul(step(float(0), lNdc.z)).mul(step(lNdc.z, float(1)));
-          const blockerDepth = session.sampleSignal('ShadowDepth', clamp(lUV, vec2(0.005), vec2(0.995))).r;
-          const shadowFar = session.allUniforms['shadowFar'] ?? float(20);
-          const shadowDeltaMeters = max(lNdc.z.sub(blockerDepth), float(0)).mul(shadowFar);
+          // Estimate sun-space shadow thickness across active 1..4 CSM cascades
+          const shadowDeltaMeters = sampleSunShadowThicknessMeters(session, vp.position);
           const baseThickness = max(rec.m3.y, float(0.01));
           // Blend material thickness with shadow-derived thickness on shadowed regions
-          const sunThickness = max(baseThickness, shadowDeltaMeters.mul(inShadowMap).mul(step(float(0.002), shadowDeltaMeters)));
+          const sunThickness = max(baseThickness, shadowDeltaMeters.mul(step(float(0.002), shadowDeltaMeters)));
           const mfpR = float(0.085);
           const mfpG = float(0.028);
           const mfpB = float(0.014);
@@ -203,8 +195,10 @@ export function createSkinDiffusionFeature(session: RenderSession): RenderFeatur
             const v0 = clusters.lightField(li, 0);
             const v1 = clusters.lightField(li, 1);
             const v2 = clusters.lightField(li, 2);
+            const v3 = clusters.lightField(li, 3);
             const kind = v0.w;
             const isDir = step(kind, float(LIGHT_DIRECTIONAL + 0.5));
+            const isSpot = step(float(LIGHT_SPOT - 0.5), kind).mul(step(kind, float(LIGHT_SPOT + 0.5)));
             const isHemi = step(float(LIGHT_HEMISPHERE - 0.5), kind).mul(step(kind, float(LIGHT_HEMISPHERE + 0.5)));
             const isLocal = step(float(LIGHT_POINT - 0.5), kind).mul(step(kind, float(LIGHT_SPOT + 0.5)));
             const eligible = max(isDir, isLocal).mul(float(1).sub(isHemi));
@@ -213,7 +207,10 @@ export function createSkinDiffusionFeature(session: RenderSession): RenderFeatur
               const dist = max(toLight.length(), float(0.05));
               const L = normalize(mix(toLight.div(dist), normalize(v1.xyz), isDir));
               const atten = mix(physicalDistanceAttenuation(dist, v1.w), float(1), isDir);
-              const lightRad = v2.rgb.mul(v2.w).mul(atten);
+              const axis = normalize(v1.xyz);
+              const cosAngle = clamp(dot(axis, L.mul(-1)), float(-1), float(1));
+              const coneMask = mix(float(1), spotConeAttenuation(cosAngle, v3.x, v3.y), isSpot);
+              const lightRad = v2.rgb.mul(v2.w).mul(atten).mul(coneMask);
 
               const Hback = normalize(L.add(nView.mul(0.35)));
               const vDotNegH = clamp(dot(V, Hback.negate()), float(0), float(1));

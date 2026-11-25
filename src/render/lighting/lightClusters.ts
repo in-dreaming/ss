@@ -1,4 +1,4 @@
-import { Vector2, Vector4 } from 'three/webgpu';
+import { Vector2, Vector4, type WebGPURenderer } from 'three/webgpu';
 import {
   Fn,
   If,
@@ -6,7 +6,12 @@ import {
   StorageBufferAttribute,
   abs,
   asComputeRenderer,
+  atomicMax,
+  atomicMin,
+  atomicStore,
+  ceil,
   clamp,
+  disposeStorageAttributes,
   dot,
   exp2,
   float,
@@ -19,6 +24,7 @@ import {
   mix,
   mod,
   normalize,
+  select,
   sqrt,
   step,
   storage,
@@ -61,9 +67,12 @@ function makeUintAttribute(words: number): TslStorageAttribute {
   return new StorageBufferAttribute(words, 1, Uint32Array) as TslStorageAttribute;
 }
 
-function makeFloatAttribute(words: number): TslStorageAttribute {
-  return new StorageBufferAttribute(words, 1, Float32Array) as TslStorageAttribute;
-}
+/** 16.16 fixed-point view-Z quantisation for lock-free parallel tile min/max reduction (~0.015 mm, up to 65535 m). */
+const TILE_DEPTH_QUANT_SCALE = 65536;
+const TILE_DEPTH_SENTINEL = 0xffffffff;
+const TILE_DEPTH_VALID_CAP = 0x7fffff00;
+const TILE_REDUCE_STRIDE = 8;
+const TILE_REDUCE_LANES = TILE_REDUCE_STRIDE * TILE_REDUCE_STRIDE;
 
 /**
  * The allocated cluster grid is FIXED; a tile simply covers
@@ -108,6 +117,7 @@ export class LightClusterResources {
   private readonly session: RenderSession;
   private readonly db: LightDatabase;
   private readonly kernel: TslNode;
+  private readonly depthClearKernel: TslNode;
   private readonly depthKernel: TslNode;
   private readonly clusterCount: number;
   private readonly tileCount: number;
@@ -131,14 +141,14 @@ export class LightClusterResources {
     this.indicesAttribute = makeUintAttribute(words);
     this.airCountsAttribute = makeUintAttribute(this.clusterCount);
     this.airIndicesAttribute = makeUintAttribute(words);
-    this.tileDepthAttribute = makeFloatAttribute(this.tileCount * 2);
+    this.tileDepthAttribute = makeUintAttribute(this.tileCount * 2);
 
     const countsWrite = storage(this.countsAttribute, 'uint', this.clusterCount);
     const indicesWrite = storage(this.indicesAttribute, 'uint', words);
     const airCountsWrite = storage(this.airCountsAttribute, 'uint', this.clusterCount);
     const airIndicesWrite = storage(this.airIndicesAttribute, 'uint', words);
-    const tileDepthWrite = storage(this.tileDepthAttribute, 'float', this.tileCount * 2);
-    const tileDepthRead = storage(this.tileDepthAttribute, 'float', this.tileCount * 2).toReadOnly();
+    const tileDepthAtomic = storage(this.tileDepthAttribute, 'uint', this.tileCount * 2).toAtomic();
+    const tileDepthRead = storage(this.tileDepthAttribute, 'uint', this.tileCount * 2).toReadOnly();
     this.countsRead = storage(this.countsAttribute, 'uint', this.clusterCount).toReadOnly();
     this.indicesRead = storage(this.indicesAttribute, 'uint', words).toReadOnly();
     this.airCountsRead = storage(this.airCountsAttribute, 'uint', this.clusterCount).toReadOnly();
@@ -168,7 +178,8 @@ export class LightClusterResources {
       clusterDepthTexel: uniform(new Vector4(w, h, CLUSTER_TILE_PX, CLUSTER_SLICES)),
     });
 
-    this.depthKernel = this.buildDepthKernel(tileDepthWrite);
+    this.depthClearKernel = this.buildDepthClearKernel(tileDepthAtomic);
+    this.depthKernel = this.buildDepthKernel(tileDepthAtomic);
     this.kernel = this.buildKernel(
       this.clusterCount,
       countsWrite,
@@ -210,10 +221,12 @@ export class LightClusterResources {
     const cam = this.session.platform.camera;
     u.tanHalfFov.value = this.session.frameUniforms.camTanHalfFov.value;
     u.aspect.value = this.session.frameUniforms.camAspect.value;
+    u.near.value = Math.max(CLUSTER_NEAR, cam.near);
     // Heavy scenes declare camera.far up to 1000 m; a fixed 120 m would clamp
     // every distant fragment into the last slice and shared one light list.
     u.far.value = Math.min(4000, Math.max(CLUSTER_FAR, cam.far));
     const renderer = asComputeRenderer(this.session.platform.renderer);
+    renderer.compute(this.depthClearKernel);
     renderer.compute(this.depthKernel);
     renderer.compute(this.kernel);
   }
@@ -276,47 +289,77 @@ export class LightClusterResources {
     this.uniforms.count.value = this.clusterCount;
   }
 
+  /** Reset per-tile quantized depth min/max sentinels prior to parallel reduction. */
+  private buildDepthClearKernel(tileDepthAtomic: TslStorageNode): TslNode {
+    return Fn(() => {
+      const base = uint(instanceIndex).mul(2);
+      atomicStore(tileDepthAtomic.element(base), uint(TILE_DEPTH_SENTINEL));
+      atomicStore(tileDepthAtomic.element(base.add(1)), uint(0));
+      return float(0);
+    })().compute(this.tileCount, [64]);
+  }
+
   /**
-   * Exact per-tile opaque depth min/max reduction (Medium 10).
+   * Exact per-tile opaque depth min/max reduction with 64-way (8x8) parallelism.
    *
-   * One invocation per tile visits EVERY pixel centre via a dynamic
-   * `tileSteps`-bounded loop. The previous 4x4 grid at 8 px spacing could
-   * miss thin geometry entirely and mark the slice `overlap = 0`, which
-   * silently removed its local lights. This pass runs once per TILE (not
-   * once per tile x slice), so the exact scan is cheap.
+   * 64 invocations per tile cooperatively scan every pixel centre at an 8x8
+   * stride (64x shorter per-thread loop than serial tile scans even at 4K),
+   * reduce locally in registers, then publish 16.16 fixed-point min/max via
+   * one `atomicMin`/`atomicMax` pair per lane — zero missed thin geometry.
    */
-  private buildDepthKernel(tileDepthWrite: TslStorageNode): TslNode {
+  private buildDepthKernel(tileDepthAtomic: TslStorageNode): TslNode {
     const u = this.uniforms;
     const depthTex = this.session.sceneDepth.textures[0]!;
     return Fn(() => {
-      const tid = float(instanceIndex);
+      const gid = float(instanceIndex);
+      const tid = floor(gid.div(TILE_REDUCE_LANES));
+      const lane = mod(gid, float(TILE_REDUCE_LANES));
+      const lx = int(mod(lane, float(TILE_REDUCE_STRIDE)));
+      const ly = int(floor(lane.div(TILE_REDUCE_STRIDE)));
       const tx = mod(tid, u.tiles.x);
       const ty = floor(tid.div(u.tiles.x));
-      const minZ = float(1e9).toVar('minZ');
-      const maxZ = float(0).toVar('maxZ');
+
+      const stepsX = int(u.tileSteps.x);
+      const stepsY = int(u.tileSteps.y);
+      const itersX = int(ceil(u.tileSteps.x.div(TILE_REDUCE_STRIDE)));
+      const itersY = int(ceil(u.tileSteps.y.div(TILE_REDUCE_STRIDE)));
+
+      const localMinZ = float(1e9).toVar('localMinZ');
+      const localMaxZ = float(0).toVar('localMaxZ');
       const lastUV = vec2(1, 1).sub(vec2(0.5, 0.5).div(u.resolution));
-      Loop({ start: 0, end: int(u.tileSteps.y), type: 'int', condition: '<', name: 'sy' }, ({ sy }) => {
-        Loop({ start: 0, end: int(u.tileSteps.x), type: 'int', condition: '<', name: 'sx' }, ({ sx }) => {
-          // (tile + (pixel + 0.5) / tileSteps) / tiles == exact pixel-centre UV.
-          const uv = min(
-            vec2(
-              tx.add(float(sx).add(0.5).div(u.tileSteps.x)),
-              ty.add(float(sy).add(0.5).div(u.tileSteps.y)),
-            ).div(u.tiles),
-            lastUV,
-          );
-          const s = textureLevel(depthTex, uv, 0);
-          If(s.a.greaterThan(0.5), () => {
-            minZ.assign(min(minZ, s.g));
-            maxZ.assign(max(maxZ, s.g));
+
+      Loop({ start: 0, end: itersY, type: 'int', condition: '<', name: 'sy' }, ({ sy }) => {
+        const py = sy.mul(TILE_REDUCE_STRIDE).add(ly);
+        If(py.lessThan(stepsY), () => {
+          Loop({ start: 0, end: itersX, type: 'int', condition: '<', name: 'sx' }, ({ sx }) => {
+            const px = sx.mul(TILE_REDUCE_STRIDE).add(lx);
+            If(px.lessThan(stepsX), () => {
+              const uv = min(
+                vec2(
+                  tx.add(float(px).add(0.5).div(u.tileSteps.x)),
+                  ty.add(float(py).add(0.5).div(u.tileSteps.y)),
+                ).div(u.tiles),
+                lastUV,
+              );
+              const s = textureLevel(depthTex, uv, 0);
+              If(s.a.greaterThan(0.5), () => {
+                localMinZ.assign(min(localMinZ, s.g));
+                localMaxZ.assign(max(localMaxZ, s.g));
+              });
+            });
           });
         });
       });
-      const base = uint(instanceIndex).mul(2);
-      tileDepthWrite.element(base).assign(minZ);
-      tileDepthWrite.element(base.add(1)).assign(maxZ);
+
+      If(localMinZ.lessThan(float(1e8)), () => {
+        const base = uint(tid).mul(2);
+        const minQ = uint(clamp(localMinZ.mul(TILE_DEPTH_QUANT_SCALE), 0, TILE_DEPTH_VALID_CAP));
+        const maxQ = uint(clamp(localMaxZ.mul(TILE_DEPTH_QUANT_SCALE), 0, TILE_DEPTH_VALID_CAP));
+        atomicMin(tileDepthAtomic.element(base), minQ);
+        atomicMax(tileDepthAtomic.element(base.add(1)), maxQ);
+      });
       return float(0);
-    })().compute(this.tileCount, [64]);
+    })().compute(this.tileCount * TILE_REDUCE_LANES, [TILE_REDUCE_LANES]);
   }
 
   private buildKernel(
@@ -367,14 +410,14 @@ export class LightClusterResources {
       const aabbMax = max(max(max(c00, c10), max(c01, c11)), max(max(f00, f10), max(f01, f11)))
         .add(vec3(pad));
 
-      // EXACT opaque depth range for this tile, produced by the reduction
-      // pass. No sparse sampling => no missed thin geometry => conservative
-      // (a light can be listed unnecessarily, never dropped while still lit).
+      // EXACT opaque depth range for this tile, produced by the 64-way parallel
+      // reduction pass. Decoded from 16.16 fixed-point uint32 sentinels.
       const depthBase = uint(tileId).mul(2);
-      const minZ = tileDepthRead.element(depthBase);
-      const maxZ = tileDepthRead.element(depthBase.add(1));
-      // minZ stays at the 1e9 sentinel when the tile has no opaque geometry.
-      const hasGeom = step(minZ, float(1e8));
+      const minQ = tileDepthRead.element(depthBase);
+      const maxQ = tileDepthRead.element(depthBase.add(1));
+      const hasGeom = select(minQ.lessThan(uint(TILE_DEPTH_SENTINEL)), float(1), float(0));
+      const minZ = float(minQ).div(TILE_DEPTH_QUANT_SCALE);
+      const maxZ = float(maxQ).div(TILE_DEPTH_QUANT_SCALE);
       const overlap = mix(
         float(1),
         step(z0.sub(pad), maxZ).mul(step(minZ, z1.add(pad))),
@@ -472,5 +515,15 @@ export class LightClusterResources {
       airCountsWrite.element(uint(instanceIndex)).assign(airCount);
       return float(0);
     })().compute(count, [64]);
+  }
+
+  dispose(renderer?: WebGPURenderer): void {
+    disposeStorageAttributes(renderer, [
+      this.countsAttribute,
+      this.indicesAttribute,
+      this.airCountsAttribute,
+      this.airIndicesAttribute,
+      this.tileDepthAttribute,
+    ]);
   }
 }

@@ -633,7 +633,8 @@ export function createThreeIndependentFeature(
         const safeW = mix(float(0.0001), clip.w, step(float(0.0001), abs(clip.w)));
         const prevNdc = clip.xyz.div(safeW);
         const prevUV = vec2(prevNdc.x.mul(0.5).add(0.5), float(0.5).sub(prevNdc.y.mul(0.5)));
-        const cameraMotion = uv().sub(prevUV);
+        const unjitteredCurrUV = uv().sub(f.jitter);
+        const cameraMotion = unjitteredCurrUV.sub(prevUV);
         const valid = step(0, clip.w)
           .mul(step(0, prevUV.x)).mul(step(prevUV.x, 1))
           .mul(step(0, prevUV.y)).mul(step(prevUV.y, 1));

@@ -32,6 +32,7 @@ import {
   type Mesh,
   type Object3D,
   type SkinnedMesh,
+  type WebGPURenderer,
 } from 'three/webgpu';
 import {
   Fn,
@@ -41,6 +42,7 @@ import {
   abs,
   attribute,
   batchIndirectIndex,
+  disposeStorageAttributes,
   dotMatrixRows,
   float,
   instanceIndex,
@@ -386,6 +388,12 @@ export class DynamicMotionSystem {
     this.nextBoneSlot = 0;
     this.nextMorphSlot = 0;
     this.nextInstanceSlot = 0;
+    for (let i = 0; i < MAX_MOTION_BONE_SLOTS; i += 1) {
+      writeMat4ToVec4Buffer(this.prevBonesArray, i, IDENTITY_MAT4);
+    }
+    for (let i = 0; i < MAX_MOTION_INSTANCE_SLOTS; i += 1) {
+      writeMat4ToVec4Buffer(this.prevInstancesArray, i, IDENTITY_MAT4);
+    }
     this.instanceReactiveArray.fill(0);
     this.prevMorphArray.fill(0);
     this.prevBonesAttr.needsUpdate = true;
@@ -430,6 +438,12 @@ export class DynamicMotionSystem {
       || (isMorph && this.nextMorphSlot + morphCount > MAX_MOTION_MORPH_SLOTS)
       || ((isInstanced || isBatched) && (instanceCapacity <= 0 || this.nextInstanceSlot + instanceCapacity > MAX_MOTION_INSTANCE_SLOTS))
     ) {
+      console.warn(
+        `[DynamicMotionSystem] capacity exceeded for mesh "${mesh.name || 'unnamed'}" `
+        + `(bones ${this.nextBoneSlot}+${boneCount}/${MAX_MOTION_BONE_SLOTS}, `
+        + `morphs ${this.nextMorphSlot}+${morphCount}/${MAX_MOTION_MORPH_SLOTS}, `
+        + `instances ${this.nextInstanceSlot}+${instanceCapacity}/${MAX_MOTION_INSTANCE_SLOTS})`,
+      );
       return;
     }
 
@@ -865,5 +879,15 @@ export class DynamicMotionSystem {
       framePrepared: this.preparedFrameCount,
       frameCommitted: this.committedFrameCount,
     };
+  }
+
+  dispose(renderer?: WebGPURenderer): void {
+    this.clear();
+    disposeStorageAttributes(renderer, [
+      this.prevBonesAttr,
+      this.prevMorphWeightsAttr,
+      this.prevInstancesAttr,
+      this.instanceReactiveAttr,
+    ]);
   }
 }

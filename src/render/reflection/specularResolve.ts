@@ -217,24 +217,90 @@ export function buildSpecularResolveNode(
     const gloss = clamp(float(1).sub(roughness.mul(0.88)), 0, 1);
     const fresnel = F0.add(vec3(1).sub(F0).mul(pow(float(1).sub(cosV), 5))).mul(gloss);
 
-    // §8.3 / §8.4: NEVER bilinearly filter `refl:HitBuffer` — averaging a valid
-    // hit UV with a miss `(0, 0)` fabricates garbage UVs at silhouettes when
-    // `reflection.scale < 1`. Snap every hit-buffer lookup to the exact center
-    // of the nearest `reflectionSignalResolution` texel (discrete nearest fetch).
+    // §8.3 / §8.4: NEVER blindly bilinearly filter `refl:HitBuffer` (averaging a
+    // valid hit UV with a miss `(0, 0)` fabricates garbage UVs). Instead, snap
+    // discrete lookups for neighbors AND perform a hit-confidence / depth-aware
+    // 2x2 bilateral hit-UV upsample for the primary center pixel when
+    // `reflection.scale < 1`, eliminating 2x2 blocky aliasing on smooth mirror floors.
     const hitGrid = max(f.reflectionSignalResolution, vec2(2, 2));
-    const sampleHitNearest = (coord: TslNode): TslNode => {
-      const snapped = clamp(
-        floor(coord.mul(hitGrid)).add(0.5).div(hitGrid),
-        vec2(0.5).div(hitGrid),
-        vec2(1).sub(vec2(0.5).div(hitGrid)),
-      );
+    const invHitGrid = vec2(1, 1).div(hitGrid);
+    const sampleHitAtTexel = (texelIdx: TslNode): TslNode => {
+      const clampedIdx = clamp(texelIdx, vec2(0, 0), hitGrid.sub(vec2(1, 1)));
+      const snapped = clampedIdx.add(0.5).div(hitGrid);
       return session.sampleSignalLevel(SSR_HIT_BUFFER_SIGNAL, snapped, 0);
+    };
+    const sampleHitNearest = (coord: TslNode): TslNode =>
+      sampleHitAtTexel(floor(coord.mul(hitGrid)));
+
+    // 2x2 hit-validity & hit-distance-aware bilateral upsample of `refl:HitBuffer`
+    // at `uv()` so smooth mirrors (`roughness < 0.08`) reflect full-res contours.
+    const sampleHitBilateralCenter = (): TslNode => {
+      const fCoord = uv().mul(hitGrid).sub(0.5);
+      const baseIdx = floor(fCoord);
+      const frac = clamp(fCoord.sub(baseIdx), vec2(0, 0), vec2(1, 1));
+      const h00 = sampleHitAtTexel(baseIdx);
+      const h10 = sampleHitAtTexel(baseIdx.add(vec2(1, 0)));
+      const h01 = sampleHitAtTexel(baseIdx.add(vec2(0, 1)));
+      const h11 = sampleHitAtTexel(baseIdx.add(vec2(1, 1)));
+
+      const uv00 = clamp(baseIdx.add(0.5).mul(invHitGrid), vec2(0.001), vec2(0.999));
+      const uv10 = clamp(baseIdx.add(vec2(1.5, 0.5)).mul(invHitGrid), vec2(0.001), vec2(0.999));
+      const uv01 = clamp(baseIdx.add(vec2(0.5, 1.5)).mul(invHitGrid), vec2(0.001), vec2(0.999));
+      const uv11 = clamp(baseIdx.add(vec2(1.5, 1.5)).mul(invHitGrid), vec2(0.001), vec2(0.999));
+
+      const geomWeight = (tapUV: TslNode): TslNode => {
+        const tapN = session.decodeGBufferNormal(tapUV);
+        const tapZ = session.viewPositionAt(tapUV).z;
+        const nw = pow(max(dot(n, tapN), float(0)), 8);
+        // Flat-top relative-depth plateau (< 1.5% depth delta -> weight 1.0) so
+        // sloped mirror floors stay completely ripple-free while true silhouettes cut sharply.
+        const relDz = abs(tapZ.sub(cVp.z)).div(max(cVp.z, float(0.25)));
+        const dw = clamp(float(1).sub(max(relDz.sub(0.015), float(0)).mul(25)), 0, 1);
+        return nw.mul(dw);
+      };
+
+      const b00 = float(1).sub(frac.x).mul(float(1).sub(frac.y)).mul(geomWeight(uv00));
+      const b10 = frac.x.mul(float(1).sub(frac.y)).mul(geomWeight(uv10));
+      const b01 = float(1).sub(frac.x).mul(frac.y).mul(geomWeight(uv01));
+      const b11 = frac.x.mul(frac.y).mul(geomWeight(uv11));
+
+      // Anchor distance on the nearest valid tap so foreground/background hits never blend UVs.
+      const nearestHit = sampleHitNearest(uv());
+      const refDist = nearestHit.b;
+      const distTol = max(refDist.mul(0.18), float(0.25));
+      const validHit = (h: TslNode): TslNode => {
+        const hasHit = step(0.05, h.a);
+        const distAgree = step(abs(h.b.sub(refDist)), distTol);
+        return hasHit.mul(mix(float(1), distAgree, step(0.05, nearestHit.a)));
+      };
+
+      const w00 = b00.mul(validHit(h00));
+      const w10 = b10.mul(validHit(h10));
+      const w01 = b01.mul(validHit(h01));
+      const w11 = b11.mul(validHit(h11));
+      const hitWSum = w00.add(w10).add(w01).add(w11);
+      const geomWSum = max(b00.add(b10).add(b01).add(b11), float(1e-4));
+
+      const blendedUV = h00.rg.mul(w00).add(h10.rg.mul(w10)).add(h01.rg.mul(w01)).add(h11.rg.mul(w11))
+        .div(max(hitWSum, float(1e-4)));
+      const blendedDist = h00.b.mul(w00).add(h10.b.mul(w10)).add(h01.b.mul(w01)).add(h11.b.mul(w11))
+        .div(max(hitWSum, float(1e-4)));
+      // Smoothly anti-alias confidence across 2x2 valid/miss silhouettes (never corrupting UV!).
+      const blendedConf = h00.a.mul(b00).add(h10.a.mul(b10)).add(h01.a.mul(b01)).add(h11.a.mul(b11))
+        .div(geomWSum);
+
+      const useBlended = step(1e-4, hitWSum);
+      return vec4(
+        mix(nearestHit.rg, blendedUV, useBlended),
+        mix(nearestHit.b, blendedDist, useBlended),
+        mix(nearestHit.a, blendedConf, useBlended),
+      );
     };
 
     // §8.4 REBLUR-lite: Hit-distance-guided spatial kernel scaling.
     // Pre-read center hit distance so contact reflections (`hitDistance → 0`)
     // collapse spatial reuse toward 0 px and stay crisp even on glossy floors.
-    const centerHitPre = sampleHitNearest(uv());
+    const centerHitPre = sampleHitBilateralCenter();
     const spatialSpread = hitDistanceFilterRadiusTsl(centerHitPre.b, roughness, 2.5);
 
     let spatialColor = vec3(0);
@@ -268,8 +334,9 @@ export function buildSpecularResolveNode(
             vec2(0.999),
           );
 
-      // Variance neighborhood always samples the true 3x3 pixel grid (nearest hit texel).
-      const vHit = sampleHitNearest(varianceUV);
+      // Variance neighborhood uses the smooth bilateral center hit at i === 0 and
+      // discrete nearest hits for the 8 surrounding taps.
+      const vHit = isCenter ? centerHitPre : sampleHitNearest(varianceUV);
       const vConf = clamp(vHit.a, 0, 1);
       const vSrc = session.sampleSignalLevel('ReflectionSourceHDR', clamp(vHit.rg, vec2(0.001), vec2(0.999)), 0).rgb;
       const vSpec = vSrc.mul(fresnel).mul(uniforms.ssrStrength).mul(vConf);

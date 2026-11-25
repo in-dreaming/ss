@@ -126,7 +126,8 @@ export function buildHiZPyramidCpu(
         let maxNorm = 0;
         let minZ = HIZ_EMPTY_MIN_Z;
         let maxZ = 0;
-        let hasGeom = 0;
+        let anyGeom = 0;
+        let allGeom = 1;
 
         for (let oy = 0; oy <= 1; oy += 1) {
           const sy = Math.min(dy * 2 + oy, srcH - 1);
@@ -138,17 +139,26 @@ export function buildHiZPyramidCpu(
                 maxNorm = Math.max(maxNorm, s.normDepth);
                 minZ = Math.min(minZ, s.viewZ);
                 maxZ = Math.max(maxZ, s.viewZ);
-                hasGeom = 1;
+                anyGeom = 1;
+              } else {
+                allGeom = 0;
               }
             } else {
               const prev = mips[level - 1]![sy * srcW + sx]!;
               maxNorm = Math.max(maxNorm, prev.maxNormDepth);
               minZ = Math.min(minZ, prev.minZ);
               maxZ = Math.max(maxZ, prev.maxZ);
-              hasGeom = Math.max(hasGeom, prev.hasGeometry);
+              if (prev.hasGeometry > 0.5) anyGeom = 1;
+              if (prev.hasGeometry < 0.95) allGeom = 0;
             }
           }
         }
+
+        // Tri-state conservative coverage encoding:
+        //   0.0  = pure sky (no geometry in cell)
+        //   0.75 = mixed (some geometry, some sky; >0.5 for SSR ray hits, <0.95 so Hi-Z occlusion never falsely culls)
+        //   1.0  = 100% solid geometry coverage (safe for conservative Hi-Z occlusion culling)
+        const hasGeom = anyGeom === 0 ? 0 : (allGeom === 1 ? 1 : 0.75);
 
         dst[dy * dstW + dx] = {
           maxNormDepth: maxNorm,
@@ -251,8 +261,11 @@ export class ConservativeHiZPyramid {
           const maxNorm = max(max(s00.norm, s10.norm), max(s01.norm, s11.norm));
           const minZ = min(min(s00.minZ, s10.minZ), min(s01.minZ, s11.minZ));
           const maxZ = max(max(s00.maxZ, s10.maxZ), max(s01.maxZ, s11.maxZ));
-          const hasGeom = max(max(s00.geom, s10.geom), max(s01.geom, s11.geom));
-          return vec4(maxNorm, minZ, maxZ, hasGeom);
+          const anyGeom = step(float(0.5), max(max(s00.geom, s10.geom), max(s01.geom, s11.geom)));
+          const allGeom = step(float(0.95), min(min(s00.geom, s10.geom), min(s01.geom, s11.geom)));
+          // Tri-state coverage: 0.0 = pure sky, 0.75 = mixed sky+geom, 1.0 = 100% solid geom.
+          const coverage = anyGeom.mul(mix(float(0.75), float(1.0), allGeom));
+          return vec4(maxNorm, minZ, maxZ, coverage);
         }),
       );
     }

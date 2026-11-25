@@ -1,4 +1,9 @@
-import type { ComparisonMode, RendererConfig, ResultRecord } from '../contracts/index.js';
+import {
+  applyScientificNeutralPost,
+  type ComparisonMode,
+  type RendererConfig,
+  type ResultRecord,
+} from '../contracts/index.js';
 import { percentiles } from './export.js';
 
 export type BenchmarkArmId = 'A' | 'B' | 'C' | 'D';
@@ -26,7 +31,7 @@ export const ARM_PROFILES: Readonly<Record<BenchmarkArmId, ArmProfile>> = {
     label: 'Arm A · Independent (Three.js SSGINode + SSRNode + TRAANode)',
     comparisonMode: 'independent',
     pipelineId: 'three_independent_baseline',
-    applyToConfig: (base) => ({
+    applyToConfig: (base) => applyScientificNeutralPost({
       ...base,
       pipelineId: 'three_independent_baseline',
       inputMode: 'strict_screen',
@@ -57,7 +62,7 @@ export const ARM_PROFILES: Readonly<Record<BenchmarkArmId, ArmProfile>> = {
     label: 'Arm B · Shared infrastructure (Deferred GBuffer + XeGTAO)',
     comparisonMode: 'shared_infrastructure',
     pipelineId: 'deferred_screen_space',
-    applyToConfig: (base) => ({
+    applyToConfig: (base) => applyScientificNeutralPost({
       ...base,
       pipelineId: 'deferred_screen_space',
       inputMode: 'strict_screen',
@@ -88,7 +93,7 @@ export const ARM_PROFILES: Readonly<Record<BenchmarkArmId, ArmProfile>> = {
     label: 'Arm C · Shared representation (Unified u32 SSILVB + Hi-Z SSR)',
     comparisonMode: 'shared_representation',
     pipelineId: 'deferred_screen_space',
-    applyToConfig: (base) => ({
+    applyToConfig: (base) => applyScientificNeutralPost({
       ...base,
       pipelineId: 'deferred_screen_space',
       inputMode: 'strict_screen',
@@ -119,7 +124,7 @@ export const ARM_PROFILES: Readonly<Record<BenchmarkArmId, ArmProfile>> = {
     label: 'Arm D · Expanded inputs (Guard Band 16px + Second Depth Layer)',
     comparisonMode: 'expanded_inputs',
     pipelineId: 'deferred_screen_space',
-    applyToConfig: (base) => ({
+    applyToConfig: (base) => applyScientificNeutralPost({
       ...base,
       pipelineId: 'deferred_screen_space',
       inputMode: 'presentation',

@@ -22,6 +22,32 @@ import {
   toSceneOptions,
   toVerification,
 } from './hud/constants.js';
+
+/**
+ * Interactive HUD bootstrap: keep `DEFAULT_RENDERER_CONFIG` for harnesses
+ * (`strict_screen` / black-room), but start the visual lab in presentation so
+ * SSR misses get IBL fill instead of solid black blocks, and so heavy scenes
+ * are not forced into the all-zero radiance field.
+ */
+const INTERACTIVE_RENDERER_CONFIG: RendererConfig = parseConfig({
+  ...DEFAULT_RENDERER_CONFIG,
+  inputMode: 'presentation',
+  lighting: {
+    ...DEFAULT_RENDERER_CONFIG.lighting,
+    environmentDiffuse: true,
+    environmentSpecular: true,
+  },
+  transport: {
+    ...DEFAULT_RENDERER_CONFIG.transport,
+    missPolicy: 'environment_fallback',
+  },
+  reflection: {
+    ...DEFAULT_RENDERER_CONFIG.reflection,
+    scale: 1,
+    fallback: 'environment',
+    historyMaxFrames: 8,
+  },
+});
 import type {
   BlockerRow,
   Detail,
@@ -65,7 +91,7 @@ export function App(): ReactElement {
   const [status, setStatus] = useState<RuntimeStatus | null>(null);
   const s = status ?? EMPTY_STATUS;
 
-  const [config, setConfig] = useState<RendererConfig>(DEFAULT_RENDERER_CONFIG);
+  const [config, setConfig] = useState<RendererConfig>(INTERACTIVE_RENDERER_CONFIG);
   const [configError, setConfigError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -106,7 +132,7 @@ export function App(): ReactElement {
         environmentIndexUrl: '/environments/index.json',
         verificationUrl: '/reports/p1/verification.json',
         featureMatrix: FEATURE_MATRIX_P1,
-        initialConfig: DEFAULT_RENDERER_CONFIG,
+        initialConfig: INTERACTIVE_RENDERER_CONFIG,
       });
       runtime = created;
       runtimeRef.current = created;
@@ -208,7 +234,7 @@ export function App(): ReactElement {
   }, [config]);
 
   const onConfigReset = useCallback((): void => {
-    const parsed = parseConfig(DEFAULT_RENDERER_CONFIG);
+    const parsed = parseConfig(INTERACTIVE_RENDERER_CONFIG);
     runtimeRef.current?.setConfig(parsed);
     setConfig(parsed);
     setConfigError(null);
@@ -298,6 +324,10 @@ export function App(): ReactElement {
 
   const onDeterministicCapture = useCallback((enabled: boolean): void => {
     runtimeRef.current?.setDeterministicCapture(enabled);
+  }, []);
+
+  const onScientificNeutralPost = useCallback((): void => {
+    runtimeRef.current?.applyScientificNeutralPost();
   }, []);
 
   const onSplitScreenPatch = useCallback(
@@ -415,6 +445,7 @@ export function App(): ReactElement {
     onStep,
     onConfigPatch,
     onConfigReset,
+    onScientificNeutralPost,
     onBenchmark,
     onBenchmarkSuite,
     onDeterministicCapture,

@@ -32,6 +32,7 @@ import {
   UnsignedByteType,
   Vector3,
   Vector4,
+  type WebGPURenderer,
 } from 'three/webgpu';
 import {
   Fn,
@@ -40,6 +41,7 @@ import {
   abs,
   asComputeRenderer,
   clamp,
+  disposeStorageAttributes,
   dot,
   exp,
   float,
@@ -623,7 +625,7 @@ export class FroxelVolumeState {
     }
   }
 
-  dispose(): void {
+  dispose(renderer?: WebGPURenderer): void {
     this.injectTex3D.dispose();
     this.extinctionTex3D.dispose();
     this.historyTex3D[0].dispose();
@@ -631,6 +633,7 @@ export class FroxelVolumeState {
     this.prefixScatterTex3D.dispose();
     this.prefixTransTex3D.dispose();
     this.noiseTex3D.dispose();
+    disposeStorageAttributes(renderer, [this.localVolumeAttr, this.statsAttr]);
   }
 
   private resizeGrid(next: FroxelGridDimensions): void {

@@ -25,6 +25,7 @@ import {
   Vector4,
   type PerspectiveCamera,
   type RenderTarget,
+  type WebGPURenderer,
 } from 'three/webgpu';
 import {
   Break,
@@ -47,6 +48,7 @@ import {
   cameraViewMatrix,
   clamp,
   cos,
+  disposeStorageAttributes,
   dot,
   exp,
   float,
@@ -68,6 +70,7 @@ import {
   sin,
   step,
   storage,
+  struct,
   texture,
   uint,
   uniform,
@@ -1030,7 +1033,8 @@ export class AvboitState {
 
   /**
    * TSL helper: atomic monochrome `8|8|8|8` extinction splat into one slice
-   * with lock-free `atomicMin(overflowMinDepth, slice)` guard.
+   * with pre-check saturation clamp (prevents 8-bit lane carry into adjacent
+   * slice) and lock-free `atomicMin(overflowMinDepth, slice)` guard.
    */
   splatMonoSliceNode(
     cellIdx: TslNode,
@@ -1042,10 +1046,19 @@ export class AvboitState {
     If(q.greaterThan(uint(0)), () => {
       const wordIdx = cellIdx.mul(uint(AVBOIT_MONO_WORDS)).add(shiftRight(sliceIdx, uint(2)));
       const laneShift = shiftLeft(bitAnd(sliceIdx, uint(3)), uint(3));
-      const packedAdd = shiftLeft(q, laneShift);
-      const prev = atomicAdd(this.monoExtinctionAtomic.element(wordIdx), packedAdd);
-      const prevLane = bitAnd(shiftRight(prev, laneShift), uint(0xff));
-      If(prevLane.add(q).greaterThanEqual(uint(AVBOIT_MONO_SAT_QUANT)), () => {
+      const curWord = atomicLoad(this.monoExtinctionAtomic.element(wordIdx));
+      const curLane = bitAnd(shiftRight(curWord, laneShift), uint(0xff));
+      // Saturate before 255 to prevent binary carry into the next 8-bit slice lane.
+      If(curLane.lessThan(uint(AVBOIT_MONO_SAT_QUANT)), () => {
+        const room = uint(AVBOIT_MONO_SAT_QUANT).sub(curLane);
+        const safeQ = min(q, room);
+        const packedAdd = shiftLeft(safeQ, laneShift);
+        const prev = atomicAdd(this.monoExtinctionAtomic.element(wordIdx), packedAdd);
+        const prevLane = bitAnd(shiftRight(prev, laneShift), uint(0xff));
+        If(prevLane.add(safeQ).greaterThanEqual(uint(AVBOIT_MONO_SAT_QUANT)), () => {
+          atomicMin(this.overflowAtomic.element(cellIdx), sliceIdx);
+        });
+      }).Else(() => {
         atomicMin(this.overflowAtomic.element(cellIdx), sliceIdx);
       });
       const occIdx = cellIdx.mul(uint(AVBOIT_OCCUPANCY_WORDS)).add(shiftRight(sliceIdx, uint(5)));
@@ -1055,8 +1068,9 @@ export class AvboitState {
 
   /**
    * TSL helper: atomic coloured `10|10|10` RGB extinction splat into one slice
-   * with lock-free `atomicMin(overflowMinDepth, slice)` guard (preserving the
-   * pass-band of tinted glass unless all 3 channels saturate or carry-guard trips).
+   * with per-channel pre-check saturation clamp (prevents cross-channel carry
+   * R->G / G->B) and lock-free `atomicMin(overflowMinDepth, slice)` strictly
+   * when ALL 3 channels saturate (so stacked tinted glass keeps its pass-band).
    */
   splatColorSliceNode(
     cellIdx: TslNode,
@@ -1069,19 +1083,37 @@ export class AvboitState {
     const qB = uint(clamp(tauRgb.b.mul(AVBOIT_COLOR_SCALE).add(ditherThreshold), 0, AVBOIT_COLOR_MAX_ADD));
     If(qR.add(qG).add(qB).greaterThan(uint(0)), () => {
       const idx = cellIdx.mul(uint(AVBOIT_MAX_PHYSICAL_SLICES)).add(sliceIdx);
-      const packedAdd = bitOr(qR, bitOr(shiftLeft(qG, uint(10)), shiftLeft(qB, uint(20))));
-      const prev = atomicAdd(this.colorExtinctionAtomic.element(idx), packedAdd);
-      const nR = bitAnd(prev, uint(0x3ff)).add(qR);
-      const nG = bitAnd(shiftRight(prev, uint(10)), uint(0x3ff)).add(qG);
-      const nB = bitAnd(shiftRight(prev, uint(20)), uint(0x3ff)).add(qB);
-      const allSat = nR.greaterThanEqual(uint(AVBOIT_COLOR_SAT_QUANT))
-        .and(nG.greaterThanEqual(uint(AVBOIT_COLOR_SAT_QUANT)))
-        .and(nB.greaterThanEqual(uint(AVBOIT_COLOR_SAT_QUANT)));
-      const carryGuard = nR.greaterThanEqual(uint(AVBOIT_COLOR_OVERFLOW_GUARD))
-        .or(nG.greaterThanEqual(uint(AVBOIT_COLOR_OVERFLOW_GUARD)))
-        .or(nB.greaterThanEqual(uint(AVBOIT_COLOR_OVERFLOW_GUARD)));
-      If(allSat.or(carryGuard), () => {
-        atomicMin(this.overflowAtomic.element(cellIdx), sliceIdx);
+      // Cap each 10-bit channel at 768 (tau=18, exp(-18)≈1.5e-8), leaving 255
+      // headroom below 1023 so concurrent atomicAdd cannot carry into G or B.
+      const cap = uint(768);
+      const cur = atomicLoad(this.colorExtinctionAtomic.element(idx));
+      const curR = bitAnd(cur, uint(0x3ff));
+      const curG = bitAnd(shiftRight(cur, uint(10)), uint(0x3ff));
+      const curB = bitAnd(shiftRight(cur, uint(20)), uint(0x3ff));
+      const addR = select(curR.lessThan(cap), min(qR, cap.sub(curR)), uint(0));
+      const addG = select(curG.lessThan(cap), min(qG, cap.sub(curG)), uint(0));
+      const addB = select(curB.lessThan(cap), min(qB, cap.sub(curB)), uint(0));
+      If(addR.add(addG).add(addB).greaterThan(uint(0)), () => {
+        const packedAdd = bitOr(addR, bitOr(shiftLeft(addG, uint(10)), shiftLeft(addB, uint(20))));
+        const prev = atomicAdd(this.colorExtinctionAtomic.element(idx), packedAdd);
+        const nR = bitAnd(prev, uint(0x3ff)).add(addR);
+        const nG = bitAnd(shiftRight(prev, uint(10)), uint(0x3ff)).add(addG);
+        const nB = bitAnd(shiftRight(prev, uint(20)), uint(0x3ff)).add(addB);
+        // Latch zero-transmittance overflow ONLY when all 3 RGB channels saturate;
+        // single-channel absorption (e.g. stacked red glass) preserves the pass-band.
+        const allSat = nR.greaterThanEqual(uint(AVBOIT_COLOR_SAT_QUANT))
+          .and(nG.greaterThanEqual(uint(AVBOIT_COLOR_SAT_QUANT)))
+          .and(nB.greaterThanEqual(uint(AVBOIT_COLOR_SAT_QUANT)));
+        If(allSat, () => {
+          atomicMin(this.overflowAtomic.element(cellIdx), sliceIdx);
+        });
+      }).Else(() => {
+        const allSat = curR.greaterThanEqual(uint(AVBOIT_COLOR_SAT_QUANT))
+          .and(curG.greaterThanEqual(uint(AVBOIT_COLOR_SAT_QUANT)))
+          .and(curB.greaterThanEqual(uint(AVBOIT_COLOR_SAT_QUANT)));
+        If(allSat, () => {
+          atomicMin(this.overflowAtomic.element(cellIdx), sliceIdx);
+        });
       });
       const occIdx = cellIdx.mul(uint(AVBOIT_OCCUPANCY_WORDS)).add(shiftRight(sliceIdx, uint(5)));
       atomicOr(this.occMaskAtomic.element(occIdx), shiftLeft(uint(1), bitAnd(sliceIdx, uint(31))));
@@ -1178,7 +1210,14 @@ export class AvboitState {
     accumMat.blendSrcAlpha = OneFactor;
     accumMat.blendDstAlpha = OneFactor;
 
-    const partEval = Fn(() => {
+    // Single-pass 4-MRT evaluation: runs discard, depth warp, 3D transmittance
+    // LUT fetch and 3D froxel prefix fetch ONCE per particle fragment instead
+    // of repeating them 3-4x across the 4 MRT outputs.
+    const ParticleMrtStruct = struct(
+      { output: 'vec4', g1: 'vec4', g2: 'vec4', g3: 'vec4' },
+      'AvboitParticleMrt',
+    );
+    const partMrt = Fn(() => {
       const r2 = dot(accumVert.vQuad, accumVert.vQuad);
       const signedAlpha = accumVert.vColMeta.w;
       const absAlpha = abs(signedAlpha);
@@ -1195,44 +1234,6 @@ export class AvboitState {
 
       const warp = this.sampleDepthWarpNode(accumVert.vViewZ);
       const tBefore = this.sampleTransmittance3DNode(screenUV, warp.physCoord);
-
-      // §9.1 Beer-Lambert fog: coverage particles get T*premul + alpha*S;
-      // additive sparks multiply ONLY by T_fog(z), never +S_fog(z).
-      const tauFog = ctx.fogDensity.mul(accumVert.vViewZ);
-      const tFog = exp(tauFog.mul(-1));
-      const sFog = ctx.fogColor.mul(float(1).sub(tFog));
-
-      const isAdditive = step(signedAlpha, float(0));
-      const isCoverage = float(1).sub(isAdditive);
-
-      // Soft ambient+sun shading for smoke/snow particles
-      const baseCol = accumVert.vColMeta.rgb;
-      const smokeLit = baseCol.mul(ctx.lightColor.mul(ctx.lightIntensity.mul(0.32)).add(ctx.ambientColor.mul(2.1)));
-      const covPremulFogged = smokeLit.mul(alpha).mul(tFog).add(sFog.mul(alpha));
-      const outCov = tBefore.mul(covPremulFogged).mul(isCoverage);
-      const outAdd = tBefore.mul(baseCol.mul(soft)).mul(tFog).mul(isAdditive);
-      const outWeight = tBefore.mul(alpha).mul(isCoverage);
-      const tauExact = log(max(float(1).sub(alpha), float(0.0001))).mul(-1).mul(isCoverage);
-
-      return vec4(outCov, dot(outWeight, vec3(0.3333333, 0.3333333, 0.3333333)))
-        .add(vec4(0, 0, 0, 0));
-    });
-
-    // Separate lightweight expressions sharing identical discard + LUT lookup
-    const accumOut = Fn(() => {
-      const r2 = dot(accumVert.vQuad, accumVert.vQuad);
-      const signedAlpha = accumVert.vColMeta.w;
-      const absAlpha = abs(signedAlpha);
-      r2.greaterThan(1.0).or(absAlpha.lessThanEqual(0.004)).discard();
-      const soft = pow(max(float(1).sub(r2), float(0)), float(1.4));
-      const alpha = clamp(absAlpha.mul(soft), 0, 0.995);
-      alpha.lessThanEqual(0.004).discard();
-      const sd = this.sceneDepthTexNode;
-      const occBias = max(float(0.015), sd.g.mul(0.003));
-      sd.a.greaterThan(0.5).and(accumVert.vViewZ.greaterThan(sd.g.add(occBias))).discard();
-
-      const warp = this.sampleDepthWarpNode(accumVert.vViewZ);
-      const tBefore = this.sampleTransmittance3DNode(screenUV, warp.physCoord);
       const fv = this.session.froxelVolume;
       const froxelOn = step(float(0.5), fv.uniforms.froxelActive);
       const pref3D = fv.samplePrefix3DNode(screenUV, accumVert.vViewZ);
@@ -1241,87 +1242,42 @@ export class AvboitState {
       const sFogAna = ctx.fogColor.mul(float(1).sub(tFogAna));
       const tFog = mix(vec3(tFogAna, tFogAna, tFogAna), pref3D.transmittanceRgb, froxelOn);
       const sFog = mix(sFogAna, pref3D.scatter, froxelOn);
+
       const isCoverage = step(float(0), signedAlpha);
-      const smokeLit = accumVert.vColMeta.rgb.mul(
+      const isAdditive = step(signedAlpha, float(0));
+      const baseCol = accumVert.vColMeta.rgb;
+
+      const smokeLit = baseCol.mul(
         ctx.lightColor.mul(ctx.lightIntensity.mul(0.32)).add(ctx.ambientColor.mul(2.1)),
       );
       const covPremulFogged = smokeLit.mul(alpha).mul(tFog).add(sFog.mul(alpha));
       const outCov = tBefore.mul(covPremulFogged).mul(isCoverage);
-      const wScalar = dot(tBefore, vec3(0.3333333, 0.3333333, 0.3333333)).mul(alpha).mul(isCoverage);
-      return vec4(max(outCov, vec3(0)), wScalar);
-    })();
-
-    const accumG1 = Fn(() => {
-      const r2 = dot(accumVert.vQuad, accumVert.vQuad);
-      const signedAlpha = accumVert.vColMeta.w;
-      const soft = pow(max(float(1).sub(min(r2, float(1))), float(0)), float(1.4));
-      const sd = this.sceneDepthTexNode;
-      const occBias = max(float(0.015), sd.g.mul(0.003));
-      const unoccluded = float(1).sub(step(0.5, sd.a).mul(step(sd.g.add(occBias), accumVert.vViewZ)));
-      const alpha = clamp(abs(signedAlpha).mul(soft), 0, 0.995).mul(unoccluded);
-      const isCoverage = step(float(0), signedAlpha);
-      const warp = this.sampleDepthWarpNode(accumVert.vViewZ);
-      const tBefore = this.sampleTransmittance3DNode(screenUV, warp.physCoord);
       const wRgb = tBefore.mul(alpha).mul(isCoverage);
-      const optDepth = dot(wRgb, vec3(0.3333333, 0.3333333, 0.3333333)).mul(accumVert.vViewZ);
-      return vec4(wRgb, optDepth);
-    })();
+      const wScalar = dot(wRgb, vec3(0.3333333, 0.3333333, 0.3333333));
+      const optDepth = wScalar.mul(accumVert.vViewZ);
 
-    const accumG2 = Fn(() => {
-      const r2 = dot(accumVert.vQuad, accumVert.vQuad);
-      const signedAlpha = accumVert.vColMeta.w;
-      const soft = pow(max(float(1).sub(min(r2, float(1))), float(0)), float(1.4));
-      const sd = this.sceneDepthTexNode;
-      const occBias = max(float(0.015), sd.g.mul(0.003));
-      const unoccluded = float(1).sub(step(0.5, sd.a).mul(step(sd.g.add(occBias), accumVert.vViewZ)));
-      const isAdditive = step(signedAlpha, float(0));
-      const warp = this.sampleDepthWarpNode(accumVert.vViewZ);
-      const tBefore = this.sampleTransmittance3DNode(screenUV, warp.physCoord);
-      const fv = this.session.froxelVolume;
-      const froxelOn = step(float(0.5), fv.uniforms.froxelActive);
-      const pref3D = fv.samplePrefix3DNode(screenUV, accumVert.vViewZ);
-      const tauFog = ctx.fogDensity.mul(accumVert.vViewZ);
-      const tFogAna = exp(tauFog.mul(-1));
-      const tFog = mix(vec3(tFogAna, tFogAna, tFogAna), pref3D.transmittanceRgb, froxelOn);
-      const outAdd = tBefore.mul(accumVert.vColMeta.rgb.mul(soft)).mul(tFog).mul(isAdditive).mul(unoccluded);
-      return vec4(max(outAdd, vec3(0)), float(0));
-    })();
-
-    const accumG3 = Fn(() => {
-      const r2 = dot(accumVert.vQuad, accumVert.vQuad);
-      const signedAlpha = accumVert.vColMeta.w;
-      const soft = pow(max(float(1).sub(min(r2, float(1))), float(0)), float(1.4));
-      const sd = this.sceneDepthTexNode;
-      const occBias = max(float(0.015), sd.g.mul(0.003));
-      const unoccluded = float(1).sub(step(0.5, sd.a).mul(step(sd.g.add(occBias), accumVert.vViewZ)));
-      const alpha = clamp(abs(signedAlpha).mul(soft), 0, 0.995).mul(unoccluded);
-      const isCoverage = step(float(0), signedAlpha);
-      const isAdditive = step(signedAlpha, float(0));
+      // §9.1 Beer-Lambert fog: additive sparks multiply ONLY by T_fog(z), never +S_fog(z).
+      const outAdd = max(tBefore.mul(baseCol.mul(soft)).mul(tFog).mul(isAdditive), vec3(0));
       const tauExact = log(max(float(1).sub(alpha), float(0.0001))).mul(-1).mul(isCoverage);
       // §4.5 Record luminance-weighted viewZ of additive particles in g3.a so
       // `oit:Transmittance.a` carries exact depth for `P14e_FsssTransparent`.
-      const warp = this.sampleDepthWarpNode(accumVert.vViewZ);
-      const tBefore = this.sampleTransmittance3DNode(screenUV, warp.physCoord);
-      const fv = this.session.froxelVolume;
-      const froxelOn = step(float(0.5), fv.uniforms.froxelActive);
-      const pref3D = fv.samplePrefix3DNode(screenUV, accumVert.vViewZ);
-      const tFogAna = exp(ctx.fogDensity.mul(accumVert.vViewZ).mul(-1));
-      const tFog = mix(vec3(tFogAna, tFogAna, tFogAna), pref3D.transmittanceRgb, froxelOn);
-      const addCol = tBefore.mul(accumVert.vColMeta.rgb.mul(soft)).mul(tFog).mul(isAdditive).mul(unoccluded);
-      const addLum = dot(max(addCol, vec3(0)), vec3(0.2126, 0.7152, 0.0722));
-      return vec4(tauExact, tauExact, tauExact, addLum.mul(accumVert.vViewZ));
-    })();
+      const addLum = dot(outAdd, vec3(0.2126, 0.7152, 0.0722));
 
-    // Keep reference clean (unused helper avoided)
-    void partEval;
+      return ParticleMrtStruct(
+        vec4(max(outCov, vec3(0)), wScalar),
+        vec4(wRgb, optDepth),
+        vec4(outAdd, float(0)),
+        vec4(tauExact, tauExact, tauExact, addLum.mul(accumVert.vViewZ)),
+      );
+    })().toVar('avboitPartMrt');
 
     assignMaterialNodes(accumMat, {
       vertexNode: accumVert.vertexNode,
       mrtNode: mrt({
-        output: accumOut,
-        g1: accumG1,
-        g2: accumG2,
-        g3: accumG3,
+        output: partMrt.get('output'),
+        g1: partMrt.get('g1'),
+        g2: partMrt.get('g2'),
+        g3: partMrt.get('g3'),
       }),
     });
 
@@ -1567,12 +1523,29 @@ export class AvboitState {
     this.sceneDepthTexNode.value = this.session.sceneDepth.textures[0];
   }
 
-  dispose(): void {
+  dispose(renderer?: WebGPURenderer): void {
     this.splatDummyTarget.dispose();
     this.accumTarget.dispose();
     for (const d of this.ownedDisposables) {
       d.dispose();
     }
     this.ownedDisposables.length = 0;
+    disposeStorageAttributes(renderer, [
+      this.boundsAttr,
+      this.virtualOccAttr,
+      this.warpLutAttr,
+      this.warpMetaAttr,
+      this.physSliceViewZAttr,
+      this.monoExtinctionAttr,
+      this.colorExtinctionAttr,
+      this.occMaskAttr,
+      this.overflowAttr,
+      this.transmittanceLutAttr,
+      this.zeroTransDepthAttr,
+      this.earlyOutTilesAttr,
+      this.earlyOutIndirectAttr,
+      this.particlePosSizeAttr,
+      this.particleColorMetaAttr,
+    ]);
   }
 }

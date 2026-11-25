@@ -3,7 +3,52 @@
   "note": "M1 §1.1 + §1.7/§1.8: scene-declared static lights and named lab rig presets. `t05_lighting_lab` is the compact default rig (kept byte-stable for the §1.1 capacity/replay regression); `t05_all_types` and `t05_emissive_proxy` are the full §1.7 gallery rigs. runtime.setLightRigPreset(name) / setSceneLights() can override at runtime. `unit` is folded on the CPU by effectiveIntensity().",
   "rigs": {
     "t01_color_bounce_box": [],
-    "bistro_web": [],
+    "bistro_web": [
+      {
+        "id": "pointLight1",
+        "type": "point",
+        "enabled": true,
+        "intensity": 20.0,
+        "unit": "cd",
+        "color": [0.702, 0.566, 0.310],
+        "position": [4.991288, 3.030627, -0.488619],
+        "range": 12.0,
+        "sourceRadius": 0.22
+      },
+      {
+        "id": "pointLight2",
+        "type": "point",
+        "enabled": true,
+        "intensity": 20.0,
+        "unit": "cd",
+        "color": [0.702, 0.566, 0.310],
+        "position": [7.988780, 3.074263, 1.015061],
+        "range": 12.0,
+        "sourceRadius": 0.22
+      },
+      {
+        "id": "pointLight3",
+        "type": "point",
+        "enabled": true,
+        "intensity": 20.0,
+        "unit": "cd",
+        "color": [0.702, 0.566, 0.310],
+        "position": [4.263003, 3.095287, -4.919854],
+        "range": 12.0,
+        "sourceRadius": 0.22
+      },
+      {
+        "id": "pointLight4",
+        "type": "point",
+        "enabled": true,
+        "intensity": 20.0,
+        "unit": "cd",
+        "color": [0.702, 0.566, 0.310],
+        "position": [6.106886, 2.939387, -8.468322],
+        "range": 12.0,
+        "sourceRadius": 0.22
+      }
+    ],
     "bistro_exterior": [],
     "san_miguel_web": [],
     "sponza_intel_web": [],

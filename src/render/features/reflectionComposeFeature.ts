@@ -186,7 +186,9 @@ export function createReflectionComposeFeature(
         uniforms.specHistoryValid.value = 0;
       }
       const rCfg = ctx.config.reflection;
-      uniforms.ssrStrength.value = rCfg.enabled ? rCfg.scale * 2 : 0;
+      // Physical reflectance gain is 1.0 regardless of tracing resolution scale
+      // (`rCfg.scale` only sets the hit-buffer resolution, never doubles energy).
+      uniforms.ssrStrength.value = rCfg.enabled ? rCfg.scale : 0;
       uniforms.ssrHiZEnabled.value = rCfg.hiZTracing ? 1 : 0;
       uniforms.virtualReprojectOn.value = rCfg.virtualReprojection ? 1 : 0;
       uniforms.specHistoryAlpha.value = specularHistoryAlphaFromMaxFrames(rCfg.historyMaxFrames);
@@ -325,7 +327,7 @@ export function createReflectionComposeFeature(
           const albedo = g0.rgb;
           const metallic = g0.a;
           const roughness = g1.b;
-          const materialAO = clamp(g2.a, 0, 1);
+          const materialAO = clamp(abs(g2.a), 0, 1);
           const ao = clamp(aoJbuNode.mul(materialAO), 0, 1);
 
           const viewRay = normalize(cVp.position.xyz);
@@ -390,20 +392,26 @@ export function createReflectionComposeFeature(
           const envSpecSample = mix(envReflAvg, envDiffAvg, clamp(roughness.mul(roughness), 0, 1));
           const envDiffuse = envDiffAvg.mul(albedo).mul(float(1).sub(metallic)).mul(ao)
             .mul(env.envDiffuseOn).mul(envAllowed);
-          const envSpecular = envSpecSample.mul(mix(0.04, 1, metallic))
-            .mul(float(1).sub(roughness.mul(0.7))).mul(ao)
-            .mul(env.envSpecularOn).mul(envAllowed);
+          // Energy-conserving roughness attenuation: rough metals still reflect
+          // diffuse-convolved environment irradiance (`envDiffAvg * F0`) rather
+          // than collapsing to dark charcoal at roughness -> 1.
+          const envSpecRoughAtten = mix(
+            float(1).sub(roughness.mul(0.7)),
+            float(1).sub(roughness.mul(0.25)),
+            metallic,
+          );
+          const missEnv = envSpecSample.mul(specFresnel)
+            .mul(envSpecRoughAtten).mul(ao).mul(envAllowed);
+          const envSpecular = missEnv.mul(env.envSpecularOn);
 
           const fallbackOn = step(0.5, uniforms.reflectionFallback);
           const isProbeFallback = step(1.5, uniforms.reflectionFallback);
-          const missEnv = envSpecSample.mul(specFresnel)
-            .mul(float(1).sub(roughness.mul(0.7))).mul(ao).mul(envAllowed);
 
           const missProbe = vec3(0).toVar('composeMissProbe');
           If(isProbeFallback.mul(envAllowed).greaterThan(0.5), () => {
             const pcc = probes.evaluateParallaxProbesTsl(worldPos, reflWorld, roughness);
             const probeSpec = pcc.radiance.mul(specFresnel)
-              .mul(float(1).sub(roughness.mul(0.65)))
+              .mul(mix(float(1).sub(roughness.mul(0.65)), float(1).sub(roughness.mul(0.25)), metallic))
               .mul(ao);
             // Outside all local probe volumes, smoothly hand off to sky IBL if enabled.
             missProbe.assign(
@@ -411,7 +419,16 @@ export function createReflectionComposeFeature(
             );
           });
 
-          const fallbackRadiance = mix(missEnv, missProbe, isProbeFallback).mul(fallbackOn);
+          // Single-source unresolved indirect specular fallback (ZERO double-counting
+          // between `envSpecular` and `missEnv` / `missProbe`):
+          //   fallback == 'probe'       -> missProbe (includes outside-volume sky hand-off)
+          //   fallback == 'environment' -> missEnv   (single 1x copy of sky IBL)
+          //   fallback == 'none'        -> envSpecular (only if lighting.environmentSpecular is on)
+          const unresolvedFallback = mix(
+            envSpecular,
+            mix(missEnv, missProbe, isProbeFallback),
+            fallbackOn,
+          );
           // §2.2: continuous roughness hand-off between screen-space sharp SSR /
           // planar reflection and the SH2 wide indirect lobe (`ssrWeightNode`
           // is 1 below r=0.12 and 0 above r=0.48, C1 smooth). Off-screen IBL and
@@ -425,7 +442,7 @@ export function createReflectionComposeFeature(
           const screenSpecRad = mix(roughSpec, primarySpecRad, ssrW);
           const screenSpecConf = clamp(mix(roughSpecConf, primarySpecConf, ssrW), 0, 1);
           const baseSpecular = screenSpecRad.add(
-            envSpecular.add(fallbackRadiance).mul(float(1).sub(screenSpecConf)),
+            unresolvedFallback.mul(float(1).sub(screenSpecConf)),
           );
 
           // §6.5 Indirect Extended PBR lobes (Iridescence, Sheen, Clearcoat) with

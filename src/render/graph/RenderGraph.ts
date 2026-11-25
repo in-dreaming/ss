@@ -1,9 +1,14 @@
 import {
   FRAME_SIGNALS,
   SCHEMA_VERSION,
+  T14_ALLOWED_POST_FEEDBACK_SIGNALS,
+  T14_UPSTREAM_PROTECTED_STAGES,
+  findForbiddenArchitectureViolations,
+  isForbiddenSceneColorSignal,
   stableStringify,
   type FeatureMatrix,
   type Milestone,
+  type PassColorDomain,
   type RendererConfig,
 } from '../../contracts/index.js';
 import type {
@@ -37,7 +42,7 @@ const STAGE_ORDER = [
   'update', 'prepass', 'shadow', 'gbuffer', 'velocity', 'decal',
   'hierarchy', 'cull', 'direct', 'forward', 'source', 'transport', 'diffuse',
   'reflection', 'specular', 'compose', 'medium', 'fog', 'fsss',
-  'transparency', 'temporal', 'post', 'present', 'metrics',
+  'transparency', 'temporal', 'post', 'present', 'display_post', 'metrics',
 ] as const;
 
 const MILESTONE_ORDER = ['M0', 'M1', 'M2', 'M3', 'M4', 'M5'] as const;
@@ -48,6 +53,7 @@ export const DEFAULT_SIGNAL_FALLBACKS: Readonly<Record<string, SignalFallbackPol
   ShadowDepth: 'white',
   AOFilteredDepth: 'white',
   ConservativeHiZ: 'white',
+  DirectionalRadiance: 'zero',
   IndirectDiffuseIrradiance: 'zero',
   IndirectSpecularRadiance: 'zero',
   ReflectionSourceHDR: 'zero',
@@ -115,6 +121,90 @@ function allDeclaredReads(spec: RenderPassSpec): GraphSignal[] {
   return [...spec.reads, ...(spec.optionalReads ?? []), ...(spec.historyReads ?? [])];
 }
 
+function isConditionalPass(spec: RenderPassSpec): boolean {
+  return (
+    (spec.condition !== undefined && spec.condition.kind !== 'always')
+    || (spec.requiresFeatures !== undefined && spec.requiresFeatures.length > 0)
+    || spec.qualityProfile !== 'both'
+  );
+}
+
+function isOutputTransformPass(spec: RenderPassSpec): boolean {
+  return spec.isOutputTransform === true || spec.colorDomain === 'output_transform';
+}
+
+function effectiveColorDomain(spec: RenderPassSpec): PassColorDomain | null {
+  if (spec.isOutputTransform === true) return 'output_transform';
+  if (spec.colorDomain !== undefined) return spec.colorDomain;
+  if (spec.stage === 'post') return 'scene_linear';
+  if (spec.stage === 'display_post') return 'display_referred';
+  if (spec.stage === 'metrics') return 'analysis';
+  return null;
+}
+
+function postDomainRank(domain: PassColorDomain | null): number {
+  switch (domain) {
+    case 'scene_linear':
+      return 1;
+    case 'output_transform':
+      return 2;
+    case 'display_referred':
+      return 3;
+    default:
+      return 0;
+  }
+}
+
+function isPostDomainPass(spec: RenderPassSpec): boolean {
+  return (
+    spec.stage === 'post'
+    || spec.stage === 'present'
+    || spec.stage === 'display_post'
+    || postDomainRank(effectiveColorDomain(spec)) > 0
+  );
+}
+
+/**
+ * Validates runtime/compiled-plan v2.0 redlines:
+ *  - Domain B Output Transform executes strictly once whenever `present` is active;
+ *  - Domain A (`scene_linear`) < Domain B (`output_transform`) < Domain C (`display_referred`).
+ */
+export function validateCompiledPlan(compiled: CompiledGraph): GraphIssue[] {
+  const issues: GraphIssue[] = [];
+  const hasPresent = compiled.passes.some((pass) => pass.stage === 'present');
+  if (compiled.outputTransformPassIds.length > 1) {
+    issues.push({
+      passId: compiled.outputTransformPassIds.join('+'),
+      code: 'OUTPUT_TRANSFORM_COUNT_VIOLATION',
+      message: `compiled plan executes ${compiled.outputTransformPassIds.length} output transforms (${compiled.outputTransformPassIds.join(', ')}); must be strictly 1`,
+    });
+  } else if (hasPresent && compiled.outputTransformPassIds.length !== 1) {
+    issues.push({
+      passId: compiled.pipelineId,
+      code: 'OUTPUT_TRANSFORM_COUNT_VIOLATION',
+      message: `compiled plan with present stage executes ${compiled.outputTransformPassIds.length} output transforms; must be strictly 1`,
+    });
+  }
+
+  let maxDomainRank = 0;
+  let maxDomainPassId = '';
+  for (const pass of compiled.passes) {
+    const rank = postDomainRank(effectiveColorDomain(pass));
+    if (rank === 0) continue;
+    if (rank < maxDomainRank) {
+      issues.push({
+        passId: pass.id,
+        code: 'DOMAIN_ORDER_VIOLATION',
+        message: `${pass.id} (domain ${effectiveColorDomain(pass)}) executes after ${maxDomainPassId} (higher post color domain)`,
+      });
+    } else if (rank > maxDomainRank) {
+      maxDomainRank = rank;
+      maxDomainPassId = pass.id;
+    }
+  }
+  return issues;
+}
+
 /**
  * Declarative pass graph, SRP-like: a pipeline registers passes once, the graph
  * compiles a deterministic, serialisable plan for a given (config, feature
@@ -134,6 +224,11 @@ export class RenderGraph {
     options: RenderGraphOptions = {},
   ) {
     this.pipelineId = pipelineId;
+    for (const localSignal of options.localSignals ?? []) {
+      if (isForbiddenSceneColorSignal(localSignal)) {
+        throw new Error(`FORBIDDEN_GLOBAL_SCENE_COLOR: local signal "${localSignal}" is banned by v2.0 architecture redline`);
+      }
+    }
     this.knownSignals = new Set<string>([
       ...FRAME_SIGNALS,
       ...(options.localSignals ?? []),
@@ -151,11 +246,14 @@ export class RenderGraph {
       throw new Error(`duplicate pass id: ${pass.id}`);
     }
     for (const signal of [...allDeclaredReads(pass), ...pass.writes]) {
+      if (isForbiddenSceneColorSignal(signal)) {
+        throw new Error(`FORBIDDEN_GLOBAL_SCENE_COLOR: ${pass.id} references banned global signal "${signal}"`);
+      }
       if (!this.knownSignals.has(signal)) {
         throw new Error(`${pass.id}: unknown FrameSignal ${signal}`);
       }
     }
-    if (pass.writes.length === 0 && pass.stage !== 'present' && pass.stage !== 'metrics' && pass.stage !== 'update') {
+    if (pass.writes.length === 0 && pass.stage !== 'present' && pass.stage !== 'display_post' && pass.stage !== 'metrics' && pass.stage !== 'update') {
       throw new Error(`${pass.id}: a render pass must declare at least one output signal`);
     }
     this.specs.push(pass);
@@ -197,13 +295,156 @@ export class RenderGraph {
         issues.push({ passId: list[0] ?? '?', code: 'DEAD_OUTPUT', message: `${signal} is never consumed` });
       }
     }
+    const producerSpec = new Map<GraphSignal, RenderPassSpec>();
+    for (const spec of this.specs) {
+      for (const signal of spec.writes) {
+        if (!producerSpec.has(signal)) producerSpec.set(signal, spec);
+      }
+    }
     for (const spec of this.specs) {
       for (const signal of allDeclaredReads(spec)) {
         if (!producers.has(signal)) {
           issues.push({ passId: spec.id, code: 'MISSING_PRODUCER', message: `${signal} has no producer pass` });
         }
       }
+      // Verify same-frame reads respect stage ordering (prevents sorting by stage
+      // from silently scheduling a consumer before its same-frame producer).
+      const consumerStageIdx = STAGE_ORDER.indexOf(spec.stage);
+      for (const signal of allSameFrameReads(spec)) {
+        const up = producerSpec.get(signal);
+        if (!up || up.id === spec.id) continue;
+        const producerStageIdx = STAGE_ORDER.indexOf(up.stage);
+        if (producerStageIdx > consumerStageIdx) {
+          issues.push({
+            passId: spec.id,
+            code: 'STAGE_ORDER_VIOLATION',
+            message: `${spec.id} (stage ${spec.stage}) reads same-frame signal ${signal} written later by ${up.id} (stage ${up.stage})`,
+          });
+        }
+      }
+
+      // v2.0 Redline §0.2.1: Every signal written by a conditional pass and
+      // consumed downstream must declare an explicit semantic fallback policy.
+      if (isConditionalPass(spec)) {
+        for (const signal of spec.writes) {
+          const consumedElsewhere = this.specs.some(
+            (other) => other.id !== spec.id && allDeclaredReads(other).includes(signal),
+          );
+          if (consumedElsewhere && !(signal in this.signalFallbacks)) {
+            issues.push({
+              passId: spec.id,
+              code: 'UNDECLARED_CONDITIONAL_FALLBACK',
+              message: `${spec.id} conditionally writes ${signal} without an explicit entry in signalFallbacks`,
+            });
+          }
+        }
+      }
+
+      // v2.0 Redline §0.2.2: Three-domain post-processing stage alignment.
+      if (spec.isOutputTransform === true && spec.colorDomain !== undefined && spec.colorDomain !== 'output_transform') {
+        issues.push({
+          passId: spec.id,
+          code: 'DOMAIN_STAGE_MISMATCH',
+          message: `${spec.id} sets isOutputTransform=true with incompatible colorDomain=${spec.colorDomain}`,
+        });
+      }
+      if (spec.colorDomain === 'scene_linear' && (spec.stage === 'present' || spec.stage === 'display_post' || spec.stage === 'metrics')) {
+        issues.push({
+          passId: spec.id,
+          code: 'DOMAIN_STAGE_MISMATCH',
+          message: `${spec.id} declares Domain A (scene_linear) in post-tonemap stage ${spec.stage}`,
+        });
+      }
+      if (isOutputTransformPass(spec) && spec.stage !== 'present') {
+        issues.push({
+          passId: spec.id,
+          code: 'DOMAIN_STAGE_MISMATCH',
+          message: `${spec.id} declares Domain B (output_transform) outside stage 'present' (found '${spec.stage}')`,
+        });
+      }
+      if (spec.colorDomain === 'display_referred' && spec.stage !== 'display_post') {
+        issues.push({
+          passId: spec.id,
+          code: 'DOMAIN_STAGE_MISMATCH',
+          message: `${spec.id} declares Domain C (display_referred) outside stage 'display_post' (found '${spec.stage}')`,
+        });
+      }
+
+      // v2.0 Redline §0.2.2: Post color-domain monotonicity (A -> B -> C).
+      const consumerDomain = effectiveColorDomain(spec);
+      const consumerDomainRank = postDomainRank(consumerDomain);
+      if (consumerDomainRank > 0) {
+        for (const signal of allDeclaredReads(spec)) {
+          const up = producerSpec.get(signal);
+          if (!up || up.id === spec.id) continue;
+          const upDomain = effectiveColorDomain(up);
+          const upRank = postDomainRank(upDomain);
+          if (upRank > consumerDomainRank) {
+            issues.push({
+              passId: spec.id,
+              code: 'DOMAIN_ORDER_VIOLATION',
+              message: `${spec.id} (domain ${consumerDomain}) reads ${signal} from downstream domain ${upDomain} (${up.id})`,
+            });
+          }
+        }
+      }
+
+      // v2.0 Redline §0.2.2 (T14): Post/present/display_post radiance must never
+      // feed back into upstream lighting, transport, or SourceRadiance passes.
+      if (T14_UPSTREAM_PROTECTED_STAGES.has(spec.stage)) {
+        for (const signal of allSameFrameReads(spec)) {
+          const up = producerSpec.get(signal);
+          if (up && isPostDomainPass(up)) {
+            issues.push({
+              passId: spec.id,
+              code: 'T14_POST_FEEDBACK_VIOLATION',
+              message: `${spec.id} (stage ${spec.stage}) reads same-frame post signal ${signal} from ${up.id} (violates T14 isolation)`,
+            });
+          }
+        }
+        for (const signal of spec.historyReads ?? []) {
+          const up = producerSpec.get(signal);
+          if (up && isPostDomainPass(up) && !T14_ALLOWED_POST_FEEDBACK_SIGNALS.has(signal)) {
+            issues.push({
+              passId: spec.id,
+              code: 'T14_POST_FEEDBACK_VIOLATION',
+              message: `${spec.id} (stage ${spec.stage}) reads post history signal ${signal} from ${up.id} (violates T14 isolation)`,
+            });
+          }
+        }
+      }
     }
+
+    // v2.0 Redline §0.2.2: Exactly one Domain B Output Transform in any full pipeline.
+    const outputTransformPasses = this.specs.filter(isOutputTransformPass);
+    if (outputTransformPasses.length > 1) {
+      issues.push({
+        passId: outputTransformPasses.map((p) => p.id).join('+'),
+        code: 'OUTPUT_TRANSFORM_COUNT_VIOLATION',
+        message: `graph declares ${outputTransformPasses.length} output transform passes (${outputTransformPasses.map((p) => p.id).join(', ')}); must be strictly 1`,
+      });
+    } else if (this.specs.some((spec) => spec.stage === 'present') && outputTransformPasses.length !== 1) {
+      issues.push({
+        passId: this.pipelineId,
+        code: 'OUTPUT_TRANSFORM_COUNT_VIOLATION',
+        message: `graph with 'present' stage declares ${outputTransformPasses.length} output transform passes; must be strictly 1`,
+      });
+    }
+
+    // v2.0 Redline §0.2.4: Negative-list architecture check across pipeline/pass/feature ids.
+    const archViolations = findForbiddenArchitectureViolations([
+      this.pipelineId,
+      ...this.specs.map((spec) => spec.id),
+      ...this.specs.flatMap((spec) => spec.requiresFeatures ?? []),
+    ]);
+    for (const violation of archViolations) {
+      issues.push({
+        passId: violation.target,
+        code: violation.code,
+        message: violation.message,
+      });
+    }
+
     return issues;
   }
 
@@ -351,13 +592,15 @@ export class RenderGraph {
     resources.sort((a, b) => a.signal.localeCompare(b.signal));
 
     const gateNotes: string[] = [];
-    for (const milestone of MILESTONE_ORDER.slice(0, 4)) {
+    for (const milestone of MILESTONE_ORDER) {
       const all = this.specs.filter((spec) => spec.milestone === milestone);
       const off = disabled.filter((entry) => all.some((spec) => spec.id === entry.id));
       if (off.length > 0) {
         gateNotes.push(`${milestone}: ${off.length}/${all.length} passes disabled (${off.map((entry) => entry.id).join(', ')})`);
       }
     }
+
+    const outputTransformPassIds = passes.filter(isOutputTransformPass).map((pass) => pass.id);
 
     return {
       pipelineId: this.pipelineId,
@@ -370,6 +613,7 @@ export class RenderGraph {
       timingGroups: [...new Set(passes.map((pass) => pass.timingGroup))],
       disabled,
       gateNotes,
+      outputTransformPassIds,
     };
   }
 

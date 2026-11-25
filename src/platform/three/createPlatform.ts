@@ -1,6 +1,8 @@
 import {
   Color,
   DataTexture,
+  DepthFormat,
+  DepthTexture,
   FloatType,
   HalfFloatType,
   LinearFilter,
@@ -15,6 +17,7 @@ import {
   RenderTarget,
   Scene,
   UnsignedByteType,
+  UnsignedIntType,
   WebGPUCoordinateSystem,
   WebGPURenderer,
   type Mesh,
@@ -168,9 +171,20 @@ export function makeGBufferRenderTarget(
   height: number,
   depth = true,
 ): RenderTarget {
-  const rt = new RenderTarget(Math.max(1, width), Math.max(1, height), {
+  const w = Math.max(1, width);
+  const h = Math.max(1, height);
+  let depthTex: DepthTexture | null = null;
+  if (depth) {
+    depthTex = new DepthTexture(w, h);
+    depthTex.format = DepthFormat;
+    depthTex.type = UnsignedIntType;
+    depthTex.minFilter = NearestFilter;
+    depthTex.magFilter = NearestFilter;
+  }
+  const rt = new RenderTarget(w, h, {
     count: 4,
     depthBuffer: depth,
+    ...(depthTex ? { depthTexture: depthTex } : {}),
     format: RGBAFormat,
     type: UnsignedByteType,
     minFilter: NearestFilter,

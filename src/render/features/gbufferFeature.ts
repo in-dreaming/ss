@@ -14,6 +14,7 @@ import {
   color,
   dotMatrixRows,
   float,
+  makeFullscreenMaterial,
   max,
   mix,
   modelViewProjection,
@@ -211,11 +212,20 @@ export function buildGBufferMaterialSet(
         ? normalMap(texture(options['normalMap'], surfaceUV).xyz)
         : normalView);
 
+  // Encode contact-shadow caster bit (`casterFlag` = 0 or 1) into the sign of
+  // `G2.a` (`rgba16float`): `materialAO >= 0` is read via `abs(g2.a)`, while
+  // 1x hardware DepthTexture resolve reads `step(0, g2.a)` to recover exact
+  // `sceneDepth.b` without a second full-scene rasterisation pass!
+  const isSelfLuminous = (emissiveFactor[0] + emissiveFactor[1] + emissiveFactor[2]) > 0.05
+    || Boolean(options['emissiveMap']);
+  const casterFlag = (options['noContactShadow'] === true || isSelfLuminous) ? 0 : 1;
+  const signedMaterialAO = max(materialAO, float(0.0005)).mul(float(casterFlag === 1 ? 1 : -1));
+
   assignMaterialNodes(material, {
     mrtNode: mrt({
       output: vec4(base, clamp(metallic, float(0), float(1))),
       g1: vec4(octEncode(viewNormal), clamp(roughness, float(0.02), float(1)), packedMeta),
-      g2: vec4(emissive, materialAO),
+      g2: vec4(emissive, signedMaterialAO),
       g3: vec4(totalObjectVelocity, float(0), float(0)),
     }),
   });
@@ -232,9 +242,6 @@ export function buildGBufferMaterialSet(
     ? rawAlphaTest
     : (options['implicitAlphaMask'] && mapNode ? 0.5 : 0);
 
-  const isSelfLuminous = (emissiveFactor[0] + emissiveFactor[1] + emissiveFactor[2]) > 0.05
-    || Boolean(options['emissiveMap']);
-  const casterFlag = (options['noContactShadow'] === true || isSelfLuminous) ? 0 : 1;
   if (cutoff > 0 && mapNode) {
     const maskAlpha = texture(options['map'], surfaceUV).a.mul(fa);
     assignMaterialNodes(material, { colorNode: vec4(base, maskAlpha) });
@@ -399,6 +406,32 @@ export function createGBufferFeature(session: RenderSession): RenderFeature {
     createExecutors(): ReadonlyMap<string, PassExecutor<RenderSession>> {
       const executors = new Map<string, PassExecutor<RenderSession>>();
       const geometryMask = session.geometryMask();
+      const f = session.frameUniforms;
+
+      // Fullscreen hardware DepthTexture -> 1x fp16 linear `sceneDepth` resolve.
+      // Eliminates the redundant second full-scene rasterisation pass in 1x mode
+      // (MSAA4 still falls back to the 1x sceneDepth pass because WebGPU forbids
+      // sampling a multisampled depth attachment via a 1x sampler).
+      const depthTexNode = session.gbuffer.depthTexture
+        ? texture(session.gbuffer.depthTexture, uv())
+        : null;
+      const resolveDepthMaterial = depthTexNode
+        ? makeFullscreenMaterial(() => {
+            const hwDepth = depthTexNode.r;
+            const isGeom = step(hwDepth, float(0.999999));
+            const near = f.camNear;
+            const far = f.camFar;
+            const denom = max(far.sub(hwDepth.mul(far.sub(near))), float(1e-5));
+            const viewZ = near.mul(far).div(denom).mul(isGeom);
+            const normDepth = clamp(viewZ.div(f.depthScale), float(0), float(1)).mul(isGeom);
+            const g2a = session.gbufferSample(2).a;
+            const casterFlag = step(float(0), g2a).mul(isGeom);
+            return vec4(normDepth, viewZ, casterFlag, isGeom);
+          })
+        : null;
+      if (resolveDepthMaterial) {
+        session.onDispose(() => resolveDepthMaterial.dispose());
+      }
 
       executors.set('P02_GBuffer', (ctx) => {
         session.clearSignalOverride('GBufferDepth');
@@ -409,36 +442,58 @@ export function createGBufferFeature(session: RenderSession): RenderFeature {
         session.dynamicMotion.prepareFrame(historyCut);
 
         // §7.2: Bind GPU-culled indirect draw args strictly during main-camera GBuffer/Depth
-        // (detached immediately after so P01_Shadow continues rendering off-screen casters).
+        // (detached immediately after in `finally` so P01_Shadow continues rendering
+        // off-screen casters even if a draw throws).
         session.gpuCulling.syncConfig(ctx.config.culling);
         session.gpuCulling.attachIndirectForGBuffer();
 
-        session.platform.renderer.setRenderTarget(session.gbuffer);
-        session.platform.renderer.setClearColor(clearBlack, 0);
-        session.platform.renderer.clear();
-        session.platform.renderer.render(session.platform.scene, session.platform.camera);
-        session.gpuCulling.renderCrowd('gbuffer');
-
-        // Render 1x fp16 linear sceneDepth using pre-classified flat opaque queue (0 scene.traverse!).
         const opaque = session.platform.queues.opaque;
-        for (const item of opaque) {
-          const d = item.desc;
-          const selfLum = (d.emissive[0] + d.emissive[1] + d.emissive[2]) > 0.05 || Boolean(d.emissiveMap);
-          const noContact = d.noContactShadow === true || selfLum;
-          const fallbackDepth = noContact ? session.noCasterDepthMaterial : session.defaultDepthMaterial;
-          item.mesh.material = (item.adapted.depth ?? fallbackDepth) as Material;
-        }
-        session.platform.renderer.setRenderTarget(session.sceneDepth);
-        session.platform.renderer.setClearColor(clearBlack, 0);
-        session.platform.renderer.clear();
-        session.platform.renderer.render(session.platform.scene, session.platform.camera);
-        session.gpuCulling.renderCrowd('depth');
-        session.platform.renderer.setRenderTarget(null);
-        for (const item of opaque) {
-          item.mesh.material = item.adapted.main as Material;
-        }
+        const canResolveHwDepth = Boolean(
+          resolveDepthMaterial
+          && depthTexNode
+          && session.gbuffer.samples === 0
+          && session.gbuffer.depthTexture,
+        );
+        let swappedDepthMaterials = false;
+        try {
+          session.platform.renderer.setRenderTarget(session.gbuffer);
+          session.platform.renderer.setClearColor(clearBlack, 0);
+          session.platform.renderer.clear();
+          session.platform.renderer.render(session.platform.scene, session.platform.camera);
+          session.gpuCulling.renderCrowd('gbuffer');
 
-        session.gpuCulling.detachIndirectAfterGBuffer();
+          if (canResolveHwDepth && resolveDepthMaterial && depthTexNode) {
+            if (depthTexNode.value !== session.gbuffer.depthTexture) {
+              depthTexNode.value = session.gbuffer.depthTexture;
+            }
+            session.platform.quad.material = resolveDepthMaterial;
+            session.platform.renderer.setRenderTarget(session.sceneDepth);
+            session.platform.quad.render(session.platform.renderer);
+          } else {
+            // MSAA4 fallback: render 1x fp16 linear sceneDepth using pre-classified flat opaque queue.
+            for (const item of opaque) {
+              const d = item.desc;
+              const selfLum = (d.emissive[0] + d.emissive[1] + d.emissive[2]) > 0.05 || Boolean(d.emissiveMap);
+              const noContact = d.noContactShadow === true || selfLum;
+              const fallbackDepth = noContact ? session.noCasterDepthMaterial : session.defaultDepthMaterial;
+              item.mesh.material = (item.adapted.depth ?? fallbackDepth) as Material;
+            }
+            swappedDepthMaterials = true;
+            session.platform.renderer.setRenderTarget(session.sceneDepth);
+            session.platform.renderer.setClearColor(clearBlack, 0);
+            session.platform.renderer.clear();
+            session.platform.renderer.render(session.platform.scene, session.platform.camera);
+            session.gpuCulling.renderCrowd('depth');
+          }
+        } finally {
+          session.platform.renderer.setRenderTarget(null);
+          if (swappedDepthMaterials) {
+            for (const item of opaque) {
+              item.mesh.material = item.adapted.main as Material;
+            }
+          }
+          session.gpuCulling.detachIndirectAfterGBuffer();
+        }
         // §7.1: Snapshot current poses/weights/matrices as next frame's previous state.
         session.dynamicMotion.commitFrame();
       });

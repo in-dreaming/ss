@@ -9,3 +9,4 @@ export * from './environment.js';
 export * from './result-record.js';
 export * from './procedural-scene.js';
 export * from './validate.js';
+export * from './v2-guardrails.js';

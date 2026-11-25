@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAtUTC": "2026-11-22T06:37:02.492Z",
+  "generatedAtUTC": "2026-11-22T17:41:07.966Z",
   "method": "SIGNED WebGPU GPU readback + raw-canvas A/B verification (Chapter 8: TAA/TAAU, P16_Post, 3-Tier Resolution + JBU, P07a 2-MRT + REBLUR-lite)",
   "ok": true,
   "passed": 17,
@@ -16,7 +16,7 @@
     {
       "name": "§8.4 2-MRT attachment #0 (DirectionalRadiance) & #1 (signed transport:DirectionalSH) GPU readback both valid",
       "ok": true,
-      "detail": "radLuma=0.2043 shX=[-0.906, 0.916]"
+      "detail": "radLuma=0.2043 shX=[-0.922, 0.924]"
     },
     {
       "name": "§8.4 REBLUR-lite encodes converged temporal age in IndirectDiffuseIrradiance.a",
@@ -56,7 +56,7 @@
     {
       "name": "§8.1 TAA ON vs OFF produces measurable sub-pixel anti-aliasing raw-canvas A/B delta",
       "ok": true,
-      "detail": "changedFrac=0.70% MAD=0.330"
+      "detail": "changedFrac=0.80% MAD=0.330"
     },
     {
       "name": "§8.2 All four P16_Post passes are pruned at zero GPU cost when disabled",
@@ -66,22 +66,22 @@
     {
       "name": "§8.2 Bloom (Karis 13-tap + 3×3 Tent) GPU readback lifts post:PostHDR & raw canvas while keeping SourceRadiance strictly isolated (T14)",
       "ok": true,
-      "detail": "baseLuma=0.2804 bloomLuma=0.3388 canvasMAD=1.600 T14_srcDelta=0.00e+0"
+      "detail": "baseLuma=0.2805 bloomLuma=0.3390 canvasMAD=1.600 T14_srcDelta=0.00e+0"
     },
     {
       "name": "§8.2 Auto Exposure Compute 64-bin atomicAdd GPU readback histogram adapts in SIGNED opposite directions to real scene radiance (dark > bright)",
       "ok": true,
-      "detail": "samples=9216 bins(dark/bright)=37/40 targetExp(dark/bright)=1.696/0.252 adapted=1.696/0.252"
+      "detail": "samples=9216 bins(dark/bright)=37/40 targetExp(dark/bright)=1.600/0.231 adapted=1.600/0.231"
     },
     {
       "name": "§8.2 Auto Exposure preserves manual exposureEV (+2 EV) as true exposure compensation without cancelling it out",
       "ok": true,
-      "detail": "targetDriftRel=2.49% postLuma(EV0/EV+2)=0.3216/1.2879"
+      "detail": "targetDriftRel=2.50% postLuma(EV0/EV+2)=0.2944/1.1784"
     },
     {
       "name": "§8.2 Depth of Field (layered CoC) produces signed bokeh raw-canvas A/B delta & valid post:ImportanceFeedback [0.35, 1.0]",
       "ok": true,
-      "detail": "dofMAD=0.440 cocMean=0.148 importance=[0.813, 1.000]"
+      "detail": "dofMAD=0.430 cocMean=0.148 importance=[0.813, 1.000]"
     },
     {
       "name": "§8.2 Motion Blur (Jimenez Tile Dilate + depth-aware blur) blurs moving pixels & writes post:ImportanceFeedback even with DOF off",
@@ -110,7 +110,6 @@
         "P04e_ReflectionProbe",
         "P04c_LightCull",
         "P05a_DirectDiffuse",
-        "P05b_DirectSpecular",
         "P06_Source",
         "P07a_Transport",
         "P07b_DiffuseResolve",
@@ -211,7 +210,7 @@
         "resolution": {
           "enabled": false,
           "currentScale": 1,
-          "emaFrameMs": 14.467450918282807,
+          "emaFrameMs": 3.5478130526864975,
           "targetFrameMs": 16.666666666666668,
           "scaleChanges": 0,
           "renderSize": [
@@ -239,10 +238,10 @@
         "width": 1280,
         "height": 720,
         "mean": [
-          0.24453,
-          0.19498,
-          0.17872,
-          0.78251
+          0.24454,
+          0.19499,
+          0.17871,
+          0.78252
         ],
         "min": [
           0,
@@ -265,21 +264,21 @@
         "width": 1280,
         "height": 720,
         "mean": [
-          -0.02516,
-          0.03006,
-          -0.19174,
-          0.99006
+          -0.02643,
+          -0.02711,
+          -0.23219,
+          1.03719
         ],
         "min": [
-          -0.90576,
-          -0.90576,
-          -0.90576,
+          -0.92187,
+          -0.92334,
+          -0.92383,
           0.11957
         ],
         "max": [
-          0.91602,
-          0.90576,
-          0.90576,
+          0.92383,
+          0.92334,
+          0.92139,
           1.57031
         ],
         "nanCount": 0,
@@ -291,10 +290,10 @@
         "width": 1280,
         "height": 720,
         "mean": [
-          0.24316,
-          0.19373,
-          0.1776,
-          0.98129
+          0.24315,
+          0.19372,
+          0.17758,
+          0.98134
         ],
         "min": [
           0,
@@ -303,8 +302,8 @@
           0.27661
         ],
         "max": [
-          1.25684,
-          1.18359,
+          1.25879,
+          1.18457,
           1.07129,
           1
         ],
@@ -323,7 +322,7 @@
             0.22426,
             -0.00917,
             0.03946,
-            0.82731
+            0.82728
           ],
           "min": [
             0.13306,
@@ -370,7 +369,7 @@
         "res": {
           "enabled": false,
           "currentScale": 1,
-          "emaFrameMs": 14.467450918282807,
+          "emaFrameMs": 3.5478130526864975,
           "targetFrameMs": 16.666666666666668,
           "scaleChanges": 0,
           "renderSize": [
@@ -391,7 +390,7 @@
         "res": {
           "enabled": false,
           "currentScale": 1,
-          "emaFrameMs": 14.562246944350822,
+          "emaFrameMs": 3.4109023863487637,
           "targetFrameMs": 16.666666666666668,
           "scaleChanges": 0,
           "renderSize": [
@@ -412,10 +411,10 @@
           "width": 640,
           "height": 360,
           "mean": [
-            0.10291,
-            0.08139,
-            0.07475,
-            0.81896
+            0.10293,
+            0.08141,
+            0.07476,
+            0.81897
           ],
           "min": [
             0,
@@ -438,10 +437,10 @@
           "width": 1280,
           "height": 720,
           "mean": [
-            0.11738,
-            0.09317,
-            0.08561,
-            0.95917
+            0.11739,
+            0.09318,
+            0.0856,
+            0.95923
           ],
           "min": [
             0,
@@ -450,9 +449,9 @@
             0.27686
           ],
           "max": [
-            0.65576,
-            0.61719,
-            0.55908,
+            0.65625,
+            0.61768,
+            0.55957,
             1
           ],
           "nanCount": 0,
@@ -490,7 +489,7 @@
         "res": {
           "enabled": true,
           "currentScale": 0.75,
-          "emaFrameMs": 2.199589506987998,
+          "emaFrameMs": 2.2225625193278127,
           "targetFrameMs": 16.666666666666668,
           "scaleChanges": 1,
           "renderSize": [
@@ -537,9 +536,9 @@
           "width": 1280,
           "height": 720,
           "mean": [
-            0.36049,
-            0.26056,
-            0.23014,
+            0.36065,
+            0.26071,
+            0.23027,
             1
           ],
           "min": [
@@ -595,15 +594,15 @@
       "taaAb": {
         "comparable": true,
         "meanAbsDiff": 0.33,
-        "changedFraction": 0.007,
+        "changedFraction": 0.008,
         "strongFraction": 0.002
       }
     },
     "section82": {
       "prunedAllPost": true,
       "bloom": {
-        "baseLuma": 0.280405174,
-        "bloomLuma": 0.33883261600000003,
+        "baseLuma": 0.2805373,
+        "bloomLuma": 0.33899614599999994,
         "bloomDiff": {
           "comparable": true,
           "meanAbsDiff": 1.6,
@@ -616,26 +615,26 @@
         "dark": {
           "totalSamples": 9216,
           "nonZeroBins": 37,
-          "targetExposure": 1.696158766746521,
-          "adaptedExposure": 1.6961115598678589
+          "targetExposure": 1.6003034114837646,
+          "adaptedExposure": 1.6002627611160278
         },
         "bright": {
           "totalSamples": 9216,
           "nonZeroBins": 40,
-          "targetExposure": 0.2520860433578491,
-          "adaptedExposure": 0.2523825466632843
+          "targetExposure": 0.23068037629127502,
+          "adaptedExposure": 0.23096223175525665
         },
         "aeCanvasDiff": {
           "comparable": true,
-          "meanAbsDiff": 68.93,
-          "changedFraction": 0.974,
-          "strongFraction": 0.82
+          "meanAbsDiff": 69.45,
+          "changedFraction": 0.975,
+          "strongFraction": 0.828
         }
       },
       "dof": {
         "dofDiff": {
           "comparable": true,
-          "meanAbsDiff": 0.44,
+          "meanAbsDiff": 0.43,
           "changedFraction": 0.008,
           "strongFraction": 0.001
         },

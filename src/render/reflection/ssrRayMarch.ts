@@ -114,8 +114,8 @@ export function traceHiZRayCpu(input: CpuHiZTraceInput): CpuHiZTraceResult {
   const dInvZ = invZ1 - invZ0;
   const zAt = (sVal: number): number => 1 / Math.max(invZ0 + dInvZ * sVal, 1e-4);
 
-  const epsS = 0.35 / Math.max(pixelLen, 1);
-  let s = Math.min(1.25 / pixelLen, sMax * 0.5);
+  const epsS = 0.08 / Math.max(pixelLen, 1);
+  let s = Math.min(1.15 / pixelLen, sMax * 0.5);
   let level = Math.min(2, mipDims.length);
   let steps = 0;
   let coarseSkips = 0;
@@ -131,8 +131,12 @@ export function traceHiZRayCpu(input: CpuHiZTraceInput): CpuHiZTraceResult {
     const u = Math.max(0.001, Math.min(0.999, uv0[0] + duX * s));
     const v = Math.max(0.001, Math.min(0.999, uv0[1] + duY * s));
 
-    let gw = baseWidth;
-    let gh = baseHeight;
+    const cellSpan = 1 << level;
+    const basePxX = Math.max(0, Math.min(baseWidth - 1, Math.floor(u * baseWidth)));
+    const basePxY = Math.max(0, Math.min(baseHeight - 1, Math.floor(v * baseHeight)));
+    const mipX = Math.floor(basePxX / cellSpan);
+    const mipY = Math.floor(basePxY / cellSpan);
+
     let cellMinZ = HIZ_EMPTY_MIN_Z;
     let cellMaxZ = 0;
     let hasGeom = 0;
@@ -144,30 +148,30 @@ export function traceHiZRayCpu(input: CpuHiZTraceInput): CpuHiZTraceResult {
       cellMaxZ = hasGeom ? sd.viewZ : 0;
     } else {
       const dim = mipDims[level - 1]!;
-      gw = dim.width;
-      gh = dim.height;
-      const cx = Math.max(0, Math.min(gw - 1, Math.floor(u * gw)));
-      const cy = Math.max(0, Math.min(gh - 1, Math.floor(v * gh)));
-      const c = mips[level - 1]![cy * gw + cx]!;
+      const cx = Math.max(0, Math.min(dim.width - 1, mipX));
+      const cy = Math.max(0, Math.min(dim.height - 1, mipY));
+      const c = mips[level - 1]![cy * dim.width + cx]!;
       cellMinZ = c.minZ;
       cellMaxZ = c.maxZ;
       hasGeom = c.hasGeometry;
     }
 
-    const cellX = Math.floor(u * gw);
-    const cellY = Math.floor(v * gh);
-    const nextU = (duX >= 0 ? cellX + 1 : cellX) / gw;
-    const nextV = (duY >= 0 ? cellY + 1 : cellY) / gh;
-    const sx = Math.abs(duX) > 1e-6 ? (nextU - uv0[0]) / duX : 1e6;
-    const sy = Math.abs(duY) > 1e-6 ? (nextV - uv0[1]) / duY : 1e6;
-    const sExitRaw = Math.min(Math.min(Math.max(sx, s), Math.max(sy, s)), sMax);
-    const sNext = sExitRaw + epsS;
+    const nextU = ((duX >= 0 ? mipX + 1 : mipX) * cellSpan) / baseWidth;
+    const nextV = ((duY >= 0 ? mipY + 1 : mipY) * cellSpan) / baseHeight;
+    const stepSx = Math.abs(duX) > 1e-6 ? (cellSpan / baseWidth) / Math.abs(duX) : 1e6;
+    const stepSy = Math.abs(duY) > 1e-6 ? (cellSpan / baseHeight) / Math.abs(duY) : 1e6;
+    const rawSx = Math.abs(duX) > 1e-6 ? (nextU - uv0[0]) / duX : 1e6;
+    const rawSy = Math.abs(duY) > 1e-6 ? (nextV - uv0[1]) / duY : 1e6;
+    const sx = rawSx > s + 1e-6 ? rawSx : rawSx + stepSx;
+    const sy = rawSy > s + 1e-6 ? rawSy : rawSy + stepSy;
+    const sExitRaw = Math.min(Math.min(sx, sy), sMax);
+    const sNext = Math.min(Math.max(sExitRaw, s) + epsS, sMax);
 
     const zEnter = zAt(s);
     const zExit = zAt(sExitRaw);
     const zRayMin = Math.min(zEnter, zExit);
     const zRayMax = Math.max(zEnter, zExit);
-    const backThickness = Math.max(zRayMin * 0.016, 0.045);
+    const backThickness = Math.max(zRayMin * 0.018, 0.05);
 
     const overlaps = hasGeom > 0.5
       && zRayMax >= cellMinZ - 0.004
@@ -199,9 +203,9 @@ export function traceHiZRayCpu(input: CpuHiZTraceInput): CpuHiZTraceResult {
         s = sNext;
         const nu = Math.max(0.0005, Math.min(0.9995, uv0[0] + duX * sNext));
         const nv = Math.max(0.0005, Math.min(0.9995, uv0[1] + duY * sNext));
-        const nx = Math.min(gw - 1, Math.max(0, Math.floor(nu * gw)));
-        const ny = Math.min(gh - 1, Math.max(0, Math.floor(nv * gh)));
-        if ((nx >> 1) !== (cellX >> 1) || (ny >> 1) !== (cellY >> 1)) {
+        const nx = Math.min(baseWidth - 1, Math.max(0, Math.floor(nu * baseWidth)));
+        const ny = Math.min(baseHeight - 1, Math.max(0, Math.floor(nv * baseHeight)));
+        if ((nx >> 1) !== (basePxX >> 1) || (ny >> 1) !== (basePxY >> 1)) {
           level = Math.min(1, mipDims.length);
         }
       } else {
@@ -236,7 +240,9 @@ export function buildSsrHitTraceNode(
   const projectViewToUV = (posView: TslNode, posZ: TslNode): TslNode => {
     const ndcX = posView.x.div(posZ.mul(f.camTanHalfFov).mul(f.camAspect));
     const ndcY = posView.y.div(posZ.mul(f.camTanHalfFov));
-    return vec2(ndcX.mul(0.5).add(0.5), float(0.5).sub(ndcY.mul(0.5)));
+    // Re-apply sub-pixel projection jitter so marched UVs match the jittered
+    // sceneDepth / Hi-Z / ReflectionSourceHDR texels (zero-op when TAA is off).
+    return vec2(ndcX.mul(0.5).add(0.5), float(0.5).sub(ndcY.mul(0.5))).add(f.jitter);
   };
 
   return () => Fn(() => {
@@ -269,7 +275,9 @@ export function buildSsrHitTraceNode(
 
     If(activeRay.greaterThan(0.5), () => {
       const cosV = clamp(dot(n, viewRay.negate()), 0, 1);
-      const startOffset = max(cVp.z.mul(0.003), float(0.008)).mul(float(1.5).sub(cosV.mul(0.5)));
+      // Small normal bias keeps contact reflections tight against spheres/pillars
+      // while coplanar self-hits are rejected geometrically at level 0 below.
+      const startOffset = max(cVp.z.mul(0.0025), float(0.008)).mul(float(1.4).sub(cosV.mul(0.4)));
       const rayStart = origin.add(n.mul(startOffset));
       const maxDist = clamp(cVp.z.mul(1.8), 5.0, 42.0);
 
@@ -306,16 +314,18 @@ export function buildSsrHitTraceNode(
           const zAtS = (sVal: TslNode): TslNode =>
             float(1).div(max(invZ0.add(dInvZ.mul(sVal)), float(1e-4)));
 
-          const epsS = float(0.35).div(max(pixelLen, float(1)));
+          const epsS = float(0.08).div(max(pixelLen, float(1)));
           const roughJitter = clamp(roughness.sub(0.08).mul(1.5), 0, 0.5).mul(ign);
           const s = min(
-            float(1.05).add(roughJitter).div(pixelLen),
+            float(1.15).add(roughJitter).div(pixelLen),
             sMax.mul(0.5),
           ).toVar('ssrCurS');
           const level = int(2).toVar('ssrMipLevel');
           const hitFound = float(0).toVar('ssrHitFound');
           const hitS = float(0).toVar('ssrHitS');
           const hitThickFade = float(1).toVar('ssrHitThickFade');
+          const selfPlaneTol = max(startOffset.mul(2.5), float(0.03));
+          const minContactDist = max(startOffset.mul(1.25), float(0.02));
 
           const m0Tex = pyramid.mipTexture(0);
           const m1Tex = pyramid.mipTexture(1);
@@ -324,6 +334,8 @@ export function buildSsrHitTraceNode(
           const m4Tex = pyramid.mipTexture(4);
           const m5Tex = pyramid.mipTexture(5);
           const mSizes = pyramid.mipSizeUniforms;
+          const baseRes = max(f.resolution, vec2(1, 1));
+          const maxBasePx = baseRes.sub(vec2(1, 1));
 
           Loop({ start: uint(0), end: uint(MAX_HIZ_STEPS), type: 'uint', condition: '<', name: 'k' }, () => {
             If(s.greaterThanEqual(sMax).or(hitFound.greaterThan(0.5)), () => {
@@ -331,78 +343,111 @@ export function buildSsrHitTraceNode(
             });
 
             const curUV = clamp(uv0.add(duv.mul(s)), vec2(0.001), vec2(0.999));
-            const gridDims = f.resolution.toVar('ssrGridDims');
+            const basePx = clamp(floor(curUV.mul(baseRes)), vec2(0, 0), maxBasePx);
+            const cellSpan = float(1).toVar('ssrCellSpan');
+            const mipCoord = basePx.toVar('ssrMipCoord');
             const cellMinZ = float(HIZ_EMPTY_MIN_Z).toVar('ssrCellMinZ');
             const cellMaxZ = float(0).toVar('ssrCellMaxZ');
             const cellGeom = float(0).toVar('ssrCellGeom');
 
+            // Exact odd-dimension Hi-Z addressing: mip L aggregates 2^L base
+            // pixels (`sy = min(2*dy + oy, srcH - 1)`), so the exact texel in
+            // mip L-1 covering `basePx` is `floor(basePx / 2^L)`, fetched at
+            // `(mipCoord + 0.5) / mSizes[L-1]`, with cell edges in base UV space.
+            const fetchMip = (
+              mipTex: unknown,
+              mipSize: TslNode,
+              spanVal: number,
+            ): void => {
+              const span = float(spanVal);
+              const mc = floor(basePx.div(span));
+              const fetchUV = clamp(
+                mc.add(0.5).div(max(mipSize, vec2(1, 1))),
+                vec2(0.0001),
+                vec2(0.9999),
+              );
+              const hz = textureLevel(mipTex, fetchUV, 0);
+              cellSpan.assign(span);
+              mipCoord.assign(mc);
+              cellMinZ.assign(hz.g);
+              cellMaxZ.assign(hz.b);
+              cellGeom.assign(hz.a);
+            };
+
             If(level.equal(int(0)), () => {
               const sd = textureLevel(sceneDepthTex, curUV, 0);
               const g = step(0.5, sd.a);
-              gridDims.assign(f.resolution);
+              cellSpan.assign(float(1));
+              mipCoord.assign(basePx);
               cellMinZ.assign(mix(float(HIZ_EMPTY_MIN_Z), sd.g, g));
               cellMaxZ.assign(sd.g.mul(g));
               cellGeom.assign(g);
             }).ElseIf(level.equal(int(1)), () => {
-              const hz = textureLevel(m0Tex, curUV, 0);
-              gridDims.assign(mSizes[0]!);
-              cellMinZ.assign(hz.g);
-              cellMaxZ.assign(hz.b);
-              cellGeom.assign(hz.a);
+              fetchMip(m0Tex, mSizes[0]!, 2);
             }).ElseIf(level.equal(int(2)), () => {
-              const hz = textureLevel(m1Tex, curUV, 0);
-              gridDims.assign(mSizes[1]!);
-              cellMinZ.assign(hz.g);
-              cellMaxZ.assign(hz.b);
-              cellGeom.assign(hz.a);
+              fetchMip(m1Tex, mSizes[1]!, 4);
             }).ElseIf(level.equal(int(3)), () => {
-              const hz = textureLevel(m2Tex, curUV, 0);
-              gridDims.assign(mSizes[2]!);
-              cellMinZ.assign(hz.g);
-              cellMaxZ.assign(hz.b);
-              cellGeom.assign(hz.a);
+              fetchMip(m2Tex, mSizes[2]!, 8);
             }).ElseIf(level.equal(int(4)), () => {
-              const hz = textureLevel(m3Tex, curUV, 0);
-              gridDims.assign(mSizes[3]!);
-              cellMinZ.assign(hz.g);
-              cellMaxZ.assign(hz.b);
-              cellGeom.assign(hz.a);
+              fetchMip(m3Tex, mSizes[3]!, 16);
             }).ElseIf(level.equal(int(5)), () => {
-              const hz = textureLevel(m4Tex, curUV, 0);
-              gridDims.assign(mSizes[4]!);
-              cellMinZ.assign(hz.g);
-              cellMaxZ.assign(hz.b);
-              cellGeom.assign(hz.a);
+              fetchMip(m4Tex, mSizes[4]!, 32);
             }).Else(() => {
-              const hz = textureLevel(m5Tex, curUV, 0);
-              gridDims.assign(mSizes[5]!);
-              cellMinZ.assign(hz.g);
-              cellMaxZ.assign(hz.b);
-              cellGeom.assign(hz.a);
+              fetchMip(m5Tex, mSizes[5]!, 64);
             });
 
-            const cellCoord = floor(curUV.mul(gridDims));
-            const nextBX = select(duv.x.greaterThanEqual(0), cellCoord.x.add(1), cellCoord.x).div(gridDims.x);
-            const nextBY = select(duv.y.greaterThanEqual(0), cellCoord.y.add(1), cellCoord.y).div(gridDims.y);
-            const sx = select(abs(duv.x).greaterThan(1e-6), nextBX.sub(uv0.x).div(duv.x), float(1e6));
-            const sy = select(abs(duv.y).greaterThan(1e-6), nextBY.sub(uv0.y).div(duv.y), float(1e6));
-            const sExitRaw = min(min(max(sx, s), max(sy, s)), sMax);
-            const sNext = sExitRaw.add(epsS);
+            // Exact cell exit in base UV space `[0, 1]`. When a negative-slope
+            // ray lands right on a cell boundary (`rawSx <= s + 1e-6`), step by
+            // ONE cell width (`stepSx`) instead of jumping to `sMax`!
+            const nextBX = select(duv.x.greaterThanEqual(0), mipCoord.x.add(1), mipCoord.x)
+              .mul(cellSpan).div(baseRes.x);
+            const nextBY = select(duv.y.greaterThanEqual(0), mipCoord.y.add(1), mipCoord.y)
+              .mul(cellSpan).div(baseRes.y);
+            const hasDx = abs(duv.x).greaterThan(1e-6);
+            const hasDy = abs(duv.y).greaterThan(1e-6);
+            const stepSx = select(hasDx, cellSpan.div(baseRes.x.mul(abs(duv.x))), float(1e6));
+            const stepSy = select(hasDy, cellSpan.div(baseRes.y.mul(abs(duv.y))), float(1e6));
+            const rawSx = select(hasDx, nextBX.sub(uv0.x).div(duv.x), float(1e6));
+            const rawSy = select(hasDy, nextBY.sub(uv0.y).div(duv.y), float(1e6));
+            const minAdvance = s.add(float(1e-6));
+            const sx = select(rawSx.greaterThan(minAdvance), rawSx, rawSx.add(stepSx));
+            const sy = select(rawSy.greaterThan(minAdvance), rawSy, rawSy.add(stepSy));
+            const sExitRaw = min(min(sx, sy), sMax);
+            const sNext = min(max(sExitRaw, s).add(epsS), sMax);
 
             const zEnter = zAtS(s);
             const zExit = zAtS(sExitRaw);
             const zRayMin = min(zEnter, zExit);
             const zRayMax = max(zEnter, zExit);
             // Tight physical contact thickness prevents rays that pass UNDER an
-            // overhanging panel (`zRayMin > zPanel + 0.15 m`, user debug 2.png)
-            // from falsely hitting the panel's silhouette back-wall, while still
-            // capturing 100% of thin vertical surfaces via the [zRayMin, zRayMax]
-            // single-texel interval crossing.
-            const backThickness = max(zRayMin.mul(0.016), float(0.045));
+            // overhanging panel from falsely snapping to its silhouette back-wall,
+            // while capturing 100% of thin vertical surfaces via [zRayMin, zRayMax].
+            const backThickness = max(zRayMin.mul(0.018), float(0.05));
 
             const overlaps = cellGeom.greaterThan(0.5)
               .and(zRayMax.greaterThanEqual(cellMinZ.sub(0.004)))
               .and(zRayMin.lessThanEqual(cellMaxZ.add(backThickness)));
+
+            const advanceStep = (): void => {
+              If(level.equal(int(0)), () => {
+                // Uludag 2014 cell-boundary coarsening: ascend to mip 1 only once
+                // sNext crosses a 2x2 texel boundary so grazing floors never
+                // ping-pong 0 <-> 1 inside the same 2x2 block.
+                const nextUV = clamp(uv0.add(duv.mul(sNext)), vec2(0.0005), vec2(0.9995));
+                const nextPx = clamp(floor(nextUV.mul(baseRes)), vec2(0, 0), maxBasePx);
+                const curHalf = floor(basePx.mul(0.5));
+                const nextHalf = floor(nextPx.mul(0.5));
+                const crossed2x2 = abs(nextHalf.x.sub(curHalf.x)).greaterThan(0.25)
+                  .or(abs(nextHalf.y.sub(curHalf.y)).greaterThan(0.25));
+                s.assign(sNext);
+                If(crossed2x2, () => {
+                  level.assign(int(1));
+                });
+              }).Else(() => {
+                s.assign(sNext);
+                level.assign(min(level.add(int(1)), int(MAX_HIZ_HIERARCHY_LEVEL)));
+              });
+            };
 
             If(overlaps, () => {
               If(level.greaterThan(int(0)), () => {
@@ -418,38 +463,52 @@ export function buildSsrHitTraceNode(
                   s.add(sExitRaw).mul(0.5),
                 );
                 const sRef = clamp(sCross, s, max(s, sExitRaw.sub(epsS.mul(0.25))));
-                const backPen = max(zRayMin.sub(cellMinZ), float(0));
-                hitThickFade.assign(clamp(float(1).sub(backPen.div(backThickness)).mul(6.0), 0, 1));
-                hitFound.assign(1);
-                hitS.assign(sRef);
-                Break();
+                const candUV = clamp(uv0.add(duv.mul(sRef)), vec2(0.001), vec2(0.999));
+                const candN = session.decodeGBufferNormalLevel(candUV, 0);
+                // Physical front-face test: reject back-facing surfaces
+                // (`dot(N, R) > 0.02`, e.g. undersides of overhangs/ramps).
+                If(dot(candN, reflDir).greaterThan(0.02), () => {
+                  advanceStep();
+                }).Else(() => {
+                  // Geometric coplanar self-hit guard: skip grazing hits lying
+                  // on the reflector's own plane without erasing real contact
+                  // reflections on spheres, pillars, or walls touching the floor.
+                  const candZ = zAtS(sRef);
+                  const candUnjit = candUV.sub(f.jitter);
+                  const candNdc = vec2(
+                    candUnjit.x.mul(2).sub(1),
+                    float(1).sub(candUnjit.y.mul(2)),
+                  );
+                  const candPos = vec3(
+                    candNdc.x.mul(f.camTanHalfFov).mul(f.camAspect).mul(candZ),
+                    candNdc.y.mul(f.camTanHalfFov).mul(candZ),
+                    candZ.negate(),
+                  );
+                  const toCand = candPos.sub(origin);
+                  const candDist = toCand.length();
+                  const samePlane = dot(candN, n).greaterThan(0.96)
+                    .and(abs(dot(toCand, n)).lessThan(selfPlaneTol));
+                  If(samePlane.or(candDist.lessThan(minContactDist)), () => {
+                    advanceStep();
+                  }).Else(() => {
+                    const backPen = max(zRayMin.sub(cellMinZ), float(0));
+                    hitThickFade.assign(clamp(float(1).sub(backPen.div(backThickness)).mul(5.0), 0, 1));
+                    hitFound.assign(1);
+                    hitS.assign(sRef);
+                    Break();
+                  });
+                });
               });
             }).Else(() => {
-              If(level.equal(int(0)), () => {
-                // Uludag 2014 cell-boundary coarsening: ascend to mip 1 only once
-                // sNext crosses a 2x2 texel boundary so grazing floors never
-                // ping-pong 0 <-> 1 inside the same 2x2 block.
-                const nextUV = clamp(uv0.add(duv.mul(sNext)), vec2(0.0005), vec2(0.9995));
-                const nextCell = floor(nextUV.mul(gridDims));
-                const curHalf = floor(cellCoord.mul(0.5));
-                const nextHalf = floor(nextCell.mul(0.5));
-                const crossed2x2 = abs(nextHalf.x.sub(curHalf.x)).greaterThan(0.25)
-                  .or(abs(nextHalf.y.sub(curHalf.y)).greaterThan(0.25));
-                s.assign(sNext);
-                If(crossed2x2, () => {
-                  level.assign(int(1));
-                });
-              }).Else(() => {
-                s.assign(sNext);
-                level.assign(min(level.add(int(1)), int(MAX_HIZ_HIERARCHY_LEVEL)));
-              });
+              advanceStep();
             });
           });
 
           If(hitFound.greaterThan(0.5), () => {
             const finalUV = clamp(uv0.add(duv.mul(hitS)), vec2(0.001), vec2(0.999));
             const finalZ = zAtS(hitS);
-            const ndcHit = vec2(finalUV.x.mul(2).sub(1), float(1).sub(finalUV.y.mul(2)));
+            const finalUnjit = finalUV.sub(f.jitter);
+            const ndcHit = vec2(finalUnjit.x.mul(2).sub(1), float(1).sub(finalUnjit.y.mul(2)));
             const hitPosView = vec3(
               ndcHit.x.mul(f.camTanHalfFov).mul(f.camAspect).mul(finalZ),
               ndcHit.y.mul(f.camTanHalfFov).mul(finalZ),
@@ -463,7 +522,7 @@ export function buildSsrHitTraceNode(
             );
             const hitN = session.decodeGBufferNormalLevel(finalUV, 0);
             const backfaceFade = clamp(
-              float(1).sub(max(dot(hitN, reflDir).sub(0.15), float(0)).mul(2.5)),
+              float(0.02).sub(dot(hitN, reflDir)).div(0.08),
               0,
               1,
             );

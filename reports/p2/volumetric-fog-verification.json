@@ -1,6 +1,6 @@
 {
   "chapter": "§4 Volumetric Fog, God Rays & FSSS-B (T10-T12)",
-  "timestamp": "2026-11-22T06:31:16.569Z",
+  "timestamp": "2026-11-22T17:46:32.123Z",
   "passed": 14,
   "failed": 0,
   "total": 14,
@@ -18,12 +18,12 @@
     {
       "name": "§4.1a Volumetric shadow sampling (CSM + local shadow atlas) carves God Ray shafts into 3D Froxel",
       "ok": true,
-      "detail": "qLuma on=0.1454 vs off=0.1928, contrast=0.9222 vs 0.8732, signed=-27.0557, mAD=27.06"
+      "detail": "qLuma on=0.1454 vs off=0.1928, contrast=0.9222 vs 0.8732, signed=-27.0547, mAD=27.05"
     },
     {
       "name": "§4.1b Off-screen spotlight injects volumetric God Ray beam even when emitter is outside frustum",
       "ok": true,
-      "detail": "qLuma on=0.1454 vs off=0.1364, signedCanvas=+15.4006"
+      "detail": "qLuma on=0.1454 vs off=0.1364, signedCanvas=+15.4016"
     },
     {
       "name": "§4.1c Henyey-Greenstein phase function boosts forward-scattered radiance when looking toward light",
@@ -53,7 +53,7 @@
     {
       "name": "§4.4b fog.transmittance=\"rgb\" separates per-channel Beer-Lambert attenuation (tints white cards cyan/blue vs achromatic scalar)",
       "ok": true,
-      "detail": "T_rgb=[0.5457,0.8265,0.9232] vs scalar=[0.74,0.74,0.74], card (B-R) rgb=14.9483 vs scalar=-1.9409, mAD=0.56"
+      "detail": "T_rgb=[0.5457,0.8265,0.9232] vs scalar=[0.74,0.74,0.74], card (B-R) rgb=14.9737 vs scalar=-1.9486, mAD=0.57"
     },
     {
       "name": "§4.4c Pure absorption (sigma_s=0) yields tau_s===0 and STRICTLY ZERO FSSS blur (vs non-zero blur when scatterOpticalDepth=false)",
@@ -63,12 +63,12 @@
     {
       "name": "§4.5a Elek 2013 FSSS-B (paper_b) renders distinct physical neon halo AND reduces foreground black-pillar leakage vs FSSS-A",
       "ok": true,
-      "detail": "haloB=+4.4267, pillarLeak B=+0.0003 < A=+1.3233, mAD(B vs off)=0.54, mAD(B vs A)=2.33"
+      "detail": "haloB=+4.4268, pillarLeak B=+0.0003 < A=+1.3234, mAD(B vs off)=0.54, mAD(B vs A)=2.33"
     },
     {
       "name": "§4.5b fsss.transparentSources prunes P14e when OFF and emits multi-scale fog glow around transparent neon & additive sparks when ON",
       "ok": true,
-      "detail": "pass off=false on=true, sigMean off=0 on=0.1057, signedCanvas=+4.898"
+      "detail": "pass off=false on=true, sigMean off=0 on=0.1057, signedCanvas=+4.8977"
     },
     {
       "name": "Zero runtime, console or WebGPU validation errors",
@@ -238,16 +238,16 @@
       "canvasDiff": {
         "comparable": true,
         "brighter": 0.00001,
-        "darker": 0.71973,
-        "meanSigned": -27.0557
+        "darker": 0.71974,
+        "meanSigned": -27.0547
       },
-      "canvasMad": 27.06
+      "canvasMad": 27.05
     },
     "offscreenSpot": {
       "qLumaOn": 0.1454,
       "qLumaOff": 0.1364,
-      "canvasSignedMean": 15.4006,
-      "brighterFrac": 0.6409
+      "canvasSignedMean": 15.4016,
+      "brighterFrac": 0.64091
     },
     "hgPhase": {
       "forwardQLuma": 0.1326,
@@ -319,20 +319,20 @@
         0.74
       ],
       "rgbCardRoi": {
-        "r": 19.0156,
-        "g": 31.3262,
-        "b": 33.9639,
-        "luma": 28.8994,
+        "r": 19.0309,
+        "g": 31.368,
+        "b": 34.0046,
+        "luma": 28.9355,
         "pixels": 56398
       },
       "scalarCardRoi": {
-        "r": 28.372,
-        "g": 27.4411,
-        "b": 26.4311,
-        "luma": 27.5661,
+        "r": 28.408,
+        "g": 27.4752,
+        "b": 26.4594,
+        "luma": 27.6002,
         "pixels": 56398
       },
-      "canvasMad": 0.56
+      "canvasMad": 0.57
     },
     "pureAbsorptionZeroBlur": {
       "tauSMaxFroxel": 0,
@@ -342,12 +342,12 @@
     },
     "fsssAvsB": {
       "pillarOff": 23.651,
-      "pillarA": 24.9743,
+      "pillarA": 24.9744,
       "pillarB": 23.6513,
-      "pillarLeakA": 1.3233,
+      "pillarLeakA": 1.3234,
       "pillarLeakB": 0.0003,
-      "backdropHaloA": 25.7057,
-      "backdropHaloB": 4.4267,
+      "backdropHaloA": 25.7058,
+      "backdropHaloB": 4.4268,
       "bVsOffMad": 0.54,
       "bVsAMad": 2.33
     },
@@ -357,7 +357,7 @@
       "sigMeanOff": 0,
       "sigMeanOn": 0.1057,
       "sigMaxOn": 5.418,
-      "canvasSignedMean": 4.898,
+      "canvasSignedMean": 4.8977,
       "canvasMad": 4.9
     }
   }

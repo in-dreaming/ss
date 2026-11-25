@@ -87,7 +87,9 @@ export function evaluateAutoExposureHistogramCpu(args: {
     const hi = Math.min(binEnd, highCount);
     const keep = Math.max(0, hi - lo);
     if (keep > 0) {
-      const norm = (i - 0.5) / (AUTO_EXPOSURE_BINS - 1);
+      // Bin `i in [1, BINS-2]` spans `[(i-1)/(BINS-2), i/(BINS-2))` and bin `BINS-1`
+      // saturates at `norm = 1.0`, matching `luminanceToHistogramBinCpu`.
+      const norm = Math.min(1, (i - 0.5) / (AUTO_EXPOSURE_BINS - 2));
       const binLog2 = AUTO_EXPOSURE_MIN_LOG2 + norm * AUTO_EXPOSURE_LOG2_RANGE;
       weightedLogSum += binLog2 * keep;
       weightedCount += keep;

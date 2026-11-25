@@ -99,7 +99,8 @@ export function diffuseIrradiance(field: Sh2Compact, normal: Vec3): Vec3 {
   const k = field.l1[0] * normal[0] + field.l1[1] * normal[1] + field.l1[2] * normal[2];
   const a1 = (2 * Math.PI) / 3;
   const a0 = Math.PI;
-  const gain = a0 * SH_Y0 + (a1 * SH_Y1 * k) / Math.max(SH_Y0, 1e-6);
+  // Normalise by `SH_Y0` consistently with `evalCompactSh2` (`gain = 1 + (A1/A0)*(Y1/Y0)*k`).
+  const gain = a0 + (a1 * (SH_Y1 / Math.max(SH_Y0, 1e-6))) * k;
   return scale3(field.l0, Math.max(0, gain / Math.PI));
 }
 
@@ -122,8 +123,9 @@ export function roughSpecularRadiance(
   const k = field.l1[0] * reflectDir[0]
     + field.l1[1] * reflectDir[1]
     + field.l1[2] * reflectDir[2];
-  const gain = SH_Y0 + (SH_Y1 * shL1LobeGain(roughness) * k) / Math.max(SH_Y0, 1e-6);
-  const base = scale3(field.l0, Math.max(0, gain / SH_Y0) / Math.PI);
+  // Matches GPU `P07e_RoughSpecular`: `1 + dot(l1, r) * lobeGain * (SH_Y1 / SH_Y0)`.
+  const directionalGain = 1 + (SH_Y1 / Math.max(SH_Y0, 1e-6)) * shL1LobeGain(roughness) * k;
+  const base = scale3(field.l0, Math.max(0, directionalGain) / Math.PI);
   return [base[0] * fresnel[0], base[1] * fresnel[1], base[2] * fresnel[2]];
 }
 

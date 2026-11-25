@@ -49,6 +49,24 @@ export class ResourcePool<T> {
     return prev;
   }
 
+  /**
+   * Zero-copy ping-pong exchange between two single-slot signals (e.g. swapping
+   * `temporal:ResolvedOpaque` and `TemporalHistory` at frame end without a
+   * fullscreen GPU blit pass).
+   */
+  exchange(a: GraphSignal, b: GraphSignal): void {
+    const entryA = this.entry(a);
+    const entryB = this.entry(b);
+    const handleA = entryA.slots[entryA.current];
+    const handleB = entryB.slots[entryB.current];
+    entryA.slots[0] = handleB;
+    entryA.slots[1] = handleB;
+    entryA.current = 0;
+    entryB.slots[0] = handleA;
+    entryB.slots[1] = handleA;
+    entryB.current = 0;
+  }
+
   has(signal: GraphSignal): boolean {
     return this.entries.has(signal);
   }

@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 1,
+  "capturedAtUTC": "2026-11-24T02:25:55.998Z",
+  "v1GoSignal": true,
+  "v1ChaptersCompleted": "Ch.1-9 (M0-M5 100% PASS)",
+  "v1BenchSource": "reports/p2/chapter9-verification.json",
+  "arms": [
+    {
+      "armId": "A",
+      "pipelineId": "three_independent_baseline",
+      "passCount": 18,
+      "gpuP50Ms": 1.065984,
+      "gpuP95Ms": 1.253376,
+      "cpuP50Ms": 11.700000047683716,
+      "cpuP95Ms": 13.600000143051147
+    },
+    {
+      "armId": "B",
+      "pipelineId": "deferred_screen_space",
+      "passCount": 36,
+      "gpuP50Ms": 1.2707839999999997,
+      "gpuP95Ms": 1.4059519999999994,
+      "cpuP50Ms": 14.099999904632568,
+      "cpuP95Ms": 15.600000143051147
+    },
+    {
+      "armId": "C",
+      "pipelineId": "deferred_screen_space",
+      "passCount": 36,
+      "gpuP50Ms": 1.1704319999999995,
+      "gpuP95Ms": 1.21344,
+      "cpuP50Ms": 13.299999952316284,
+      "cpuP95Ms": 15.5
+    },
+    {
+      "armId": "D",
+      "pipelineId": "deferred_screen_space",
+      "passCount": 36,
+      "gpuP50Ms": 1.2001279999999999,
+      "gpuP95Ms": 1.2328959999999995,
+      "cpuP50Ms": 13.200000047683716,
+      "cpuP95Ms": 15.799999952316284
+    }
+  ],
+  "armCVsArmA": {
+    "gpuP95DeltaPct": -3.19,
+    "cpuP95DeltaPct": 13.97,
+    "meetsDoc13GpuTarget": false,
+    "meetsV2CpuTarget": false
+  },
+  "t01ReferenceMetrics": {
+    "t01_color_bounce_box_armC_strict": {
+      "smape": 0.6829,
+      "ssim": 0.6573
+    },
+    "t01_color_bounce_box_armD_probe": {
+      "smape": 0.3126,
+      "ssim": 0.8829
+    },
+    "t01_fog_volume_armC_strict": {
+      "smape": 0.3304,
+      "ssim": 0.8849
+    }
+  },
+  "knownGaps": [
+    {
+      "id": "perf_arm_c_vs_a",
+      "severity": "high",
+      "summary": "Arm C GPU P95 (-3.19%) misses Doc §13.1 <=-15% target and CPU P95 (+13.97%) is slower than Arm A.",
+      "targetChapter": "Chapter 10 (§10.1-§10.2)"
+    },
+    {
+      "id": "unused_bent_normal_and_single_ray_ssr",
+      "severity": "high",
+      "summary": "P04f/P04h bentNormal+coneSpread are not yet consumed by P10_OpaqueCompose for Reflection Occlusion; P08_Specular uses deterministic 1-ray SSR.",
+      "targetChapter": "Chapter 10 (§10.3-§10.4) & Chapter 11 (§11.1)"
+    },
+    {
+      "id": "minimal_post_stack",
+      "severity": "medium",
+      "summary": "postProcessFeature only covers 4 Domain-A passes (AutoExposure/MotionBlur/DOF/Bloom); missing full 3-domain Color Grading/LUT, AgX/Khronos PBR Neutral, Film/Lens optics, and Display-domain effects.",
+      "targetChapter": "Chapter 13"
+    },
+    {
+      "id": "reference_and_per_pass_gpu_timing",
+      "severity": "medium",
+      "summary": "Offline Cycles 4096-SPP covers only T01 variants; lacking Screen Oracle and native WebGPU per-pass GPU timestamps (currently null under Three r187 aggregate timing).",
+      "targetChapter": "Chapter 10 (§10.5) & Chapter 14 (§14.4)"
+    }
+  ],
+  "guardrailsVerified": {
+    "staticGraphValidationClean": true,
+    "pipelinesChecked": [
+      "deferred_screen_space",
+      "forward_pbr_baseline",
+      "three_independent_baseline"
+    ],
+    "negativeListClean": true,
+    "scientificNeutralPrunesAllPost": true,
+    "t14GpuSourceRadianceDiff": 0,
+    "webgpuValidationErrors": 0
+  },
+  "summary": {
+    "total": 11,
+    "passed": 11,
+    "failed": 0,
+    "allPassed": true
+  },
+  "checks": [
+    {
+      "name": "0.1 v1.0 baseline reports confirm Ch.1-9 closed and M0-M5 goSignal=true",
+      "ok": true,
+      "detail": "readiness.goSignal=true qualityGates.goSignal=true ch9=14/14"
+    },
+    {
+      "name": "0.1 v1.0 4-arm Cold ABBA baseline extracted cleanly (Arm A/B/C/D)",
+      "ok": true,
+      "detail": "CvsA_GPU_P95=-3.19% (target <= -15%) CvsA_CPU_P95=+13.97% (target <= 0%)"
+    },
+    {
+      "name": "0.2.4 Negative-list architecture audit (no WOIT/MBOIT, static SDF AO/GI, neural full-screen denoisers)",
+      "ok": true,
+      "detail": "checked=73 features, violations=0"
+    },
+    {
+      "name": "0.2.1 Pipeline deferred_screen_space passes RenderGraph v2 redlines (single Domain B, no SceneColor, 0 graph issues)",
+      "ok": true,
+      "detail": "passes=36 outputTransforms=[P17_Present] graphErrors=0"
+    },
+    {
+      "name": "0.2.1 Pipeline forward_pbr_baseline passes RenderGraph v2 redlines (single Domain B, no SceneColor, 0 graph issues)",
+      "ok": true,
+      "detail": "passes=16 outputTransforms=[P17_Present] graphErrors=0"
+    },
+    {
+      "name": "0.2.1 Pipeline three_independent_baseline passes RenderGraph v2 redlines (single Domain B, no SceneColor, 0 graph issues)",
+      "ok": true,
+      "detail": "passes=18 outputTransforms=[P17_Present] graphErrors=0"
+    },
+    {
+      "name": "0.2.2 Domain A (P16a-d scene_linear) orders strictly before single Domain B (P17_Present output_transform)",
+      "ok": true,
+      "detail": "postPasses=[P16a_AutoExposure,P16b_MotionBlur,P16c_DepthOfField,P16d_PostCompose] maxPostOrder=37 < presentOrder=38"
+    },
+    {
+      "name": "0.2.2 One-click applyScientificNeutralPost() prunes all P16a-d passes at zero cost and aliases post:PostHDR -> FinalHDR",
+      "ok": true,
+      "detail": "activePost=0 fallback={\"passthrough\":\"FinalHDR\"}"
+    },
+    {
+      "name": "0.2.2 T14 live GPU readback isolation: SourceRadiance with AutoExposure+Bloom ON vs Scientific Neutral OFF has bit-exact 0 diff",
+      "ok": true,
+      "detail": "size=1280x720 maxAbsDiff=0 meanAbsDiff=0"
+    },
+    {
+      "name": "0.2.3 Runtime setConfig rejects strict_screen expanded inputs, mislabelled comparisonMode, and outputTransformCount != 1",
+      "ok": true,
+      "detail": "deepLayer=true mislabelled=true ot2=true"
+    },
+    {
+      "name": "0.2 Zero WebGPU / console / page errors during v2.0 baseline & redline verification",
+      "ok": true,
+      "detail": "0 errors"
+    }
+  ],
+  "pipelineAudit": {
+    "deferred_screen_space": {
+      "passCount": 36,
+      "outputTransformPassIds": [
+        "P17_Present"
+      ],
+      "sceneColorSignals": [],
+      "graphErrors": []
+    },
+    "forward_pbr_baseline": {
+      "passCount": 16,
+      "outputTransformPassIds": [
+        "P17_Present"
+      ],
+      "sceneColorSignals": [],
+      "graphErrors": []
+    },
+    "three_independent_baseline": {
+      "passCount": 18,
+      "outputTransformPassIds": [
+        "P17_Present"
+      ],
+      "sceneColorSignals": [],
+      "graphErrors": []
+    }
+  },
+  "errors": []
+}

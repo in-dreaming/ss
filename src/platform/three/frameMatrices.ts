@@ -10,15 +10,22 @@ import {
 
 export const SHADOW_MAP_SIZE = 2048;
 
+/** Row-major extraction of a three Matrix4 into 4 pre-allocated Vector4s (zero GC). */
+export function matrixRowsInto(
+  matrix: Matrix4,
+  out: [Vector4, Vector4, Vector4, Vector4],
+): [Vector4, Vector4, Vector4, Vector4] {
+  const e = matrix.elements;
+  out[0].set(e[0]!, e[4]!, e[8]!, e[12]!);
+  out[1].set(e[1]!, e[5]!, e[9]!, e[13]!);
+  out[2].set(e[2]!, e[6]!, e[10]!, e[14]!);
+  out[3].set(e[3]!, e[7]!, e[11]!, e[15]!);
+  return out;
+}
+
 /** Row-major extraction of a three Matrix4 (column-major `elements`). */
 export function matrixRows(matrix: Matrix4): [Vector4, Vector4, Vector4, Vector4] {
-  const e = matrix.elements;
-  return [
-    new Vector4(e[0], e[4], e[8], e[12]),
-    new Vector4(e[1], e[5], e[9], e[13]),
-    new Vector4(e[2], e[6], e[10], e[14]),
-    new Vector4(e[3], e[7], e[11], e[15]),
-  ];
+  return matrixRowsInto(matrix, [new Vector4(), new Vector4(), new Vector4(), new Vector4()]);
 }
 
 export interface ShadowFrustumSnapshot {
@@ -126,29 +133,47 @@ export class ShadowFrustumController {
   }
 }
 
+/** Extract the 6 normalized inward-pointing world-space frustum planes into pre-allocated Vector4s (zero GC). */
+export function extractWebGpuFrustumPlanesInto(
+  vp: Matrix4,
+  out: [Vector4, Vector4, Vector4, Vector4, Vector4, Vector4],
+  rowScratch?: [Vector4, Vector4, Vector4, Vector4],
+): [Vector4, Vector4, Vector4, Vector4, Vector4, Vector4] {
+  const rows = rowScratch
+    ? matrixRowsInto(vp, rowScratch)
+    : matrixRows(vp);
+  const [r0, r1, r2, r3] = rows;
+  const setNorm = (dst: Vector4, x: number, y: number, z: number, w: number): void => {
+    const inv = 1 / Math.max(Math.hypot(x, y, z), 1e-8);
+    dst.set(x * inv, y * inv, z * inv, w * inv);
+  };
+  // Left:   w + x >= 0
+  setNorm(out[0], r3.x + r0.x, r3.y + r0.y, r3.z + r0.z, r3.w + r0.w);
+  // Right:  w - x >= 0
+  setNorm(out[1], r3.x - r0.x, r3.y - r0.y, r3.z - r0.z, r3.w - r0.w);
+  // Bottom: w + y >= 0
+  setNorm(out[2], r3.x + r1.x, r3.y + r1.y, r3.z + r1.z, r3.w + r1.w);
+  // Top:    w - y >= 0
+  setNorm(out[3], r3.x - r1.x, r3.y - r1.y, r3.z - r1.z, r3.w - r1.w);
+  // Near (WebGPU z >= 0): row2
+  setNorm(out[4], r2.x, r2.y, r2.z, r2.w);
+  // Far  (WebGPU w - z >= 0): row3 - row2
+  setNorm(out[5], r3.x - r2.x, r3.y - r2.y, r3.z - r2.z, r3.w - r2.w);
+  return out;
+}
+
 /** Extract the 6 normalized inward-pointing world-space frustum planes for WebGPU [0,1] NDC. */
 export function extractWebGpuFrustumPlanes(
   vp: Matrix4,
 ): [Vector4, Vector4, Vector4, Vector4, Vector4, Vector4] {
-  const [r0, r1, r2, r3] = matrixRows(vp);
-  const norm = (x: number, y: number, z: number, w: number): Vector4 => {
-    const inv = 1 / Math.max(Math.hypot(x, y, z), 1e-8);
-    return new Vector4(x * inv, y * inv, z * inv, w * inv);
-  };
-  return [
-    // Left:   w + x >= 0
-    norm(r3.x + r0.x, r3.y + r0.y, r3.z + r0.z, r3.w + r0.w),
-    // Right:  w - x >= 0
-    norm(r3.x - r0.x, r3.y - r0.y, r3.z - r0.z, r3.w - r0.w),
-    // Bottom: w + y >= 0
-    norm(r3.x + r1.x, r3.y + r1.y, r3.z + r1.z, r3.w + r1.w),
-    // Top:    w - y >= 0
-    norm(r3.x - r1.x, r3.y - r1.y, r3.z - r1.z, r3.w - r1.w),
-    // Near (WebGPU z >= 0): row2
-    norm(r2.x, r2.y, r2.z, r2.w),
-    // Far  (WebGPU w - z >= 0): row3 - row2
-    norm(r3.x - r2.x, r3.y - r2.y, r3.z - r2.z, r3.w - r2.w),
-  ];
+  return extractWebGpuFrustumPlanesInto(vp, [
+    new Vector4(),
+    new Vector4(),
+    new Vector4(),
+    new Vector4(),
+    new Vector4(),
+    new Vector4(),
+  ]);
 }
 
 export interface FrameMatrixResult {
@@ -185,6 +210,23 @@ export class FrameMatrixTracker {
   private readonly scratchA = new Matrix4();
   private readonly scratchB = new Matrix4();
   private readonly scratchC = new Matrix4();
+  // Pre-allocated per-frame scratch buffers so `update()` produces zero heap GC.
+  private readonly lightRowsBuf: [Vector4, Vector4, Vector4, Vector4] = [new Vector4(), new Vector4(), new Vector4(), new Vector4()];
+  private readonly prevViewAllBuf: [Vector4, Vector4, Vector4, Vector4] = [new Vector4(), new Vector4(), new Vector4(), new Vector4()];
+  private readonly prevViewRowsBuf: [Vector4, Vector4, Vector4] = [this.prevViewAllBuf[0], this.prevViewAllBuf[1], this.prevViewAllBuf[2]];
+  private readonly prevWorldToClipRowsBuf: [Vector4, Vector4, Vector4, Vector4] = [new Vector4(), new Vector4(), new Vector4(), new Vector4()];
+  private readonly prevRowsBuf: [Vector4, Vector4, Vector4, Vector4] = [new Vector4(), new Vector4(), new Vector4(), new Vector4()];
+  private readonly currWorldToClipRowsBuf: [Vector4, Vector4, Vector4, Vector4] = [new Vector4(), new Vector4(), new Vector4(), new Vector4()];
+  private readonly camWorldRowsBuf: [Vector4, Vector4, Vector4, Vector4] = [new Vector4(), new Vector4(), new Vector4(), new Vector4()];
+  private readonly frustumRowScratch: [Vector4, Vector4, Vector4, Vector4] = [new Vector4(), new Vector4(), new Vector4(), new Vector4()];
+  private readonly frustumPlanesBuf: [Vector4, Vector4, Vector4, Vector4, Vector4, Vector4] = [
+    new Vector4(), new Vector4(), new Vector4(), new Vector4(), new Vector4(), new Vector4(),
+  ];
+  private readonly curPosBuf = new Vector3();
+  private readonly prevPosBuf = new Vector3();
+  private readonly deltaWorldBuf = new Vector3();
+  private readonly lightDirViewBuf = new Vector3();
+  private readonly cameraMotionUVBuf: [number, number] = [0, 0];
 
   constructor(initialCamera: PerspectiveCamera) {
     initialCamera.coordinateSystem = WebGPUCoordinateSystem;
@@ -230,35 +272,36 @@ export class FrameMatrixTracker {
     const lightVP = this.scratchA
       .multiplyMatrices(shadowCamera.projectionMatrix, shadowCamera.matrixWorldInverse)
       .multiply(camera.matrixWorld);
-    const lightRows = matrixRows(lightVP);
+    const lightRows = matrixRowsInto(lightVP, this.lightRowsBuf);
 
     const prevView = this.scratchB.copy(this.previousCameraWorld).invert();
-    const prevViewAll = matrixRows(prevView);
-    const prevViewRows: [Vector4, Vector4, Vector4] = [
-      prevViewAll[0],
-      prevViewAll[1],
-      prevViewAll[2],
-    ];
+    matrixRowsInto(prevView, this.prevViewAllBuf);
+    const prevViewRows = this.prevViewRowsBuf;
     // §8.1: Exact UNJITTERED previous & current world->clip matrices so G3.rg
     // object motion and P03_Velocity camera motion experience ZERO fake jitter.
     const prevWorldToClip = this.scratchC.multiplyMatrices(this.previousProjectionMatrix, prevView);
-    const prevWorldToClipRows = matrixRows(prevWorldToClip);
+    const prevWorldToClipRows = matrixRowsInto(prevWorldToClip, this.prevWorldToClipRowsBuf);
     const prevVP = this.scratchA.multiplyMatrices(prevWorldToClip, camera.matrixWorld);
-    const prevRows = matrixRows(prevVP);
+    const prevRows = matrixRowsInto(prevVP, this.prevRowsBuf);
 
     const viewOfCamera = this.scratchB.copy(camera.matrixWorld).invert();
     const currWorldToClip = this.scratchA.multiplyMatrices(camera.projectionMatrix, viewOfCamera);
-    const currWorldToClipRows = matrixRows(currWorldToClip);
-    const frustumPlanes = extractWebGpuFrustumPlanes(currWorldToClip);
+    const currWorldToClipRows = matrixRowsInto(currWorldToClip, this.currWorldToClipRowsBuf);
+    const frustumPlanes = extractWebGpuFrustumPlanesInto(
+      currWorldToClip,
+      this.frustumPlanesBuf,
+      this.frustumRowScratch,
+    );
 
-    const curPos = new Vector3().setFromMatrixPosition(camera.matrixWorld);
-    const prevPos = new Vector3().setFromMatrixPosition(this.previousCameraWorld);
+    const curPos = this.curPosBuf.setFromMatrixPosition(camera.matrixWorld);
+    const prevPos = this.prevPosBuf.setFromMatrixPosition(this.previousCameraWorld);
     const prevTanHalfFov = this.previousTanHalfFov;
     const prevAspect = this.previousAspect;
-    const deltaWorld = curPos.clone().sub(prevPos);
+    const deltaWorld = this.deltaWorldBuf.copy(curPos).sub(prevPos);
     const viewRotInv = this.scratchC.extractRotation(camera.matrixWorld).invert();
     deltaWorld.applyMatrix4(viewRotInv);
-    const cameraMotionUV: [number, number] = [-deltaWorld.x, deltaWorld.y];
+    this.cameraMotionUVBuf[0] = -deltaWorld.x;
+    this.cameraMotionUVBuf[1] = deltaWorld.y;
 
     const baseTanHalfFov = Math.tan((camera.fov * Math.PI) / 360);
     const camTanHalfFov = baseTanHalfFov / sy;
@@ -282,8 +325,8 @@ export class FrameMatrixTracker {
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     }
 
-    const camWorldRows = matrixRows(camera.matrixWorld);
-    const lightDirectionView = worldLightDirection.clone().transformDirection(viewOfCamera);
+    const camWorldRows = matrixRowsInto(camera.matrixWorld, this.camWorldRowsBuf);
+    const lightDirectionView = this.lightDirViewBuf.copy(worldLightDirection).transformDirection(viewOfCamera);
 
     return {
       lightRows,
@@ -297,7 +340,7 @@ export class FrameMatrixTracker {
       prevCamAspect: prevAspect,
       camWorldRows,
       camWorldPos: curPos,
-      cameraMotionUV,
+      cameraMotionUV: this.cameraMotionUVBuf,
       lightDirectionView,
       camTanHalfFov,
       camAspect,

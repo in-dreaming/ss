@@ -39,6 +39,7 @@ import {
   type InstancedMesh,
   type Material,
   type SkinnedMesh,
+  type WebGPURenderer,
 } from 'three/webgpu';
 import {
   Fn,
@@ -54,9 +55,11 @@ import {
   cameraViewMatrix,
   ceil,
   clamp,
+  disposeStorageAttributes,
   dot,
   dotMatrixRows,
   float,
+  floor,
   instanceIndex,
   length,
   log2,
@@ -265,26 +268,51 @@ export function testHiZOcclusionCpu(params: {
   }
 
   const d0 = dims[0]!;
-  const rectPx = Math.max((maxU - minU) * d0.width, (maxV - minV) * d0.height);
-  const mipLevel = Math.max(0, Math.min(dims.length - 1, Math.ceil(Math.log2(Math.max(rectPx, 1)))));
+  // Pad projected AABB by 1 mip0 texel for camera-motion / grazing silhouette safety.
+  const padU = 1 / Math.max(1, d0.width);
+  const padV = 1 / Math.max(1, d0.height);
+  const pMinU = Math.max(0.0005, minU - padU);
+  const pMaxU = Math.min(0.9995, maxU + padU);
+  const pMinV = Math.max(0.0005, minV - padV);
+  const pMaxV = Math.min(0.9995, maxV + padV);
+
+  const rectPx = Math.max((pMaxU - pMinU) * d0.width, (pMaxV - pMinV) * d0.height);
+  let mipLevel = Math.max(0, Math.ceil(Math.log2(Math.max(rectPx, 1))));
+  if (mipLevel >= dims.length) {
+    // Footprint exceeds what 4 corner taps at the coarsest mip can conservatively cover.
+    return { occluded: false, mipLevel: dims.length - 1, minZ, occluderMaxZ: 0 };
+  }
+  let md = dims[mipLevel]!;
+  let ix0 = Math.max(0, Math.min(md.width - 1, Math.floor(pMinU * md.width)));
+  let ix1 = Math.max(0, Math.min(md.width - 1, Math.floor(pMaxU * md.width)));
+  let iy0 = Math.max(0, Math.min(md.height - 1, Math.floor(pMinV * md.height)));
+  let iy1 = Math.max(0, Math.min(md.height - 1, Math.floor(pMaxV * md.height)));
+  if (ix1 - ix0 > 1 || iy1 - iy0 > 1) {
+    mipLevel += 1;
+    if (mipLevel >= dims.length) {
+      return { occluded: false, mipLevel: dims.length - 1, minZ, occluderMaxZ: 0 };
+    }
+    md = dims[mipLevel]!;
+    ix0 = Math.max(0, Math.min(md.width - 1, Math.floor(pMinU * md.width)));
+    ix1 = Math.max(0, Math.min(md.width - 1, Math.floor(pMaxU * md.width)));
+    iy0 = Math.max(0, Math.min(md.height - 1, Math.floor(pMinV * md.height)));
+    iy1 = Math.max(0, Math.min(md.height - 1, Math.floor(pMaxV * md.height)));
+    if (ix1 - ix0 > 1 || iy1 - iy0 > 1) {
+      return { occluded: false, mipLevel, minZ, occluderMaxZ: 0 };
+    }
+  }
   const mip = mips[mipLevel]!;
-  const md = dims[mipLevel]!;
+  const s00 = mip[iy0 * md.width + ix0]!;
+  const s10 = mip[iy0 * md.width + ix1]!;
+  const s01 = mip[iy1 * md.width + ix0]!;
+  const s11 = mip[iy1 * md.width + ix1]!;
 
-  const sample = (u: number, v: number): HiZCell => {
-    const px = Math.max(0, Math.min(md.width - 1, Math.floor(u * md.width)));
-    const py = Math.max(0, Math.min(md.height - 1, Math.floor(v * md.height)));
-    return mip[py * md.width + px]!;
-  };
-
-  const s00 = sample(minU, minV);
-  const s10 = sample(maxU, minV);
-  const s01 = sample(minU, maxV);
-  const s11 = sample(maxU, maxV);
-
-  const allGeom = Math.min(s00.hasGeometry, s10.hasGeometry, s01.hasGeometry, s11.hasGeometry);
+  // Require 100% solid geometry coverage (tri-state 1.0) in all 4 corner cells so
+  // mixed sky+pillar blocks (0.75) NEVER falsely occlude background geometry.
+  const allSolid = Math.min(s00.hasGeometry, s10.hasGeometry, s01.hasGeometry, s11.hasGeometry);
   const occluderMaxZ = Math.max(s00.maxZ, s10.maxZ, s01.maxZ, s11.maxZ);
-  const bias = Math.max(0.12, minZ * 0.025);
-  const occluded = allGeom > 0.5 && occluderMaxZ > 1e-3 && minZ > occluderMaxZ + bias;
+  const bias = Math.max(0.2, minZ * 0.035);
+  const occluded = allSolid > 0.95 && occluderMaxZ > 1e-3 && minZ > occluderMaxZ + bias;
   return { occluded, mipLevel, minZ, occluderMaxZ };
 }
 
@@ -598,23 +626,61 @@ export class GpuCullingSystem {
             .mul(step(maxV, float(0.99)));
 
           If(inScreen.greaterThan(0.5), () => {
-            const rectPx = max(
-              maxU.sub(minU).mul(u.hizMip0Size.x),
-              maxV.sub(minV).mul(u.hizMip0Size.y),
-            );
-            const mipLevel = clamp(ceil(log2(max(rectPx, float(1)))), float(0), float(HIZ_MIP_LEVELS - 1));
-            const s00 = sampleHiZMip(vec2(minU, minV), mipLevel);
-            const s10 = sampleHiZMip(vec2(maxU, minV), mipLevel);
-            const s01 = sampleHiZMip(vec2(minU, maxV), mipLevel);
-            const s11 = sampleHiZMip(vec2(maxU, maxV), mipLevel);
+            // Pad projected AABB by 1 mip0 texel for grazing silhouette & camera motion safety.
+            const padUV = vec2(1, 1).div(max(u.hizMip0Size, vec2(1, 1)));
+            const pMinU = clamp(minU.sub(padUV.x), float(0.0005), float(0.9995));
+            const pMaxU = clamp(maxU.add(padUV.x), float(0.0005), float(0.9995));
+            const pMinV = clamp(minV.sub(padUV.y), float(0.0005), float(0.9995));
+            const pMaxV = clamp(maxV.add(padUV.y), float(0.0005), float(0.9995));
 
-            const allGeom = min(min(s00.a, s10.a), min(s01.a, s11.a));
-            const occluderMaxZ = max(max(s00.b, s10.b), max(s01.b, s11.b));
-            const occBias = max(float(0.12), minZ.mul(0.025));
-            const isBehind = step(float(0.5), allGeom)
-              .mul(step(float(0.001), occluderMaxZ))
-              .mul(step(occluderMaxZ.add(occBias), minZ));
-            occluded.assign(isBehind);
+            const rectPx = max(
+              pMaxU.sub(pMinU).mul(u.hizMip0Size.x),
+              pMaxV.sub(pMinV).mul(u.hizMip0Size.y),
+            );
+            const rawMip = max(ceil(log2(max(rectPx, float(1)))), float(0));
+            const mipLevel = rawMip.toVar('hizCullMip');
+
+            // Select exact mip dimensions to verify that the 4 corners span at most a 2x2 block
+            // (zero untested interior texels!). If > 1 texel apart, bump up 1 mip level.
+            const mSizes = session.hizPyramid.mipSizeUniforms;
+            const mipDimsAt = (ml: TslNode): TslNode => {
+              const d01 = select(ml.lessThan(0.5), mSizes[0]!, mSizes[1]!);
+              const d23 = select(ml.lessThan(2.5), mSizes[2]!, mSizes[3]!);
+              const d45 = select(ml.lessThan(4.5), mSizes[4]!, mSizes[5]!);
+              const d03 = select(ml.lessThan(1.5), d01, d23);
+              return select(ml.lessThan(3.5), d03, d45);
+            };
+
+            If(mipLevel.lessThan(float(HIZ_MIP_LEVELS - 0.5)), () => {
+              const dims0 = mipDimsAt(mipLevel);
+              const spanX0 = floor(pMaxU.mul(dims0.x)).sub(floor(pMinU.mul(dims0.x)));
+              const spanY0 = floor(pMaxV.mul(dims0.y)).sub(floor(pMinV.mul(dims0.y)));
+              If(max(spanX0, spanY0).greaterThan(1.5), () => {
+                mipLevel.assign(mipLevel.add(1));
+              });
+
+              If(mipLevel.lessThan(float(HIZ_MIP_LEVELS - 0.5)), () => {
+                const dims1 = mipDimsAt(mipLevel);
+                const spanX1 = floor(pMaxU.mul(dims1.x)).sub(floor(pMinU.mul(dims1.x)));
+                const spanY1 = floor(pMaxV.mul(dims1.y)).sub(floor(pMinV.mul(dims1.y)));
+                If(max(spanX1, spanY1).lessThan(1.5), () => {
+                  const s00 = sampleHiZMip(vec2(pMinU, pMinV), mipLevel);
+                  const s10 = sampleHiZMip(vec2(pMaxU, pMinV), mipLevel);
+                  const s01 = sampleHiZMip(vec2(pMinU, pMaxV), mipLevel);
+                  const s11 = sampleHiZMip(vec2(pMaxU, pMaxV), mipLevel);
+
+                  // Require 100% solid geometry coverage (tri-state 1.0) in all 4 corner cells so
+                  // mixed sky+pillar blocks (0.75) NEVER falsely occlude background geometry.
+                  const allSolid = min(min(s00.a, s10.a), min(s01.a, s11.a));
+                  const occluderMaxZ = max(max(s00.b, s10.b), max(s01.b, s11.b));
+                  const occBias = max(float(0.2), minZ.mul(0.035));
+                  const isBehind = step(float(0.95), allSolid)
+                    .mul(step(float(0.001), occluderMaxZ))
+                    .mul(step(occluderMaxZ.add(occBias), minZ));
+                  occluded.assign(isBehind);
+                });
+              });
+            });
           });
         });
       });
@@ -945,8 +1011,13 @@ export class GpuCullingSystem {
     const usedGeometries = new Set<BufferGeometry>();
 
     let slot = 0;
+    let truncatedCount = 0;
     for (const item of opaqueItems) {
-      if (slot >= MAX_CULLED_MESHES) break;
+      if (slot >= MAX_CULLED_MESHES) {
+        item.mesh.frustumCulled = true;
+        truncatedCount += 1;
+        continue;
+      }
       const mesh = item.mesh;
       const maybeBatched = mesh as unknown as BatchedMesh & { isBatchedMesh?: boolean };
       // Three.js r187 BatchedMesh executes its own multi-draw path (`_mergedDrawStarts`),
@@ -1037,6 +1108,13 @@ export class GpuCullingSystem {
       slot += 1;
     }
 
+    if (truncatedCount > 0) {
+      console.warn(
+        `[GpuCullingSystem] scene opaque mesh count (${slot + truncatedCount}) exceeds MAX_CULLED_MESHES (${MAX_CULLED_MESHES}); `
+        + `${truncatedCount} mesh(es) kept on CPU frustum culling`,
+      );
+    }
+
     this.uniforms.meshCount.value = this.sceneMeshes.length;
     this.uploadSceneBounds(true);
     this.meshDrawMetaAttr.needsUpdate = true;
@@ -1117,11 +1195,17 @@ export class GpuCullingSystem {
       writeMat4(this.crowdPrevTransformsArray, i, spec.prevMatrix ?? spec.matrix);
 
       const e = spec.matrix.elements;
+      // Extract maximum column scale so rotated/scaled crowd instances keep
+      // a conservative world-space bounding sphere.
+      const sx = Math.hypot(e[0]!, e[1]!, e[2]!);
+      const sy = Math.hypot(e[4]!, e[5]!, e[6]!);
+      const sz = Math.hypot(e[8]!, e[9]!, e[10]!);
+      const maxScale = Math.max(sx, sy, sz, 1e-4);
       const bBase = i * 4;
       this.crowdBoundsArray[bBase] = e[12]!;
       this.crowdBoundsArray[bBase + 1] = e[13]!;
       this.crowdBoundsArray[bBase + 2] = e[14]!;
-      this.crowdBoundsArray[bBase + 3] = Math.max(0.05, spec.radius);
+      this.crowdBoundsArray[bBase + 3] = Math.max(0.05, spec.radius * maxScale);
 
       this.crowdColorsArray[bBase] = spec.color[0];
       this.crowdColorsArray[bBase + 1] = spec.color[1];
@@ -1186,7 +1270,12 @@ export class GpuCullingSystem {
     }
     for (const entry of this.sceneMeshes) {
       entry.mesh.geometry = entry.indirectGeometry;
-      entry.mesh.frustumCulled = false;
+      // Static meshes keep CPU frustum culling enabled so off-screen draw calls
+      // skip JS/WebGPU submit overhead (P01c_GpuCull still computes exact GPU
+      // frustum/occlusion counters across every registered mesh); dynamic
+      // skinned/morph/instanced meshes disable CPU frustumCulled to prevent
+      // animated-pose popping.
+      entry.mesh.frustumCulled = entry.isDynamic ? false : entry.originalFrustumCulled;
       const g = entry.indirectGeometry as unknown as {
         setIndirect(attr: unknown, offset?: number): void;
       };
@@ -1262,10 +1351,23 @@ export class GpuCullingSystem {
     };
   }
 
-  dispose(): void {
+  dispose(renderer?: WebGPURenderer): void {
     this.clear();
     for (const geo of this.crowdLodGeometries) geo.dispose();
     for (const mat of this.crowdGbufferMaterials) mat.dispose();
     for (const mat of this.crowdDepthMaterials) mat.dispose();
+    disposeStorageAttributes(renderer, [
+      this.meshBoundsAttr,
+      this.meshDrawMetaAttr,
+      this.meshIndirectAttr,
+      this.crowdTransformsAttr,
+      this.crowdPrevTransformsAttr,
+      this.crowdBoundsAttr,
+      this.crowdColorsAttr,
+      this.crowdLodParamsAttr,
+      this.lodVisibleIdsAttr,
+      this.lodIndirectAttr,
+      this.statsAttr,
+    ]);
   }
 }

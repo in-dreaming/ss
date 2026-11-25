@@ -227,6 +227,7 @@ export function createThreeBundle(host: HTMLElement, config: RendererConfig): Th
   const transparencyFeature = createAvboitTransparencyFeature(session);
   const temporalFeature = createTemporalFeature(session, config.post.taa, true);
   const postProcessFeature = createPostProcessFeature(session, true);
+  session.setAdaptedExposureGain(postProcessFeature.adaptedExposureGain);
   const presentFeature = createPresentFeature(
     session,
     undefined,
@@ -265,8 +266,12 @@ export function createThreeBundle(host: HTMLElement, config: RendererConfig): Th
     sceneDepth: session.sceneDepth,
     froxelInject: session.froxelInject,
     signals: signalsMap,
-    history: session.pool.current('TemporalHistory'),
-    giHistory: session.pool.current('GIHistory'),
+    get history() {
+      return session.pool.current('TemporalHistory');
+    },
+    get giHistory() {
+      return session.pool.current('GIHistory');
+    },
     quad: platform.quad,
     uniforms: session.allUniforms,
     environmentTexture: session.envState.textureRef,

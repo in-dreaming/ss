@@ -17,9 +17,10 @@
  *  - 1 = concentric target / hazard ring decal (clear visual & normal bump test)
  *  - 2 = diagonal caution stripes decal
  */
-import { Euler, Matrix4, Quaternion, Vector3 } from 'three/webgpu';
+import { Euler, Matrix4, Quaternion, Vector3, type WebGPURenderer } from 'three/webgpu';
 import {
   StorageBufferAttribute,
+  disposeStorageAttributes,
   storage,
   uniform,
   type TslStorageAttribute,
@@ -176,6 +177,11 @@ export class DecalDatabase {
       count: this.specs.length,
       revision: this.revisionCounter,
     };
+  }
+
+  dispose(renderer?: WebGPURenderer): void {
+    disposeStorageAttributes(renderer, [this.attribute]);
+    this.specs.length = 0;
   }
 }
 

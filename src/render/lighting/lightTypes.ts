@@ -1,6 +1,7 @@
-import { Matrix4, Vector3, type PerspectiveCamera } from 'three/webgpu';
+import { Matrix4, Vector3, type PerspectiveCamera, type WebGPURenderer } from 'three/webgpu';
 import {
   StorageBufferAttribute,
+  disposeStorageAttributes,
   storage,
   uniform,
   type TslStorageAttribute,
@@ -489,6 +490,11 @@ export class LightDatabase {
     if (direction) this.scratch.normalize().transformDirection(this.viewMatrix);
     else this.scratch.applyMatrix4(this.viewMatrix);
     return this.scratch.clone();
+  }
+
+  dispose(renderer?: WebGPURenderer): void {
+    disposeStorageAttributes(renderer, [this.attribute]);
+    this.activeLights = [];
   }
 }
 

@@ -158,36 +158,39 @@ export function buildPomEvaluationTsl(args: {
   // Height map stores `h in [0, 1]` where `1 = raised brick top (depth = 0)`
   // and `0 = recessed mortar floor (depth = 1)`. Ray descends from `curLayer = 0`
   // (top) to `1` (bottom) and hits when `curLayer >= sampleDepth = 1 - h`.
+  // Caching `prevDepth` from the prior step halves height-map fetches (24 -> 12).
   let hitFound = float(0);
   let curUV = args.baseUV;
   let prevUV = args.baseUV;
   let curLayer = float(0);
   let hitUV = args.baseUV;
   let hitDepth = float(0);
+  let prevDepth = float(0);
 
   for (let i = 0; i < POM_LAYERS; i += 1) {
     const sampleDepth = float(1).sub(textureLevel(args.heightMap, curUV, 0).r);
     const isHitNow = step(sampleDepth, curLayer).mul(float(1).sub(hitFound));
     const prevLayer = max(curLayer.sub(stepLayer), float(0));
-    const prevDepth = float(1).sub(textureLevel(args.heightMap, prevUV, 0).r);
+    const stepPrevDepth = i === 0 ? sampleDepth : prevDepth;
     const afterDiff = sampleDepth.sub(curLayer);
-    const beforeDiff = prevDepth.sub(prevLayer);
+    const beforeDiff = stepPrevDepth.sub(prevLayer);
     const denom = max(beforeDiff.sub(afterDiff), float(1e-4));
     const frac = clamp(beforeDiff.div(denom), float(0), float(1));
     const refinedUV = mix(prevUV, curUV, frac);
-    const refinedDepth = mix(prevDepth, sampleDepth, frac);
+    const refinedDepth = mix(stepPrevDepth, sampleDepth, frac);
 
     hitUV = mix(hitUV, refinedUV, isHitNow);
     hitDepth = mix(hitDepth, refinedDepth, isHitNow);
     hitFound = max(hitFound, isHitNow);
 
     prevUV = curUV;
+    prevDepth = sampleDepth;
     curUV = curUV.sub(stepUV);
     curLayer = curLayer.add(stepLayer);
   }
   // If the ray reached the bottom layer without hitting, clamp to the final UV/depth.
   const finalHitUV = mix(curUV, hitUV, hitFound);
-  const finalHitDepth = mix(float(1).sub(textureLevel(args.heightMap, curUV, 0).r), hitDepth, hitFound);
+  const finalHitDepth = mix(prevDepth, hitDepth, hitFound);
 
   const finalUV = mix(args.baseUV, finalHitUV, args.enabled);
   const finalSample = textureLevel(args.heightMap, finalUV, 0);

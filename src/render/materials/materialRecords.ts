@@ -8,9 +8,11 @@
  * Slot 0 is always the standard metallic-roughness PBR record (all extensions 0).
  * Slots 1..31 hold per-material extended parameters (`4 x vec4` per slot = 2 KiB).
  */
+import type { WebGPURenderer } from 'three/webgpu';
 import {
   StorageBufferAttribute,
   clamp,
+  disposeStorageAttributes,
   storage,
   uint,
   type TslNode,
@@ -200,7 +202,13 @@ export class MaterialRecordDatabase {
     const existing = this.keyToSlot.get(key);
     if (existing !== undefined) return existing;
 
-    const slot = this.nextSlot < MAX_MATERIAL_RECORDS ? this.nextSlot++ : (MAX_MATERIAL_RECORDS - 1);
+    if (this.nextSlot >= MAX_MATERIAL_RECORDS) {
+      console.warn(
+        `[MaterialRecordDatabase] exceeded ${MAX_MATERIAL_RECORDS} slots; falling back to default PBR slot 0`,
+      );
+      return 0;
+    }
+    const slot = this.nextSlot++;
     this.keyToSlot.set(key, slot);
     this.writeSlot(slot, params);
     this.revisionCounter += 1;
@@ -252,5 +260,10 @@ export class MaterialRecordDatabase {
       hasHair: this.hairActive,
       revision: this.revisionCounter,
     };
+  }
+
+  dispose(renderer?: WebGPURenderer): void {
+    disposeStorageAttributes(renderer, [this.attribute]);
+    this.keyToSlot.clear();
   }
 }

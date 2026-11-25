@@ -328,12 +328,26 @@ describe('§8.3 Tangent-Plane JBU, 2×2 Nearest Depth, and 3-Tier Resolution', (
       reflection: { ...DEFAULT_RENDERER_CONFIG.reflection, scale: 1.0 },
     }, 0.8);
     expect(tiers.displaySize).toEqual([1280, 720]);
+    expect(tiers.physicalDisplaySize).toEqual([1920, 1080]);
     expect(tiers.devicePixelRatio).toBeCloseTo(1.5, 5);
     expect(tiers.renderSize[0]).toBeLessThan(tiers.displaySize[0]);
     expect(tiers.signalSize[0]).toBe(Math.ceil(tiers.renderSize[0] * 0.5));
     // §8.3: reflectionSignalSize is strictly decoupled from transport.scale
     expect(tiers.reflectionSignalSize[0]).toBe(tiers.renderSize[0]);
     expect(tiers.reflectionSignalScale).toBeCloseTo(1.0, 5);
+
+    // Absolute `internal` ceiling: oversized hosts must not silently render above
+    // the authored internal resolution (interactive 2.5K windows / Bistro FPS cliff).
+    const capped = computeResolutionTiers(2552, 1261, {
+      resolution: { internal: [1920, 1080], output: [1920, 1080], devicePixelRatio: 1, dynamic: false },
+      transport: { ...DEFAULT_RENDERER_CONFIG.transport, scale: 0.5 },
+      reflection: { ...DEFAULT_RENDERER_CONFIG.reflection, scale: 1.0 },
+    });
+    expect(capped.displaySize).toEqual([2552, 1261]);
+    expect(capped.renderSize[0]).toBeLessThanOrEqual(1920);
+    expect(capped.renderSize[1]).toBeLessThanOrEqual(1080);
+    expect(capped.renderSize[0]).toBe(1920);
+    expect(capped.renderSize[1]).toBe(1080);
 
     // §8.1 / §8.2 honest RenderGraph declarations:
     // P15 reads GBufferDepth & writes temporal:ResolvedOpaque, P16d writes post:ImportanceFeedback

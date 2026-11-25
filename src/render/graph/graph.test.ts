@@ -253,11 +253,13 @@ describe('declarative RenderGraph (P2)', () => {
     }, { matrix: FEATURE_MATRIX_P1 });
     expect(disabledIds(cullOff)).toEqual(['P04c_LightCull']);
     expect(cullOff.fallbacks).toContainEqual({ signal: LIGHT_CULL_SIGNAL, policy: 'zero' });
-    // The direct-lighting passes still run: the shader falls back to the full
+    // The fused 2-MRT direct-lighting pass still runs: the shader falls back to the full
     // light loop (forEachLight Else branch), which is the deterministic A/B
     // reference used by verify-multi-light.mjs.
-    expect(cullOff.passes.some((p) => p.id === 'P05a_DirectDiffuse')).toBe(true);
-    expect(cullOff.passes.some((p) => p.id === 'P05b_DirectSpecular')).toBe(true);
+    const directPass = cullOff.passes.find((p) => p.id === 'P05a_DirectDiffuse');
+    expect(directPass).toBeDefined();
+    expect(directPass?.writes).toContain('DirectDiffuseIrradiance');
+    expect(directPass?.writes).toContain('DirectSpecularRadiance');
     const cullOn = graph().compile(DEFAULT_RENDERER_CONFIG, { matrix: FEATURE_MATRIX_P1 });
     expect(disabledIds(cullOn)).toEqual([]);
     expect(cullOn.passes.some((p) => p.id === 'P04c_LightCull')).toBe(true);
@@ -409,6 +411,49 @@ describe('ResourcePool / PipelineRegistry / timing', () => {
     expect(pool.hasOverride('FinalHDR')).toBe(true);
     pool.clearOverrides();
     expect(pool.resolve('FinalHDR')).toBe('B');
+
+    // Zero-copy ping-pong exchange between two single-slot signals
+    pool.registerSingle('TemporalHistory', 'HIST_RT');
+    pool.registerSingle('ClearOpaqueHDR', 'OPAQUE_RT');
+    pool.exchange('ClearOpaqueHDR', 'TemporalHistory');
+    expect(pool.current('TemporalHistory')).toBe('OPAQUE_RT');
+    expect(pool.current('ClearOpaqueHDR')).toBe('HIST_RT');
+  });
+
+  it('validate catches same-frame STAGE_ORDER_VIOLATION and gateNotes covers M4/M5 milestones', () => {
+    const g = new RenderGraph('stage_order_test', [], { milestoneCeiling: 'M3' });
+    g.register({
+      id: 'EarlyConsumer',
+      label: 'EarlyConsumer',
+      stage: 'direct',
+      milestone: 'M1',
+      reads: ['FinalHDR'],
+      writes: ['DirectDiffuseIrradiance'],
+      extent: 'render',
+      usage: 'color',
+      qualityProfile: 'both',
+      usesHistory: false,
+      timingGroup: 'direct',
+    });
+    g.register({
+      id: 'LateProducer',
+      label: 'LateProducer',
+      stage: 'post',
+      milestone: 'M4',
+      reads: ['DirectDiffuseIrradiance'],
+      writes: ['FinalHDR'],
+      extent: 'render',
+      usage: 'color',
+      qualityProfile: 'both',
+      usesHistory: false,
+      timingGroup: 'post',
+      condition: { kind: 'flag', path: 'post.bloom', equals: true },
+    });
+    const issues = g.validate();
+    expect(issues.some((i) => i.code === 'STAGE_ORDER_VIOLATION' && i.passId === 'EarlyConsumer')).toBe(true);
+
+    const compiled = g.compile(DEFAULT_RENDERER_CONFIG);
+    expect(compiled.gateNotes.some((n) => n.startsWith('M4:'))).toBe(true);
   });
 
   it('registry enforces unique pipeline ids', () => {

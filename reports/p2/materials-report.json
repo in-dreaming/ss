@@ -1,5 +1,5 @@
 {
-  "checkedAtUTC": "2026-11-22T06:31:47.379Z",
+  "checkedAtUTC": "2026-11-22T17:47:54.553Z",
   "suite": "chapter6_materials_m4",
   "passed": 17,
   "total": 17,
@@ -53,12 +53,12 @@
     {
       "name": "§6.3 Underwater Beer-Lambert RGB absorption attenuates Red faster than Blue with depth",
       "ok": true,
-      "detail": "shallowRGB=[193.1,217.5,215.9] deepRGB=[78.4,166.4,172.3] Rratio=0.406 Bratio=0.798"
+      "detail": "shallowRGB=[193.1,217.5,215.9] deepRGB=[78.3,166.4,172.3] Rratio=0.406 Bratio=0.798"
     },
     {
       "name": "§6.4 Skin diffusion emits red-dominant mat:SkinDiffusedIrradiance and modifies skin pixels",
       "ok": true,
-      "detail": "skinSigMean=0.389,0.328,0.302,0.194 skinRoiDiff=1.08"
+      "detail": "skinSigMean=0.389,0.328,0.302,0.194 skinRoiDiff=1.09"
     },
     {
       "name": "§6.4 Zero subsurface colour bleeding into adjacent non-skin guard block & clean pass pruning",
@@ -68,12 +68,12 @@
     {
       "name": "§6.5 Extended PBR (Clearcoat / Sheen / Anisotropy / Iridescence) A/B changes specular & grazing lobes",
       "ok": true,
-      "detail": "extDiff meanAbs=10.85 maxAbs=171.7"
+      "detail": "extDiff meanAbs=10.83 maxAbs=171.7"
     },
     {
       "name": "§6.5 Dual-lobe Hair Cards A/B changes anisotropic strand shading",
       "ok": true,
-      "detail": "hairDiff meanAbs=19.86 maxAbs=111.7"
+      "detail": "hairDiff meanAbs=19.86 maxAbs=112.3"
     },
     {
       "name": "§6.5 Depth-Projected Decal modifies GBuffer, writes mat:DecalReactive, and prunes P03_Decal when off",
@@ -260,9 +260,9 @@
         "width": 1280,
         "height": 720,
         "mean": [
-          0.61527,
-          0.34732,
-          0.21897,
+          0.61534,
+          0.34738,
+          0.21903,
           1
         ],
         "min": [
@@ -286,9 +286,9 @@
         "width": 1280,
         "height": 720,
         "mean": [
-          0.61432,
-          0.34493,
-          0.21672,
+          0.6144,
+          0.345,
+          0.21678,
           1
         ],
         "min": [
@@ -314,9 +314,9 @@
         "width": 1280,
         "height": 720,
         "mean": [
-          0.08308,
-          0.09196,
-          0.05974,
+          0.08309,
+          0.09197,
+          0.05975,
           0.3295
         ],
         "min": [
@@ -337,9 +337,9 @@
       },
       "emeraldRoi": {
         "r": 14.31053105310531,
-        "g": 136.18982255368394,
-        "b": 33.143467918220395,
-        "luma": 102.83833837598044,
+        "g": 136.19040118297542,
+        "b": 33.14388581715314,
+        "luma": 102.83878238395266,
         "count": 31108
       },
       "z2Diff": {
@@ -353,9 +353,9 @@
         "width": 1280,
         "height": 720,
         "mean": [
-          0.08309,
-          0.09194,
-          0.05972,
+          0.0831,
+          0.09195,
+          0.05973,
           0.3295
         ],
         "min": [
@@ -376,29 +376,29 @@
       },
       "emeraldFogRoi": {
         "r": 14.31049890703356,
-        "g": 136.18548283399767,
-        "b": 33.14192490677639,
-        "luma": 102.83511636877972,
+        "g": 136.18609360936094,
+        "b": 33.142214221422144,
+        "luma": 102.83557408383696,
         "count": 31108
       }
     },
     "zone3": {
       "waterShallowRoi": {
-        "r": 193.06615878107456,
-        "g": 217.53682170542635,
-        "b": 215.9256214915798,
-        "luma": 212.21803011226945,
+        "r": 193.0737102379043,
+        "g": 217.54149959903768,
+        "b": 215.93190323442929,
+        "luma": 212.223434723336,
         "count": 14964
       },
       "waterDeepRoi": {
-        "r": 78.36537169726824,
-        "g": 166.41748768472905,
-        "b": 172.30721003134795,
-        "luma": 148.12284577922077,
+        "r": 78.34006941334528,
+        "g": 166.38138154948498,
+        "b": 172.26265114196147,
+        "luma": 148.0884262539185,
         "count": 17864
       },
-      "redDecayRatio": 0.40589905653082303,
-      "blueDecayRatio": 0.7979933499372478,
+      "redDecayRatio": 0.40575213122913056,
+      "blueDecayRatio": 0.7977637790509459,
       "z3Diff": {
         "comparable": true,
         "meanAbsDiff": 5.74,
@@ -412,8 +412,8 @@
         "width": 1280,
         "height": 720,
         "mean": [
-          0.38914,
-          0.32808,
+          0.38919,
+          0.32809,
           0.30248,
           0.19363
         ],
@@ -424,7 +424,7 @@
           0
         ],
         "max": [
-          2.125,
+          2.12891,
           1.15918,
           1.05469,
           1
@@ -435,7 +435,7 @@
       },
       "skinPruned": true,
       "skinRoiDiff": {
-        "meanAbs": 1.0762524547864234,
+        "meanAbs": 1.088980369922697,
         "maxAbs": 93.33333333333333,
         "count": 121701
       },
@@ -446,13 +446,13 @@
       }
     },
     "extPbr": {
-      "meanAbs": 10.847856268833647,
+      "meanAbs": 10.83111645802811,
       "maxAbs": 171.66666666666666,
       "count": 339968
     },
     "hair": {
-      "meanAbs": 19.856809981095427,
-      "maxAbs": 111.66666666666667,
+      "meanAbs": 19.856452260552803,
+      "maxAbs": 112.33333333333333,
       "count": 235752
     },
     "decal": {
@@ -484,18 +484,18 @@
       },
       "decalPruned": true,
       "decalDiff": {
-        "meanAbs": 17.982298657717685,
+        "meanAbs": 17.982419835942896,
         "maxAbs": 78.66666666666667,
         "count": 286080
       }
     },
     "pom": {
       "pomDiff": {
-        "meanAbs": 18.504246893951798,
+        "meanAbs": 18.503941967176345,
         "maxAbs": 147.66666666666666,
         "count": 317016
       },
-      "pomAoOn": 0.79928,
+      "pomAoOn": 0.79926,
       "pomAoOff": 1
     }
   }

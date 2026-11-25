@@ -21,11 +21,16 @@ import {
   type WebGPURenderer,
 } from 'three/webgpu';
 import {
+  Fn,
+  If,
   clamp,
   float,
+  floor,
+  fract,
   log2,
   makeFullscreenMaterial,
   max,
+  min,
   mix,
   texture,
   textureLevel,
@@ -149,16 +154,56 @@ export class SourceRadiancePyramid {
   /**
    * Trilinear cone sample across `LOD 0 (base)` and `Mip 0..6 (1/2 .. 1/128)`.
    * `coneDiameterPx` is the required Nyquist filter footprint in full-res pixels.
+   *
+   * Samples ONLY the 2 bracketing mip levels (`floor(lod)` and `ceil(lod)`)
+   * instead of unconditionally fetching all 7 levels per bin (~75% bandwidth reduction).
    */
   sampleCone(baseSample: TslNode, sampleUV: TslNode, coneDiameterPx: TslNode): TslNode {
-    const clampedUV = clamp(sampleUV, vec2(0.004), vec2(0.996));
-    const lod = clamp(log2(max(coneDiameterPx, float(1))), float(0), float(SOURCE_MIP_LEVELS));
-    let acc = baseSample;
-    for (let i = 0; i < SOURCE_MIP_LEVELS; i += 1) {
-      const mipRgb = textureLevel(this.mipTargets[i]!.textures[0]!, clampedUV, 0).rgb;
-      acc = mix(acc, mipRgb, clamp(lod.sub(i), 0, 1));
-    }
-    return acc;
+    return Fn(() => {
+      const clampedUV = clamp(sampleUV, vec2(0.004), vec2(0.996));
+      const lod = clamp(log2(max(coneDiameterPx, float(1))), float(0), float(SOURCE_MIP_LEVELS));
+      const lod0 = floor(lod);
+      const lod1 = min(lod0.add(1), float(SOURCE_MIP_LEVELS));
+      const f = fract(lod);
+
+      const fetchLevel = (levelNode: TslNode, varName: string): TslNode => {
+        const out = vec3(baseSample).toVar(varName);
+        // Binary-tree dispatch over 0..SOURCE_MIP_LEVELS so each call executes
+        // at most ONE explicit-LOD texture fetch (0 fetches when level == 0).
+        If(levelNode.greaterThan(0.5), () => {
+          If(levelNode.lessThan(3.5), () => {
+            If(levelNode.lessThan(1.5), () => {
+              out.assign(textureLevel(this.mipTargets[0]!.textures[0]!, clampedUV, 0).rgb);
+            }).Else(() => {
+              If(levelNode.lessThan(2.5), () => {
+                out.assign(textureLevel(this.mipTargets[1]!.textures[0]!, clampedUV, 0).rgb);
+              }).Else(() => {
+                out.assign(textureLevel(this.mipTargets[2]!.textures[0]!, clampedUV, 0).rgb);
+              });
+            });
+          }).Else(() => {
+            If(levelNode.lessThan(5.5), () => {
+              If(levelNode.lessThan(4.5), () => {
+                out.assign(textureLevel(this.mipTargets[3]!.textures[0]!, clampedUV, 0).rgb);
+              }).Else(() => {
+                out.assign(textureLevel(this.mipTargets[4]!.textures[0]!, clampedUV, 0).rgb);
+              });
+            }).Else(() => {
+              If(levelNode.lessThan(6.5), () => {
+                out.assign(textureLevel(this.mipTargets[5]!.textures[0]!, clampedUV, 0).rgb);
+              }).Else(() => {
+                out.assign(textureLevel(this.mipTargets[6]!.textures[0]!, clampedUV, 0).rgb);
+              });
+            });
+          });
+        });
+        return out;
+      };
+
+      const c0 = fetchLevel(lod0, 'coneMip0');
+      const c1 = fetchLevel(lod1, 'coneMip1');
+      return mix(c0, c1, f);
+    })();
   }
 
   resize(baseWidth: number, baseHeight: number): void {

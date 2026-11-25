@@ -152,131 +152,128 @@ interface SampleArgs {
 function sampleSlotVisibility(args: SampleArgs): TslNode {
   const { session, shadowTexture, slot, viewPosition, bias, rotation, halfTexel } = args;
   const u: ShadowAtlasUniforms = session.shadowAtlas.uniforms;
-  const p = projectIntoSlot(session, slot, viewPosition);
-  const receiver = p.receiver.sub(bias);
-  // §1.7 M4: a rectangular / elliptical / tubular emitter produces a longer
-  // penumbra along its LONG half-axis. axisX*axisY == 1 keeps the Vogel-disk
-  // AREA (and therefore total shadow energy) unchanged; only its shape is
-  // stretched. Gated on a uniform so hard/pcf and the legacy spot path are
-  // bit-identical when areaLightShadows is off.
-  const shapeXY = mix(p.shape.xy, u.areaAnisoOverride, u.areaAnisoOverrideOn);
-  const aniso = mix(vec2(1, 1), shapeXY, u.areaPcssOn);
+  const outVis = float(1).toVar('slotVis');
 
-  // --- Rung 0: hard compare at the centre tap -----------------------------
-  const centre = depthAt(shadowTexture, p.tileUV, p.rect, halfTexel);
-  const hard = step(receiver, centre);
+  // Uniform-gated fast path: skip projection and all texture fetches when shadows are off.
+  If(u.shadowOn.greaterThan(0.5), () => {
+    const p = projectIntoSlot(session, slot, viewPosition);
+    const receiver = p.receiver.sub(bias);
+    const atlasTexel = halfTexel.mul(2);
+    // §1.7 M4: a rectangular / elliptical / tubular emitter produces a longer
+    // penumbra along its LONG half-axis. axisX*axisY == 1 keeps the Vogel-disk
+    // AREA (and therefore total shadow energy) unchanged; only its shape is
+    // stretched. Gated on a uniform so hard/pcf and the legacy spot path are
+    // bit-identical when areaLightShadows is off.
+    const shapeXY = mix(p.shape.xy, u.areaAnisoOverride, u.areaAnisoOverrideOn);
+    const aniso = mix(vec2(1, 1), shapeXY, u.areaPcssOn);
 
-  // --- Rung 1: contiguous 3x3 binomial Tent over sub-texel bilinear PCF ---
-  // Stride is strictly ~1.1 texels (NEVER a wide multi-texel jump, which split
-  // shadow edges into 3 parallel multi-stripe staircases!). Equivalent to a
-  // smooth 4x4 = 16-texel B-spline percentage-closer filter with zero noise.
-  let pcfLit = float(0);
-  const atlasTexel = halfTexel.mul(2);
-  const pcfStep = atlasTexel.mul(clamp(u.shadowFilterRadius, 0.85, 1.35));
-  const tentOffsets = [
-    [-1, -1, 1], [0, -1, 2], [1, -1, 1],
-    [-1, 0, 2], [0, 0, 4], [1, 0, 2],
-    [-1, 1, 1], [0, 1, 2], [1, 1, 1],
-  ] as const;
-  for (const [ox, oy, kw] of tentOffsets) {
-    const tap = p.tileUV.add(vec2(ox, oy).mul(pcfStep));
-    pcfLit = pcfLit.add(
-      bilinearCompare(shadowTexture, tap, atlasTexel, p.rect, halfTexel, receiver).mul(kw),
-    );
-  }
-  const pcf = pcfLit.div(16);
-  const base = mix(hard, pcf, u.shadowPcf);
+    const filtered = float(1).toVar('slotFiltered');
 
-  // --- Rung 2: PCSS blocker search ----------------------------------------
-  // Gated on a UNIFORM so `hard`/`pcf` skip the 1+16+16 tap PCSS path
-  // entirely instead of computing it and discarding it with mix(..., 0).
-  const pcss = float(0).toVar('pcssVisibility');
-  If(u.pcssOn.greaterThan(0.5), () => {
-    const blockerSum = float(0).toVar();
-    const blockerCount = float(0).toVar();
-    Loop(
-      { start: uint(0), end: u.blockerSamples, type: 'uint', condition: '<', name: 's' },
-      ({ s }) => {
-        const i = float(s);
-        const theta = i.mul(GOLDEN_ANGLE).add(rotation);
-        // BLOCKER_SEARCH_RADIUS is a fraction of ONE TILE, not of the whole
-        // atlas. Scale by rect.zw or a 256px local tile searches 14% of the
-        // 1024px atlas instead of 3.5%.
-        const r = sqrt(i.add(0.5).div(max(u.blockerSamples, float(1))))
-          .mul(BLOCKER_SEARCH_RADIUS)
-          .mul(p.rect.zw);
-        const offset = vec2(cos(theta), sin(theta)).mul(r).mul(aniso);
-        const d = depthAt(shadowTexture, p.tileUV.add(offset), p.rect, halfTexel);
-        const blocker = step(d, receiver);
-        blockerSum.addAssign(d.mul(blocker));
-        blockerCount.addAssign(blocker);
-      },
-    );
+    // Uniform-gated rungs: Hard (1 tap) vs 3x3 binomial Tent PCF (36 taps) vs
+    // PCSS (blocker search + variable filter). Because `u.pcssOn` and
+    // `u.shadowPcf` are frame-uniform, there is zero warp divergence and
+    // PCSS/Hard never pay for the 36-tap PCF kernel!
+    If(u.pcssOn.greaterThan(0.5), () => {
+      const blockerSum = float(0).toVar();
+      const blockerCount = float(0).toVar();
+      Loop(
+        { start: uint(0), end: u.blockerSamples, type: 'uint', condition: '<', name: 's' },
+        ({ s }) => {
+          const i = float(s);
+          const theta = i.mul(GOLDEN_ANGLE).add(rotation);
+          // BLOCKER_SEARCH_RADIUS is a fraction of ONE TILE, not of the whole
+          // atlas. Scale by rect.zw or a 256px local tile searches 14% of the
+          // 1024px atlas instead of 3.5%.
+          const r = sqrt(i.add(0.5).div(max(u.blockerSamples, float(1))))
+            .mul(BLOCKER_SEARCH_RADIUS)
+            .mul(p.rect.zw);
+          const offset = vec2(cos(theta), sin(theta)).mul(r).mul(aniso);
+          const d = depthAt(shadowTexture, p.tileUV.add(offset), p.rect, halfTexel);
+          const blocker = step(d, receiver);
+          blockerSum.addAssign(d.mul(blocker));
+          blockerCount.addAssign(blocker);
+        },
+      );
 
-    const avgBlocker = blockerSum.div(max(blockerCount, float(1e-4)));
-    const hasBlocker = step(float(0.5), blockerCount);
+      const avgBlocker = blockerSum.div(max(blockerCount, float(1e-4)));
+      const hasBlocker = step(float(0.5), blockerCount);
 
-    // PCSS needs LINEAR light-view distance, not the raw NDC depth stored in
-    // the atlas. Using ndc*(far-near) is only correct for the ortho cascades;
-    // for a perspective spot/point face it overestimates distance by up to 5x
-    // near the far plane, which collapses the penumbra below one texel and
-    // silently turns PCSS into a hard compare. Decode both projections:
-    //   ortho:       z = near + ndc*(far-near)
-    //   perspective: z = near*far / (far - ndc*(far-near))
-    const near = p.params.x;
-    const far = p.params.y;
-    const span = max(far.sub(near), float(0.001));
-    const linearDepth = (ndc: TslNode): TslNode => mix(
-      near.mul(far).div(max(far.sub(ndc.mul(span)), float(0.001))),
-      near.add(ndc.mul(span)),
-      args.isDirectional,
-    );
-    const zReceiver = u.depthOrigin.add(linearDepth(p.receiver));
-    const zBlocker = u.depthOrigin.add(linearDepth(avgBlocker));
-    const dz = max(zReceiver.sub(zBlocker), float(0));
-    const tanTheta = sin(u.angularRadius).div(max(cos(u.angularRadius), float(1e-3)));
+      // PCSS needs LINEAR light-view distance, not the raw NDC depth stored in
+      // the atlas. Decode both projections:
+      //   ortho:       z = near + ndc*(far-near)
+      //   perspective: z = near*far / (far - ndc*(far-near))
+      const near = p.params.x;
+      const far = p.params.y;
+      const span = max(far.sub(near), float(0.001));
+      const linearDepth = (ndc: TslNode): TslNode => mix(
+        near.mul(far).div(max(far.sub(ndc.mul(span)), float(0.001))),
+        near.add(ndc.mul(span)),
+        args.isDirectional,
+      );
+      const zReceiver = u.depthOrigin.add(linearDepth(p.receiver));
+      const zBlocker = u.depthOrigin.add(linearDepth(avgBlocker));
+      const dz = max(zReceiver.sub(zBlocker), float(0));
+      const tanTheta = sin(u.angularRadius).div(max(cos(u.angularRadius), float(1e-3)));
 
-    // Finite source: R_p = R_L (z_r - z_b)/z_b.
-    // Directional:   R_p = (z_r - z_b) tan(theta), origin-invariant.
-    const penumbra = mix(
-      p.params.w.mul(dz).div(max(zBlocker, float(0.01))),
-      dz.mul(tanTheta),
-      args.isDirectional,
-    );
-    // An ortho cascade tile spans `params.z` world units; a perspective tile
-    // spans `z * params.z` world units at the receiver depth, where params.z is
-    // 2*tan(fov/2) written by ShadowAtlasController.buildLocal().
-    const worldToUV = mix(
-      zReceiver.mul(max(p.params.z, float(0.001))),
-      max(p.params.z, float(0.001)),
-      args.isDirectional,
-    );
-    const radiusTile = clamp(penumbra.div(max(worldToUV, float(0.001))), 0, 0.12)
-      .mul(hasBlocker);
-    // radiusTile is a fraction of ONE TILE; p.tileUV is in whole-atlas UV.
-    // Without rect.zw a 2x2 CSM tile doubles the penumbra and a 4x4 local
-    // tile quadruples it.
-    const radiusUV = radiusTile.mul(p.rect.zw);
+      // Finite source: R_p = R_L (z_r - z_b)/z_b.
+      // Directional:   R_p = (z_r - z_b) tan(theta), origin-invariant.
+      const penumbra = mix(
+        p.params.w.mul(dz).div(max(zBlocker, float(0.01))),
+        dz.mul(tanTheta),
+        args.isDirectional,
+      );
+      const worldToUV = mix(
+        zReceiver.mul(max(p.params.z, float(0.001))),
+        max(p.params.z, float(0.001)),
+        args.isDirectional,
+      );
+      const radiusTile = clamp(penumbra.div(max(worldToUV, float(0.001))), 0, 0.12)
+        .mul(hasBlocker);
+      const radiusUV = radiusTile.mul(p.rect.zw);
 
-    const filterLit = float(0).toVar();
-    Loop(
-      { start: uint(0), end: u.filterSamples, type: 'uint', condition: '<', name: 's' },
-      ({ s }) => {
-        const i = float(s);
-        const theta = i.mul(GOLDEN_ANGLE).add(rotation).add(1.7);
-        const r = sqrt(i.add(0.5).div(max(u.filterSamples, float(1))))
-          .mul(max(radiusUV, halfTexel.x));
-        const offset = vec2(cos(theta), sin(theta)).mul(r).mul(aniso);
-        filterLit.addAssign(
-          bilinearCompare(shadowTexture, p.tileUV.add(offset), atlasTexel, p.rect, halfTexel, receiver),
-        );
-      },
-    );
-    pcss.assign(filterLit.div(max(u.filterSamples, float(1))));
+      const filterLit = float(0).toVar();
+      Loop(
+        { start: uint(0), end: u.filterSamples, type: 'uint', condition: '<', name: 's' },
+        ({ s }) => {
+          const i = float(s);
+          const theta = i.mul(GOLDEN_ANGLE).add(rotation).add(1.7);
+          const r = sqrt(i.add(0.5).div(max(u.filterSamples, float(1))))
+            .mul(max(radiusUV, halfTexel.x));
+          const offset = vec2(cos(theta), sin(theta)).mul(r).mul(aniso);
+          filterLit.addAssign(
+            bilinearCompare(shadowTexture, p.tileUV.add(offset), atlasTexel, p.rect, halfTexel, receiver),
+          );
+        },
+      );
+      filtered.assign(clamp(filterLit.div(max(u.filterSamples, float(1))), 0, 1));
+    }).Else(() => {
+      If(u.shadowPcf.greaterThan(0.5), () => {
+        // --- Rung 1: contiguous 3x3 binomial Tent over sub-texel bilinear PCF ---
+        let pcfLit = float(0);
+        const pcfStep = atlasTexel.mul(clamp(u.shadowFilterRadius, 0.85, 1.35));
+        const tentOffsets = [
+          [-1, -1, 1], [0, -1, 2], [1, -1, 1],
+          [-1, 0, 2], [0, 0, 4], [1, 0, 2],
+          [-1, 1, 1], [0, 1, 2], [1, 1, 1],
+        ] as const;
+        for (const [ox, oy, kw] of tentOffsets) {
+          const tap = p.tileUV.add(vec2(ox, oy).mul(pcfStep));
+          pcfLit = pcfLit.add(
+            bilinearCompare(shadowTexture, tap, atlasTexel, p.rect, halfTexel, receiver).mul(kw),
+          );
+        }
+        filtered.assign(clamp(pcfLit.div(16), 0, 1));
+      }).Else(() => {
+        // --- Rung 0: hard compare at the centre tap ---
+        const centre = depthAt(shadowTexture, p.tileUV, p.rect, halfTexel);
+        filtered.assign(step(receiver, centre));
+      });
+    });
+
+    outVis.assign(mix(float(1), filtered, p.inside));
   });
 
-  const filtered = clamp(mix(base, pcss, u.pcssOn), 0, 1);
-  return mix(float(1), mix(float(1), filtered, p.inside), u.shadowOn);
+  return outVis;
 }
 
 /** Stable per-pixel rotation for the Poisson/Vogel disks. */
@@ -320,6 +317,26 @@ function cascadeSelection(
     .mul(active1)
     .mul(notLast);
   return { primary, secondary, blend };
+}
+
+/**
+ * §6.4 CSM-aware sun shadow thickness in metres (`receiverZ - blockerZ`),
+ * properly projecting into the active 1..4 cascade tile of `ShadowDepth`
+ * instead of assuming a single full-atlas frustum.
+ */
+export function sampleSunShadowThicknessMeters(
+  session: RenderSession,
+  viewPosition: TslNode,
+): TslNode {
+  const u = session.shadowAtlas.uniforms;
+  const selection = cascadeSelection(session, viewPosition.z.mul(-1));
+  const p = projectIntoSlot(session, selection.primary, viewPosition);
+  const csmTexture = session.pool.current('ShadowDepth').textures[0]!;
+  const halfTexel = u.shadowTexel.mul(0.5);
+  const blockerNdc = depthAt(csmTexture, p.tileUV, p.rect, halfTexel);
+  const span = max(p.params.y.sub(p.params.x), float(0.001));
+  const deltaMeters = max(p.receiver.sub(blockerNdc), float(0)).mul(span);
+  return deltaMeters.mul(p.inside).mul(u.shadowOn);
 }
 
 /**

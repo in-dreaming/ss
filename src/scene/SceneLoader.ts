@@ -1,7 +1,8 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { AnimationMixer, Box3, Vector3, type BufferGeometry, type Material, type Mesh } from 'three/webgpu';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { AnimationMixer, Box3, Mesh, Vector3, type BufferGeometry, type Material } from 'three/webgpu';
 import type { SceneIndex } from '../contracts/index.js';
 import type { CameraSample } from '../core/InputSource.js';
 import type {
@@ -9,9 +10,9 @@ import type {
   PbrSurfaceDesc,
   ThreePlatformContext,
 } from '../platform/three/createPlatform.js';
-import type { PipelineMaterialAdapter } from '../render/graph/types.js';
+import type { AdaptedMeshMaterials, PipelineMaterialAdapter } from '../render/graph/types.js';
 import type { LightSpec } from '../render/lighting/lightTypes.js';
-import type { LocalFogVolumeSpec } from '../render/fog/froxelMath.js';
+import type { GlobalFogMediumParams, LocalFogVolumeSpec } from '../render/fog/froxelMath.js';
 import type { DecalSpec } from '../render/materials/decals.js';
 import { isRefractiveOrWaterDesc } from '../render/features/gbufferFeature.js';
 import { parseGltfLights } from './gltfLights.js';
@@ -43,6 +44,8 @@ export interface LoadedSceneResult {
   readonly sceneLights: LightSpec[];
   /** §4.2: scene-declared local fog volumes voxelized into the 3D Froxel volume. */
   readonly localFogVolumes: LocalFogVolumeSpec[];
+  /** Optional scene-calibrated global fog medium overrides (e.g. indoor Bistro). */
+  readonly globalFogOverrides?: Partial<GlobalFogMediumParams> | undefined;
   /** §6.5: scene-declared depth-projected OBB decals. */
   readonly decals: DecalSpec[];
   /** §7: optional procedural dynamic geometry lab controller (`t07_dynamic_geometry_lab`). */
@@ -576,27 +579,75 @@ export async function loadSceneIntoPlatform(
   let transparentCount = 0;
   let implicitCutouts = 0;
 
+  // Deduplicate adapted materials per (raw glTF Material, noShadowCast) so heavy
+  // glTF scenes (e.g. Bistro: 2062 meshes sharing 70 materials) reuse 70 GPU
+  // pipeline/bindGroup material instances instead of compiling 2062 duplicates.
+  const adaptedCache = new Map<unknown, { adapted: AdaptedMeshMaterials; desc: PbrSurfaceDesc; disposed: boolean }>();
+  const rawMatsToDispose = new Set<Material>();
+
   gltf.scene.traverse((object) => {
     const maybeMesh = object as Mesh & { isMesh?: boolean };
     if (!maybeMesh.isMesh) return;
     const rawMat = Array.isArray(maybeMesh.material) ? maybeMesh.material[0] : maybeMesh.material;
-    const desc = extractGltfSurfaceDesc(
-      rawMat as unknown as RawGltfMaterialLike,
-      Boolean(maybeMesh.userData?.['noShadowCast']),
-    );
+    const noShadowCast = Boolean(maybeMesh.userData?.['noShadowCast']);
+
+    if (Array.isArray(maybeMesh.material)) {
+      for (const m of maybeMesh.material) if (m) rawMatsToDispose.add(m);
+    } else if (rawMat) {
+      rawMatsToDispose.add(rawMat as Material);
+    }
+
+    let desc: PbrSurfaceDesc;
+    let adapted: AdaptedMeshMaterials;
+    const cacheKey = rawMat ? `${(rawMat as Material).uuid}:${noShadowCast ? 1 : 0}` : null;
+    const cached = cacheKey ? adaptedCache.get(cacheKey) : undefined;
+    if (cached) {
+      desc = cached.desc;
+      const sharedEntry = cached;
+      adapted = {
+        main: sharedEntry.adapted.main,
+        shadow: sharedEntry.adapted.shadow,
+        depth: sharedEntry.adapted.depth,
+        motionUniform: sharedEntry.adapted.motionUniform,
+        dispose() {
+          if (!sharedEntry.disposed) {
+            sharedEntry.disposed = true;
+            sharedEntry.adapted.dispose();
+          }
+        },
+      };
+    } else {
+      desc = extractGltfSurfaceDesc(
+        rawMat as unknown as RawGltfMaterialLike,
+        noShadowCast,
+      );
+      const baseAdapted = adapter.adaptSurface(desc);
+      if (cacheKey) {
+        const entry = { adapted: baseAdapted, desc, disposed: false };
+        adaptedCache.set(cacheKey, entry);
+        adapted = {
+          main: baseAdapted.main,
+          shadow: baseAdapted.shadow,
+          depth: baseAdapted.depth,
+          motionUniform: baseAdapted.motionUniform,
+          dispose() {
+            if (!entry.disposed) {
+              entry.disposed = true;
+              entry.adapted.dispose();
+            }
+          },
+        };
+      } else {
+        adapted = baseAdapted;
+      }
+    }
+
     if (desc.implicitAlphaMask) implicitCutouts += 1;
     if (desc.transparent) transparentCount += 1;
 
-    const adapted = adapter.adaptSurface(desc);
     maybeMesh.material = adapted.main as Material;
     const isRefract = isRefractiveOrWaterDesc(desc);
     maybeMesh.layers.set(isRefract ? 2 : desc.transparent ? 1 : 0);
-    // Dispose the temporary GLTFLoader MeshStandardMaterial wrapper (textures stay alive on adapted).
-    if (Array.isArray(rawMat)) {
-      for (const m of rawMat) m.dispose?.();
-    } else {
-      (rawMat as Material | undefined)?.dispose?.();
-    }
 
     items.push({
       id: maybeMesh.name || `mesh_${meshes}`,
@@ -607,9 +658,168 @@ export async function loadSceneIntoPlatform(
     meshes += 1;
   });
 
+  // Dispose temporary GLTFLoader MeshStandardMaterial wrappers once traversal finishes.
+  for (const m of rawMatsToDispose) m.dispose?.();
+
+  // Static spatial-chunked material batching for heavy glTF scenes
+  // (e.g. Bistro 2062 meshes -> ~200 compact chunks). Keeps 8 m spatial culling
+  // locality while slashing WebGPU per-draw CPU submission overhead by ~8-10x.
+  // Any node (or descendant of a node) targeted by a glTF animation track is
+  // excluded so animated props keep independent transforms.
+  const animatedNodeNames = new Set<string>();
+  if (Array.isArray(gltf.animations)) {
+    for (const clip of gltf.animations) {
+      for (const track of clip.tracks ?? []) {
+        const dotIdx = track.name.indexOf('.');
+        const rawTarget = dotIdx >= 0 ? track.name.slice(0, dotIdx) : track.name;
+        // Handle both plain node names and PropertyBinding path segments.
+        for (const seg of rawTarget.split('/')) {
+          if (seg) animatedNodeNames.add(seg);
+        }
+      }
+    }
+  }
+  const hasAnimatedAncestor = (obj: Mesh): boolean => {
+    if (animatedNodeNames.size === 0) return false;
+    let cur: { name?: string; parent?: unknown } | null = obj;
+    while (cur) {
+      if (cur.name && animatedNodeNames.has(cur.name)) return true;
+      cur = (cur.parent as { name?: string; parent?: unknown } | null) ?? null;
+    }
+    return false;
+  };
+
+  let finalItems = items;
+  if (items.length > 256) {
+    gltf.scene.updateMatrixWorld(true);
+    const CELL_SIZE = 8.0;
+    const tmpBox = new Box3();
+    const tmpCenter = new Vector3();
+    const buckets = new Map<string, MeshRenderItem[]>();
+    const keptItems: MeshRenderItem[] = [];
+
+    for (const item of items) {
+      const m = item.mesh as Mesh & {
+        isSkinnedMesh?: boolean;
+        isInstancedMesh?: boolean;
+        morphTargetInfluences?: unknown[];
+      };
+      const geo = m.geometry;
+      const isOpaqueStatic = !item.desc.transparent
+        && !isRefractiveOrWaterDesc(item.desc)
+        && !m.isSkinnedMesh
+        && !m.isInstancedMesh
+        && (!m.morphTargetInfluences || m.morphTargetInfluences.length === 0)
+        && !hasAnimatedAncestor(m)
+        && Boolean(geo?.attributes?.['position'])
+        && m.matrixWorld.determinant() > 1e-6;
+
+      if (!isOpaqueStatic) {
+        keptItems.push(item);
+        continue;
+      }
+
+      const attrNames = Object.keys(geo.attributes).sort();
+      let hasInterleaved = false;
+      const sigParts: string[] = [];
+      for (const name of attrNames) {
+        const attr = geo.attributes[name] as unknown as {
+          isInterleavedBufferAttribute?: boolean;
+          itemSize?: number;
+          normalized?: boolean;
+          array?: { constructor?: { name?: string } };
+        };
+        if (attr?.isInterleavedBufferAttribute) {
+          hasInterleaved = true;
+          break;
+        }
+        sigParts.push(`${name}:${attr.itemSize}:${attr.normalized ? 1 : 0}:${attr.array?.constructor?.name ?? ''}`);
+      }
+      if (hasInterleaved) {
+        keptItems.push(item);
+        continue;
+      }
+
+      if (!geo.boundingBox) geo.computeBoundingBox();
+      if (!geo.boundingBox) {
+        keptItems.push(item);
+        continue;
+      }
+      tmpBox.copy(geo.boundingBox).applyMatrix4(m.matrixWorld);
+      tmpBox.getCenter(tmpCenter);
+      const cx = Math.floor(tmpCenter.x / CELL_SIZE);
+      const cy = Math.floor(tmpCenter.y / CELL_SIZE);
+      const cz = Math.floor(tmpCenter.z / CELL_SIZE);
+      const noShadow = Boolean(item.desc.noShadowCast || m.userData?.['noShadowCast']) ? 1 : 0;
+      const indexed = geo.index ? 1 : 0;
+      const matUuid = (item.adapted.main as Material).uuid;
+      const key = `${matUuid}|${noShadow}|${cx},${cy},${cz}|${indexed}|${sigParts.join(',')}`;
+      let list = buckets.get(key);
+      if (!list) {
+        list = [];
+        buckets.set(key, list);
+      }
+      list.push(item);
+    }
+
+    let mergedSourceCount = 0;
+    let mergedBatchCount = 0;
+    for (const [key, group] of buckets) {
+      if (group.length < 2) {
+        keptItems.push(group[0]!);
+        continue;
+      }
+      const baked: BufferGeometry[] = [];
+      for (const item of group) {
+        const cloned = item.mesh.geometry.clone();
+        cloned.applyMatrix4(item.mesh.matrixWorld);
+        baked.push(cloned);
+      }
+      const mergedGeo = mergeGeometries(baked, false);
+      for (const g of baked) g.dispose();
+      if (!mergedGeo) {
+        for (const item of group) keptItems.push(item);
+        continue;
+      }
+      mergedGeo.computeBoundingBox();
+      mergedGeo.computeBoundingSphere();
+
+      const rep = group[0]!;
+      const batchMesh = new Mesh(mergedGeo, rep.adapted.main as Material);
+      batchMesh.name = `static_batch_${mergedBatchCount}`;
+      batchMesh.layers.set(0);
+      if (rep.desc.noShadowCast || rep.mesh.userData?.['noShadowCast']) {
+        batchMesh.userData['noShadowCast'] = true;
+      }
+      gltf.scene.add(batchMesh);
+
+      for (const item of group) {
+        item.mesh.parent?.remove(item.mesh);
+        item.mesh.geometry.dispose();
+      }
+
+      keptItems.push({
+        id: `${batchMesh.name}_${key.slice(0, 8)}`,
+        mesh: batchMesh,
+        desc: rep.desc,
+        adapted: rep.adapted,
+      });
+      mergedSourceCount += group.length;
+      mergedBatchCount += 1;
+    }
+
+    if (mergedBatchCount > 0) {
+      finalItems = keptItems;
+      onLog(
+        `static batching: ${items.length} -> ${finalItems.length} draw items `
+        + `(merged ${mergedSourceCount} meshes into ${mergedBatchCount} spatial chunks)`,
+      );
+    }
+  }
+
   ktx2.dispose();
   platform.scene.add(gltf.scene);
-  populateQueues(platform, items);
+  populateQueues(platform, finalItems);
 
   const bounds = new Box3().setFromObject(gltf.scene);
   const center = bounds.getCenter(new Vector3());
@@ -691,6 +901,9 @@ export async function loadSceneIntoPlatform(
     animatedItems: [],
     sceneLights,
     localFogVolumes: [],
+    // Indoor Bistro interior uses a realistic gentle indoor dust medium instead of
+    // thick 0.035/m outdoor mist so overhead pendant lamps don't white-out the room.
+    ...(sceneId === 'bistro_web' ? { globalFogOverrides: { density: 0.008 } } : {}),
     decals: [],
     gltfMixer,
     logMessage: `scene ${sceneId}: ${meshes} meshes (${transparentCount} transparent, ${implicitCutouts} alpha cutouts) from ${manifest.cooked.uri}, radius ${radius.toFixed(1)} m`,

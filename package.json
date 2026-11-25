@@ -33,6 +33,7 @@
     "verify:chapter8": "node tools/p2/verify-chapter8.mjs",
     "reference:generate": "node tools/reference/generate-references.mjs",
     "verify:chapter9": "node --import tsx tools/p2/verify-chapter9.mjs",
+    "verify:v2-baseline": "node --import tsx tools/p2/verify-v2-baseline.mjs",
     "sync:readiness": "node tools/p2/sync-readiness.mjs"
   },
   "dependencies": {

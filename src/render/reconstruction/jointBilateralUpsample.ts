@@ -31,6 +31,7 @@ import {
   pow,
   select,
   step,
+  struct,
   textureLevel,
   vec2,
   vec3,
@@ -334,12 +335,110 @@ export function jointBilateralUpsampleTsl(args: {
   })();
 }
 
+/**
+ * Dual-value tangent-plane-aware 2×2 Joint Bilateral Upsampling.
+ * Evaluates the 4-tap `AOFilteredDepth` guide and tangent-plane/normal weights
+ * ONCE to upsample two co-located signals (e.g. `DirectionalRadiance` L0 and
+ * `transport:DirectionalSH` L1 in `P07e_RoughSpecular`), halving guide bandwidth.
+ */
+export function jointBilateralUpsampleDualTsl(args: {
+  readonly coordinate: TslNode;
+  readonly lowSize: TslNode;
+  readonly centerPos: TslNode;
+  readonly centerNormal: TslNode;
+  readonly centerZ: TslNode;
+  readonly tanHalfFov: TslUniform<number>;
+  readonly aspect: TslUniform<number>;
+  readonly jitterUV?: TslNode;
+  readonly sampleLowGuideAndDualValues: (tapUV: TslNode) => {
+    readonly z: TslNode;
+    readonly geom: TslNode;
+    readonly normal?: TslNode;
+    readonly valueA: TslNode;
+    readonly valueB: TslNode;
+  };
+  readonly planeSigma?: number;
+  readonly normalPower?: number;
+}): { readonly valueA: TslNode; readonly valueB: TslNode } {
+  const planeSigma = args.planeSigma ?? 0.035;
+  const normalPower = args.normalPower ?? 8;
+  const DualJbuStruct = struct({ a: 'vec4', b: 'vec4' }, 'DualJbuResult');
+  const res = Fn(() => {
+    const pixel = args.coordinate.mul(args.lowSize).sub(0.5);
+    const base = floor(pixel);
+    const frac = fract(pixel);
+    const minUv = vec2(0.5).div(args.lowSize);
+    const maxUv = vec2(1).sub(minUv);
+
+    const offsets = [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+      [1, 1],
+    ] as const;
+
+    const tapUVs = offsets.map(([ox, oy]) =>
+      clamp(base.add(vec2(ox, oy)).add(0.5).div(args.lowSize), minUv, maxUv),
+    );
+    const packed = tapUVs.map((tapUV) => args.sampleLowGuideAndDualValues(tapUV));
+
+    const sigma = max(args.centerZ.mul(planeSigma), float(0.015));
+    const sumA = vec4(0).toVar('jbuDualSumA');
+    const sumB = vec4(0).toVar('jbuDualSumB');
+    const totalW = float(0).toVar('jbuDualTotalW');
+    const bestErr = float(1e9).toVar('jbuDualBestErr');
+    const bestA = vec4(0).toVar('jbuDualBestA');
+    const bestB = vec4(0).toVar('jbuDualBestB');
+
+    for (let i = 0; i < 4; i += 1) {
+      const [ox, oy] = offsets[i]!;
+      const tapUV = tapUVs[i]!;
+      const p = packed[i]!;
+      const unjitteredTapUV = args.jitterUV ? tapUV.sub(args.jitterUV) : tapUV;
+      const tapPos = viewPositionFromLinearZ(unjitteredTapUV, max(p.z, float(0.02)), args.tanHalfFov, args.aspect);
+      const planeDist = abs(dot(tapPos.sub(args.centerPos), args.centerNormal));
+      const rel = planeDist.div(sigma);
+      const planeW = exp(rel.mul(rel).negate());
+      const tapN = p.normal ?? null;
+      const normalW = tapN ? pow(max(dot(args.centerNormal, tapN), float(0)), normalPower) : float(1);
+      const wx = ox === 0 ? float(1).sub(frac.x) : frac.x;
+      const wy = oy === 0 ? float(1).sub(frac.y) : frac.y;
+      const valid = step(0.5, p.geom);
+      const w = wx.mul(wy).mul(planeW).mul(normalW).mul(valid);
+
+      sumA.addAssign(p.valueA.mul(w));
+      sumB.addAssign(p.valueB.mul(w));
+      totalW.addAssign(w);
+
+      const normalPenalty = tapN ? float(1).sub(max(dot(args.centerNormal, tapN), float(0))).mul(sigma.mul(4)) : float(0);
+      const err = mix(planeDist.add(normalPenalty).add(float(1e4)), planeDist.add(normalPenalty), valid);
+      If(err.lessThan(bestErr), () => {
+        bestErr.assign(err);
+        bestA.assign(p.valueA);
+        bestB.assign(p.valueB);
+      });
+    }
+
+    const invW = float(1).div(max(totalW, float(1e-4)));
+    const outA = select(totalW.greaterThan(0.01), sumA.mul(invW), bestA);
+    const outB = select(totalW.greaterThan(0.01), sumB.mul(invW), bestB);
+    return DualJbuStruct(outA, outB);
+  })().toVar('dualJbuRes');
+  return {
+    valueA: res.get('a'),
+    valueB: res.get('b'),
+  };
+}
+
 // ---------------------------------------------------------------------------
 // §8.3 Three-Tier Resolution Decoupling & Dynamic Resolution Scaling
 // ---------------------------------------------------------------------------
 
 export interface ResolutionTiers {
+  /** Logical CSS host dimensions (passed to `platform.resize(w, h)`). */
   readonly displaySize: readonly [number, number];
+  /** Physical swapchain pixel dimensions (`round(displaySize * devicePixelRatio)`). */
+  readonly physicalDisplaySize: readonly [number, number];
   readonly renderSize: readonly [number, number];
   /** Transport (`P07a_Transport`) signal grid size driven by `transport.scale`. */
   readonly signalSize: readonly [number, number];
@@ -362,8 +461,9 @@ export const MAX_DYNAMIC_SCALE = 1.0;
  *
  * Backwards-compatibility invariant: when `internal` equals `output` (default
  * `[1920, 1080] === [1920, 1080]`) and `dynamic === false`, `renderSize`
- * tracks `displaySize` 1:1 so existing verification harnesses running on
- * `960×540` or `1280×720` viewports keep exact pixel parity.
+ * tracks `displaySize` 1:1 up to the absolute `internal` ceiling, so harnesses
+ * on `960×540` / `1280×720` keep pixel parity while oversized interactive
+ * windows cannot silently exceed the authored internal resolution.
  */
 export function computeResolutionTiers(
   hostWidth: number,
@@ -374,6 +474,8 @@ export function computeResolutionTiers(
   const dpr = Math.max(0.5, Math.min(4, config.resolution.devicePixelRatio));
   const dispW = Math.max(2, Math.round(hostWidth));
   const dispH = Math.max(2, Math.round(hostHeight));
+  const physDispW = Math.max(2, Math.round(dispW * dpr));
+  const physDispH = Math.max(2, Math.round(dispH * dpr));
 
   const cfgOutW = Math.max(2, config.resolution.output[0]);
   const cfgOutH = Math.max(2, config.resolution.output[1]);
@@ -386,8 +488,19 @@ export function computeResolutionTiers(
     ? clampNum(dynamicScale, MIN_DYNAMIC_SCALE, MAX_DYNAMIC_SCALE)
     : 1.0;
 
-  const renderW = Math.max(2, Math.round((dispW * staticScaleX * dyn) / 2) * 2);
-  const renderH = Math.max(2, Math.round((dispH * staticScaleY * dyn) / 2) * 2);
+  // Host-sized 1:1 tracking (internal===output) must still honour `internal` as an
+  // absolute ceiling — otherwise a 2550px-wide browser window silently renders at
+  // ~2.5K and tanks heavy scenes (Bistro) to ~10 FPS / 20+ ms GPU.
+  const maxRenderW = Math.max(2, Math.round((cfgIntW * dyn) / 2) * 2);
+  const maxRenderH = Math.max(2, Math.round((cfgIntH * dyn) / 2) * 2);
+  const renderW = Math.min(
+    maxRenderW,
+    Math.max(2, Math.round((dispW * staticScaleX * dyn) / 2) * 2),
+  );
+  const renderH = Math.min(
+    maxRenderH,
+    Math.max(2, Math.round((dispH * staticScaleY * dyn) / 2) * 2),
+  );
   const renderScale = clampNum(renderW / dispW, 0.25, 1.0);
 
   // §8.3: Decouple transport (`P07a`) and reflection (`P08`) signal grids so
@@ -402,6 +515,7 @@ export function computeResolutionTiers(
 
   return {
     displaySize: [dispW, dispH],
+    physicalDisplaySize: [physDispW, physDispH],
     renderSize: [renderW, renderH],
     signalSize: [sigW, sigH],
     reflectionSignalSize: [reflSigW, reflSigH],

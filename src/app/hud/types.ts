@@ -69,6 +69,7 @@ export interface HudActions {
   readonly onStep: () => void;
   readonly onConfigPatch: (path: readonly string[], value: unknown) => void;
   readonly onConfigReset: () => void;
+  readonly onScientificNeutralPost: () => void;
   readonly onBenchmark: (arm: 'A' | 'B' | 'C' | 'D') => void;
   readonly onBenchmarkSuite: (arms: readonly BenchmarkArmId[]) => void;
   readonly onDeterministicCapture: (enabled: boolean) => void;

@@ -1,12 +1,12 @@
 {
-  "checkedAtUTC": "2026-11-22T06:25:45.273Z",
+  "checkedAtUTC": "2026-11-22T17:45:01.050Z",
   "url": "http://127.0.0.1:5189/",
   "phase": "P3",
   "runtime": {
     "backend": "three-webgpu / WebGPU",
     "adapter": "nvidia / lovelace",
-    "frameIndex": 50,
-    "graphPasses": 37,
+    "frameIndex": 40,
+    "graphPasses": 36,
     "timingGroups": [
       "update",
       "cull",
@@ -92,13 +92,15 @@
     ],
     "gateNotes": [
       "M2: 3/14 passes disabled (P04g_XeGtaoPrefilter, P04h_XeGtaoMain, P04i_XeGtaoDenoise)",
-      "M3: 4/12 passes disabled (P16a_AutoExposure, P16b_MotionBlur, P16c_DepthOfField, P16d_PostCompose)"
+      "M3: 4/12 passes disabled (P16a_AutoExposure, P16b_MotionBlur, P16c_DepthOfField, P16d_PostCompose)",
+      "M4: 1/7 passes disabled (P14e_FsssTransparent)",
+      "M5: 5/6 passes disabled (P04j_DepthPeel, P07f_RC_Cascade0, P07g_RC_Cascade1, P07h_RC_Cascade2, P07i_RC_Merge)"
     ],
     "antialiasing": {
       "mode": "fxaa",
       "msaaSamples": 0,
       "fxaaEnabled": true,
-      "taaNote": "TAA / 时域抗锯齿本轮明确不接入（改动大且需要完整 motion vector 与 history 稳定性）。当前可选：off / msaa4（GBuffer 4x MSAA）/ fxaa（对比度引导 5-tap 后处理）/ msaa4+fxaa。config.post.taa 只是既有的短历史消融开关，不是 AA 方案。"
+      "taaNote": "§8.1 完整 TAA / TAAU 已在 P15_TemporalOutput 接入（Halton 16-phase 子像素抖动 + 5-tap Catmull-Rom 历史锐化 + Karis/YCoCg 3×3 方差裁剪 + ΔV 显露检测 + 统一 Reactive Mask），由 config.post.taa 控制。抗锯齿模式可额外叠加：off / msaa4（GBuffer 4× MSAA）/ fxaa（对比度引导边缘过滤）/ msaa4+fxaa。"
     },
     "camera": {
       "position": [
@@ -118,20 +120,20 @@
       "control": "orbit"
     },
     "lastTiming": {
-      "frameIndex": 49,
-      "gpuTotalMs": 3.1999999999999993,
-      "cpuFrameMs": 2.0999999046325684,
+      "frameIndex": 39,
+      "gpuTotalMs": 2.0756479999999997,
+      "cpuFrameMs": 2.9000000953674316,
       "passes": [
         {
           "passId": "P00_Update",
           "timingGroup": "update",
-          "cpuSubmitMs": 0.3,
+          "cpuSubmitMs": 0.2,
           "gpuMs": null
         },
         {
           "passId": "P01c_GpuCull",
           "timingGroup": "cull",
-          "cpuSubmitMs": 0.1,
+          "cpuSubmitMs": 0.3,
           "gpuMs": null
         },
         {
@@ -155,7 +157,7 @@
         {
           "passId": "P03_Velocity",
           "timingGroup": "velocity",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
@@ -167,13 +169,13 @@
         {
           "passId": "P04f_SharedVisibility",
           "timingGroup": "shared_visibility",
-          "cpuSubmitMs": 0.1,
+          "cpuSubmitMs": 0,
           "gpuMs": null
         },
         {
           "passId": "P04a_AODepth",
           "timingGroup": "hierarchy",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
@@ -191,37 +193,31 @@
         {
           "passId": "P04c_LightCull",
           "timingGroup": "cull",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
           "passId": "P05a_DirectDiffuse",
           "timingGroup": "direct",
-          "cpuSubmitMs": 0,
-          "gpuMs": null
-        },
-        {
-          "passId": "P05b_DirectSpecular",
-          "timingGroup": "direct",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
           "passId": "P06_Source",
           "timingGroup": "source",
-          "cpuSubmitMs": 0.2,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
           "passId": "P07a_Transport",
           "timingGroup": "transport",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
           "passId": "P07b_DiffuseResolve",
           "timingGroup": "reconstruction",
-          "cpuSubmitMs": 0.1,
+          "cpuSubmitMs": 0,
           "gpuMs": null
         },
         {
@@ -251,13 +247,13 @@
         {
           "passId": "P07e_RoughSpecular",
           "timingGroup": "rough_specular_gi",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
           "passId": "P09_SpecularResolve",
           "timingGroup": "specular_resolve",
-          "cpuSubmitMs": 0.1,
+          "cpuSubmitMs": 0,
           "gpuMs": null
         },
         {
@@ -269,13 +265,13 @@
         {
           "passId": "P11a_Froxel",
           "timingGroup": "froxel",
-          "cpuSubmitMs": 0.1,
+          "cpuSubmitMs": 0.4,
           "gpuMs": null
         },
         {
           "passId": "P11_Medium",
           "timingGroup": "medium",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
@@ -293,13 +289,13 @@
         {
           "passId": "P14a_OITBoundsWarp",
           "timingGroup": "transparency",
-          "cpuSubmitMs": 0.1,
+          "cpuSubmitMs": 0,
           "gpuMs": null
         },
         {
           "passId": "P14b_OITExtinctionSplat",
           "timingGroup": "transparency",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
@@ -311,7 +307,7 @@
         {
           "passId": "P14d_OITAccumulateResolve",
           "timingGroup": "transparency",
-          "cpuSubmitMs": 0.1,
+          "cpuSubmitMs": 0.2,
           "gpuMs": null
         },
         {
@@ -323,13 +319,13 @@
         {
           "passId": "P15_TemporalOutput",
           "timingGroup": "temporal",
-          "cpuSubmitMs": 0,
+          "cpuSubmitMs": 0.1,
           "gpuMs": null
         },
         {
           "passId": "P16_HistoryCopy",
           "timingGroup": "temporal",
-          "cpuSubmitMs": 0.2,
+          "cpuSubmitMs": 0,
           "gpuMs": null
         },
         {
@@ -371,12 +367,12 @@
     {
       "name": "chapter-3 render graph compiled (34 active passes)",
       "ok": true,
-      "detail": "37 passes, 27 timing groups"
+      "detail": "36 passes, 27 timing groups"
     },
     {
       "name": "all pass executors timed",
       "ok": true,
-      "detail": "37 / 37"
+      "detail": "36 / 36"
     },
     {
       "name": "default config prunes ONLY the 13 opt-in feature passes",
@@ -411,12 +407,12 @@
     {
       "name": "canvas is not black",
       "ok": true,
-      "detail": "{\"mean\":105.05,\"stddev\":59.83,\"nonBlackFraction\":1}"
+      "detail": "{\"mean\":105.04,\"stddev\":59.84,\"nonBlackFraction\":1}"
     },
     {
       "name": "canvas has real image content",
       "ok": true,
-      "detail": "{\"mean\":105.05,\"stddev\":59.83,\"nonBlackFraction\":1}"
+      "detail": "{\"mean\":105.04,\"stddev\":59.84,\"nonBlackFraction\":1}"
     },
     {
       "name": "strict_screen GI miss and IBL channels off",
@@ -426,42 +422,42 @@
     {
       "name": "strict_view still renders",
       "ok": true,
-      "detail": "{\"mean\":93.93,\"stddev\":56.36,\"nonBlackFraction\":1}"
+      "detail": "{\"mean\":93.93,\"stddev\":56.37,\"nonBlackFraction\":1}"
     },
     {
       "name": "strict and presentation differ (three-way channel separation)",
       "ok": true,
-      "detail": "perPixel={\"comparable\":true,\"meanAbsDiff\":11.45,\"changedFraction\":0.426,\"strongFraction\":0.118} presentation=105.05/59.83 strict=93.93/56.36"
+      "detail": "perPixel={\"comparable\":true,\"meanAbsDiff\":11.44,\"changedFraction\":0.426,\"strongFraction\":0.118} presentation=105.04/59.84 strict=93.93/56.37"
     },
     {
       "name": "debug view shows a source buffer",
       "ok": true,
-      "detail": "{\"mean\":124.86,\"stddev\":73.05,\"nonBlackFraction\":1}"
+      "detail": "{\"mean\":124.86,\"stddev\":73.07,\"nonBlackFraction\":1}"
     },
     {
       "name": "debug view is a linear passthrough, not ACES tone-mapped (A6)",
       "ok": true,
-      "detail": "debug canvas normalised luma=0.2166 AOFilteredDepth GPU linear mean=0.18205; A6 acesGamma lifts ~0.18 -> ~0.40, FXAA still on data textures"
+      "detail": "debug canvas normalised luma=0.2167 AOFilteredDepth GPU linear mean=0.18206; A6 acesGamma lifts ~0.18 -> ~0.40, FXAA still on data textures"
     },
     {
       "name": "environment preset switch renders",
       "ok": true,
-      "detail": "{\"mean\":130.7,\"stddev\":62.26,\"nonBlackFraction\":1}"
+      "detail": "{\"mean\":130.69,\"stddev\":62.28,\"nonBlackFraction\":1}"
     },
     {
       "name": "environment preset switch changes pixels per-pixel (A/B)",
       "ok": true,
-      "detail": "presetA/B={\"comparable\":true,\"meanAbsDiff\":33.92,\"changedFraction\":0.719,\"strongFraction\":0.613} baseline={\"mean\":105.06,\"stddev\":59.83,\"nonBlackFraction\":1} gradient={\"mean\":130.7,\"stddev\":62.26,\"nonBlackFraction\":1}"
+      "detail": "presetA/B={\"comparable\":true,\"meanAbsDiff\":33.91,\"changedFraction\":0.719,\"strongFraction\":0.613} baseline={\"mean\":105.04,\"stddev\":59.84,\"nonBlackFraction\":1} gradient={\"mean\":130.69,\"stddev\":62.28,\"nonBlackFraction\":1}"
     },
     {
       "name": "real shadow map darkens the frame (localised, not a global gain shift)",
       "ok": true,
-      "detail": "off=95.18 hard=84.08 pcf=84.12 meanDelta=11.06 diff={\"comparable\":true,\"meanAbsDiff\":11.12,\"changedFraction\":0.189,\"strongFraction\":0.091}"
+      "detail": "off=95.16 hard=84.06 pcf=84.09 meanDelta=11.07 diff={\"comparable\":true,\"meanAbsDiff\":11.13,\"changedFraction\":0.19,\"strongFraction\":0.091}"
     },
     {
       "name": "hard and PCF filters both produce output",
       "ok": true,
-      "detail": "hard=52.19 pcf=52.21"
+      "detail": "hard=52.19 pcf=52.2"
     },
     {
       "name": "PCF kernel produces localised edge transitions + deterministic same-frame captures (raw canvas)",
@@ -476,32 +472,32 @@
     {
       "name": "fog off/analytic/froxel are numerically consistent",
       "ok": true,
-      "detail": "{\"means\":{\"off\":124.63,\"analytic\":131.03,\"froxel\":130.79},\"analyticVsFroxelMean\":0.2400000000000091,\"analyticVsFroxelPixels\":{\"comparable\":true,\"meanAbsDiff\":1.17,\"changedFraction\":0.013,\"strongFraction\":0.001}}"
+      "detail": "{\"means\":{\"off\":124.63,\"analytic\":131.02,\"froxel\":130.79},\"analyticVsFroxelMean\":0.2300000000000182,\"analyticVsFroxelPixels\":{\"comparable\":true,\"meanAbsDiff\":1.17,\"changedFraction\":0.013,\"strongFraction\":0}}"
     },
     {
       "name": "AA off state",
       "ok": true,
-      "detail": "{\"mode\":\"off\",\"msaaSamples\":0,\"fxaaEnabled\":false,\"taaNote\":\"TAA / 时域抗锯齿本轮明确不接入（改动大且需要完整 motion vector 与 history 稳定性）。当前可选：off / msaa4（GBuffer 4x MSAA）/ fxaa（对比度引导 5-tap 后处理）/ msaa4+fxaa。config.post.taa 只是既有的短历史消融开关，不是 AA 方案。\"}"
+      "detail": "{\"mode\":\"off\",\"msaaSamples\":0,\"fxaaEnabled\":false,\"taaNote\":\"§8.1 完整 TAA / TAAU 已在 P15_TemporalOutput 接入（Halton 16-phase 子像素抖动 + 5-tap Catmull-Rom 历史锐化 + Karis/YCoCg 3×3 方差裁剪 + ΔV 显露检测 + 统一 Reactive Mask），由 config.post.taa 控制。抗锯齿模式可额外叠加：off / msaa4（GBuffer 4× MSAA）/ fxaa（对比度引导边缘过滤）/ msaa4+fxaa。\"}"
     },
     {
       "name": "AA msaa4 state",
       "ok": true,
-      "detail": "{\"mode\":\"msaa4\",\"msaaSamples\":4,\"fxaaEnabled\":false,\"taaNote\":\"TAA / 时域抗锯齿本轮明确不接入（改动大且需要完整 motion vector 与 history 稳定性）。当前可选：off / msaa4（GBuffer 4x MSAA）/ fxaa（对比度引导 5-tap 后处理）/ msaa4+fxaa。config.post.taa 只是既有的短历史消融开关，不是 AA 方案。\"}"
+      "detail": "{\"mode\":\"msaa4\",\"msaaSamples\":4,\"fxaaEnabled\":false,\"taaNote\":\"§8.1 完整 TAA / TAAU 已在 P15_TemporalOutput 接入（Halton 16-phase 子像素抖动 + 5-tap Catmull-Rom 历史锐化 + Karis/YCoCg 3×3 方差裁剪 + ΔV 显露检测 + 统一 Reactive Mask），由 config.post.taa 控制。抗锯齿模式可额外叠加：off / msaa4（GBuffer 4× MSAA）/ fxaa（对比度引导边缘过滤）/ msaa4+fxaa。\"}"
     },
     {
       "name": "AA fxaa state",
       "ok": true,
-      "detail": "{\"mode\":\"fxaa\",\"msaaSamples\":0,\"fxaaEnabled\":true,\"taaNote\":\"TAA / 时域抗锯齿本轮明确不接入（改动大且需要完整 motion vector 与 history 稳定性）。当前可选：off / msaa4（GBuffer 4x MSAA）/ fxaa（对比度引导 5-tap 后处理）/ msaa4+fxaa。config.post.taa 只是既有的短历史消融开关，不是 AA 方案。\"}"
+      "detail": "{\"mode\":\"fxaa\",\"msaaSamples\":0,\"fxaaEnabled\":true,\"taaNote\":\"§8.1 完整 TAA / TAAU 已在 P15_TemporalOutput 接入（Halton 16-phase 子像素抖动 + 5-tap Catmull-Rom 历史锐化 + Karis/YCoCg 3×3 方差裁剪 + ΔV 显露检测 + 统一 Reactive Mask），由 config.post.taa 控制。抗锯齿模式可额外叠加：off / msaa4（GBuffer 4× MSAA）/ fxaa（对比度引导边缘过滤）/ msaa4+fxaa。\"}"
     },
     {
       "name": "AA msaa4+fxaa state",
       "ok": true,
-      "detail": "{\"mode\":\"msaa4+fxaa\",\"msaaSamples\":4,\"fxaaEnabled\":true,\"taaNote\":\"TAA / 时域抗锯齿本轮明确不接入（改动大且需要完整 motion vector 与 history 稳定性）。当前可选：off / msaa4（GBuffer 4x MSAA）/ fxaa（对比度引导 5-tap 后处理）/ msaa4+fxaa。config.post.taa 只是既有的短历史消融开关，不是 AA 方案。\"}"
+      "detail": "{\"mode\":\"msaa4+fxaa\",\"msaaSamples\":4,\"fxaaEnabled\":true,\"taaNote\":\"§8.1 完整 TAA / TAAU 已在 P15_TemporalOutput 接入（Halton 16-phase 子像素抖动 + 5-tap Catmull-Rom 历史锐化 + Karis/YCoCg 3×3 方差裁剪 + ΔV 显露检测 + 统一 Reactive Mask），由 config.post.taa 控制。抗锯齿模式可额外叠加：off / msaa4（GBuffer 4× MSAA）/ fxaa（对比度引导边缘过滤）/ msaa4+fxaa。\"}"
     },
     {
       "name": "AA msaa4 per-pixel A/B differs from off",
       "ok": true,
-      "detail": "off-vs-msaa4={\"comparable\":true,\"meanAbsDiff\":0.25,\"changedFraction\":0.004,\"strongFraction\":0.002}"
+      "detail": "off-vs-msaa4={\"comparable\":true,\"meanAbsDiff\":0.24,\"changedFraction\":0.004,\"strongFraction\":0.002}"
     },
     {
       "name": "AA fxaa per-pixel A/B differs from off",
@@ -509,19 +505,19 @@
       "detail": "off-vs-fxaa={\"comparable\":true,\"meanAbsDiff\":0.21,\"changedFraction\":0.003,\"strongFraction\":0.002}"
     },
     {
-      "name": "TAA explicitly not offered",
+      "name": "TAA note documents §8.1 TAA/TAAU integration and AA options",
       "ok": true,
-      "detail": "taaNote documents the exclusion"
+      "detail": "taaNote documents §8.1 TAA/TAAU & AA mode relationship"
     },
     {
       "name": "mouse drag orbits the live camera",
       "ok": true,
-      "detail": "delta=4.606 m"
+      "detail": "delta=4.554 m"
     },
     {
       "name": "reset camera restores the scene default",
       "ok": true,
-      "detail": "delta=0.163 m"
+      "detail": "delta=0.235 m"
     },
     {
       "name": "orbit control is enabled in live mode",
@@ -546,12 +542,12 @@
     {
       "name": "RenderGraph is drawn as a DAG, not a flat table",
       "ok": true,
-      "detail": "37 nodes / 37 passes"
+      "detail": "36 nodes / 36 passes"
     },
     {
       "name": "San Miguel 2.0 loads through the runtime",
       "ok": true,
-      "detail": "{\"mean\":71.21,\"stddev\":46.48,\"nonBlackFraction\":1}"
+      "detail": "{\"mean\":71.18,\"stddev\":46.45,\"nonBlackFraction\":1}"
     },
     {
       "name": "HUD scene combobox follows runtime setScene (no stale scene label)",
@@ -561,12 +557,12 @@
     {
       "name": "San Miguel GBuffer albedo shows real KTX2 texture detail",
       "ok": true,
-      "detail": "{\"mean\":31.64,\"stddev\":27.58,\"nonBlackFraction\":0.897}"
+      "detail": "{\"mean\":31.6,\"stddev\":27.52,\"nonBlackFraction\":0.897}"
     },
     {
       "name": "San Miguel GBuffer GPU readback shows KTX2 texture variation",
       "ok": true,
-      "detail": "G0.rgb max-min=0.8588 mean=0.116,0.13162,0.08676 max=0.85882,0.73333,0.75294"
+      "detail": "G0.rgb max-min=0.8628 mean=0.11609,0.13169,0.08682 max=0.86275,0.73725,0.75294"
     },
     {
       "name": "San Miguel produces zero GPU validation errors",

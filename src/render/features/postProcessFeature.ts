@@ -86,6 +86,7 @@ export const POST_LOCAL_SIGNALS: readonly LocalSignal[] = [
 ];
 
 export const POST_SIGNAL_FALLBACKS: Readonly<Record<string, SignalFallbackPolicy>> = {
+  [POST_AUTO_EXPOSURE_SIGNAL]: 'white',
   [POST_MOTION_BLUR_SIGNAL]: { passthrough: 'FinalHDR' },
   [POST_DOF_SIGNAL]: { passthrough: POST_MOTION_BLUR_SIGNAL },
   [POST_HDR_SIGNAL]: { passthrough: 'FinalHDR' },
@@ -115,6 +116,7 @@ export function buildPostProcessPassSpecs(includeOit = true): readonly RenderPas
       {
         usage: 'storage',
         extent: 'render',
+        colorDomain: 'scene_linear',
         condition: { kind: 'flag', path: 'post.autoExposure', equals: true },
       },
     ),
@@ -127,6 +129,7 @@ export function buildPostProcessPassSpecs(includeOit = true): readonly RenderPas
       [POST_MOTION_BLUR_SIGNAL],
       'post',
       {
+        colorDomain: 'scene_linear',
         condition: { kind: 'flag', path: 'post.motionBlur', equals: true },
       },
     ),
@@ -139,6 +142,7 @@ export function buildPostProcessPassSpecs(includeOit = true): readonly RenderPas
       [POST_DOF_SIGNAL],
       'post',
       {
+        colorDomain: 'scene_linear',
         optionalReads: includeOit ? [OIT_TRANSMITTANCE_SIGNAL] : [],
         condition: { kind: 'flag', path: 'post.depthOfField', equals: true },
       },
@@ -152,6 +156,7 @@ export function buildPostProcessPassSpecs(includeOit = true): readonly RenderPas
       [POST_HDR_SIGNAL, POST_IMPORTANCE_SIGNAL],
       'post',
       {
+        colorDomain: 'scene_linear',
         optionalReads: includeOit
           ? [POST_AUTO_EXPOSURE_SIGNAL, 'GBufferDepth', 'VelocityBuffer', OIT_TRANSMITTANCE_SIGNAL]
           : [POST_AUTO_EXPOSURE_SIGNAL, 'GBufferDepth', 'VelocityBuffer'],
@@ -318,7 +323,8 @@ export function createPostProcessFeature(
         const lo = max(binStart, lowCut);
         const hi = min(binEnd, highCut);
         const keep = max(hi.sub(lo), float(0));
-        const binLog2 = AUTO_EXPOSURE_MIN_LOG2 + ((i - 0.5) / (AUTO_EXPOSURE_BINS - 1)) * AUTO_EXPOSURE_LOG2_RANGE;
+        const binNorm = Math.min(1, (i - 0.5) / (AUTO_EXPOSURE_BINS - 2));
+        const binLog2 = AUTO_EXPOSURE_MIN_LOG2 + binNorm * AUTO_EXPOSURE_LOG2_RANGE;
         logSum.addAssign(keep.mul(binLog2));
         wSum.addAssign(keep);
         running.assign(binEnd);
@@ -701,7 +707,10 @@ export function createPostProcessFeature(
         let wSum = float(0);
         for (const [ox, oy] of offsets) {
           const tapUV = clamp(uv().add(vec2(ox, oy).mul(inv)), vec2(0.001), vec2(0.999));
-          const s = session.sampleSignalLevel(POST_DOF_SIGNAL, tapUV, 0).rgb;
+          // Apply adaptedExposureGain BEFORE Bloom threshold so dark scenes brightened
+          // by Auto Exposure still bloom properly and bright scenes darkened by AE
+          // never trigger false full-screen bloom.
+          const s = session.sampleSignalLevel(POST_DOF_SIGNAL, tapUV, 0).rgb.mul(adaptedExposureGain);
           const k = karisPrefilterTap(s);
           colSum = colSum.add(k.color);
           wSum = wSum.add(k.weight);
@@ -757,10 +766,12 @@ export function createPostProcessFeature(
 
       const postComposeMat = makeFullscreenMaterial(() => Fn(() => {
         const baseHdr = max(session.sampleSignalLevel(POST_DOF_SIGNAL, uv(), 0).rgb, vec3(0));
+        const baseExposed = baseHdr.mul(adaptedExposureGain);
         const bloomSample = textureLevel(bloomUp[2].textures[0]!, uv(), 0).rgb;
-        const withBloom = baseHdr.add(bloomSample.mul(uniforms.bloomIntensity).mul(uniforms.bloomOn));
+        // `bloomSample` is already in adapted-exposure HDR space from `bloomPrefilterMat`.
+        const withBloom = baseExposed.add(bloomSample.mul(uniforms.bloomIntensity).mul(uniforms.bloomOn));
         // Output stays strictly in Scene-Linear HDR; P17_Present performs the sole ACES + Gamma.
-        return max(vec4(withBloom.mul(adaptedExposureGain), 1), vec4(0));
+        return max(vec4(withBloom, 1), vec4(0));
       })());
 
       session.onDispose(() => {

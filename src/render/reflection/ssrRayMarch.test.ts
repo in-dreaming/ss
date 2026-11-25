@@ -115,4 +115,48 @@ describe('§5.1 Hierarchical Hi-Z Mip Ray Marching (CPU oracle)', () => {
     });
     expect(res.hit).toBe(false);
   });
+
+  it('never teleports to sMax when negative-slope rays land on cell boundaries (vertical comb regression)', () => {
+    // Reproduces the exact DDA boundary-pinning bug where `duv.y < 0` or `duv.x < 0`
+    // landing on an exact coarse cell boundary produced `rawSy <= minAdvance` and
+    // jumped straight to `sMax`, creating periodic vertical comb bars in mirror floors.
+    const W = 135;
+    const H = 77; // Non-power-of-two odd dimensions matching 1080p ceil-mip chain (135 -> 68 -> 34 -> 17)
+    const base: SourceDepthSample[] = new Array(W * H);
+    const floorZ = (y: number) => 240 / (y - 10); // True perspective floor with horizon at y = 10
+    for (let y = 0; y < H; y += 1) {
+      for (let x = 0; x < W; x += 1) {
+        const inBoard = x >= 24 && x <= 112 && y >= 10 && y <= 32;
+        const onFloor = y > 36;
+        const z = inBoard ? 7.2 : onFloor ? floorZ(y) : 30.0;
+        base[y * W + x] = { normDepth: z / 40, viewZ: z, geom: 1 };
+      }
+    }
+    const { dims, mips } = buildHiZPyramidCpu(base, W, H);
+
+    // Sweep EVERY pixel column and EVERY floor row (including exact cell boundaries
+    // for every mip level 0..5) with both pure-upward and negative-diagonal slopes.
+    for (const dx of [0, -0.08, -0.16, 0.08]) {
+      for (let py = 50; py <= 72; py += 1) {
+        for (let px = 40; px <= 96; px += 4) {
+          const u0 = (px + 0.5) / W;
+          const v0 = (py + 0.5) / H;
+          const res = traceHiZRayCpu({
+            uv0: [u0, v0],
+            z0: floorZ(py) - 0.02,
+            uv1: [u0 + dx, 4 / H],
+            z1: 10.0,
+            baseWidth: W,
+            baseHeight: H,
+            baseDepth: base,
+            mipDims: dims,
+            mips,
+          });
+          expect(res.hit, `dx=${dx} px=${px} py=${py}`).toBe(true);
+          expect(res.hitZ, `dx=${dx} px=${px} py=${py}`).toBeGreaterThan(7.0);
+          expect(res.hitZ, `dx=${dx} px=${px} py=${py}`).toBeLessThan(7.6);
+        }
+      }
+    }
+  });
 });

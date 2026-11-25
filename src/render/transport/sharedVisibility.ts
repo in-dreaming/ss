@@ -18,7 +18,7 @@
  * `P04a_AODepth`, `P07a_Transport` and `P07e_RoughSpecular` therefore consume
  * exactly the same `u32` mask — this is the `shared_representation` contract.
  */
-import { Vector2 } from 'three/webgpu';
+import { Vector2, type WebGPURenderer } from 'three/webgpu';
 import {
   Fn,
   If,
@@ -31,6 +31,7 @@ import {
   cos,
   cross,
   decodeNormal,
+  disposeStorageAttributes,
   dot,
   float,
   floor,
@@ -353,7 +354,9 @@ export class SharedVisibilityField {
 
             const tap = textureLevel(sceneDepthTex, tapUV, 0);
             const tapGeom = step(0.5, tap.a).mul(inTex);
-            const tapPos = viewPositionFromSample(tapUV, tap, f.camTanHalfFov, f.camAspect);
+            // Match `centerPos`'s unjittered reconstruction so TAA Halton jitter
+            // never tilts flat walls into spurious horizon elevation noise.
+            const tapPos = viewPositionFromSample(tapUV.sub(f.jitter), tap, f.camTanHalfFov, f.camAspect);
             const diff = tapPos.sub(centerPos);
             const dist = max(length(diff), float(0.02));
             const dirToTap = diff.div(dist);
@@ -392,7 +395,7 @@ export class SharedVisibilityField {
               const deepZ = deepTap.a;
               const hasDeep = step(0.02, deepZ).mul(inTex);
               If(hasDeep.greaterThan(0.5), () => {
-                const deepPos = viewPositionFromLinearZ(tapUV, deepZ, f.camTanHalfFov, f.camAspect);
+                const deepPos = viewPositionFromLinearZ(tapUV.sub(f.jitter), deepZ, f.camTanHalfFov, f.camAspect);
                 const deepDiff = deepPos.sub(centerPos);
                 const deepDist = max(length(deepDiff), float(0.02));
                 const deepDir = deepDiff.div(deepDist);
@@ -600,8 +603,15 @@ export class SharedVisibilityField {
     };
   }
 
-  dispose(): void {
-    // Release CPU backing references on tear-down.
-    this.masksAttribute.needsUpdate = false;
+  dispose(renderer?: WebGPURenderer): void {
+    // Release GPU storage buffers & CPU backing references on tear-down.
+    disposeStorageAttributes(renderer, [
+      this.masksAttribute,
+      this.field0Attribute,
+      this.field1Attribute,
+      this.field2Attribute,
+      this.guideNormalAttribute,
+      this.sectorHitsAttribute,
+    ]);
   }
 }

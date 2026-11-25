@@ -2,6 +2,7 @@ import {
   Color,
   DataArrayTexture,
   DataTexture,
+  DepthTexture,
   EquirectangularReflectionMapping,
   MeshBasicNodeMaterial,
   Vector2,
@@ -174,6 +175,8 @@ export interface SharedFrameUniforms {
   readonly exposure: TslUniform<number>;
   readonly strictMiss: TslUniform<number>;
   readonly depthScale: TslUniform<number>;
+  readonly camNear: TslUniform<number>;
+  readonly camFar: TslUniform<number>;
   readonly camTanHalfFov: TslUniform<number>;
   readonly camAspect: TslUniform<number>;
   readonly camWorldPos: TslUniform<Vector3>;
@@ -232,6 +235,8 @@ export class RenderSession {
   readonly platform: ThreePlatformContext;
   readonly pool = new ResourcePool<RenderTarget>();
   readonly gbuffer: RenderTarget;
+  /** Persistent 1x hardware DepthTexture attached to `gbuffer` when MSAA is off. */
+  private readonly gbufferDepthTexture: DepthTexture | null;
   readonly sceneDepth: RenderTarget;
   readonly froxelInject: RenderTarget;
   /** §9.2: full-res RGBA16F right-hand comparison buffer for GPU Split-Screen Wipe. */
@@ -311,6 +316,10 @@ export class RenderSession {
 
   /** Keyed by `signal` or `signal#attachmentIndex` for multi-attachment RTs. */
   private readonly boundSignalNodes = new Map<string, TslTextureNode[]>();
+  /** Default attachment index for signals that share a multi-attachment MRT target. */
+  private readonly defaultSignalAttachment = new Map<GraphSignal, number>([
+    ['DirectSpecularRadiance', 1],
+  ]);
   private readonly boundEnvNodes: TslTextureNode[] = [];
   private readonly activeFallbackPolicies = new Map<GraphSignal, SignalFallbackPolicy>();
   private readonly perSignalFallbacks = new Map<string, RenderTarget>();
@@ -347,29 +356,40 @@ export class RenderSession {
       initialConfig,
       this.dynamicResolution.currentScale,
     );
-    const [dispW, dispH] = this.resolutionTiers.displaySize;
+    const [physDispW, physDispH] = this.resolutionTiers.physicalDisplaySize;
     const [renderW, renderH] = this.resolutionTiers.renderSize;
     const [sigW, sigH] = this.resolutionTiers.signalSize;
 
     this.gbuffer = makeGBufferRenderTarget(renderW, renderH, true);
+    this.gbufferDepthTexture = this.gbuffer.depthTexture;
     this.sceneDepth = makeRenderTarget(renderW, renderH, {
       hdr: true,
       depth: true,
       nearest: true,
     });
     this.froxelInject = makeRenderTarget(FROXEL_ATLAS_W, FROXEL_ATLAS_H, { hdr: true });
-    this.splitCompareTarget = makeRenderTarget(dispW, dispH, { hdr: true });
+    this.splitCompareTarget = makeRenderTarget(physDispW, physDispH, { hdr: true });
     this.splitState = {
       enabled: uniform(0),
       splitPos: uniform(0.5),
       dividerWidth: uniform(0.002),
     };
 
+    // Fused 2-MRT direct-lighting RenderTarget shared by `DirectDiffuseIrradiance`
+    // (attachment #0 `output`) and `DirectSpecularRadiance` (attachment #1 `directSpecular`).
+    const directLightingTarget = makeRenderTarget(renderW, renderH, { hdr: true, count: 2 });
+    if (directLightingTarget.textures[0]) directLightingTarget.textures[0].name = 'output';
+    if (directLightingTarget.textures[1]) directLightingTarget.textures[1].name = 'directSpecular';
+
     for (const signal of RENDER_HDR_SIGNALS) {
-      this.pool.registerSingle(signal, makeRenderTarget(renderW, renderH, { hdr: true }));
+      if (signal === 'DirectDiffuseIrradiance' || signal === 'DirectSpecularRadiance') {
+        this.pool.registerSingle(signal, directLightingTarget);
+      } else {
+        this.pool.registerSingle(signal, makeRenderTarget(renderW, renderH, { hdr: true }));
+      }
     }
     for (const signal of DISPLAY_HDR_SIGNALS) {
-      this.pool.registerSingle(signal, makeRenderTarget(dispW, dispH, { hdr: true }));
+      this.pool.registerSingle(signal, makeRenderTarget(physDispW, physDispH, { hdr: true }));
     }
     for (const signal of SIGNAL_HDR_SIGNALS) {
       // §8.4: `DirectionalRadiance` is a 2-attachment RGBA16F MRT so `P07a_Transport`
@@ -444,7 +464,7 @@ export class RenderSession {
     const [reflSigW, reflSigH] = this.resolutionTiers.reflectionSignalSize;
     this.frameUniforms = {
       resolution: uniform(new Vector2(renderW, renderH)),
-      displayResolution: uniform(new Vector2(dispW, dispH)),
+      displayResolution: uniform(new Vector2(physDispW, physDispH)),
       signalResolution: uniform(new Vector2(sigW, sigH)),
       reflectionSignalResolution: uniform(new Vector2(reflSigW, reflSigH)),
       renderScale: uniform(this.resolutionTiers.renderScale),
@@ -453,6 +473,8 @@ export class RenderSession {
       exposure: uniform(1),
       strictMiss: uniform(initialConfig.inputMode === 'strict_screen' ? 1 : 0),
       depthScale: uniform(100),
+      camNear: uniform(0.05),
+      camFar: uniform(1000),
       camTanHalfFov: uniform(Math.tan((60 * Math.PI) / 360)),
       camAspect: uniform(renderW / renderH),
       camWorldPos: uniform(new Vector3(0, 1.6, 4)),
@@ -478,6 +500,8 @@ export class RenderSession {
       exposure: this.frameUniforms.exposure,
       strictMiss: this.frameUniforms.strictMiss,
       depthScale: this.frameUniforms.depthScale,
+      camNear: this.frameUniforms.camNear,
+      camFar: this.frameUniforms.camFar,
       camTanHalfFov: this.frameUniforms.camTanHalfFov,
       camAspect: this.frameUniforms.camAspect,
       camWorldPos: this.frameUniforms.camWorldPos,
@@ -762,11 +786,11 @@ export class RenderSession {
   private computeTierExtent(
     scale: 'render' | 'half' | 'quarter' | 'signal' | 'refl_signal' | 'display',
   ): readonly [number, number] {
-    const [dispW, dispH] = this.resolutionTiers.displaySize;
+    const [physDispW, physDispH] = this.resolutionTiers.physicalDisplaySize;
     const [renderW, renderH] = this.resolutionTiers.renderSize;
     const [sigW, sigH] = this.resolutionTiers.signalSize;
     const [reflSigW, reflSigH] = this.resolutionTiers.reflectionSignalSize;
-    if (scale === 'display') return [dispW, dispH];
+    if (scale === 'display') return [physDispW, physDispH];
     if (scale === 'signal') return [sigW, sigH];
     if (scale === 'refl_signal') return [reflSigW, reflSigH];
     if (scale === 'half') return [Math.max(2, Math.ceil(renderW / 2)), Math.max(2, Math.ceil(renderH / 2))];
@@ -816,7 +840,8 @@ export class RenderSession {
    * Automatically tracks `pool` fallback/passthrough overrides when passes are skipped!
    */
   sampleSignal(signal: GraphSignal, coords?: TslNode): TslTextureNode {
-    return this.sampleSignalAttachment(signal, 0, coords);
+    const att = this.defaultSignalAttachment.get(signal) ?? 0;
+    return this.sampleSignalAttachment(signal, att, coords);
   }
 
   /**
@@ -844,10 +869,21 @@ export class RenderSession {
    * still participating in dynamic `ResourcePool` fallback rebinding.
    */
   sampleSignalLevel(signal: GraphSignal, coords?: TslNode, level: TslInput = 0): TslTextureNode {
+    const att = this.defaultSignalAttachment.get(signal) ?? 0;
+    return this.sampleSignalAttachmentLevel(signal, att, coords, level);
+  }
+
+  /** Explicit-LOD lookup for a specific MRT attachment index (safe inside `If`/`Loop`). */
+  sampleSignalAttachmentLevel(
+    signal: GraphSignal,
+    attachmentIndex: number,
+    coords?: TslNode,
+    level: TslInput = 0,
+  ): TslTextureNode {
     const activeTarget = this.pool.resolve(signal);
-    const tex = activeTarget.textures[0]!;
+    const tex = activeTarget.textures[attachmentIndex] ?? activeTarget.textures[0]!;
     const node = textureLevel(tex, coords ?? uv(), level);
-    const key = `${signal}#0`;
+    const key = `${signal}#${attachmentIndex}`;
     const list = this.boundSignalNodes.get(key) ?? [];
     list.push(node);
     this.boundSignalNodes.set(key, list);
@@ -946,20 +982,35 @@ export class RenderSession {
     let rt = this.perSignalFallbacks.get(key);
     if (!rt) {
       rt = makeRenderTarget(1, 1, { hdr: true });
-      const prev = this.platform.renderer.getRenderTarget();
-      this.platform.renderer.setRenderTarget(rt);
+      const renderer = this.platform.renderer;
+      const prev = renderer.getRenderTarget();
+      const prevClearColor = new Color();
+      renderer.getClearColor(prevClearColor);
+      const prevClearAlpha = renderer.getClearAlpha();
+      renderer.setRenderTarget(rt);
       if (kind === 'white') {
-        this.platform.renderer.setClearColor(new Color(1, 1, 1), 1);
+        renderer.setClearColor(new Color(1, 1, 1), 1);
       } else if (kind === 'identity_fog') {
-        this.platform.renderer.setClearColor(new Color(0, 0, 0), 1);
+        renderer.setClearColor(new Color(0, 0, 0), 1);
       } else {
-        this.platform.renderer.setClearColor(new Color(0, 0, 0), 0);
+        renderer.setClearColor(new Color(0, 0, 0), 0);
       }
-      this.platform.renderer.clear();
-      this.platform.renderer.setRenderTarget(prev);
+      renderer.clear();
+      renderer.setClearColor(prevClearColor, prevClearAlpha);
+      renderer.setRenderTarget(prev);
       this.perSignalFallbacks.set(key, rt);
     }
     return rt;
+  }
+
+  /**
+   * Zero-copy ping-pong exchange of two single-slot signals' physical
+   * RenderTargets, followed by immediate TSL texture node rebinding.
+   */
+  swapSignalTargets(a: GraphSignal, b: GraphSignal): void {
+    this.pool.exchange(a, b);
+    this.rebindSignalNodes(a);
+    this.rebindSignalNodes(b);
   }
 
   /** Bind semantic `zero` fallback RT to `signal` and rebind all sampling nodes. */
@@ -1059,6 +1110,16 @@ export class RenderSession {
   setMsaaSamples(samples: number): void {
     const s = samples >= 4 ? 4 : 0;
     this.gbuffer.samples = s;
+    // WebGPU forbids sampling a multisampled DepthTexture with a 1x sampler:
+    // detach depthTexture under MSAA4 (P02_GBuffer falls back to 1x sceneDepth
+    // rasterisation) and re-attach under 1x so hardware depth resolve runs.
+    this.gbuffer.depthTexture = s > 0 ? null : this.gbufferDepthTexture;
+    if (s === 0 && this.gbufferDepthTexture) {
+      const img = this.gbufferDepthTexture.image as { width?: number; height?: number } | undefined;
+      if (img && (img.width !== this.gbuffer.width || img.height !== this.gbuffer.height)) {
+        this.gbuffer.setSize(this.gbuffer.width, this.gbuffer.height);
+      }
+    }
     this.avboit.accumTarget.samples = s;
   }
 
@@ -1070,6 +1131,15 @@ export class RenderSession {
       return this.pool.resolve(signal as GraphSignal);
     }
     return this.gbuffer;
+  }
+
+  /** Resolve the exact `Texture` attachment for a debug signal (handles multi-attachment MRTs). */
+  debugTexture(signal: FrameSignal | string | null): Texture {
+    const target = this.debugTarget(signal);
+    const att = signal !== null
+      ? (this.defaultSignalAttachment.get(signal as GraphSignal) ?? 0)
+      : 0;
+    return target.textures[att] ?? target.textures[0]!;
   }
 
   async readSignalStats(
@@ -1114,7 +1184,13 @@ export class RenderSession {
       return constantSignalStats(signal, baseTarget.width, baseTarget.height, rgba);
     }
     const target = this.pool.resolve(mapped);
-    return readRenderTargetStats(this.platform.renderer, target, signal);
+    const att = this.defaultSignalAttachment.get(mapped) ?? 0;
+    return readRenderTargetStats(
+      this.platform.renderer,
+      target,
+      signal,
+      target.textures.length > att ? att : 0,
+    );
   }
 
   /** §9.3: Read full-resolution linear Float32 RGBA pixels from a RenderTarget signal. */
@@ -1123,19 +1199,43 @@ export class RenderSession {
   ): Promise<LinearHdrReadback> {
     const mapped: GraphSignal = (signal === 'History' ? 'TemporalHistory' : signal) as GraphSignal;
     const target = this.pool.resolve(mapped);
-    return readRenderTargetFloat32(this.platform.renderer, target, signal);
+    const att = this.defaultSignalAttachment.get(mapped) ?? 0;
+    return readRenderTargetFloat32(
+      this.platform.renderer,
+      target,
+      signal,
+      target.textures.length > att ? att : 0,
+    );
   }
 
   private splitCopyMaterial: MeshBasicNodeMaterial | null = null;
   private splitCopyTexNode: TslTextureNode | null = null;
+  private adaptedExposureGainNode: TslNode | null = null;
+
+  /** Bind the shared P16 Auto-Exposure linear gain so Split-Screen sky matches P17_Present. */
+  setAdaptedExposureGain(node: TslNode): void {
+    this.adaptedExposureGainNode = node;
+    // Rebuild lazily on next snapshot if already compiled without AE gain.
+    if (this.splitCopyMaterial) {
+      const idx = this.ownedMaterials.indexOf(this.splitCopyMaterial);
+      if (idx >= 0) this.ownedMaterials.splice(idx, 1);
+      this.splitCopyMaterial.dispose();
+      this.splitCopyMaterial = null;
+      this.splitCopyTexNode = null;
+    }
+  }
 
   /**
-   * §9.2: Copy the current `FinalHDR` (with sky background baked in linear space)
-   * into `splitCompareTarget` so `P17_Present` can wipe seamlessly between two
-   * arms/pipelines without re-executing both on every slider drag.
+   * §9.2: Copy the current scene-linear HDR (`post:PostHDR` when available, else
+   * `FinalHDR`, with sky background baked in linear space using the same
+   * `adaptedExposureGain` as `P17_Present`) into `splitCompareTarget` so
+   * `P17_Present` can wipe seamlessly between two arms/pipelines.
    */
   snapshotFinalToSplitCompare(): void {
-    const finalTex = this.pool.resolve('FinalHDR').textures[0]!;
+    const postSignal = 'post:PostHDR' as GraphSignal;
+    const finalTex = this.pool.has(postSignal)
+      ? this.pool.resolve(postSignal).textures[0]!
+      : this.pool.resolve('FinalHDR').textures[0]!;
     if (!this.splitCopyMaterial || !this.splitCopyTexNode) {
       const srcNode = texture(finalTex, uv());
       const depthMask = clamp(texture(this.sceneDepth.textures[0]!, uv()).a.mul(100000), 0, 1);
@@ -1144,8 +1244,9 @@ export class RenderSession {
         ? step(float(0.004), this.sampleSignal('mat:RefractionHDR', uv()).a)
         : float(0);
       const geomMask = max(depthMask, max(transCov, refractCov));
+      const skyAutoGain = this.adaptedExposureGainNode ?? float(1);
       const skyLinear = max(
-        this.envState.envMissTexNode.rgb.mul(this.envState.envIntensity).mul(this.frameUniforms.exposure),
+        this.envState.envMissTexNode.rgb.mul(this.envState.envIntensity).mul(this.frameUniforms.exposure).mul(skyAutoGain),
         vec3(0),
       );
       const withSky = mix(
@@ -1250,6 +1351,8 @@ export class RenderSession {
     }
     this.transparencyContext.lightDirectionView.value.copy(res.lightDirectionView);
 
+    this.frameUniforms.camNear.value = Math.max(1e-4, this.platform.camera.near);
+    this.frameUniforms.camFar.value = Math.max(this.platform.camera.near + 1, this.platform.camera.far);
     this.frameUniforms.camTanHalfFov.value = res.camTanHalfFov;
     this.frameUniforms.camAspect.value = res.camAspect;
     this.froxelVolume.syncPrevCamera(
@@ -1292,7 +1395,9 @@ export class RenderSession {
     );
     const prev = this.resolutionTiers;
     const displayChanged = next.displaySize[0] !== prev.displaySize[0]
-      || next.displaySize[1] !== prev.displaySize[1];
+      || next.displaySize[1] !== prev.displaySize[1]
+      || next.physicalDisplaySize[0] !== prev.physicalDisplaySize[0]
+      || next.physicalDisplaySize[1] !== prev.physicalDisplaySize[1];
     const renderChanged = next.renderSize[0] !== prev.renderSize[0]
       || next.renderSize[1] !== prev.renderSize[1];
     const signalChanged = next.signalSize[0] !== prev.signalSize[0]
@@ -1375,6 +1480,7 @@ export class RenderSession {
   ): void {
     this.resolutionTiers = next;
     const [dispW, dispH] = next.displaySize;
+    const [physDispW, physDispH] = next.physicalDisplaySize;
     const [renderW, renderH] = next.renderSize;
     const [sigW, sigH] = next.signalSize;
     const [reflSigW, reflSigH] = next.reflectionSignalSize;
@@ -1384,11 +1490,13 @@ export class RenderSession {
       this.platform.renderer.setPixelRatio(this.appliedDpr);
     }
 
-    if (displayChanged) {
+    if (displayChanged || dprChanged) {
+      // Three.js WebGPURenderer requires `setSize(cssW, cssH)` after `setPixelRatio(dpr)`
+      // so the swapchain backing store updates to `round(css * dpr)`.
       this.platform.resize(dispW, dispH);
-      this.splitCompareTarget.setSize(dispW, dispH);
+      this.splitCompareTarget.setSize(physDispW, physDispH);
       for (const signal of DISPLAY_HDR_SIGNALS) {
-        this.pool.current(signal).setSize(dispW, dispH);
+        this.pool.current(signal).setSize(physDispW, physDispH);
       }
     }
 
@@ -1404,11 +1512,14 @@ export class RenderSession {
       this.sceneDepth.setSize(renderW, renderH);
       this.transparencyContext.sceneDepthTexNode.value = this.sceneDepth.textures[0];
 
+      const resizedRenderTargets = new Set<RenderTarget>();
       for (const signal of RENDER_HDR_SIGNALS) {
+        const rt = this.pool.current(signal);
         if (!displayChanged && RESAMPLED_HISTORY_SIGNALS.has(signal)) {
           this.resizeHistoryWithResample(signal, renderW, renderH);
-        } else {
-          this.pool.current(signal).setSize(renderW, renderH);
+        } else if (!resizedRenderTargets.has(rt)) {
+          resizedRenderTargets.add(rt);
+          rt.setSize(renderW, renderH);
         }
       }
       for (const signal of HALF_HDR_SIGNALS) {
@@ -1437,7 +1548,7 @@ export class RenderSession {
 
     for (const [localSignal, scale] of this.localResizerSpecs) {
       if (!this.pool.has(localSignal)) continue;
-      const shouldResize = (scale === 'display' && displayChanged)
+      const shouldResize = (scale === 'display' && (displayChanged || dprChanged))
         || (scale === 'signal' && signalChanged)
         || (scale === 'refl_signal' && reflSignalChanged)
         || ((scale === 'render' || scale === 'half' || scale === 'quarter') && renderChanged);
@@ -1452,7 +1563,7 @@ export class RenderSession {
     }
 
     this.frameUniforms.resolution.value.set(renderW, renderH);
-    this.frameUniforms.displayResolution.value.set(dispW, dispH);
+    this.frameUniforms.displayResolution.value.set(physDispW, physDispH);
     this.frameUniforms.signalResolution.value.set(sigW, sigH);
     this.frameUniforms.reflectionSignalResolution.value.set(reflSigW, reflSigH);
     this.frameUniforms.renderScale.value = next.renderScale;
@@ -1461,7 +1572,7 @@ export class RenderSession {
     for (const listener of this.resizeListeners) {
       listener(renderW, renderH);
     }
-    if (displayChanged) {
+    if (displayChanged || dprChanged) {
       this.resetHistory();
     } else if (renderChanged) {
       // Smooth dynamic-resolution transition: display-tier `TemporalHistory` stays
@@ -1473,11 +1584,13 @@ export class RenderSession {
   resize(nextWidth: number, nextHeight: number): void {
     const w = Math.max(2, Math.floor(nextWidth));
     const h = Math.max(2, Math.floor(nextHeight));
+    const expectedCanvasW = Math.max(2, Math.floor(w * this.appliedDpr));
+    const expectedCanvasH = Math.max(2, Math.floor(h * this.appliedDpr));
     if (
       this.hostWidth === w
       && this.hostHeight === h
-      && this.platform.renderer.domElement.width === w
-      && this.platform.renderer.domElement.height === h
+      && Math.abs(this.platform.renderer.domElement.width - expectedCanvasW) <= 1
+      && Math.abs(this.platform.renderer.domElement.height - expectedCanvasH) <= 1
     ) {
       return;
     }
@@ -1493,27 +1606,34 @@ export class RenderSession {
   }
 
   dispose(): void {
+    const renderer = this.platform.renderer;
     for (const listener of this.disposeListeners) {
       listener();
     }
     this.pool.disposeAll((rt) => rt.dispose());
     for (const rt of this.perSignalFallbacks.values()) rt.dispose();
     this.perSignalFallbacks.clear();
+    this.clusters.dispose(renderer);
+    this.lights.dispose(renderer);
+    this.materials.dispose(renderer);
+    this.decals.dispose(renderer);
+    this.dynamicMotion.dispose(renderer);
     this.shadowAtlas.dispose();
     this.hizPyramid.dispose();
     this.xegtaoPyramid.dispose();
     this.sourcePyramid.dispose();
     this.reflectionProbes.dispose();
-    this.sharedVisibility.dispose();
-    this.froxelVolume.dispose();
-    this.avboit.dispose();
-    this.gpuCulling.dispose();
+    this.sharedVisibility.dispose(renderer);
+    this.froxelVolume.dispose(renderer);
+    this.avboit.dispose(renderer);
+    this.gpuCulling.dispose(renderer);
     this.iesAtlas.dispose();
     this.cookieAtlas.dispose();
     this.areaLightPrefilter.dispose();
     // ltcMat / ltcAmp are shared singleton DataTextures owned by
     // RectAreaLightTexturesLib; disposing them would break a later runtime.
     this.froxelInject.dispose();
+    this.gbufferDepthTexture?.dispose();
     this.sceneDepth.dispose();
     this.splitCompareTarget.dispose();
     for (const mat of this.ownedMaterials) {

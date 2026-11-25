@@ -6,6 +6,7 @@ import type {
   RendererConfig,
   ReplayFrameLight,
   ResultRecord,
+  ScientificNeutralOptions,
 } from '../contracts/index.js';
 import type {
   BenchmarkArmId,
@@ -228,6 +229,8 @@ export interface RuntimeApi {
   start(): Promise<void>;
   setConfig(next: RendererConfig): void;
   getConfig(): RendererConfig;
+  /** v2.0 §0.2.2: One-click disable all artistic/stylized post-processing for unbiased numerical evaluation. */
+  applyScientificNeutralPost(options?: ScientificNeutralOptions): void;
   setScene(sceneId: string): Promise<void>;
   setInputMode(mode: InputSourceMode): void;
   setPipeline(pipelineId: string): void;

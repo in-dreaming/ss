@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "checkedAtUTC": "2026-11-22T06:34:14.743Z",
-  "generatedAtUTC": "2026-11-22T06:34:14.743Z",
+  "checkedAtUTC": "2026-11-22T17:42:53.885Z",
+  "generatedAtUTC": "2026-11-22T17:42:53.885Z",
   "summary": {
     "total": 14,
     "passed": 14,
@@ -34,7 +34,7 @@
     {
       "name": "9.1 Arm A I03_VelocityNdcAdapter responds to camera motion (NDC scale [2,-2])",
       "ok": true,
-      "detail": "staticMax=0.00026 movedMax=0.0518"
+      "detail": "staticMax=0.00000 movedMax=0.0508"
     },
     {
       "name": "9.2 deterministicCapture eliminates TEMPORAL_AB_NOISE_FLOOR (consecutive frame pixel diff === 0)",
@@ -44,17 +44,17 @@
     {
       "name": "9.2 Split-Screen Wipe renders draggable divider & live GPU split between Arm C and Arm A",
       "ok": true,
-      "detail": "handleVisible=true wipe25vs75MeanDiff=10.1200"
+      "detail": "handleVisible=true wipe25vs75MeanDiff=70.3200"
     },
     {
       "name": "9.2 Benchmark Suite executes 4-arm ABBA schedule (ABCDDCBA) with Cold history & real per-frame GPU/CPU/Present stats",
       "ok": true,
-      "detail": "order=ABCDDCBA A(gpuP50=1.38ms) B(gpuP50=1.64ms) C(gpuP50=1.54ms) D(gpuP50=1.53ms) CvsA_GPU_P95=0.66%"
+      "detail": "order=ABCDDCBA A(gpuP50=1.07ms) B(gpuP50=1.27ms) C(gpuP50=1.17ms) D(gpuP50=1.20ms) CvsA_GPU_P95=-3.19%"
     },
     {
       "name": "9.2 Benchmark Suite supports Warm fixed_seed_random ordering with fresh per-frame GPU samples",
       "ok": true,
-      "detail": "warmSchedule=[A,C] samples=[A:16,C:16] warmArmC_gpuP50=1.14ms warmArmA_gpuP50=1.54ms"
+      "detail": "warmSchedule=[A,C] samples=[A:16,C:16] warmArmC_gpuP50=1.23ms warmArmA_gpuP50=1.21ms"
     },
     {
       "name": "9.3 Offline path-traced HDR references exist and pass Doc §13.2 dual-seed convergence",
@@ -69,12 +69,12 @@
     {
       "name": "9.3 M1 Static Reference Gate (GPU HDR readback: Arm C beats Arm A strict_screen + Arm D matches Cycles 4096-SPP)",
       "ok": true,
-      "detail": "strictC>A=true T01[C_strict=(0.6832/0.6573, litROI=0.3165), D_probe=(0.3157/0.8824)] Sphere[D_probe=(0.4038/0.7896)]"
+      "detail": "strictC>A=true T01[C_strict=(0.6829/0.6573, litROI=0.3162), D_probe=(0.3126/0.8829)] Sphere[D_probe=(0.4032/0.7893)]"
     },
     {
       "name": "9.3 M3 Volumetric Fog Reference Gate (T01 Fog Volume strict_screen vs Cycles 4096-SPP)",
       "ok": true,
-      "detail": "T01_Fog[C_strict=(SMAPE=0.3306, SSIM=0.8849) vs A=(SMAPE=0.448, SSIM=0.795)]"
+      "detail": "T01_Fog[C_strict=(SMAPE=0.3304, SSIM=0.8849) vs A=(SMAPE=0.448, SSIM=0.795)]"
     },
     {
       "name": "9.3 Zero WebGPU / console / page errors throughout full Chapter 9 suite",
@@ -123,12 +123,12 @@
         0.01624
       ],
       "finalMean": [
-        0.20121,
-        0.16033,
-        0.1588,
+        0.2012,
+        0.16032,
+        0.15879,
         1
       ],
-      "ndcVelMovedMax": 0.05179,
+      "ndcVelMovedMax": 0.05075,
       "screenshot": "G:\\work\\tech\\tools\\ss\\reports\\p2\\captures\\ch9-arm-a-independent.png"
     },
     "deterministicCapture": {
@@ -138,7 +138,7 @@
     },
     "splitScreen": {
       "handleVisible": true,
-      "wipe25vs75MeanDiff": 10.12,
+      "wipe25vs75MeanDiff": 70.32,
       "screenshot": "G:\\work\\tech\\tools\\ss\\reports\\p2\\captures\\ch9-split-wipe-50.png"
     },
     "benchmarkSuite": {
@@ -162,19 +162,19 @@
             "runCount": 2,
             "totalSamples": 48,
             "cpuMs": {
-              "p50": 9.5,
-              "p95": 12.400000095367432,
-              "p99": 16.700000047683716
+              "p50": 11.700000047683716,
+              "p95": 13.600000143051147,
+              "p99": 15.5
             },
             "gpuMs": {
-              "p50": 1.380352,
-              "p95": 1.560576,
-              "p99": 4.490239999999997
+              "p50": 1.065984,
+              "p95": 1.253376,
+              "p99": 1.9210239999999998
             },
             "presentationIntervalMs": {
               "p50": 31.299999952316284,
-              "p95": 31.700000047683716,
-              "p99": 31.700000047683716
+              "p95": 31.699999809265137,
+              "p99": 31.90000009536743
             }
           },
           {
@@ -185,19 +185,19 @@
             "runCount": 2,
             "totalSamples": 48,
             "cpuMs": {
-              "p50": 12.899999856948853,
-              "p95": 14.600000143051147,
-              "p99": 15.299999952316284
+              "p50": 14.099999904632568,
+              "p95": 15.600000143051147,
+              "p99": 17.799999952316284
             },
             "gpuMs": {
-              "p50": 1.6373759999999997,
-              "p95": 1.6998399999999994,
-              "p99": 2.082816
+              "p50": 1.2707839999999997,
+              "p95": 1.4059519999999994,
+              "p99": 1.9425279999999991
             },
             "presentationIntervalMs": {
-              "p50": 31.200000047683716,
-              "p95": 31.700000047683716,
-              "p99": 31.90000009536743
+              "p50": 31.299999952316284,
+              "p95": 31.799999952316284,
+              "p99": 31.800000190734863
             }
           },
           {
@@ -208,19 +208,19 @@
             "runCount": 2,
             "totalSamples": 48,
             "cpuMs": {
-              "p50": 12.700000047683716,
-              "p95": 14.299999952316284,
-              "p99": 14.899999856948853
+              "p50": 13.299999952316284,
+              "p95": 15.5,
+              "p99": 16.5
             },
             "gpuMs": {
-              "p50": 1.5390719999999996,
-              "p95": 1.570816,
-              "p99": 1.5974399999999993
+              "p50": 1.1704319999999995,
+              "p95": 1.21344,
+              "p99": 4.672512000000003
             },
             "presentationIntervalMs": {
               "p50": 31.200000047683716,
               "p95": 31.600000143051147,
-              "p99": 31.799999952316284
+              "p99": 31.700000047683716
             }
           },
           {
@@ -231,25 +231,25 @@
             "runCount": 2,
             "totalSamples": 48,
             "cpuMs": {
-              "p50": 13,
-              "p95": 14.400000095367432,
-              "p99": 15.099999904632568
+              "p50": 13.200000047683716,
+              "p95": 15.799999952316284,
+              "p99": 17.799999952316284
             },
             "gpuMs": {
-              "p50": 1.5257599999999993,
-              "p95": 1.794048,
-              "p99": 1.8001919999999993
+              "p50": 1.2001279999999999,
+              "p95": 1.2328959999999995,
+              "p99": 1.4479359999999992
             },
             "presentationIntervalMs": {
               "p50": 31.200000047683716,
-              "p95": 31.799999952316284,
-              "p99": 31.90000009536743
+              "p95": 31.600000143051147,
+              "p99": 31.899999856948853
             }
           }
         ],
         "armCvsArmA": {
-          "cpuP95DeltaPct": 15.32,
-          "gpuP95DeltaPct": 0.66
+          "cpuP95DeltaPct": 13.97,
+          "gpuP95DeltaPct": -3.19
         }
       },
       "warmRandom": {
@@ -266,19 +266,19 @@
             "runCount": 1,
             "totalSamples": 16,
             "cpuMs": {
-              "p50": 9.799999952316284,
-              "p95": 12.400000095367432,
-              "p99": 12.400000095367432
+              "p50": 11.399999856948853,
+              "p95": 13.200000047683716,
+              "p99": 13.200000047683716
             },
             "gpuMs": {
-              "p50": 1.5431679999999997,
-              "p95": 1.565696,
-              "p99": 1.565696
+              "p50": 1.2052479999999999,
+              "p95": 1.216512,
+              "p99": 1.216512
             },
             "presentationIntervalMs": {
-              "p50": 31.200000047683716,
-              "p95": 31.699999809265137,
-              "p99": 31.699999809265137
+              "p50": 31.299999952316284,
+              "p95": 31.90000009536743,
+              "p99": 31.90000009536743
             }
           },
           {
@@ -289,19 +289,19 @@
             "runCount": 1,
             "totalSamples": 16,
             "cpuMs": {
-              "p50": 12.200000047683716,
-              "p95": 16.90000009536743,
-              "p99": 16.90000009536743
+              "p50": 13.600000143051147,
+              "p95": 16.100000143051147,
+              "p99": 16.100000143051147
             },
             "gpuMs": {
-              "p50": 1.1376639999999998,
-              "p95": 1.3619200000000002,
-              "p99": 1.3619200000000002
+              "p50": 1.2298239999999998,
+              "p95": 1.2523519999999997,
+              "p99": 1.2523519999999997
             },
             "presentationIntervalMs": {
               "p50": 31.200000047683716,
-              "p95": 31.799999952316284,
-              "p99": 31.799999952316284
+              "p95": 31.700000047683716,
+              "p99": 31.700000047683716
             }
           }
         ]
@@ -318,32 +318,32 @@
           "converged": true
         },
         "armC_deferred_strict": {
-          "smape": 0.6832,
+          "smape": 0.6829,
           "ssim": 0.6573,
-          "litRoiSmape": 0.3165,
-          "indirectMissRoiSmape": 0.9283,
+          "litRoiSmape": 0.3162,
+          "indirectMissRoiSmape": 0.9281,
           "litPixelFraction": 0.369,
           "meanRgb": [
-            0.2368,
+            0.2369,
             0.165,
-            0.1476
+            0.1477
           ],
           "giComponentMeanRgb": [
             0.09098,
             0.06875,
-            0.06231
+            0.06232
           ]
         },
         "armD_expanded_probe": {
-          "smape": 0.3157,
-          "ssim": 0.8824,
-          "litRoiSmape": 0.3118,
-          "indirectMissRoiSmape": 0.3335,
+          "smape": 0.3126,
+          "ssim": 0.8829,
+          "litRoiSmape": 0.3077,
+          "indirectMissRoiSmape": 0.3327,
           "litPixelFraction": 0.686,
           "meanRgb": [
-            0.4501,
-            0.3227,
-            0.284
+            0.4471,
+            0.3207,
+            0.2822
           ],
           "giComponentMeanRgb": [
             0.2664,
@@ -369,20 +369,20 @@
           ]
         },
         "armC_deferred": {
-          "smape": 0.6832,
+          "smape": 0.6829,
           "ssim": 0.6573,
-          "litRoiSmape": 0.3165,
-          "indirectMissRoiSmape": 0.9283,
+          "litRoiSmape": 0.3162,
+          "indirectMissRoiSmape": 0.9281,
           "litPixelFraction": 0.369,
           "meanRgb": [
-            0.2368,
+            0.2369,
             0.165,
-            0.1476
+            0.1477
           ],
           "giComponentMeanRgb": [
             0.09098,
             0.06875,
-            0.06231
+            0.06232
           ]
         },
         "armA_independent": {
@@ -412,10 +412,10 @@
           "converged": true
         },
         "armC_deferred_strict": {
-          "smape": 1.0189,
-          "ssim": 0.5799,
+          "smape": 1.0188,
+          "ssim": 0.58,
           "litRoiSmape": 0.5747,
-          "indirectMissRoiSmape": 1.6015,
+          "indirectMissRoiSmape": 1.6014,
           "litPixelFraction": 0.524,
           "meanRgb": [
             0.2175,
@@ -429,15 +429,15 @@
           ]
         },
         "armD_expanded_probe": {
-          "smape": 0.4038,
-          "ssim": 0.7896,
-          "litRoiSmape": 0.3241,
-          "indirectMissRoiSmape": 0.8715,
-          "litPixelFraction": 0.902,
+          "smape": 0.4032,
+          "ssim": 0.7893,
+          "litRoiSmape": 0.324,
+          "indirectMissRoiSmape": 0.8814,
+          "litPixelFraction": 0.904,
           "meanRgb": [
-            0.4974,
-            0.3962,
-            0.3962
+            0.5023,
+            0.4007,
+            0.4006
           ],
           "giComponentMeanRgb": [
             0.24934,
@@ -463,10 +463,10 @@
           ]
         },
         "armC_deferred": {
-          "smape": 1.0189,
-          "ssim": 0.5799,
+          "smape": 1.0188,
+          "ssim": 0.58,
           "litRoiSmape": 0.5747,
-          "indirectMissRoiSmape": 1.6015,
+          "indirectMissRoiSmape": 1.6014,
           "litPixelFraction": 0.524,
           "meanRgb": [
             0.2175,
@@ -506,15 +506,15 @@
           "converged": true
         },
         "armC_deferred_strict": {
-          "smape": 0.3306,
+          "smape": 0.3304,
           "ssim": 0.8849,
-          "litRoiSmape": 0.2416,
-          "indirectMissRoiSmape": 0.4259,
+          "litRoiSmape": 0.2413,
+          "indirectMissRoiSmape": 0.4258,
           "litPixelFraction": 0.484,
           "meanRgb": [
-            0.2556,
-            0.199,
-            0.1912
+            0.2557,
+            0.1991,
+            0.1913
           ],
           "giComponentMeanRgb": [
             0.09296,
@@ -523,15 +523,15 @@
           ]
         },
         "armD_expanded_probe": {
-          "smape": 0.468,
-          "ssim": 0.8876,
-          "litRoiSmape": 0.4085,
-          "indirectMissRoiSmape": 0.6715,
+          "smape": 0.4644,
+          "ssim": 0.8885,
+          "litRoiSmape": 0.4051,
+          "indirectMissRoiSmape": 0.6669,
           "litPixelFraction": 0.734,
           "meanRgb": [
-            0.4373,
-            0.3325,
-            0.3066
+            0.4347,
+            0.3306,
+            0.305
           ],
           "giComponentMeanRgb": [
             0.26646,
@@ -557,15 +557,15 @@
           ]
         },
         "armC_deferred": {
-          "smape": 0.3306,
+          "smape": 0.3304,
           "ssim": 0.8849,
-          "litRoiSmape": 0.2416,
-          "indirectMissRoiSmape": 0.4259,
+          "litRoiSmape": 0.2413,
+          "indirectMissRoiSmape": 0.4258,
           "litPixelFraction": 0.484,
           "meanRgb": [
-            0.2556,
-            0.199,
-            0.1912
+            0.2557,
+            0.1991,
+            0.1913
           ],
           "giComponentMeanRgb": [
             0.09296,

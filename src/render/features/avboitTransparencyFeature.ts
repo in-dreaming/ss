@@ -43,6 +43,7 @@ import {
   select,
   sqrt,
   step,
+  struct,
   texture,
   textureLevel,
   uniform,
@@ -262,7 +263,13 @@ export function createAvboitTransparentMaterials(
     return { fragViewZ, effAlpha, alphaEffRgb, tauExactRgb };
   };
 
-  const outCovNode = Fn(() => {
+  // Single-pass 4-MRT evaluation: runs depth warp, 3D transmittance lookup,
+  // 3D froxel prefix lookup, and sun shadow ONCE per transparent fragment.
+  const TransMeshMrtStruct = struct(
+    { output: 'vec4', g1: 'vec4', g2: 'vec4', g3: 'vec4' },
+    'AvboitMeshMrt',
+  );
+  const meshMrt = Fn(() => {
     const s = evalAlphaAndDepth(true);
     const mapSample = options['map'] ? texture(options['map'], uv()) : null;
     let base = mapSample
@@ -313,36 +320,25 @@ export function createAvboitTransparentMaterials(
 
     const premulFogged = lit.mul(s.alphaEffRgb).mul(tFog).add(sFog.mul(s.alphaEffRgb));
     const weightedRgb = tBefore.mul(premulFogged);
-    const wScalar = dot(tBefore.mul(s.alphaEffRgb), vec3(0.3333333, 0.3333333, 0.3333333));
-    return vec4(max(weightedRgb, vec3(0)), wScalar);
-  })();
-
-  const outG1Node = Fn(() => {
-    const s = evalAlphaAndDepth(false);
-    const warp = avboit.sampleDepthWarpNode(s.fragViewZ);
-    const tBefore = avboit.sampleTransmittance3DNode(screenUV, warp.physCoord);
     const wRgb = tBefore.mul(s.alphaEffRgb);
-    const optDepth = dot(wRgb, vec3(0.3333333, 0.3333333, 0.3333333)).mul(s.fragViewZ);
-    return vec4(wRgb, optDepth);
-  })();
-
-  const outG2Node = Fn(() => {
-    const s = evalAlphaAndDepth(false);
+    const wScalar = dot(wRgb, vec3(0.3333333, 0.3333333, 0.3333333));
+    const optDepth = wScalar.mul(s.fragViewZ);
     const wApprox = dot(s.alphaEffRgb, vec3(0.3333333, 0.3333333, 0.3333333));
-    return vec4(0, 0, 0, wApprox.mul(session.frameUniforms.cameraMotionUV.x));
-  })();
 
-  const outG3Node = Fn(() => {
-    const s = evalAlphaAndDepth(false);
-    return vec4(s.tauExactRgb, float(0));
-  })();
+    return TransMeshMrtStruct(
+      vec4(max(weightedRgb, vec3(0)), wScalar),
+      vec4(wRgb, optDepth),
+      vec4(0, 0, 0, wApprox.mul(session.frameUniforms.cameraMotionUV.x)),
+      vec4(s.tauExactRgb, float(0)),
+    );
+  })().toVar('avboitMeshMrt');
 
   assignMaterialNodes(main, {
     mrtNode: mrt({
-      output: outCovNode,
-      g1: outG1Node,
-      g2: outG2Node,
-      g3: outG3Node,
+      output: meshMrt.get('output'),
+      g1: meshMrt.get('g1'),
+      g2: meshMrt.get('g2'),
+      g3: meshMrt.get('g3'),
     }),
   });
 

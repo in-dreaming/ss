@@ -1,6 +1,8 @@
-import { Color, Vector3 } from 'three/webgpu';
+import { Color, MeshBasicNodeMaterial, NoBlending, Vector3 } from 'three/webgpu';
 import {
   Fn,
+  abs,
+  assignMaterialNodes,
   clamp,
   dFdx,
   dFdy,
@@ -8,11 +10,13 @@ import {
   float,
   max,
   min,
+  mrt,
   normalize,
   pow,
   screenUV,
   sqrt,
   step,
+  struct,
   uniform,
   uv,
   vec2,
@@ -40,21 +44,11 @@ import { makePassSpec, type RenderFeature } from './types.js';
 export const DIRECT_LIGHTING_PASS_SPECS: readonly RenderPassSpec[] = [
   makePassSpec(
     'P05a_DirectDiffuse',
-    'P05a Direct diffuse irradiance · clustered multi-light GGX + LTC',
+    'P05a Direct lighting (2-MRT diffuse + specular) · clustered multi-light GGX + LTC',
     'direct',
     'M1',
     ['GBufferDepth', 'AOFilteredDepth'],
-    ['DirectDiffuseIrradiance'],
-    'direct',
-    { optionalReads: ['ShadowDepth', LOCAL_SHADOW_ATLAS_SIGNAL, LIGHT_CULL_SIGNAL, AREA_LIGHT_PREFILTER_SIGNAL, DECAL_REACTIVE_SIGNAL] },
-  ),
-  makePassSpec(
-    'P05b_DirectSpecular',
-    'P05b Direct specular radiance · clustered multi-light GGX',
-    'direct',
-    'M1',
-    ['GBufferDepth', 'AOFilteredDepth'],
-    ['DirectSpecularRadiance'],
+    ['DirectDiffuseIrradiance', 'DirectSpecularRadiance'],
     'direct',
     { optionalReads: ['ShadowDepth', LOCAL_SHADOW_ATLAS_SIGNAL, LIGHT_CULL_SIGNAL, AREA_LIGHT_PREFILTER_SIGNAL, DECAL_REACTIVE_SIGNAL] },
   ),
@@ -281,7 +275,7 @@ export function createDirectLightingFeature(
           shapesEnabled,
           analyticDiskEnabled,
           cosineQuadEnabled,
-          ao: clamp(session.sampleAoJbu().mul(clamp(g2.a, 0, 1)), 0, 1),
+          ao: clamp(session.sampleAoJbu().mul(clamp(abs(g2.a), 0, 1)), 0, 1),
           materialId: meta.materialId,
           isExtendedBrdf: meta.isExtendedBrdf,
           isHair: meta.isHair,
@@ -290,21 +284,39 @@ export function createDirectLightingFeature(
         };
       };
 
-      executors.set(
-        'P05a_DirectDiffuse',
-        session.writeSignalPass('DirectDiffuseIrradiance', () => Fn(() => {
+      // Single-pass 2-MRT direct lighting: runs `accumulateDirectLights()` ONCE
+      // per fragment and writes both `DirectDiffuseIrradiance` (attachment #0)
+      // and `DirectSpecularRadiance` (attachment #1), halving direct-light GPU cost.
+      const DirectMrtStruct = struct({ diffuse: 'vec4', specular: 'vec4' }, 'DirectLightingMrt');
+      const directLightingMaterial = new MeshBasicNodeMaterial();
+      directLightingMaterial.depthTest = false;
+      directLightingMaterial.depthWrite = false;
+      directLightingMaterial.blending = NoBlending;
+      {
+        const directRes = Fn(() => {
           const result = accumulateDirectLights(session, surfaceInputs());
-          return vec4(result.diffuse, 1);
-        })()),
-      );
+          return DirectMrtStruct(vec4(result.diffuse, 1), vec4(result.specular, 1));
+        })().toVar('directMrt');
+        assignMaterialNodes(directLightingMaterial, {
+          mrtNode: mrt({
+            output: directRes.get('diffuse'),
+            directSpecular: directRes.get('specular'),
+          }),
+        });
+      }
+      session.onDispose(() => {
+        directLightingMaterial.dispose();
+      });
 
-      executors.set(
-        'P05b_DirectSpecular',
-        session.writeSignalPass('DirectSpecularRadiance', () => Fn(() => {
-          const result = accumulateDirectLights(session, surfaceInputs());
-          return vec4(result.specular, 1);
-        })()),
-      );
+      executors.set('P05a_DirectDiffuse', () => {
+        session.clearSignalOverride('DirectDiffuseIrradiance');
+        session.clearSignalOverride('DirectSpecularRadiance');
+        const target = session.pool.current('DirectDiffuseIrradiance');
+        session.platform.quad.material = directLightingMaterial;
+        session.platform.renderer.setRenderTarget(target);
+        session.platform.quad.render(session.platform.renderer);
+        session.platform.renderer.setRenderTarget(null);
+      });
 
       const writeSourceBase = session.writeSignalPass('SourceRadiance', () => {
         const direct = session.sampleSignal('DirectDiffuseIrradiance').rgb;
@@ -316,7 +328,7 @@ export function createDirectLightingFeature(
         const proxyMask = float(1).sub(meta.isProxyCoupled);
         const g2 = session.gbufferSample(2);
         const emission = g2.rgb.mul(proxyMask);
-        const materialAO = clamp(g2.a, 0, 1);
+        const materialAO = clamp(abs(g2.a), 0, 1);
         const ao = clamp(session.sampleAoJbu().mul(materialAO), 0, 1);
         const occlusion = pow(ao, 1.5);
         // NO contact term here. Screen-space contact shadow is folded into

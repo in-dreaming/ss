@@ -2,6 +2,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import {
   DEFAULT_RENDERER_CONFIG,
   FRAME_SIGNALS,
+  applyScientificNeutralPost,
   deviceCaps,
   parseConfig,
   stableStringify,
@@ -40,7 +41,7 @@ import {
   type ReflectionProbeSpec,
 } from '../render/reflection/reflectionProbes.js';
 import { PipelineRegistry } from '../render/graph/PipelineRegistry.js';
-import { RenderGraph, fnv1a32 } from '../render/graph/RenderGraph.js';
+import { RenderGraph, fnv1a32, validateCompiledPlan } from '../render/graph/RenderGraph.js';
 import { FrameTimingRecorder } from '../render/graph/timing.js';
 import type { CompiledGraph, FrameContext, FrameTiming } from '../render/graph/types.js';
 import { createDeferredPipeline } from '../render/pipelines/deferredScreenSpace.js';
@@ -75,9 +76,10 @@ import type {
   SplitScreenState,
 } from './types.js';
 
-const TAA_NOTE = 'TAA / 时域抗锯齿本轮明确不接入（改动大且需要完整 motion vector 与 history 稳定性）。'
-  + '当前可选：off / msaa4（GBuffer 4x MSAA）/ fxaa（对比度引导 5-tap 后处理）/ msaa4+fxaa。'
-  + 'config.post.taa 只是既有的短历史消融开关，不是 AA 方案。';
+const TAA_NOTE = '§8.1 完整 TAA / TAAU 已在 P15_TemporalOutput 接入（Halton 16-phase 子像素抖动 + 5-tap Catmull-Rom 历史锐化 + Karis/YCoCg 3×3 方差裁剪 + ΔV 显露检测 + 统一 Reactive Mask），由 config.post.taa 控制。'
+  + '抗锯齿模式可额外叠加：off / msaa4（GBuffer 4× MSAA）/ fxaa（对比度引导边缘过滤）/ msaa4+fxaa。';
+
+const FRAME_SIGNAL_SET: ReadonlySet<string> = new Set<string>(FRAME_SIGNALS);
 
 function aaState(mode: AntialiasingMode): AntialiasingState {
   const msaa = mode.includes('msaa4');
@@ -323,7 +325,7 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
     if (!graph) return;
     compiled = graph.compile(config, { matrix: options.featureMatrix });
     bundle?.session.applyCompiledFallbacks(compiled);
-    const issues = graph.validate();
+    const issues = [...graph.validate(), ...validateCompiledPlan(compiled)];
     for (const issue of issues) log(`graph ${issue.code}: ${issue.message}`);
     emit();
   }
@@ -465,7 +467,7 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
       }
       bundle.session.lights.setSceneLights(sceneLightRig);
       bundle.session.froxelVolume.setLocalVolumes(null);
-      bundle.session.froxelVolume.setGlobalMedium(null);
+      bundle.session.froxelVolume.setGlobalMedium(loaded.globalFogOverrides ?? null);
       bundle.session.froxelVolume.setSceneDefaultVolumes(loaded.localFogVolumes);
       bundle.setDepthScale(loaded.depthScale);
       bundle.setShadowFrustum(
@@ -493,6 +495,15 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
         input.useReplay(replayJson as Replay);
         input.useLive();
         log(`replay attached: ${(replayJson as Replay).replayId}, ${(replayJson as Replay).frameCount} frames`);
+      }
+      if (id === 't05_lighting_lab') {
+        // Seed P04d tile 0 with the authored left-red / right-blue split so
+        // enabling the `dynamic_screen` rig immediately shows colour instead of white.
+        bundle.session.areaLightPrefilter.setSplit(
+          0,
+          [4.0, 0.12, 0.12],
+          [0.12, 0.18, 4.0],
+        );
       }
       if (id === 't09_avboit_lab' && (!config.transparency.particles || config.transparency.particlePreset === 'off')) {
         // Automatically enable the 4-emitter GPU particle showcase when entering
@@ -601,7 +612,6 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
     }
     bundle.camera.updateMatrixWorld(true);
 
-    const frameSignalSet = new Set<string>(FRAME_SIGNALS);
     return {
       frameIndex: index,
       history: sampled.history,
@@ -613,7 +623,7 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
       compiledGraph: compiled ?? undefined,
       signals: (compiled?.resources ?? [])
         .filter((resource): resource is typeof resource & { signal: FrameSignal } =>
-          frameSignalSet.has(resource.signal))
+          FRAME_SIGNAL_SET.has(resource.signal))
         .map((resource) => ({
           name: resource.signal,
           domain: 'scene_linear' as const,
@@ -765,14 +775,25 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
 
       bundle = createThreeBundle(options.canvasHost, config);
       await bundle.renderer.init();
-      const rawBackend = bundle.renderer.backend as { isWebGPUBackend?: boolean; constructor?: { name?: string } } | undefined;
+      const rawBackend = bundle.renderer.backend as {
+        isWebGPUBackend?: boolean;
+        constructor?: { name?: string };
+        adapter?: { info?: { vendor?: string; architecture?: string; device?: string } };
+        device?: { adapterInfo?: { vendor?: string; architecture?: string; device?: string } };
+      } | undefined;
       device.backend = rawBackend?.isWebGPUBackend
         ? 'three-webgpu / WebGPU'
         : (rawBackend?.constructor?.name ?? 'unknown');
       device.webgpu = Boolean(navigator.gpu);
-      const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' });
-      device.adapter = adapter?.info
-        ? [adapter.info.vendor, adapter.info.architecture, adapter.info.device].filter(Boolean).join(' / ')
+      // Reuse the WebGPU adapter already acquired by `renderer.init()` instead of
+      // calling `navigator.gpu.requestAdapter()` a second time.
+      let adapterInfo = rawBackend?.adapter?.info ?? rawBackend?.device?.adapterInfo;
+      if (!adapterInfo && navigator.gpu) {
+        const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+        adapterInfo = adapter?.info;
+      }
+      device.adapter = adapterInfo
+        ? [adapterInfo.vendor, adapterInfo.architecture, adapterInfo.device].filter(Boolean).join(' / ')
         : 'unknown';
       log(`renderer ${device.backend}, adapter ${device.adapter}`);
 
@@ -834,9 +855,32 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
     renderTargetBytes: number;
     totalBytes: number;
   } {
-    const w = options.canvasHost.clientWidth || 960;
-    const h = options.canvasHost.clientHeight || 540;
-    const renderTargetBytes = (bundle?.signals.size ?? 0) * w * h * 8;
+    let renderTargetBytes = 0;
+    if (bundle) {
+      const seenTargets = new Set<unknown>();
+      const addTarget = (rt: { width?: number; height?: number; textures?: readonly unknown[]; samples?: number; depthBuffer?: boolean } | null | undefined): void => {
+        if (!rt || seenTargets.has(rt)) return;
+        seenTargets.add(rt);
+        const tw = Math.max(0, rt.width ?? 0);
+        const th = Math.max(0, rt.height ?? 0);
+        const attachments = Math.max(1, rt.textures?.length ?? 1);
+        const samples = Math.max(1, rt.samples ?? 1);
+        // 8 B/pixel per RGBA16F attachment (+ 4 B/pixel when depthBuffer is allocated).
+        renderTargetBytes += tw * th * (attachments * 8 + (rt.depthBuffer ? 4 : 0)) * samples;
+      };
+      addTarget(bundle.session.gbuffer);
+      addTarget(bundle.session.sceneDepth);
+      addTarget(bundle.session.froxelInject);
+      addTarget(bundle.session.splitCompareTarget);
+      for (const sig of bundle.session.pool.signals()) {
+        addTarget(bundle.session.pool.current(sig));
+        addTarget(bundle.session.pool.previous(sig));
+      }
+    } else {
+      const w = options.canvasHost.clientWidth || 960;
+      const h = options.canvasHost.clientHeight || 540;
+      renderTargetBytes = w * h * 8;
+    }
     let geometryBytes = 0;
     let textureBytes = 0;
     const seenGeos = new Set<unknown>();
@@ -903,14 +947,21 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
       actualBackend: device.webgpu ? 'three-webgpu' : 'webgl2-fallback',
       enabledFeatures: compiled?.passes.map((pass) => pass.id) ?? [],
       limits: {},
-      sizes: {
-        internal: [options.canvasHost.clientWidth || 960, options.canvasHost.clientHeight || 540],
-        signal: [
-          Math.ceil((options.canvasHost.clientWidth || 960) / 4),
-          Math.ceil((options.canvasHost.clientHeight || 540) / 4),
-        ],
-        display: [options.canvasHost.clientWidth || 960, options.canvasHost.clientHeight || 540],
-      },
+      sizes: (() => {
+        const tiers = bundle?.session.getResolutionStats(config);
+        const fallbackW = options.canvasHost.clientWidth || 960;
+        const fallbackH = options.canvasHost.clientHeight || 540;
+        const internal: [number, number] = tiers
+          ? [tiers.renderSize[0], tiers.renderSize[1]]
+          : [fallbackW, fallbackH];
+        const signal: [number, number] = tiers
+          ? [tiers.signalSize[0], tiers.signalSize[1]]
+          : [Math.ceil(fallbackW / 4), Math.ceil(fallbackH / 4)];
+        const display: [number, number] = tiers
+          ? [tiers.displaySize[0], tiers.displaySize[1]]
+          : [fallbackW, fallbackH];
+        return { internal, signal, display };
+      })(),
       memoryEstimates: mem,
       historyStart: config.benchmark.historyStart,
       notes: `arm ${arm}; pipeline=${pipelineId} (${compiled?.passes.length ?? 0} active passes); AA=${antialiasing.mode}; per-pass GPU attribution unavailable on three r187 public API`,
@@ -1087,6 +1138,10 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
       log(`config applied (${fnv1a32(stableStringify(config))})`);
     },
     getConfig: () => config,
+    applyScientificNeutralPost(neutralOptions) {
+      api.setConfig(applyScientificNeutralPost(config, neutralOptions));
+      log('scientific neutral post applied (artistic/optical post disabled, outputTransformCount=1)');
+    },
     setScene: async (id) => {
       await loadScene(id);
     },
@@ -1340,6 +1395,10 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
             emit();
 
             await applyArmProfile(entry.arm, savedConfig);
+            // Isolate consecutive arms in ABBA / randomized schedules so prior-arm
+            // history (e.g. Arm D probes -> Arm C strict_screen) never contaminates
+            // warm pre-roll even when both arms share `deferred_screen_space`.
+            bundle?.resetHistory();
             for (let i = 0; i < warmupFrames; i += 1) {
               await renderFrameGuarded(i);
               await new Promise<void>((r) => requestAnimationFrame(() => r()));

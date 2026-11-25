@@ -6,11 +6,17 @@
  * runtime modules to compile under strict TypeScript with ZERO `@ts-nocheck`.
  */
 import {
+  DataTexture,
   IndirectStorageBufferAttribute as RawIndirectStorageBufferAttribute,
+  LinearFilter,
   MeshBasicNodeMaterial,
   NoBlending,
+  RGBAFormat,
+  UnsignedByteType,
   Vector4,
+  type WebGPURenderer,
 } from 'three/webgpu';
+export { DataTexture, LinearFilter, RGBAFormat, UnsignedByteType };
 import * as rawTsl from 'three/tsl';
 
 export type TslInput = TslNode | number | boolean;
@@ -59,6 +65,8 @@ export interface TslNode {
   cross(other: TslInput): TslNode;
   level(mip: TslInput): TslTextureNode;
   load(coords: TslInput): TslTextureNode;
+  /** Access a named member of a TSL StructNode. */
+  get(member: string): TslNode;
   /** Compile a Fn() result into a compute kernel. */
   compute(count: TslInput, workgroupSize?: readonly number[]): TslNode;
 }
@@ -154,6 +162,7 @@ const tsl = rawTsl as unknown as {
   Discard: (cond?: TslInput) => TslNode;
   modelViewProjection: TslNode;
   mrt: (outputs: Record<string, TslNode>) => unknown;
+  struct: (membersLayout: Record<string, string>, name?: string) => (...params: TslInput[]) => TslNode;
   normalMap: (node: TslNode) => TslNode;
   normalView: TslNode;
   normalWorld: TslNode;
@@ -300,6 +309,7 @@ export const min = tsl.min;
 export const mix = tsl.mix;
 export const modelViewProjection = tsl.modelViewProjection;
 export const mrt = tsl.mrt;
+export const struct = tsl.struct;
 export const normalMap = tsl.normalMap;
 export const normalView = tsl.normalView;
 export const normalWorld = tsl.normalWorld;
@@ -446,4 +456,37 @@ export function assignMaterialNodes(material: MeshBasicNodeMaterial, slots: Node
   if (slots.vertexNode !== undefined) target['vertexNode'] = slots.vertexNode;
   if (slots.depthNode !== undefined) target['depthNode'] = slots.depthNode;
   if (slots.mrtNode !== undefined) target['mrtNode'] = slots.mrtNode;
+}
+
+/**
+ * Best-effort GPU buffer release for `StorageBufferAttribute`s on tear-down.
+ * Three.js WebGPU backend tracks storage buffers in a weak/backend cache keyed
+ * by attribute object; calling `backend.delete(attr)` (when present) and
+ * clearing `needsUpdate` avoids leaking GPUBuffers across runtime recreations.
+ */
+export function disposeStorageAttributes(
+  renderer: WebGPURenderer | undefined,
+  attrs: readonly (TslStorageAttribute | null | undefined)[],
+): void {
+  const backend = renderer?.backend as unknown as {
+    delete?: (obj: unknown) => void;
+    destroyAttribute?: (obj: unknown) => void;
+  } | undefined;
+  for (const attr of attrs) {
+    if (!attr) continue;
+    attr.needsUpdate = false;
+    try {
+      const disposable = attr as unknown as { dispose?: () => void };
+      if (typeof disposable.dispose === 'function') {
+        disposable.dispose();
+      }
+      if (typeof backend?.destroyAttribute === 'function') {
+        backend.destroyAttribute(attr);
+      } else if (typeof backend?.delete === 'function') {
+        backend.delete(attr);
+      }
+    } catch {
+      /* backend may already be disposed or attribute never uploaded */
+    }
+  }
 }

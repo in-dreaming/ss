@@ -3,6 +3,7 @@ import type {
   HistoryState,
   InputMode,
   Milestone,
+  PassColorDomain,
   RendererConfig,
   ReplayFrame,
   SignalContract,
@@ -41,7 +42,7 @@ export type PassStage =
   | 'update' | 'prepass' | 'cull' | 'shadow' | 'gbuffer' | 'velocity' | 'decal'
   | 'hierarchy' | 'direct' | 'forward' | 'source' | 'transport' | 'diffuse'
   | 'reflection' | 'specular' | 'compose' | 'medium' | 'fog' | 'fsss'
-  | 'transparency' | 'temporal' | 'post' | 'present' | 'metrics';
+  | 'transparency' | 'temporal' | 'post' | 'present' | 'display_post' | 'metrics';
 
 /** Declarative condition: no functions in a spec, so compiled plans stay JSON-safe. */
 export type PassCondition =
@@ -79,6 +80,16 @@ export interface RenderPassSpec {
   requiresFeatures?: readonly string[] | undefined;
   /** True when this pass consumes the previous frame of a signal. */
   usesHistory?: boolean | undefined;
+  /**
+   * v2.0 three-domain post-processing separation (§0.2.2):
+   * - `scene_linear` (Domain A): pre-tonemap linear HDR optics/grading
+   * - `output_transform` (Domain B): sole ACES/AgX + OETF pass (exactly 1 per plan)
+   * - `display_referred` (Domain C): post-tonemap display-space film/stylization
+   * - `analysis`: non-visual diagnostics/metrics
+   */
+  colorDomain?: PassColorDomain | undefined;
+  /** Marks the unique Output Transform pass (Domain B). Must appear exactly once in any full pipeline. */
+  isOutputTransform?: boolean | undefined;
 }
 
 export interface ResourceLifetime {
@@ -117,6 +128,8 @@ export interface CompiledGraph {
   disabled: readonly { id: string; reason: string }[];
   /** Reasons a milestone's gate is not fully satisfied. */
   gateNotes: readonly string[];
+  /** Active Domain-B Output Transform pass ids (must have length 1 for any full pipeline). */
+  outputTransformPassIds: readonly string[];
 }
 
 export interface PassTiming {

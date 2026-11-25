@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "checkedAtUTC": "2026-11-22T06:34:14.743Z",
-  "generatedAtUTC": "2026-11-22T06:34:14.743Z",
+  "checkedAtUTC": "2026-11-22T17:42:53.885Z",
+  "generatedAtUTC": "2026-11-22T17:42:53.885Z",
   "referenceEngine": "blender-5.2.3-cycles",
   "referenceDevice": "Cycles-OPTIX (NVIDIA GeForce RTX 4080 SUPER)",
   "referenceTotalSpp": 4096,
@@ -17,32 +17,32 @@
         "converged": true
       },
       "armC_deferred_strict": {
-        "smape": 0.6832,
+        "smape": 0.6829,
         "ssim": 0.6573,
-        "litRoiSmape": 0.3165,
-        "indirectMissRoiSmape": 0.9283,
+        "litRoiSmape": 0.3162,
+        "indirectMissRoiSmape": 0.9281,
         "litPixelFraction": 0.369,
         "meanRgb": [
-          0.2368,
+          0.2369,
           0.165,
-          0.1476
+          0.1477
         ],
         "giComponentMeanRgb": [
           0.09098,
           0.06875,
-          0.06231
+          0.06232
         ]
       },
       "armD_expanded_probe": {
-        "smape": 0.3157,
-        "ssim": 0.8824,
-        "litRoiSmape": 0.3118,
-        "indirectMissRoiSmape": 0.3335,
+        "smape": 0.3126,
+        "ssim": 0.8829,
+        "litRoiSmape": 0.3077,
+        "indirectMissRoiSmape": 0.3327,
         "litPixelFraction": 0.686,
         "meanRgb": [
-          0.4501,
-          0.3227,
-          0.284
+          0.4471,
+          0.3207,
+          0.2822
         ],
         "giComponentMeanRgb": [
           0.2664,
@@ -68,20 +68,20 @@
         ]
       },
       "armC_deferred": {
-        "smape": 0.6832,
+        "smape": 0.6829,
         "ssim": 0.6573,
-        "litRoiSmape": 0.3165,
-        "indirectMissRoiSmape": 0.9283,
+        "litRoiSmape": 0.3162,
+        "indirectMissRoiSmape": 0.9281,
         "litPixelFraction": 0.369,
         "meanRgb": [
-          0.2368,
+          0.2369,
           0.165,
-          0.1476
+          0.1477
         ],
         "giComponentMeanRgb": [
           0.09098,
           0.06875,
-          0.06231
+          0.06232
         ]
       },
       "armA_independent": {
@@ -111,10 +111,10 @@
         "converged": true
       },
       "armC_deferred_strict": {
-        "smape": 1.0189,
-        "ssim": 0.5799,
+        "smape": 1.0188,
+        "ssim": 0.58,
         "litRoiSmape": 0.5747,
-        "indirectMissRoiSmape": 1.6015,
+        "indirectMissRoiSmape": 1.6014,
         "litPixelFraction": 0.524,
         "meanRgb": [
           0.2175,
@@ -128,15 +128,15 @@
         ]
       },
       "armD_expanded_probe": {
-        "smape": 0.4038,
-        "ssim": 0.7896,
-        "litRoiSmape": 0.3241,
-        "indirectMissRoiSmape": 0.8715,
-        "litPixelFraction": 0.902,
+        "smape": 0.4032,
+        "ssim": 0.7893,
+        "litRoiSmape": 0.324,
+        "indirectMissRoiSmape": 0.8814,
+        "litPixelFraction": 0.904,
         "meanRgb": [
-          0.4974,
-          0.3962,
-          0.3962
+          0.5023,
+          0.4007,
+          0.4006
         ],
         "giComponentMeanRgb": [
           0.24934,
@@ -162,10 +162,10 @@
         ]
       },
       "armC_deferred": {
-        "smape": 1.0189,
-        "ssim": 0.5799,
+        "smape": 1.0188,
+        "ssim": 0.58,
         "litRoiSmape": 0.5747,
-        "indirectMissRoiSmape": 1.6015,
+        "indirectMissRoiSmape": 1.6014,
         "litPixelFraction": 0.524,
         "meanRgb": [
           0.2175,
@@ -205,15 +205,15 @@
         "converged": true
       },
       "armC_deferred_strict": {
-        "smape": 0.3306,
+        "smape": 0.3304,
         "ssim": 0.8849,
-        "litRoiSmape": 0.2416,
-        "indirectMissRoiSmape": 0.4259,
+        "litRoiSmape": 0.2413,
+        "indirectMissRoiSmape": 0.4258,
         "litPixelFraction": 0.484,
         "meanRgb": [
-          0.2556,
-          0.199,
-          0.1912
+          0.2557,
+          0.1991,
+          0.1913
         ],
         "giComponentMeanRgb": [
           0.09296,
@@ -222,15 +222,15 @@
         ]
       },
       "armD_expanded_probe": {
-        "smape": 0.468,
-        "ssim": 0.8876,
-        "litRoiSmape": 0.4085,
-        "indirectMissRoiSmape": 0.6715,
+        "smape": 0.4644,
+        "ssim": 0.8885,
+        "litRoiSmape": 0.4051,
+        "indirectMissRoiSmape": 0.6669,
         "litPixelFraction": 0.734,
         "meanRgb": [
-          0.4373,
-          0.3325,
-          0.3066
+          0.4347,
+          0.3306,
+          0.305
         ],
         "giComponentMeanRgb": [
           0.26646,
@@ -256,15 +256,15 @@
         ]
       },
       "armC_deferred": {
-        "smape": 0.3306,
+        "smape": 0.3304,
         "ssim": 0.8849,
-        "litRoiSmape": 0.2416,
-        "indirectMissRoiSmape": 0.4259,
+        "litRoiSmape": 0.2413,
+        "indirectMissRoiSmape": 0.4258,
         "litPixelFraction": 0.484,
         "meanRgb": [
-          0.2556,
-          0.199,
-          0.1912
+          0.2557,
+          0.1991,
+          0.1913
         ],
         "giComponentMeanRgb": [
           0.09296,

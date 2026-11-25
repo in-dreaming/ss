@@ -84,16 +84,19 @@ export function buildTemporalPassSpecs(includeGiHistory = true): readonly Render
     makePassSpec(
       'P16_HistoryCopy',
       'P16 HistoryCopy · persist unit-correct linear Temporal / PrevVelocity / GI / Specular histories',
-      'post',
+      'temporal',
       'M1',
       [RESOLVED_OPAQUE_SIGNAL, 'VelocityBuffer'],
       includeGiHistory
         ? ['TemporalHistory', PREV_VELOCITY_SIGNAL, 'GIHistory', SPECULAR_HISTORY_SIGNAL]
         : ['TemporalHistory', PREV_VELOCITY_SIGNAL],
       'temporal',
-      includeGiHistory
-        ? { optionalReads: ['IndirectDiffuseIrradiance', 'IndirectSpecularRadiance'] }
-        : {},
+      {
+        colorDomain: 'transport',
+        ...(includeGiHistory
+          ? { optionalReads: ['IndirectDiffuseIrradiance', 'IndirectSpecularRadiance'] }
+          : {}),
+      },
     ),
   ];
 }
@@ -288,9 +291,6 @@ export function createTemporalFeature(
         return max(vec4(composited.mul(f.exposure), 1), vec4(0));
       });
 
-      const historyMaterial = makeFullscreenMaterial(
-        () => vec4(session.sampleSignal(RESOLVED_OPAQUE_SIGNAL).rgb, 1),
-      );
       const prevVelocityMaterial = makeFullscreenMaterial(
         () => session.sampleSignal('VelocityBuffer'),
       );
@@ -304,7 +304,6 @@ export function createTemporalFeature(
       session.onDispose(() => {
         resolveOpaqueMaterial.dispose();
         compositeFinalMaterial.dispose();
-        historyMaterial.dispose();
         prevVelocityMaterial.dispose();
         giHistoryMaterial?.dispose();
         specHistoryMaterial?.dispose();
@@ -332,11 +331,11 @@ export function createTemporalFeature(
         const renderer = session.platform.renderer;
         const quad = session.platform.quad;
 
+        // Zero-copy ping-pong: swap the display-tier `temporal:ResolvedOpaque` RT
+        // directly into `TemporalHistory` without a fullscreen RGBA16F blit pass.
         session.clearSignalOverride('TemporalHistory');
-        quad.material = historyMaterial;
-        renderer.setRenderTarget(session.pool.current('TemporalHistory'));
-        quad.render(renderer);
-        session.pool.swap('TemporalHistory');
+        session.clearSignalOverride(RESOLVED_OPAQUE_SIGNAL);
+        session.swapSignalTargets(RESOLVED_OPAQUE_SIGNAL, 'TemporalHistory');
 
         session.clearSignalOverride(PREV_VELOCITY_SIGNAL);
         quad.material = prevVelocityMaterial;

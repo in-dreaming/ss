@@ -21,13 +21,16 @@ import {
   length,
   makeFullscreenMaterial,
   max,
+  min,
   mix,
   step,
+  textureLevel,
   uniform,
   uv,
   vec2,
   vec3,
   vec4,
+  type TslNode,
   type TslUniform,
 } from '../../platform/three/tsl.js';
 import type { FrameContext, PassExecutor, RenderPassSpec } from '../graph/types.js';
@@ -182,16 +185,31 @@ export function createTemporalFeature(
           .mul(step(0, rawHistoryUV.y)).mul(step(rawHistoryUV.y, 1));
         const historyUV = clamp(rawHistoryUV, vec2(0.0005), vec2(0.9995));
 
-        // 5-tap Catmull-Rom sharpening fetch on display-tier `TemporalHistory`.
+        // 5-tap Catmull-Rom sharpening fetch on display-tier `TemporalHistory`,
+        // plus temporally accumulated opaque coverage in `.a` for anti-aliased sky compositing.
         const histRgb = sampleCatmullRom5TapTsl(
           (c) => session.sampleSignalLevel('TemporalHistory', c, 0),
           historyUV,
           f.displayResolution,
         );
+        const histCov = clamp(
+          session.sampleSignalLevel('TemporalHistory', historyUV, 0).a,
+          float(0),
+          float(1),
+        );
+        const sceneDepthTex = session.sceneDepth.textures[0]!;
+        const currGeomCov = clamp(
+          textureLevel(sceneDepthTex, uv(), 0).a.mul(100000),
+          float(0),
+          float(1),
+        );
 
-        // 3×3 Karis-weighted YCoCg variance moments from render-tier `FoggedHDR`.
+        // 3×3 Karis-weighted YCoCg variance moments from render-tier `FoggedHDR`
+        // + 3×3 opaque coverage min/max bounds for ghost-free temporal sky masking.
         let m1 = vec3(0, 0, 0);
         let m2 = vec3(0, 0, 0);
+        let minCov: TslNode = float(1);
+        let maxCov: TslNode = float(0);
         for (const [ox, oy] of NEIGHBOR_3X3_OFFSETS) {
           const tapUV = clamp(
             uv().add(vec2(ox, oy).mul(renderTexel)),
@@ -202,6 +220,13 @@ export function createTemporalFeature(
           const tapYcc = rgbToYCoCgTsl(karisTonemapTsl(tapRgb));
           m1 = m1.add(tapYcc);
           m2 = m2.add(tapYcc.mul(tapYcc));
+          const tapCov = clamp(
+            textureLevel(sceneDepthTex, tapUV, 0).a.mul(100000),
+            float(0),
+            float(1),
+          );
+          minCov = min(minCov, tapCov);
+          maxCov = max(maxCov, tapCov);
         }
 
         // §8.1 Reprojected motion-vector delta `ΔV_i = ||V_i - Π(V_{i-1})||`
@@ -246,10 +271,16 @@ export function createTemporalFeature(
           1,
         );
 
-        // Slightly higher accumulation weight under TAAU (`renderScale < 0.99`)
-        // to reconstruct full display-tier detail across Halton phases.
+        // Higher convergence weight on strictly stationary pixels (0.95) when live Halton
+        // jitter is active suppresses 60 Hz edge shimmer while dropping back immediately under
+        // motion (and preserving fast 0.86 convergence when jitter === [0, 0] under deterministicCapture).
         const isTaau = step(f.renderScale, float(0.99));
-        const baseWeight = mix(float(0.86), float(0.91), isTaau);
+        const motionBaseWeight = mix(float(0.86), float(0.91), isTaau);
+        const hasJitter = step(float(1e-7), length(f.jitter));
+        const stationaryFactor = clamp(float(1).sub(speedPx.mul(4.0)), float(0), float(1))
+          .mul(float(1).sub(disoccFactor))
+          .mul(hasJitter);
+        const baseWeight = mix(motionBaseWeight, float(0.95), stationaryFactor);
         const disoccAtten = float(1).sub(disoccFactor.mul(0.85));
         const reactiveAtten = float(1).sub(combinedReactive.mul(0.95));
         const speedAtten = clamp(float(1).sub(speedPx.mul(0.015)), 0.55, 1);
@@ -263,13 +294,15 @@ export function createTemporalFeature(
             .mul(reactiveAtten)
             .mul(speedAtten),
           0,
-          0.93,
+          0.95,
         );
 
         const blendedTone = mix(currentTone, clippedTone, taaWeight);
         const temporal = karisUntonemapTsl(blendedTone);
-        // Output `.a = disoccFactor` for diagnostics while `.rgb` stays pure linear HDR.
-        return max(vec4(temporal, disoccFactor), vec4(0));
+        const clampedHistCov = clamp(histCov, minCov, maxCov);
+        const resolvedGeomCov = mix(currGeomCov, clampedHistCov, taaWeight);
+        // Output `.a = resolvedGeomCov` (temporally anti-aliased opaque coverage for P17_Present sky compositing).
+        return max(vec4(temporal, resolvedGeomCov), vec4(0));
       })());
 
       // Stage B: Composite Layer-2 refraction, AVBOIT transparency, and transparent

@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 4,
+  "sceneId": "khronos_clearcoat_test",
+  "status": "cooked",
+  "kind": "downloaded",
+  "tier": "light",
+  "featureTags": [
+    "T13",
+    "clearcoat",
+    "extended_pbr",
+    "khronos_sample"
+  ],
+  "source": {
+    "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/ClearCoatTest/glTF-Binary/ClearCoatTest.glb",
+    "assetVersionOrCommit": "KhronosGroup/glTF-Sample-Assets@main",
+    "archiveSha256": "c3a1cbe318cd043b937130af4eb83ec2ea0b03613387b1b7d769dfab4ac15948",
+    "archiveBytes": 258048,
+    "archiveFilename": "ClearCoatTest.glb",
+    "retrievedAtUTC": "2026-12-02T02:29:29.791Z",
+    "authors": [
+      "Ed Mackey (Analytical Graphics, Inc.)",
+      "Khronos Group"
+    ]
+  },
+  "license": {
+    "spdxExpression": "CC0-1.0",
+    "licenseUrl": "https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/README.md",
+    "localNoticePath": "assets/notices/khronos-samples.txt",
+    "modifications": "Verbatim Khronos binary glTF 2.0 (.glb) sample asset.",
+    "citation": "Ed Mackey (Analytical Graphics, Inc.), Khronos Group, Khronos glTF-Sample-Assets (ClearCoatTest.glb)"
+  },
+  "cooked": {
+    "uri": "assets/cooked/khronos/ClearCoatTest.glb",
+    "sha256": "c3a1cbe318cd043b937130af4eb83ec2ea0b03613387b1b7d769dfab4ac15948",
+    "converterVersion": "{\"node\":\"v22.22.2\",\"mode\":\"glb-direct\"}",
+    "optionsHash": "c3a1cbe318cd043b937130af4eb83ec2ea0b03613387b1b7d769dfab4ac15948",
+    "unitScale": 1,
+    "upAxis": "Y",
+    "triangleCount": 37116,
+    "materialCount": 19,
+    "textureBytes": 154829,
+    "geometryBytes": 103219,
+    "transferBytes": 258048
+  },
+  "variants": [
+    {
+      "id": "web",
+      "uri": "assets/cooked/khronos/ClearCoatTest.glb",
+      "sha256": "c3a1cbe318cd043b937130af4eb83ec2ea0b03613387b1b7d769dfab4ac15948",
+      "transferSetSha256": "c3a1cbe318cd043b937130af4eb83ec2ea0b03613387b1b7d769dfab4ac15948",
+      "transferSetFileCount": 1,
+      "maxTextureSize": 1024,
+      "triangleTarget": 37116,
+      "transferBytes": 258048,
+      "encoderVersions": {
+        "geometry": "khronos-glb-verbatim",
+        "texture": "glb-embedded"
+      },
+      "notes": "meshes=27, animations=0"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "base",
+      "description": "Khronos ClearCoatTest（清漆双高光瓣标准测试）",
+      "cameraReplayId": "khronos_clearcoat_test_fixed_60",
+      "status": "available",
+      "reason": null
+    }
+  ],
+  "replay": {
+    "uri": "scenes/khronos/khronos_clearcoat_test.replay.json",
+    "sha256": "8615329008f9e03b4a20a8d451c236513628f3dce11e868fa0a00d475e0c2ba2",
+    "tickRateHz": 60,
+    "seed": 36449,
+    "historyStart": "cold"
+  },
+  "reference": {
+    "rendererVersion": null,
+    "sceneHash": null,
+    "cameraHash": null,
+    "convergenceCriterion": null
+  },
+  "readiness": "ready"
+}

@@ -6,6 +6,7 @@
  * runtime modules to compile under strict TypeScript with ZERO `@ts-nocheck`.
  */
 import {
+  StorageTexture as RawStorageTexture,
   DataTexture,
   IndirectStorageBufferAttribute as RawIndirectStorageBufferAttribute,
   LinearFilter,
@@ -17,6 +18,7 @@ import {
   type WebGPURenderer,
 } from 'three/webgpu';
 export { DataTexture, LinearFilter, RGBAFormat, UnsignedByteType };
+export const StorageTexture = RawStorageTexture;
 import * as rawTsl from 'three/tsl';
 
 export type TslInput = TslNode | number | boolean;
@@ -67,8 +69,10 @@ export interface TslNode {
   load(coords: TslInput): TslTextureNode;
   /** Access a named member of a TSL StructNode. */
   get(member: string): TslNode;
-  /** Compile a Fn() result into a compute kernel. */
+  /** Compile a Fn() result into a fixed-count compute kernel. */
   compute(count: TslInput, workgroupSize?: readonly number[]): TslNode;
+  /** Compile a Fn() result into a dynamically dispatched compute kernel (`renderer.compute(node, [wx, wy, wz])`). */
+  computeKernel(workgroupSize?: readonly number[]): TslNode;
 }
 
 export interface TslUniform<T = unknown> extends TslNode {
@@ -96,10 +100,21 @@ export interface TslTextureNode extends TslNode {
   depth(index: TslInput): TslTextureNode;
 }
 
+export interface TslStorageTextureNode extends TslTextureNode {
+  toReadOnly(): TslStorageTextureNode;
+  toWriteOnly(): TslStorageTextureNode;
+  store(coords: TslInput, value: TslInput): TslNode;
+}
+
 export interface TslStorageTexture3DNode extends TslTextureNode {
   toReadOnly(): TslStorageTexture3DNode;
   toWriteOnly(): TslStorageTexture3DNode;
   store(coords: TslInput, value: TslInput): TslNode;
+}
+
+export interface TslWorkgroupArrayNode extends TslNode {
+  element(index: TslInput): TslNode;
+  setName(name: string): TslWorkgroupArrayNode;
 }
 
 export interface TslStorageNode extends TslNode {
@@ -116,13 +131,22 @@ export interface TslStorageAttribute {
 
 /** Narrow view of WebGPURenderer's compute/readback surface (not in @types/three). */
 export interface ComputeCapableRenderer {
-  compute(nodes: TslNode | readonly TslNode[]): void;
-  computeAsync(nodes: TslNode | readonly TslNode[]): Promise<void>;
+  compute(
+    nodes: TslNode | readonly TslNode[],
+    dispatchSize?: number | readonly number[] | TslStorageAttribute,
+  ): void;
+  computeAsync(
+    nodes: TslNode | readonly TslNode[],
+    dispatchSize?: number | readonly number[] | TslStorageAttribute,
+  ): Promise<void>;
   getArrayBufferAsync(attribute: TslStorageAttribute): Promise<ArrayBuffer>;
 }
 
 const tsl = rawTsl as unknown as {
-  Fn: (builder: (b: TslNodeBuilder) => TslNode | void) => TslFnCallable;
+  Fn: {
+    (builder: (b: TslNodeBuilder) => TslNode | void): TslFnCallable;
+    (builder: (inputs: readonly TslNode[], b: TslNodeBuilder) => TslNode | void): TslFnCallable;
+  };
   abs: (x: TslInput) => TslNode;
   acos: (x: TslInput) => TslNode;
   atan: (y: TslInput, x: TslInput) => TslNode;
@@ -195,6 +219,7 @@ const tsl = rawTsl as unknown as {
   texture3D: (tex: unknown, coords?: TslInput) => TslTextureNode;
   texture3DLoad: (tex: unknown, coords: TslInput) => TslTextureNode;
   texture3DLevel: (tex: unknown, coords: TslInput, level: TslInput) => TslTextureNode;
+  storageTexture: (tex: unknown, coords?: TslInput, storeVal?: TslInput) => TslStorageTextureNode;
   storageTexture3D: (tex: unknown, coords?: TslInput, storeVal?: TslInput) => TslStorageTexture3DNode;
   passTexture: (pass: unknown, tex: unknown) => TslTextureNode;
   convertToTexture: (node: TslNode) => TslTextureNode;
@@ -203,10 +228,16 @@ const tsl = rawTsl as unknown as {
   vec2: (...args: TslInput[]) => TslNode;
   vec3: (...args: TslInput[]) => TslNode;
   vec4: (...args: TslInput[]) => TslNode;
+  ivec2: (...args: TslInput[]) => TslNode;
+  uvec2: (...args: TslInput[]) => TslNode;
   ivec3: (...args: TslInput[]) => TslNode;
   uvec3: (...args: TslInput[]) => TslNode;
-  // Compute / storage (M1 light database + clustered culling + §3 AVBOIT).
+  uvec4: (...args: TslInput[]) => TslNode;
+  packHalf2x16: (v: TslInput) => TslNode;
+  unpackHalf2x16: (u: TslInput) => TslNode;
+  // Compute / storage (M1 light database + clustered culling + §3 AVBOIT + §11 BendSSS / ReSTIR).
   storage: (value: TslStorageAttribute, type: string | null, count: number) => TslStorageNode;
+  workgroupArray: (type: string, count: number) => TslWorkgroupArrayNode;
   instancedArray: (count: number, type: string) => TslStorageNode;
   StorageBufferAttribute: new (
     countOrArray: number | Float32Array | Uint32Array,
@@ -225,6 +256,8 @@ const tsl = rawTsl as unknown as {
   instanceIndex: TslNode;
   vertexIndex: TslNode;
   workgroupId: TslNode;
+  localId: TslNode;
+  globalId: TslNode;
   Loop: {
     (params: LoopParams | number, body: (vars: LoopVars) => void): void;
     (p1: LoopParams | number, p2: LoopParams | number, body: (vars: LoopVars) => void): void;
@@ -268,6 +301,22 @@ export interface LoopVars {
   /** §4 Froxel 3D volume / local fog volume / slice integration loops. */
   readonly vi: TslNode;
   readonly fz: TslNode;
+  /** §11 BendSSS scanline + SS-ReSTIR neighbor/HiZ loops. */
+  readonly si: TslNode;
+  readonly nb: TslNode;
+  readonly rk: TslNode;
+  /** §14 Blocker Hi-Z, ReSTIR DI & Clustered Decals loops. */
+  readonly ox: TslNode;
+  readonly oy: TslNode;
+  readonly ci: TslNode;
+  readonly di: TslNode;
+  readonly ciA: TslNode;
+  readonly ciB: TslNode;
+  readonly ni: TslNode;
+  readonly mi: TslNode;
+  readonly ti: TslNode;
+  readonly px: TslNode;
+  readonly py: TslNode;
 }
 
 export const Fn = tsl.Fn;
@@ -342,6 +391,7 @@ export const textureLevel = tsl.textureLevel;
 export const texture3D = tsl.texture3D;
 export const texture3DLoad = tsl.texture3DLoad;
 export const texture3DLevel = tsl.texture3DLevel;
+export const storageTexture = tsl.storageTexture;
 export const storageTexture3D = tsl.storageTexture3D;
 export const passTexture = tsl.passTexture;
 export const convertToTexture = tsl.convertToTexture;
@@ -350,11 +400,17 @@ export const uv = tsl.uv;
 export const vec2 = tsl.vec2;
 export const vec3 = tsl.vec3;
 export const vec4 = tsl.vec4;
+export const ivec2 = tsl.ivec2;
+export const uvec2 = tsl.uvec2;
 export const ivec3 = tsl.ivec3;
 export const uvec3 = tsl.uvec3;
+export const uvec4 = tsl.uvec4;
+export const packHalf2x16 = tsl.packHalf2x16;
+export const unpackHalf2x16 = tsl.unpackHalf2x16;
 
 // Compute / storage surface (three r187 public API, verified by probe/light-spike.mjs).
 export const storage = tsl.storage;
+export const workgroupArray = tsl.workgroupArray;
 export const instancedArray = tsl.instancedArray;
 export const StorageBufferAttribute = tsl.StorageBufferAttribute;
 export const IndirectStorageBufferAttribute = RawIndirectStorageBufferAttribute as unknown as new (
@@ -369,11 +425,73 @@ export const atomicOr = tsl.atomicOr;
 export const atomicAnd = tsl.atomicAnd;
 export const atomicStore = tsl.atomicStore;
 export const atomicLoad = tsl.atomicLoad;
+
+/**
+ * Native WGSL `atomicCompareExchangeWeak(&ptr, compare, value).old_value`
+ * lock-free CAS node (returns the prior `u32` value atomically).
+ */
+const RawAtomicFunctionNode = (rawTsl as unknown as {
+  AtomicFunctionNode: new (
+    method: string,
+    pointerNode: unknown,
+    valueNode: unknown,
+  ) => {
+    pointerNode: unknown;
+    valueNode: unknown;
+    getNodeType(builder: unknown): string;
+    getInputType(builder: unknown): string;
+    generate(builder: unknown): string;
+  };
+}).AtomicFunctionNode;
+
+class AtomicCompareExchangeNode extends RawAtomicFunctionNode {
+  readonly compareNode: unknown;
+
+  constructor(pointerNode: unknown, compareNode: unknown, valueNode: unknown) {
+    super('atomicCompareExchangeWeak', pointerNode, valueNode);
+    this.compareNode = compareNode;
+  }
+
+  override generate(builder: {
+    getNodeType?: unknown;
+    getVarFromNode: (node: unknown, name: null, type: string, a: undefined, b: boolean, c: boolean) => unknown;
+    getPropertyName: (v: unknown) => string;
+    generateLetStatement: (type: string, name: string) => string;
+    addLineFlowCode: (code: string, node: unknown) => void;
+  }): string {
+    const type = this.getNodeType(builder);
+    const inputType = this.getInputType(builder);
+    const ptr = `&${(this.pointerNode as { build: (b: unknown, t: string) => string }).build(builder, inputType)}`;
+    const cmp = (this.compareNode as { build: (b: unknown, t: string) => string }).build(builder, inputType);
+    const val = (this.valueNode as { build: (b: unknown, t: string) => string }).build(builder, inputType);
+    const snippet = `atomicCompareExchangeWeak( ${ptr}, ${cmp}, ${val} ).old_value`;
+    const nodeVar = builder.getVarFromNode(this, null, type, undefined, true, true);
+    const propertyName = builder.getPropertyName(nodeVar);
+    builder.addLineFlowCode(`${builder.generateLetStatement(type, propertyName)} = ${snippet}`, this);
+    return propertyName;
+  }
+}
+
+const atomicCasProxy = (rawTsl.nodeProxy as unknown as (
+  ctor: typeof AtomicCompareExchangeNode,
+) => (ptr: TslNode, cmp: TslInput, val: TslInput) => TslNode & { toStack(): TslNode })(
+  AtomicCompareExchangeNode,
+);
+
+export function atomicCompareExchange(
+  pointerNode: TslNode,
+  compareNode: TslInput,
+  valueNode: TslInput,
+): TslNode {
+  return atomicCasProxy(pointerNode, compareNode, valueNode).toStack();
+}
 export const workgroupBarrier = tsl.workgroupBarrier;
 export const storageBarrier = tsl.storageBarrier;
 export const instanceIndex = tsl.instanceIndex;
 export const vertexIndex = tsl.vertexIndex;
 export const workgroupId = tsl.workgroupId;
+export const localId = tsl.localId;
+export const globalId = tsl.globalId;
 export const Loop = tsl.Loop;
 export const If = tsl.If;
 export const Break = tsl.Break;

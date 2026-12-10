@@ -376,13 +376,16 @@ export function createMaterialsLabScene(
 
   addMesh(
     'lab_water_surface',
-    new PlaneGeometry(3.0, 3.0, 1, 1),
+    // Strictly flush inside the concrete basin inner walls (`x in [0.34, 3.26]`,
+    // `z in [-5.46, -2.54]`) so perimeter caustic proxy vertices never penetrate
+    // vertical concrete walls and fold across the seabed.
+    new PlaneGeometry(2.90, 2.90, 64, 64),
     makeSurface({
       baseColor: [0.85, 0.96, 1.0],
       roughness: 0.04,
       isWater: true,
       ior: 1.333,
-      waterAbsorption: [1.85, 0.52, 0.22],
+      waterAbsorption: [2.45, 0.72, 0.30],
       waterScatterColor: [0.04, 0.26, 0.36],
       waterWaveStrength: 0.09,
       waterShoreDepth: 0.18,

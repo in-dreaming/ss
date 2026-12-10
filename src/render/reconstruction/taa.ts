@@ -151,6 +151,8 @@ export interface TaaBlendInputsCpu {
   readonly renderScale: number;
   readonly historyValid: boolean;
   readonly inBounds: boolean;
+  /** Whether projection Halton jitter is active on this frame (defaults to `true`, matching GPU `hasJitter`). */
+  readonly hasJitter?: boolean;
 }
 
 export interface TaaBlendResultCpu {
@@ -194,15 +196,19 @@ export function resolveTaaPixelCpu(input: TaaBlendInputsCpu): TaaBlendResultCpu 
   const neighTone = input.neighborhood3x3.map(karisTonemapCpu);
   const clippedTone = varianceClipYCoCgCpu(historyTone, neighTone, gamma);
 
-  // Base history weight: ~0.88 at native 1× (8–16 frame Halton convergence),
-  // slightly higher (~0.91) during TAAU (`renderScale < 0.99`) for crisp upsampling.
-  const baseWeight = input.renderScale < 0.99 ? 0.91 : 0.86;
+  // Base history weight: ~0.86 under motion, ~0.91 during TAAU, ramping smoothly
+  // up to 0.95 on strictly stationary non-disoccluded pixels to suppress 60 Hz
+  // sub-pixel Halton edge shimmer without adding motion ghosting.
+  const motionBaseWeight = input.renderScale < 0.99 ? 0.91 : 0.86;
+  const hasJitter = input.hasJitter !== false ? 1 : 0;
+  const stationaryFactor = clampNum(1 - input.speedPx * 4.0, 0, 1) * (1 - disocclusionFactor) * hasJitter;
+  const baseWeight = motionBaseWeight + (0.95 - motionBaseWeight) * stationaryFactor;
   const disoccAtten = 1 - disocclusionFactor * 0.85;
   const reactiveAtten = 1 - reactiveMask * 0.95;
   const speedAtten = clampNum(1 - input.speedPx * 0.015, 0.55, 1);
 
   const blendWeight = input.historyValid && input.inBounds
-    ? clampNum(baseWeight * disoccAtten * reactiveAtten * speedAtten, 0, 0.93)
+    ? clampNum(baseWeight * disoccAtten * reactiveAtten * speedAtten, 0, 0.95)
     : 0;
 
   const blendedTone: Vec3Tuple = [

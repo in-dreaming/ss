@@ -26,24 +26,39 @@ import {
 import type { FrameContext, PassExecutor, RenderPassSpec } from '../graph/types.js';
 import type { RenderSession } from '../session/RenderSession.js';
 import { CLUSTER_SLICES } from '../lighting/lightClusters.js';
+import { ATMOSPHERE_LUTS_SIGNAL } from './atmosphereFeature.js';
+import { POST_DISPLAY_LDR_SIGNAL } from './displayPostFeature.js';
 import { LIGHT_CULL_SIGNAL } from './lightClusterFeature.js';
-import { POST_HDR_SIGNAL } from './postProcessFeature.js';
+import { POST_COLOR_LUT_SIGNAL, POST_HDR_SIGNAL } from './postProcessFeature.js';
 import { REFRACTION_HDR_SIGNAL } from './refractionWaterFeature.js';
+import { linearToDisplayOetfTsl } from '../post/colorScience.js';
+import type { ColorLutBakeSystem } from '../post/colorLutBake.js';
 import { makePassSpec, type RenderFeature } from './types.js';
 
 export function buildPresentPassSpecs(
   includeRefraction = true,
   includePost = true,
+  includeAtmosphere = false,
+  includeDisplayPost = includePost,
 ): readonly RenderPassSpec[] {
-  const optionalReads: Array<typeof POST_HDR_SIGNAL | typeof LIGHT_CULL_SIGNAL | 'TransparentAccum' | typeof REFRACTION_HDR_SIGNAL> = [];
-  if (includePost) optionalReads.push(POST_HDR_SIGNAL);
+  const optionalReads: Array<
+    | typeof POST_HDR_SIGNAL
+    | typeof POST_COLOR_LUT_SIGNAL
+    | typeof LIGHT_CULL_SIGNAL
+    | 'TemporalHistory'
+    | 'TransparentAccum'
+    | typeof REFRACTION_HDR_SIGNAL
+    | typeof ATMOSPHERE_LUTS_SIGNAL
+  > = [];
+  if (includePost) optionalReads.push(POST_HDR_SIGNAL, POST_COLOR_LUT_SIGNAL, 'TemporalHistory');
   optionalReads.push(LIGHT_CULL_SIGNAL, 'TransparentAccum');
   if (includeRefraction) optionalReads.push(REFRACTION_HDR_SIGNAL);
+  if (includeAtmosphere) optionalReads.push(ATMOSPHERE_LUTS_SIGNAL);
   return [
     makePassSpec(
       'P17_Present',
-      'P17 Present · one output transform + optional FXAA + §1.8 cluster heatmap debug view',
-      'present', 'M1', ['FinalHDR'], [], 'present',
+      'P17 Present · single Domain B output transform (7 ToneMappers / 32^3 LUT + OETF) + sky + FXAA/Split/Heatmap',
+      'present', 'M1', ['FinalHDR'], includeDisplayPost ? [POST_DISPLAY_LDR_SIGNAL] : [], 'present',
       {
         optionalReads,
         colorDomain: 'output_transform',
@@ -59,7 +74,7 @@ export function buildPresentPassSpecs(
   ];
 }
 
-export const PRESENT_PASS_SPECS: readonly RenderPassSpec[] = buildPresentPassSpecs(true);
+export const PRESENT_PASS_SPECS: readonly RenderPassSpec[] = buildPresentPassSpecs(true, true, true, true);
 
 const ALPHA_DEBUG_SIGNALS = new Set<string>([
   'FogPrefix',
@@ -86,6 +101,8 @@ export function createPresentFeature(
   includeRefraction = true,
   includePost = true,
   adaptedExposureGain?: TslNode,
+  includeAtmosphere = false,
+  colorLut?: ColorLutBakeSystem,
 ): RenderFeature & { readonly uniforms: PresentFeatureUniforms } {
   const uniforms: PresentFeatureUniforms = {
     fxaaOn: uniform(0),
@@ -114,9 +131,10 @@ export function createPresentFeature(
 
   return {
     id: 'present_metrics',
-    passes: buildPresentPassSpecs(includeRefraction, includePost),
+    passes: buildPresentPassSpecs(includeRefraction, includePost, includeAtmosphere, includePost),
     uniforms,
     update(ctx: FrameContext<RenderSession>): void {
+      session.setActivePresentCapabilities(includePost, includeRefraction);
       const channels = ctx.replayFrame?.environment?.channels ?? null;
       session.envState.envBackgroundOn.value = channels?.background ? 1 : 0;
       const heatmap = ctx.config.lighting.clusterHeatmap ? 1 : 0;
@@ -147,48 +165,87 @@ export function createPresentFeature(
       const luma = (c: TslNode): TslNode => dot(c, vec3(0.299, 0.587, 0.114));
       const skyAutoGain = adaptedExposureGain ?? float(1);
 
+      const useTemporalSkyCoverage = !customGeometryMask && includePost && session.pool.has('TemporalHistory');
       const buildDepthGeomMask = (sampleCoord: TslNode): TslNode => {
-        // Defaults to 1x fp16 sceneDepth.a sky sentinel (G0.a now holds metallic).
-        // Preserve Layer-1 transparents and Layer-2 refractive glass/water in front of skybox.
-        const defaultGeomMask = clamp(texture(session.sceneDepth.textures[0]!, sampleCoord).a.mul(100000), 0, 1);
+        // Use temporally-resolved opaque coverage from `TemporalHistory.a` (written by
+        // P15_TemporalOutput / swapped by P16_HistoryCopy) so object-to-sky silhouettes
+        // are smoothly anti-aliased instead of binary-flickering with single-frame Halton jitter.
+        const defaultGeomMask = useTemporalSkyCoverage
+          ? clamp(session.sampleSignalLevel('TemporalHistory', sampleCoord, 0).a, float(0), float(1))
+          : clamp(texture(session.sceneDepth.textures[0]!, sampleCoord).a.mul(100000), 0, 1);
         const baseGeomMask = customGeometryMask ?? defaultGeomMask;
-        const transCov = step(float(0.004), session.sampleSignal('TransparentAccum', sampleCoord).a);
+        const transCov = clamp(session.sampleSignal('TransparentAccum', sampleCoord).a, float(0), float(1));
         const refractCov = includeRefraction
-          ? step(float(0.004), session.sampleSignal(REFRACTION_HDR_SIGNAL, sampleCoord).a)
+          ? clamp(session.sampleSignal(REFRACTION_HDR_SIGNAL, sampleCoord).a, float(0), float(1))
           : float(0);
         return max(baseGeomMask, max(transCov, refractCov));
       };
 
-      const skyLinear = max(
+      // §12.2 When Hillaire 2020 physical atmosphere is enabled, Sky-View LUT replaces
+      // static skybox background cleanly BEFORE the single ACES+Gamma output transform.
+      const presentRayView = vec3(
+        insetUV.x.mul(2).sub(1).mul(f.camTanHalfFov).mul(f.camAspect),
+        float(1).sub(insetUV.y.mul(2)).mul(f.camTanHalfFov),
+        float(-1),
+      );
+      const presentRayWorld = env.viewToWorldDir(presentRayView);
+      const atmosSkyLinear = includeAtmosphere
+        ? max(
+            session.atmosphere.sampleSkyViewTsl(presentRayWorld).mul(f.exposure).mul(skyAutoGain),
+            vec3(0),
+          )
+        : vec3(0);
+      const atmosOn = includeAtmosphere ? session.atmosphere.uniforms.enabled : float(0);
+      const hdriSkyLinear = max(
         env.envMissTexNode.rgb.mul(env.envIntensity).mul(f.exposure).mul(skyAutoGain),
         vec3(0),
       );
-      const skyLdr = acesGamma(skyLinear);
-      const applyBackground = (c: TslNode, mask: TslNode): TslNode =>
-        mix(
-          c,
-          mix(c, skyLdr, env.envBackgroundOn),
+      const applyDomainB = (linearRgb: TslNode): TslNode => (
+        colorLut
+          ? linearToDisplayOetfTsl(colorLut.evaluateDomainBLinearTsl(linearRgb))
+          : acesGamma(linearRgb)
+      );
+      const skyLinear = mix(hdriSkyLinear, atmosSkyLinear, atmosOn);
+      const skyBgActive = max(env.envBackgroundOn, atmosOn);
+      const combineLinearSky = (sceneRgb: TslNode, mask: TslNode): TslNode => {
+        const clampedScene = max(sceneRgb, vec3(0));
+        if (useTemporalSkyCoverage) {
+          // `FinalHDR` / `PostHDR` foreground radiance is premultiplied by opaque coverage
+          // (`0` on sky sub-samples); premultiplied OVER (`fg + (1 - cov) * sky`) produces
+          // exact halo-free, jitter-free anti-aliased sky silhouettes.
+          const skyWeight = float(1).sub(mask).mul(skyBgActive).mul(uniforms.showBackground);
+          return clampedScene.add(skyLinear.mul(skyWeight));
+        }
+        return mix(
+          clampedScene,
+          mix(clampedScene, skyLinear, skyBgActive),
           float(1).sub(mask).mul(uniforms.showBackground),
         );
-
-      // 1. Default lightweight plain present (1 HDR fetch + 1 ACES, ZERO FXAA / Split / Cluster).
+      };
+      // 1. Default lightweight plain present (1 HDR fetch + SINGLE Domain B Output Transform).
       const plainCenter = texture(presentSource0, insetUV);
       const plainMask = buildDepthGeomMask(insetUV);
       const plainPresentMaterial = makeFullscreenMaterial(() =>
-        vec4(applyBackground(acesGamma(plainCenter.rgb.mul(uniforms.debugGain)), plainMask), 1),
+        vec4(applyDomainB(combineLinearSky(plainCenter.rgb.mul(uniforms.debugGain), plainMask)), 1),
       );
 
       // 2. FXAA 3.11 edge-aligned present (only bound when fxaaOn && normal present).
-      const fxaaCenter = texture(presentSource0, insetUV);
-      const fxaaNW = texture(presentSource0, insetUV.add(vec2(-1, -1).mul(fxaaTexel)));
-      const fxaaNE = texture(presentSource0, insetUV.add(vec2(1, -1).mul(fxaaTexel)));
-      const fxaaSW = texture(presentSource0, insetUV.add(vec2(-1, 1).mul(fxaaTexel)));
-      const fxaaSE = texture(presentSource0, insetUV.add(vec2(1, 1).mul(fxaaTexel)));
-      const fxaaC0 = acesGamma(fxaaCenter.rgb.mul(uniforms.debugGain));
-      const cNW = acesGamma(fxaaNW.rgb.mul(uniforms.debugGain));
-      const cNE = acesGamma(fxaaNE.rgb.mul(uniforms.debugGain));
-      const cSW = acesGamma(fxaaSW.rgb.mul(uniforms.debugGain));
-      const cSE = acesGamma(fxaaSE.rgb.mul(uniforms.debugGain));
+      // Composite linear sky (premultiplied OVER when TemporalHistory.a is active) BEFORE
+      // Domain B on every FXAA tap so foreground-sky silhouettes never double-attenuate
+      // (`cov² * fg`) or blend against a black uncomposited sky.
+      const fxaaNodes: ReturnType<typeof texture>[] = [];
+      const sampleFxaaLdr = (coord: TslNode): TslNode => {
+        const src = texture(presentSource0, coord);
+        fxaaNodes.push(src);
+        return applyDomainB(
+          combineLinearSky(src.rgb.mul(uniforms.debugGain), buildDepthGeomMask(coord)),
+        );
+      };
+      const fxaaC0 = sampleFxaaLdr(insetUV);
+      const cNW = sampleFxaaLdr(insetUV.add(vec2(-1, -1).mul(fxaaTexel)));
+      const cNE = sampleFxaaLdr(insetUV.add(vec2(1, -1).mul(fxaaTexel)));
+      const cSW = sampleFxaaLdr(insetUV.add(vec2(-1, 1).mul(fxaaTexel)));
+      const cSE = sampleFxaaLdr(insetUV.add(vec2(1, 1).mul(fxaaTexel)));
       const lM = luma(fxaaC0);
       const lNW = luma(cNW);
       const lNE = luma(cNE);
@@ -206,16 +263,12 @@ export function createPresentFeature(
         vec2(-6, -6),
         vec2(6, 6),
       ).mul(fxaaTexel);
-      const tapA0 = texture(presentSource0, insetUV.add(edgeDir.mul(-0.1666667)));
-      const tapA1 = texture(presentSource0, insetUV.add(edgeDir.mul(0.1666667)));
-      const tapB0 = texture(presentSource0, insetUV.add(edgeDir.mul(-0.5)));
-      const tapB1 = texture(presentSource0, insetUV.add(edgeDir.mul(0.5)));
-      const rgbA = acesGamma(tapA0.rgb.mul(uniforms.debugGain))
-        .add(acesGamma(tapA1.rgb.mul(uniforms.debugGain)))
+      const rgbA = sampleFxaaLdr(insetUV.add(edgeDir.mul(-0.1666667)))
+        .add(sampleFxaaLdr(insetUV.add(edgeDir.mul(0.1666667))))
         .mul(0.5);
       const rgbB = rgbA.mul(0.5).add(
-        acesGamma(tapB0.rgb.mul(uniforms.debugGain))
-          .add(acesGamma(tapB1.rgb.mul(uniforms.debugGain)))
+        sampleFxaaLdr(insetUV.add(edgeDir.mul(-0.5)))
+          .add(sampleFxaaLdr(insetUV.add(edgeDir.mul(0.5))))
           .mul(0.25),
       );
       const lB = luma(rgbB);
@@ -227,26 +280,21 @@ export function createPresentFeature(
         0,
         1,
       );
-      const fxaaMask = buildDepthGeomMask(insetUV);
       const fxaaPresentMaterial = makeFullscreenMaterial(() =>
-        vec4(applyBackground(mix(fxaaC0, fxaaCandidate, edgeWeight), fxaaMask), 1),
+        vec4(mix(fxaaC0, fxaaCandidate, edgeWeight), 1),
       );
 
-      // 3. §9.2 GPU Split-Screen Wipe present (linear HDR blend BEFORE single ACES).
+      // 3. §9.2 GPU Split-Screen Wipe present (linear HDR blend BEFORE single Domain B transform).
       const splitCenter = texture(presentSource0, insetUV);
       const splitMask = buildDepthGeomMask(insetUV);
-      const leftLinearWithSky = mix(
-        max(splitCenter.rgb.mul(uniforms.debugGain), vec3(0)),
-        mix(max(splitCenter.rgb.mul(uniforms.debugGain), vec3(0)), skyLinear, env.envBackgroundOn),
-        float(1).sub(splitMask).mul(uniforms.showBackground),
-      );
+      const leftLinearWithSky = combineLinearSky(splitCenter.rgb.mul(uniforms.debugGain), splitMask);
       const splitRightLinear = max(
         texture(session.splitCompareTarget.textures[0]!, insetUV).rgb.mul(uniforms.debugGain),
         vec3(0),
       );
       const onRightHalf = step(session.splitState.splitPos, uv().x);
       const splitLinearCombined = mix(leftLinearWithSky, splitRightLinear, onRightHalf);
-      const splitToneMapped = acesGamma(splitLinearCombined);
+      const splitToneMapped = applyDomainB(splitLinearCombined);
       const dividerLine = step(abs(uv().x.sub(session.splitState.splitPos)), session.splitState.dividerWidth);
       const splitPresentMaterial = makeFullscreenMaterial(() =>
         vec4(mix(splitToneMapped, vec3(0.45, 0.72, 1.0), dividerLine.mul(0.9)), 1),
@@ -289,8 +337,6 @@ export function createPresentFeature(
       );
       const heatmapPresentMaterial = makeFullscreenMaterial(() => vec4(heatmap, 1));
 
-      const fxaaNodes = [fxaaCenter, fxaaNW, fxaaNE, fxaaSW, fxaaSE, tapA0, tapA1, tapB0, tapB1] as const;
-
       session.onDispose(() => {
         plainPresentMaterial.dispose();
         fxaaPresentMaterial.dispose();
@@ -300,22 +346,32 @@ export function createPresentFeature(
       });
 
       executors.set('P17_Present', (ctx) => {
+        session.setActivePresentCapabilities(includePost, includeRefraction);
+        session.activeDebugSignal = ctx.debugSignal ?? 'FinalHDR';
         uniforms.showBackground.value = ctx.debugSignal === null ? 1 : 0;
         uniforms.debugGain.value = ctx.debugSignal === 'VelocityBuffer' ? 16 : 1;
+        // §13.3.2: Ensure external .cube LUT is baked even when `colorGrading` flag is false.
+        if (colorLut && colorLut.hasExternalLut) {
+          colorLut.executeBakeIfDirty(session.platform.renderer, ctx.config.post);
+        }
         // §8.2: Read scene-linear `post:PostHDR` on normal present (zero-cost
         // passthrough alias to `FinalHDR` when all post toggles are disabled).
         const tex = includePost && ctx.debugSignal === null && session.pool.has(POST_HDR_SIGNAL)
           ? session.pool.resolve(POST_HDR_SIGNAL).textures[0]!
           : session.debugTexture(ctx.debugSignal);
 
+        let isDiagnosticView = false;
         if (uniforms.heatmapOn.value > 0.5) {
           session.platform.quad.material = heatmapPresentMaterial;
+          isDiagnosticView = true;
         } else if (uniforms.debugOn.value > 0.5) {
           debugCenter.value = tex;
           session.platform.quad.material = debugPresentMaterial;
+          isDiagnosticView = true;
         } else if (session.splitState.enabled.value > 0.5) {
           splitCenter.value = tex;
           session.platform.quad.material = splitPresentMaterial;
+          isDiagnosticView = true;
         } else if (uniforms.fxaaOn.value > 0.5) {
           for (const node of fxaaNodes) node.value = tex;
           session.platform.quad.material = fxaaPresentMaterial;
@@ -323,7 +379,14 @@ export function createPresentFeature(
           plainCenter.value = tex;
           session.platform.quad.material = plainPresentMaterial;
         }
-        session.platform.renderer.setRenderTarget(null);
+        // §13.1: Output directly to swapchain (zero extra blit) when ALL Domain C passes are pruned!
+        const hasActiveDomainC = includePost
+          && !isDiagnosticView
+          && session.pool.has(POST_DISPLAY_LDR_SIGNAL)
+          && (ctx.compiledGraph?.passes.some((p) => p.stage === 'display_post') ?? false);
+        session.platform.renderer.setRenderTarget(
+          hasActiveDomainC ? session.pool.current(POST_DISPLAY_LDR_SIGNAL) : null,
+        );
         session.platform.quad.render(session.platform.renderer);
       });
 

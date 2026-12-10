@@ -1,0 +1,787 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAtUTC": "2026-12-02T09:43:02.422Z",
+  "method": "SIGNED WebGPU GPU readback + raw-canvas A/B verification (Chapter 13: 3-Domain PostProcessFeatures Stack)",
+  "ok": true,
+  "passed": 23,
+  "failed": 0,
+  "total": 23,
+  "errors": [],
+  "checks": [
+    {
+      "name": "§13.1 Scientific Neutral prunes ALL 14 Domain A/B/C/Scopes passes to zero GPU cost & keeps outputTransformCount===1",
+      "ok": true,
+      "detail": "activePost=0 outputTransforms=[P17_Present]"
+    },
+    {
+      "name": "§13.2.2/3 Isolated Bloom (Additive vs Scatter, Jimenez vs Dual-Kawase, & Procedural Lens Dirt) each produce distinct GPU deltas (0 NaNs)",
+      "ok": true,
+      "detail": "luma=0.5303 scatterVsAdd=10.190 kawaseVsJim=10.670 dirtIso=4.160"
+    },
+    {
+      "name": "§13.2.3 Upgraded DOF (dilated near-field CoC + 6-blade polygon + Cat-Eye) differs measurably from circular bokeh & neutral",
+      "ok": true,
+      "detail": "cocMean=0.328 vsNeutral=0.770 polyCatVsCircle=0.150"
+    },
+    {
+      "name": "§13.2.3 Auto Exposure center-weighted vs uniform metering diverges & AE Lock strictly freezes adaptedExposure under brightness jump",
+      "ok": true,
+      "detail": "samples=9216 avgLuma(center=0.6110, uniform=0.5899) lockedDrift=0.00e+0"
+    },
+    {
+      "name": "§13.2.3 Motion Blur shutter 360° > 90° and cameraWeight=0.0 cancels camera pan blur without sky phantom velocity",
+      "ok": true,
+      "detail": "speedNorm(90°)=0.1724 speedNorm(360°)=0.6240 speedNorm(camW=0)=0.0235"
+    },
+    {
+      "name": "§13.2.1 P16e_LensFlare works standalone (bloom:false) & with Bloom reuse; Ghosts(3 vs 8), Anamorphic & Starburst(5/6/8 blades) each verified",
+      "ok": true,
+      "detail": "standaloneDelta=0.1420 ghosts8v3=3.320 anamIso=4.250 star6v8=0.140 star5v6=0.140"
+    },
+    {
+      "name": "§13.2.2 P16f_Halation exhibits physical asymmetric RGB scatter (deltaR > deltaG > deltaB > 0)",
+      "ok": true,
+      "detail": "deltaRGB=[0.0333, 0.0119, 0.0016] MAD=0.810"
+    },
+    {
+      "name": "§13.2.4 P16g_LocalToneMap (Mertens Exposure Fusion) compresses HDR contrast cleanly in scene-linear space (0 NaNs)",
+      "ok": true,
+      "detail": "baseLuma=0.5108 ltmLuma=0.6307 MAD=11.430"
+    },
+    {
+      "name": "§13.3.1 All 7 Tone Mappers render distinct curves with outputTransformCount===1; AgX desaturates extreme highlights vs ACES & AgX-Punchy boosts contrast/sat post-outset",
+      "ok": true,
+      "detail": "MADs_vs_ACES=agx:20.78, agx_punchy:38.60, pbr_neutral:7.80, gt_uchimura:5.11, reinhard_extended:31.90, linear_clamp:8.32 hiChroma(ACES=0.0530, AgX=0.0511) meanSat(AgX=0.0877, Punchy=0.1479)"
+    },
+    {
+      "name": "§13.3.2 P16h_ColorLutBake 32^3 LUT bakes ONCE on dirty change, skips steady-state frames (0 GPU cost), and matches direct ACES closely",
+      "ok": true,
+      "detail": "size=32^3 bakes=1 skippedSteady=6 neutralVsDirectMAD=0.250"
+    },
+    {
+      "name": "§13.3.2 Parametric Color Grading re-bakes 32^3 LUT with measurable warm/cool shift & Tetrahedral differs measurably from Trilinear lookup",
+      "ok": true,
+      "detail": "bakes=2 gradedMAD=30.52 tetraVsTriMAD=0.2100 probeMid=[0.154,0.121,0.076]"
+    },
+    {
+      "name": "§13.3.2 Adobe/Resolve 33^3 .cube LUT parses, uploads, composes into 32^3 GPU LUT, and shifts display color",
+      "ok": true,
+      "detail": "title=TealOrange_33 size=33^3 cubeMAD=5.41"
+    },
+    {
+      "name": "§13.4.1 P17a_Sharpen (AMD FidelityFX CAS) lifts local edge gradient while staying inside neighborhood bounds (zero halo ringing)",
+      "ok": true,
+      "detail": "casMAD=0.100 grad(0.0068->0.0070) overshoot=0.000%"
+    },
+    {
+      "name": "§13.4.2 P17b_Smaa (3-pass SMAA 1x w/ AreaTex + SearchTex + Depth edges) smooths jagged edges cleanly (preserving non-edge interiors)",
+      "ok": true,
+      "detail": "smaaMAD=0.080 changedFrac=0.30% nan=0"
+    },
+    {
+      "name": "§13.4.3 P17c_LensOptics: Brown-Conrady autoZoom=false clips corners to black while autoZoom=true + 5-step Spectral CA keeps ZERO black corners",
+      "ok": true,
+      "detail": "opticsMAD=19.43 cornerLuma(noZoom=0.0000, autoZoom=0.7909)"
+    },
+    {
+      "name": "§13.4.4 Isolated Triangular-PDF Blue-Noise Dithering applies zero-mean +-0.5 LSB dither without shifting mean luminance",
+      "ok": true,
+      "detail": "ditherMAD=0.1500 meanLumaDrift=0.00018"
+    },
+    {
+      "name": "§13.4.4 P17e_DisplayFinish: physical cos^4 Vignette darkens corners >> center & Silver-Halide Grain is 100% deterministic under deterministicCapture",
+      "ok": true,
+      "detail": "centerKeep=99.0% cornerKeep=27.2% detConsecMAD=0.000000 MAD=77.46"
+    },
+    {
+      "name": "§13.4.5 P17d_Stylized (Depth+OctNormal+MaterialId Outline, Anisotropic Kuwahara, Ordered-Dither CRT Retro) all produce distinct visual deltas",
+      "ok": true,
+      "detail": "outlineMAD=2.80 kuwaharaMAD=0.81 retroMAD=20.09"
+    },
+    {
+      "name": "§13.5.1 P18b_ColorScopes Compute builds real GPU Waveform/Parade + Dual-Domain Linear/Display Histograms (w/ empirical CDF AE markers) & renders False Color IRE",
+      "ok": true,
+      "detail": "samples=36864 linBins=42 dispBins=59 aeCdfX=[0.383,0.492] waveCols=256/256 peak=59 allMAD=40.60 fcMAD=35.81"
+    },
+    {
+      "name": "§13.1/§13.5 ALL 14 Domain A+B+C+Scopes passes active simultaneously (incl. DOF + MotionBlur) preserve outputTransformCount===1 & bit-exact full-buffer T14 SourceRadiance (maxAbsDiff === 0.00e+0)",
+      "ok": true,
+      "detail": "active14=14/14 size=1280x720 T14_maxAbsDiff=0.00e+0 sumDiff=0.00e+0"
+    },
+    {
+      "name": "§13.1 Cross-pipeline forward_pbr_baseline runs DOF + Outline + SMAA + Grading + Scopes cleanly with runtime GBuffer/OIT guards (0 NaNs)",
+      "ok": true,
+      "detail": "outputTransforms=[P17_Present] dofNan=0 styNan=0 styLuma=0.7970"
+    },
+    {
+      "name": "§13.3.1/§13.5.2 Clean HDR Showcase (Khronos PBR Neutral + LocalToneMap + SMAA + CAS) renders T13 Materials Lab cleanly with distinct tone response",
+      "ok": true,
+      "detail": "t13PbrNeutralVsAcesMAD=11.94"
+    },
+    {
+      "name": "Zero WebGPU validation errors & zero console/page errors across entire Chapter 13 suite",
+      "ok": true,
+      "detail": "errors=0"
+    }
+  ],
+  "evidence": {
+    "neutral": {
+      "activePostInNeutral": [],
+      "outputTransforms": [
+        "P17_Present"
+      ]
+    },
+    "domainA": {
+      "bloomDirtDiff": {
+        "comparable": true,
+        "meanAbsDiff": 5.97,
+        "changedFraction": 0.316,
+        "strongFraction": 0.054
+      },
+      "bloomScatterVsAdd": {
+        "comparable": true,
+        "meanAbsDiff": 10.19,
+        "changedFraction": 0.785,
+        "strongFraction": 0.09
+      },
+      "bloomKawaseVsJimenez": {
+        "comparable": true,
+        "meanAbsDiff": 10.67,
+        "changedFraction": 0.793,
+        "strongFraction": 0.02
+      },
+      "bloomDirtIsolated": {
+        "comparable": true,
+        "meanAbsDiff": 4.16,
+        "changedFraction": 0.191,
+        "strongFraction": 0.002
+      },
+      "dofPolyDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.77,
+        "changedFraction": 0.032,
+        "strongFraction": 0.008
+      },
+      "dofPolyVsCircle": {
+        "comparable": true,
+        "meanAbsDiff": 0.15,
+        "changedFraction": 0.003,
+        "strongFraction": 0
+      },
+      "aeUniform": {
+        "enabled": true,
+        "centerWeighted": false,
+        "locked": false,
+        "lowPercent": 0.1,
+        "highPercent": 0.95,
+        "bins": [
+          1297,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          2,
+          22,
+          108,
+          46,
+          198,
+          4,
+          202,
+          8,
+          44,
+          54,
+          157,
+          223,
+          274,
+          567,
+          1354,
+          2864,
+          1324,
+          281,
+          25,
+          15,
+          43,
+          51,
+          37,
+          5,
+          2,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "totalSamples": 9216,
+        "activePixels": 7919,
+        "nonZeroBins": 34,
+        "adaptedExposure": 0.40685975551605225,
+        "targetExposure": 0.4068595767021179,
+        "avgLuminance": 0.5898841023445129
+      },
+      "aeUnlocked": {
+        "enabled": true,
+        "centerWeighted": true,
+        "locked": false,
+        "lowPercent": 0.1,
+        "highPercent": 0.95,
+        "bins": [
+          1297,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          2,
+          22,
+          108,
+          46,
+          198,
+          4,
+          202,
+          8,
+          44,
+          54,
+          157,
+          223,
+          274,
+          567,
+          1354,
+          2864,
+          1324,
+          281,
+          25,
+          15,
+          43,
+          51,
+          37,
+          5,
+          2,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "totalSamples": 9216,
+        "activePixels": 21341,
+        "nonZeroBins": 34,
+        "adaptedExposure": 0.3927980661392212,
+        "targetExposure": 0.3927980661392212,
+        "avgLuminance": 0.6110009551048279
+      },
+      "aeLockedBright": {
+        "enabled": true,
+        "centerWeighted": true,
+        "locked": true,
+        "lowPercent": 0.1,
+        "highPercent": 0.95,
+        "bins": [
+          1297,
+          0,
+          0,
+          1,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          5,
+          3,
+          5,
+          193,
+          49,
+          201,
+          87,
+          180,
+          88,
+          261,
+          548,
+          304,
+          67,
+          39,
+          55,
+          36,
+          14,
+          41,
+          123,
+          378,
+          815,
+          106,
+          67,
+          2346,
+          1841,
+          61,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "totalSamples": 9216,
+        "activePixels": 21341,
+        "nonZeroBins": 32,
+        "adaptedExposure": 0.3927980661392212,
+        "targetExposure": 0.15000000596046448,
+        "avgLuminance": 2.6136999130249023
+      },
+      "aeCenterVsUniformDiff": 0.02111685276031494,
+      "mb90Mean": 0.17244,
+      "mb360Mean": 0.62398,
+      "mbCamZeroMean": 0.02352,
+      "flareDiff": {
+        "comparable": true,
+        "meanAbsDiff": 14.91,
+        "changedFraction": 0.909,
+        "strongFraction": 0.105
+      },
+      "ghosts8Vs3": {
+        "comparable": true,
+        "meanAbsDiff": 3.32,
+        "changedFraction": 0.116,
+        "strongFraction": 0.001
+      },
+      "anamorphicIsoDiff": {
+        "comparable": true,
+        "meanAbsDiff": 4.25,
+        "changedFraction": 0.37,
+        "strongFraction": 0.008
+      },
+      "star6Vs8": {
+        "comparable": true,
+        "meanAbsDiff": 0.14,
+        "changedFraction": 0.001,
+        "strongFraction": 0
+      },
+      "star5Vs6": {
+        "comparable": true,
+        "meanAbsDiff": 0.14,
+        "changedFraction": 0.001,
+        "strongFraction": 0
+      },
+      "halDeltaRGB": [
+        0.03325,
+        0.01193999999999995,
+        0.0015600000000000058
+      ],
+      "ltmDiff": {
+        "comparable": true,
+        "meanAbsDiff": 11.43,
+        "changedFraction": 0.571,
+        "strongFraction": 0.171
+      }
+    },
+    "domainB": {
+      "tmMadVsAces": {
+        "agx": 20.78,
+        "agx_punchy": 38.6,
+        "pbr_neutral": 7.8,
+        "gt_uchimura": 5.11,
+        "reinhard_extended": 31.9,
+        "linear_clamp": 8.32
+      },
+      "acesChroma": {
+        "meanLuma": 0.7620552136338833,
+        "meanSat": 0.09360605093975279,
+        "highlightCount": 787631,
+        "highlightMeanChroma": 0.05301753102743674
+      },
+      "agxChroma": {
+        "meanLuma": 0.6870582996435037,
+        "meanSat": 0.08766839166430036,
+        "highlightCount": 445869,
+        "highlightMeanChroma": 0.05112262157043323
+      },
+      "agxPunchyChroma": {
+        "meanLuma": 0.6060915342199645,
+        "meanSat": 0.1478911293584083,
+        "highlightCount": 17711,
+        "highlightMeanChroma": 0.014623015938913415
+      },
+      "lutSteady": {
+        "lutSize": 32,
+        "bakeCount": 1,
+        "skippedSteadyFrames": 6,
+        "active": true,
+        "interpolationMode": "tetrahedral",
+        "toneMapper": "aces_fitted",
+        "externalLutLoaded": false,
+        "externalLutTitle": null,
+        "externalLutSourceSize": null,
+        "probeMidGray": [
+          0.22853171825408936,
+          0.22853171825408936,
+          0.22853171825408936
+        ],
+        "probeRed2": [
+          0.8646447062492371,
+          0,
+          0
+        ],
+        "probeBlue2": [
+          0,
+          0,
+          0.8646447062492371
+        ]
+      },
+      "lutGradedStats": {
+        "lutSize": 32,
+        "bakeCount": 2,
+        "skippedSteadyFrames": 7,
+        "active": true,
+        "interpolationMode": "tetrahedral",
+        "toneMapper": "agx_punchy",
+        "externalLutLoaded": false,
+        "externalLutTitle": null,
+        "externalLutSourceSize": null,
+        "probeMidGray": [
+          0.15372368693351746,
+          0.12117071449756622,
+          0.07625843584537506
+        ],
+        "probeRed2": [
+          1,
+          0.09221012890338898,
+          0.09239457547664642
+        ],
+        "probeBlue2": [
+          0.14202114939689636,
+          0.14202114939689636,
+          1
+        ]
+      },
+      "tetraVsTriDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.21,
+        "changedFraction": 0,
+        "strongFraction": 0
+      },
+      "cubeDiff": {
+        "comparable": true,
+        "meanAbsDiff": 5.41,
+        "changedFraction": 0.19,
+        "strongFraction": 0
+      },
+      "t13Diff": {
+        "comparable": true,
+        "meanAbsDiff": 11.94,
+        "changedFraction": 0.776,
+        "strongFraction": 0.062
+      }
+    },
+    "domainC": {
+      "casDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.1,
+        "changedFraction": 0.002,
+        "strongFraction": 0
+      },
+      "casMetrics": {
+        "baseGrad": 0.006760524064760795,
+        "sharpGrad": 0.006954159251574288,
+        "overshootFraction": 0
+      },
+      "smaaDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.08,
+        "changedFraction": 0.003,
+        "strongFraction": 0
+      },
+      "opticsDiff": {
+        "comparable": true,
+        "meanAbsDiff": 19.43,
+        "changedFraction": 0.572,
+        "strongFraction": 0.247
+      },
+      "cornerLumaNoZoom": 0,
+      "cornerLumaAutoZoom": 0.7909223474945533,
+      "ditherOnlyDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.15,
+        "changedFraction": 0,
+        "strongFraction": 0
+      },
+      "ditherMeanDrift": 0.00017908684134415598,
+      "centerRatio": 0.990388901877521,
+      "cornerRatio": 0.27210359907345805,
+      "finishDetDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0,
+        "changedFraction": 0,
+        "strongFraction": 0
+      },
+      "outlineDiff": {
+        "comparable": true,
+        "meanAbsDiff": 2.8,
+        "changedFraction": 0.019,
+        "strongFraction": 0.019
+      },
+      "kuwaharaDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.81,
+        "changedFraction": 0.03,
+        "strongFraction": 0.008
+      },
+      "retroDiff": {
+        "comparable": true,
+        "meanAbsDiff": 20.09,
+        "changedFraction": 0.753,
+        "strongFraction": 0.455
+      }
+    },
+    "scopes": {
+      "scopesStats": {
+        "mode": "all",
+        "dispatched": true,
+        "totalSamples": 36864,
+        "linearHistTotal": 36864,
+        "displayHistTotal": 36864,
+        "linearNonZeroBins": 42,
+        "displayNonZeroBins": 59,
+        "waveformNonZeroColumns": 256,
+        "waveformPeakDensity": 59,
+        "clippedHighlightPct": 0.048828125,
+        "crushedShadowPct": 0.021701388888888888,
+        "aeLowNormX": 0.3828125,
+        "aeHighNormX": 0.4921875,
+        "linearLumaBins": [
+          5242,
+          0,
+          2,
+          2,
+          2,
+          0,
+          4,
+          2,
+          1,
+          1,
+          2,
+          2,
+          1,
+          0,
+          42,
+          53,
+          462,
+          78,
+          856,
+          35,
+          851,
+          22,
+          167,
+          149,
+          589,
+          918,
+          1131,
+          2501,
+          5339,
+          12196,
+          4451,
+          1079,
+          56,
+          34,
+          185,
+          205,
+          155,
+          21,
+          11,
+          1,
+          6,
+          2,
+          3,
+          3,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "displayLumaBins": [
+          0,
+          5,
+          3,
+          5,
+          5,
+          3,
+          2,
+          3,
+          1,
+          3,
+          0,
+          0,
+          2,
+          0,
+          43,
+          4,
+          160,
+          248,
+          319,
+          592,
+          126,
+          716,
+          75,
+          60,
+          8,
+          8,
+          4,
+          9,
+          3,
+          6,
+          10,
+          7,
+          10,
+          21,
+          139,
+          52,
+          41,
+          68,
+          339,
+          127,
+          253,
+          484,
+          192,
+          443,
+          440,
+          372,
+          798,
+          1027,
+          2014,
+          2813,
+          4100,
+          7015,
+          9829,
+          2039,
+          1035,
+          142,
+          24,
+          33,
+          217,
+          311,
+          38,
+          10,
+          8,
+          0
+        ]
+      },
+      "scopesAllDiff": {
+        "comparable": true,
+        "meanAbsDiff": 40.6,
+        "changedFraction": 0.277,
+        "strongFraction": 0.274
+      },
+      "scopesFcDiff": {
+        "comparable": true,
+        "meanAbsDiff": 35.81,
+        "changedFraction": 0.963,
+        "strongFraction": 0.77
+      }
+    },
+    "fullStackT14": {
+      "all14Active": true,
+      "fullMaxAbsDiff": 0,
+      "fullSumDiff": 0,
+      "fwdCheck": {
+        "outputTransforms": [
+          "P17_Present"
+        ],
+        "dofNan": 0,
+        "styNan": 0,
+        "styLuma": 0.79702134
+      }
+    }
+  }
+}

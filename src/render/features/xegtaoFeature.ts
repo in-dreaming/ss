@@ -247,12 +247,18 @@ export function createXegtaoFeature(session: RenderSession): RenderFeature {
         denoiseMaterial.dispose();
       });
 
-      executors.set('P04g_XeGtaoPrefilter', () => {
+      executors.set('P04g_XeGtaoPrefilter', (ctx) => {
         session.clearSignalOverride(XEGTAO_DEPTH_SIGNAL);
+        // §10.2 Shared 2-MRT L0 depth read: one `1x sceneDepth` pass populates both
+        // Hi-Z Min/Max L0 (#0) and XeGTAO Weighted L0 (#1), stamping the frame so
+        // P04b_HiZ skips its duplicate L0 pass.
+        session.hizPyramid.buildSharedL0(session.platform.renderer, session.platform.quad);
+        session.hizL0BuiltFrame = ctx.frameIndex;
         pyramid.build(
           session.platform.renderer,
           session.platform.quad,
           session.pool.current(XEGTAO_DEPTH_SIGNAL),
+          true,
         );
         session.pool.swap(XEGTAO_DEPTH_SIGNAL);
       });

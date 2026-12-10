@@ -267,6 +267,22 @@ export class LightClusterResources {
     });
   }
 
+  /** Public helper exposing the exact cluster id + count + base index for single-loop direct lighting. */
+  clusterRangeAt(uvNode: TslNode, viewZ: TslNode): {
+    readonly count: TslNode;
+    readonly base: TslNode;
+  } {
+    const clusterId = uint(this.clusterIdAt(uvNode, viewZ));
+    const count = uint(min(
+      float(this.countsRead.element(clusterId)),
+      float(MAX_LIGHTS_PER_CLUSTER),
+    ));
+    return {
+      count,
+      base: clusterId.mul(uint(MAX_LIGHTS_PER_CLUSTER)),
+    };
+  }
+
   /** Storage-buffer vec4 accessor for a light slot. */
   lightField(lightIndex: TslNode, slot: number): TslNode {
     return this.db.gpuLights.element(uint(lightIndex).mul(LIGHT_STRIDE).add(slot));

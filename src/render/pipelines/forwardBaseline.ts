@@ -19,6 +19,11 @@ import {
   POST_LOCAL_SIGNALS,
   POST_SIGNAL_FALLBACKS,
 } from '../features/postProcessFeature.js';
+import {
+  buildDisplayPostPassSpecs,
+  DISPLAY_POST_LOCAL_SIGNALS,
+  DISPLAY_POST_SIGNAL_FALLBACKS,
+} from '../features/displayPostFeature.js';
 import { createTemporalFeature, TEMPORAL_LOCAL_SIGNALS } from '../features/temporalFeature.js';
 import { createTransparencyFeature } from '../features/transparencyFeature.js';
 import type { FrameContext, PipelineDefinition } from '../graph/types.js';
@@ -52,6 +57,7 @@ export function createForwardBaselinePipeline(
     'froxel',
     40,
     FORWARD_OPAQUE_SIGNAL,
+    false,
   );
   const transparencyFeature = createTransparencyFeature(session);
   const temporalFeature = createTemporalFeature(session, true, false);
@@ -64,6 +70,13 @@ export function createForwardBaselinePipeline(
     ...(sharedPost.update ? { update: sharedPost.update.bind(sharedPost) } : {}),
     createExecutors: () => sharedPost.createExecutors(),
   };
+  const sharedDisplayPost = bundle.displayPostFeature;
+  const displayPostFeature = {
+    id: sharedDisplayPost.id,
+    passes: buildDisplayPostPassSpecs(false),
+    ...(sharedDisplayPost.update ? { update: sharedDisplayPost.update.bind(sharedDisplayPost) } : {}),
+    createExecutors: () => sharedDisplayPost.createExecutors(),
+  };
   const forwardGeomMask = clamp(texture(session.sceneDepth.textures[0]!, uv()).a, 0, 1);
   const presentFeature = createPresentFeature(
     session,
@@ -71,6 +84,8 @@ export function createForwardBaselinePipeline(
     false,
     true,
     sharedPost.adaptedExposureGain,
+    false,
+    sharedPost.colorLut,
   );
 
   // Sync FXAA toggle with bundle's present state when activated.
@@ -86,7 +101,7 @@ export function createForwardBaselinePipeline(
     id: 'forward_light_sync',
     passes: [] as const,
     update(ctx: FrameContext<RenderSession>): void {
-      directLightingFeature.update(ctx);
+      directLightingFeature.update(ctx, false);
     },
     createExecutors: () => new Map(),
   };
@@ -96,7 +111,7 @@ export function createForwardBaselinePipeline(
     label: 'Forward PBR baseline (direct + fog)',
     description:
       'Heterogeneous comparison pipeline: depth prepass + single-target Forward PBR shading (no 4-MRT GBuffer, no screen-space GI/SSR), sharing shadow PCF, froxel fog, transparency and present modules.',
-    milestones: ['M0', 'M1', 'M3'],
+    milestones: ['M0', 'M1', 'M3', 'M5'],
     session,
     resourcesHandle: bundle,
     features: [
@@ -110,6 +125,7 @@ export function createForwardBaselinePipeline(
       temporalFeature,
       postProcessFeature,
       presentFeature,
+      displayPostFeature,
     ],
     worldLightDirection: directLightingFeature.uniforms.lightDirection,
     materialAdapter,
@@ -119,6 +135,7 @@ export function createForwardBaselinePipeline(
       ...FOG_LOCAL_SIGNALS,
       ...TEMPORAL_LOCAL_SIGNALS,
       ...POST_LOCAL_SIGNALS,
+      ...DISPLAY_POST_LOCAL_SIGNALS,
     ],
     signalFallbacks: {
       [FORWARD_OPAQUE_SIGNAL]: 'zero',
@@ -126,10 +143,13 @@ export function createForwardBaselinePipeline(
       [LOCAL_SHADOW_ATLAS_SIGNAL]: 'white',
       [AREA_LIGHT_PREFILTER_SIGNAL]: 'zero',
       [FOG_TRANSMITTANCE_TAUS_SIGNAL]: 'white',
+      OpaqueFogHDR: { passthrough: FORWARD_OPAQUE_SIGNAL },
       ...Object.fromEntries(TEMPORAL_LOCAL_SIGNALS.map((s) => [s, 'zero' as const])),
       ...POST_SIGNAL_FALLBACKS,
+      ...DISPLAY_POST_SIGNAL_FALLBACKS,
     },
     onActivate() {
+      session.bendSss.uniforms.enabled.value = 0;
       session.setMsaaSamples(0);
     },
   });

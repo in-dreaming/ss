@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 4,
+  "replayId": "blender_classroom_fixed_60",
+  "sceneId": "blender_classroom",
+  "tickRateHz": 60,
+  "seed": 36449,
+  "camera": [
+    {
+      "frame": 0,
+      "position": [
+        -2.2,
+        1.45,
+        2.8
+      ],
+      "target": [
+        0.8,
+        1.15,
+        -1.5
+      ],
+      "fovDegrees": 52,
+      "near": 0.02,
+      "far": 500
+    }
+  ]
+}

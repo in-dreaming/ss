@@ -85,6 +85,7 @@ export const FALLBACK_MATRIX = FEATURE_MATRIX_P1;
 
 export const PIPELINE_OPTIONS: readonly DropdownOption[] = [
   { value: 'deferred_screen_space', label: 'deferred_screen_space（Arm C · 统一共享表征）' },
+  { value: 'visibility_buffer_deferred', label: 'visibility_buffer_deferred（§14.5 8 B/sample 可见性缓冲实验管线 #4）' },
   { value: 'three_independent_baseline', label: 'three_independent_baseline（Arm A · Three.js 官方 SSGI+SSR+TRAA）' },
   { value: 'forward_pbr_baseline', label: 'forward_pbr_baseline（Forward PBR 基线）' },
 ];
@@ -94,6 +95,7 @@ export const SPLIT_RIGHT_MODE_OPTIONS: readonly DropdownOption[] = [
   { value: 'ablation_no_gi', label: 'ablation_no_gi（同管线关闭 GI）' },
   { value: 'ablation_no_fog', label: 'ablation_no_fog（同管线关闭 Fog）' },
   { value: 'ablation_no_ssr', label: 'ablation_no_ssr（同管线关闭 SSR）' },
+  { value: 'ablation_deterministic_ssr', label: 'ablation_deterministic_ssr（§11.1 确定性镜面 vs 随机 GGX VNDF SSSR 分屏）' },
 ];
 
 export const INPUT_SOURCE_OPTIONS: readonly DropdownOption[] = [
@@ -119,7 +121,18 @@ export const COMPARISON_MODE_OPTIONS: readonly DropdownOption[] = [
 export const TRANSPORT_BACKEND_OPTIONS: readonly DropdownOption[] = [
   { value: 'none', label: 'none' },
   { value: 'ssilvb', label: 'ssilvb' },
-  { value: 'radiance_cascades', label: 'radiance_cascades（RC 三层区间级联）' },
+  { value: 'radiance_cascades', label: 'radiance_cascades（RC 三层区间级联 + §11.4 Bilinear Fix）' },
+  { value: 'ss_restir', label: 'ss_restir（§11.3 Screen-Space ReSTIR GI 时空蓄水池）' },
+];
+
+export const SCREEN_SHADOW_MODE_OPTIONS: readonly DropdownOption[] = [
+  { value: 'bend_sss', label: 'bend_sss（§11.2 Bend Studio Compute 光轴扫描线共享内存阴影）' },
+  { value: 'contact', label: 'contact（传统短距 16-tap 屏幕接触阴影对照）' },
+];
+
+export const REFLECTION_TRACING_MODE_OPTIONS: readonly DropdownOption[] = [
+  { value: 'stochastic_vndf', label: 'stochastic_vndf（§11.1 Heitz GGX VNDF 随机粗糙反射 SSSR）' },
+  { value: 'deterministic', label: 'deterministic（确定性镜面射线对照）' },
 ];
 
 export const MISS_POLICY_OPTIONS: readonly DropdownOption[] = [
@@ -156,7 +169,35 @@ export const MAX_LIGHTS_OPTIONS: readonly DropdownOption[] = [
   { value: '1', label: '1（legacy 单灯基线）' },
   { value: '16', label: '16' },
   { value: '64', label: '64（默认）' },
-  { value: '256', label: '256（压力档）' },
+  { value: '256', label: '256（分簇上限）' },
+  { value: '1024', label: '1024（§14.1 ReSTIR DI 千灯档）' },
+  { value: '4096', label: '4096（§14.1 ReSTIR DI 极限档）' },
+];
+
+export const DIRECT_LIGHT_MODE_OPTIONS: readonly DropdownOption[] = [
+  { value: 'clustered', label: 'clustered（32×32×16 视锥分簇直光）' },
+  { value: 'restir_di', label: 'restir_di（§14.1 时空 ReSTIR DI 随机多光源）' },
+];
+
+export const SHADOW_DENOISER_OPTIONS: readonly DropdownOption[] = [
+  { value: 'off', label: 'off（原始 PCSS/PCF）' },
+  { value: 'sigma_lite', label: 'sigma_lite（§14.2 4+4 PCSS + 半影宽度引导时空 À-Trous）' },
+];
+
+export const POINT_SHADOW_BACKEND_OPTIONS: readonly DropdownOption[] = [
+  { value: 'cubemap_6face', label: 'cubemap_6face（经典 6 面立方体阴影）' },
+  { value: 'tetrahedral_4face', label: 'tetrahedral_4face（§14.3 Liao 2010 四面体 4 面阴影 -33% Pass）' },
+  { value: 'auto_tiered', label: 'auto_tiered（英雄近灯 6 面 + 中远灯 4 面自动分层）' },
+];
+
+export const TSM_PACKING_OPTIONS: readonly DropdownOption[] = [
+  { value: 'rect_4tile', label: 'rect_4tile（4 块独立矩形瓦片 · 零裁剪）' },
+  { value: 'packed_square_1tile', label: 'packed_square_1tile（4 个 45° 对角三角压缩进 1 块方形瓦片 · 12 盏点光）' },
+];
+
+export const DEPTH_CONVENTION_OPTIONS: readonly DropdownOption[] = [
+  { value: 'standard', label: 'standard（标准 [0, 1] 深度）' },
+  { value: 'reversed', label: 'reversed（§14.5 Reversed-Z [1, 0] 远景高精度深度）' },
 ];
 
 /** M1 §1.4: 1 = legacy single map, 2-4 = CSM atlas quadrants. */
@@ -179,6 +220,9 @@ export const LIGHT_RIG_OPTIONS: readonly DropdownOption[] = [
   { value: 'cluster_stress_16', label: 'cluster_stress_16（16 灯）' },
   { value: 'cluster_stress_64', label: 'cluster_stress_64（64 灯）' },
   { value: 'cluster_stress_256', label: 'cluster_stress_256（256 灯）' },
+  { value: 'stress_1024_lights', label: 'stress_1024_lights（§14.1 1024 灯 ReSTIR DI 压测）' },
+  { value: 'stress_4096_lights', label: 'stress_4096_lights（§14.1 4096 灯 ReSTIR DI 压测）' },
+  { value: 'tsm_12_points', label: 'tsm_12_points（§14.3 12 阴影点光 TSM 压测）' },
 ];
 
 export const REFLECTION_FALLBACK_OPTIONS: readonly DropdownOption[] = [
@@ -230,6 +274,35 @@ export const AA_OPTIONS: readonly DropdownOption[] = [
   { value: 'msaa4+fxaa', label: 'msaa4+fxaa（组合）' },
 ];
 
+export const TONE_MAPPER_OPTIONS: readonly DropdownOption[] = [
+  { value: 'aces_fitted', label: 'aces_fitted（ACES 默认基准）' },
+  { value: 'agx', label: 'agx（Blender AgX 高饱和保色）' },
+  { value: 'agx_punchy', label: 'agx_punchy（AgX 电影增强对比）' },
+  { value: 'pbr_neutral', label: 'pbr_neutral（Khronos PBR 材质保真）' },
+  { value: 'gt_uchimura', label: 'gt_uchimura（Gran Turismo 平滑曲线）' },
+  { value: 'reinhard_extended', label: 'reinhard_extended（扩展 Reinhard）' },
+  { value: 'linear_clamp', label: 'linear_clamp（线性截断调试）' },
+];
+
+export const BLOOM_BLEND_OPTIONS: readonly DropdownOption[] = [
+  { value: 'additive', label: 'additive（经典叠加）' },
+  { value: 'scatter', label: 'scatter（能量守恒 lerp 散射）' },
+];
+
+export const LUT_INTERP_OPTIONS: readonly DropdownOption[] = [
+  { value: 'tetrahedral', label: 'tetrahedral（四面体高精度插值）' },
+  { value: 'trilinear', label: 'trilinear（三线性硬件查找）' },
+];
+
+export const COLOR_SCOPES_OPTIONS: readonly DropdownOption[] = [
+  { value: 'off', label: 'off（关闭 · 零开销裁剪）' },
+  { value: 'waveform', label: 'waveform（亮度示波器 Waveform）' },
+  { value: 'parade', label: 'parade（RGB 分量 Parade）' },
+  { value: 'histogram', label: 'histogram（线性+显示双域直方图）' },
+  { value: 'false_color', label: 'false_color（IRE 曝光伪彩监看）' },
+  { value: 'all', label: 'all（全套示波器三联面板）' },
+];
+
 /** Debug view is generated from FRAME_SIGNALS so P3 additions appear automatically. */
 export const DEBUG_OPTIONS: readonly DropdownOption[] = [
   { value: '__final__', label: '最终输出（Final）' },
@@ -246,11 +319,10 @@ export const DEBUG_OPTIONS: readonly DropdownOption[] = [
  * ablation switch. It stays disabled in the HUD because P3 deliberately does
  * not ship a TAA scheme — that is a scope decision, not a missing consumer.
  */
-export const INERT_CONFIG_NOTE = 'unsupported（本轮无 GPU 消费者，见 wiring-fix.md）：'
-  + 'post.bloom / motionBlur / depthOfField / autoExposure、'
+export const INERT_CONFIG_NOTE = 'remaining metadata-only fields（无独立 GPU 消费者）：'
   + 'reflection.source、'
   + 'fsss.historyMaxFrames、'
-  + 'resolution.* / coordinates.* / benchmark.{tickRateHz, captureImagesDuringTiming}（§9.2 已解除 benchmark.{seed, repeats, captureFrames, warmupFrames, historyPreRollFrames, measureStartFrame, ordering, historyStart} 的 inert 并新增 deterministicCapture）。'
+  + 'benchmark.{tickRateHz, captureImagesDuringTiming}（§8/§13 已全面接通 post.* 三域后处理栈、resolution.* 三级分辨率解耦及 coordinates.jitterOwner）。'
   + '§2 章节 2 已解除 inert：transport.missPolicy（zero_with_confidence / environment_fallback / registered_probe 三条 GPU 分支）、'
   + 'transport.multiBounce（P06_Source 受控前帧反馈，增益 <1）、'
   + 'transport.historyMaxFrames（P07b 动态历史 alpha）、'
@@ -270,7 +342,8 @@ export const INERT_CONFIG_NOTE = 'unsupported（本轮无 GPU 消费者，见 wi
   + 'lighting.dynamicScreenPrefilter（P04d 按需 RGBA16F 可分离高斯 LOD0..3 预过滤，关闭时冻结图集）、'
   + 'reflection.hiZTracing / virtualReprojection / historyMaxFrames / fallback=probe / planarReflection / planarHeight（§5.1-§5.3 7 级 Min/Max Hi-Z SSR + P09 独立高光时域解析 + Box/Sphere 视差校正探针 + 镜像平面反射）、'
   + 'materials.transmission / water / skinDiffusion / extendedPbr / hair / decals / pom（§6.1-§6.5 24 B/sample 异构 GBuffer + 八面体法线 + 折射/水面 + Burley 皮肤扩散 + Clearcoat/Sheen/Anisotropy/Iridescence/Hair/Depth Decal/POM）、'
-  + 'transparency.mode / physicalSlices / virtualSlices / depthOffsetSlices / earlyOutDepth / particles / particlePreset（§3 AVBOIT 自适应体素无序透明 P14a-d + 确定性 Compute GPU 粒子，明确禁用 WOIT/MBOIT/WBOIT）。'
+  + 'transparency.mode / physicalSlices / virtualSlices / depthOffsetSlices / earlyOutDepth / particles / particlePreset（§3 AVBOIT 自适应体素无序透明 P14a-d + 确定性 Compute GPU 粒子，明确禁用 WOIT/MBOIT/WBOIT）、'
+  + '§11 第二代屏幕空间算法（reflection.tracingMode=stochastic_vndf / roughnessBias / coneFiltering / localRayReuse + P08 2-MRT RayPdf + 5 级可分离高斯锥形滤波；lighting.screenShadowMode=bend_sss 1D 共享内存 Compute 波前阴影 P04m_BendSSS；transport.backend=ss_restir 三 Pass P07j/k/l 屏幕空间 ReSTIR GI；transport.rcBilinearFix / rcGuiding 辐射度级联双线性防漏光与粗级联重要性引导）。'
   + 'post.outputTransformCount≠1 会被 setConfig 直接拒绝。';
 
 /** three r187 only honours 1 or 4 samples; 2x would be silently downgraded. */

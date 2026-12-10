@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 4,
+  "replayId": "khronos_fox_fixed_60",
+  "sceneId": "khronos_fox",
+  "tickRateHz": 60,
+  "seed": 36449,
+  "camera": [
+    {
+      "frame": 0,
+      "position": [
+        140,
+        75,
+        165
+      ],
+      "target": [
+        0,
+        45,
+        0
+      ],
+      "fovDegrees": 52,
+      "near": 0.5,
+      "far": 1500
+    }
+  ]
+}

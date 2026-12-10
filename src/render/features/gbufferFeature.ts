@@ -1,6 +1,8 @@
 import {
   Color,
   DoubleSide,
+  GreaterEqualDepth,
+  LessEqualDepth,
   MeshBasicNodeMaterial,
   NoBlending,
   Vector2,
@@ -23,6 +25,7 @@ import {
   normalView,
   normalize,
   positionView,
+  select,
   step,
   texture,
   uniform,
@@ -50,6 +53,8 @@ import {
   packG1Meta,
 } from '../materials/octNormal.js';
 import { hasExtendedSurfaceFeatures } from '../materials/materialRecords.js';
+import { buildBatchedGpuCullPositionNode } from '../geometry/gpuCulling.js';
+import { buildTsmClipKeepNode } from '../lighting/shadowAtlas.js';
 import { buildPomEvaluationTsl } from '../materials/pom.js';
 import { createAvboitTransparentMaterials } from './avboitTransparencyFeature.js';
 import { DECAL_REACTIVE_SIGNAL } from './decalFeature.js';
@@ -221,7 +226,9 @@ export function buildGBufferMaterialSet(
   const casterFlag = (options['noContactShadow'] === true || isSelfLuminous) ? 0 : 1;
   const signedMaterialAO = max(materialAO, float(0.0005)).mul(float(casterFlag === 1 ? 1 : -1));
 
+  const batchedCullPos = session ? buildBatchedGpuCullPositionNode(session) : undefined;
   assignMaterialNodes(material, {
+    ...(batchedCullPos ? { positionNode: batchedCullPos } : {}),
     mrtNode: mrt({
       output: vec4(base, clamp(metallic, float(0), float(1))),
       g1: vec4(octEncode(viewNormal), clamp(roughness, float(0.02), float(1)), packedMeta),
@@ -249,15 +256,18 @@ export function buildGBufferMaterialSet(
 
     shadowMat = new MeshBasicNodeMaterial();
     shadowMat.side = options['side'] !== undefined ? (options['side'] as Side) : DoubleSide;
+    const tsmKeep = session ? buildTsmClipKeepNode(session.tsmClipCode) : float(1);
+    const shadowZ = clamp(modelViewProjection.z.div(modelViewProjection.w), 0, 1);
     assignMaterialNodes(shadowMat, {
-      colorNode: vec4(clamp(modelViewProjection.z.div(modelViewProjection.w), 0, 1)),
-      opacityNode: texture(options['map'], surfaceUV).a.mul(fa),
+      colorNode: vec4(shadowZ, shadowZ, shadowZ, 1),
+      opacityNode: texture(options['map'], surfaceUV).a.mul(fa).mul(tsmKeep),
     });
     shadowMat.alphaTest = cutoff;
 
     depthMat = new MeshBasicNodeMaterial();
     depthMat.side = material.side;
     assignMaterialNodes(depthMat, {
+      ...(batchedCullPos ? { positionNode: buildBatchedGpuCullPositionNode(session) } : {}),
       colorNode: vec4(
         clamp(positionView.z.mul(-1).div(depthScaleUniform), 0, 1),
         positionView.z.mul(-1),
@@ -271,6 +281,7 @@ export function buildGBufferMaterialSet(
     depthMat = new MeshBasicNodeMaterial();
     depthMat.side = options['side'] as Side;
     assignMaterialNodes(depthMat, {
+      ...(batchedCullPos ? { positionNode: buildBatchedGpuCullPositionNode(session) } : {}),
       colorNode: vec4(
         clamp(positionView.z.mul(-1).div(depthScaleUniform), 0, 1),
         positionView.z.mul(-1),
@@ -418,10 +429,14 @@ export function createGBufferFeature(session: RenderSession): RenderFeature {
       const resolveDepthMaterial = depthTexNode
         ? makeFullscreenMaterial(() => {
             const hwDepth = depthTexNode.r;
-            const isGeom = step(hwDepth, float(0.999999));
+            const isRev = f.reversedZ.greaterThan(0.5);
+            const isGeom = select(isRev, step(float(1e-6), hwDepth), step(hwDepth, float(0.999999)));
             const near = f.camNear;
             const far = f.camFar;
-            const denom = max(far.sub(hwDepth.mul(far.sub(near))), float(1e-5));
+            const span = far.sub(near);
+            const denomStd = max(far.sub(hwDepth.mul(span)), float(1e-5));
+            const denomRev = max(near.add(hwDepth.mul(span)), float(1e-5));
+            const denom = select(isRev, denomRev, denomStd);
             const viewZ = near.mul(far).div(denom).mul(isGeom);
             const normDepth = clamp(viewZ.div(f.depthScale), float(0), float(1)).mul(isGeom);
             const g2a = session.gbufferSample(2).a;
@@ -448,6 +463,18 @@ export function createGBufferFeature(session: RenderSession): RenderFeature {
         session.gpuCulling.attachIndirectForGBuffer();
 
         const opaque = session.platform.queues.opaque;
+        const reversedZ = ctx.config.coordinates.depth === 'reversed';
+        const depthFunc = reversedZ ? GreaterEqualDepth : LessEqualDepth;
+        for (const item of opaque) {
+          const mat = item.adapted.main as Material;
+          if (mat.depthFunc !== depthFunc) mat.depthFunc = depthFunc;
+          if (item.adapted.depth) {
+            const dm = item.adapted.depth as Material;
+            if (dm.depthFunc !== depthFunc) dm.depthFunc = depthFunc;
+          }
+        }
+        session.gpuCulling.setCrowdDepthFunc(depthFunc);
+        const rendererApi = session.platform.renderer as unknown as { setClearDepth?: (d: number) => void };
         const canResolveHwDepth = Boolean(
           resolveDepthMaterial
           && depthTexNode
@@ -458,6 +485,7 @@ export function createGBufferFeature(session: RenderSession): RenderFeature {
         try {
           session.platform.renderer.setRenderTarget(session.gbuffer);
           session.platform.renderer.setClearColor(clearBlack, 0);
+          rendererApi.setClearDepth?.(reversedZ ? 0 : 1);
           session.platform.renderer.clear();
           session.platform.renderer.render(session.platform.scene, session.platform.camera);
           session.gpuCulling.renderCrowd('gbuffer');
@@ -476,16 +504,20 @@ export function createGBufferFeature(session: RenderSession): RenderFeature {
               const selfLum = (d.emissive[0] + d.emissive[1] + d.emissive[2]) > 0.05 || Boolean(d.emissiveMap);
               const noContact = d.noContactShadow === true || selfLum;
               const fallbackDepth = noContact ? session.noCasterDepthMaterial : session.defaultDepthMaterial;
-              item.mesh.material = (item.adapted.depth ?? fallbackDepth) as Material;
+              const chosen = (item.adapted.depth ?? fallbackDepth) as Material;
+              if (chosen.depthFunc !== depthFunc) chosen.depthFunc = depthFunc;
+              item.mesh.material = chosen;
             }
             swappedDepthMaterials = true;
             session.platform.renderer.setRenderTarget(session.sceneDepth);
             session.platform.renderer.setClearColor(clearBlack, 0);
+            rendererApi.setClearDepth?.(reversedZ ? 0 : 1);
             session.platform.renderer.clear();
             session.platform.renderer.render(session.platform.scene, session.platform.camera);
             session.gpuCulling.renderCrowd('depth');
           }
         } finally {
+          rendererApi.setClearDepth?.(1);
           session.platform.renderer.setRenderTarget(null);
           if (swappedDepthMaterials) {
             for (const item of opaque) {

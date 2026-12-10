@@ -12,11 +12,15 @@ import {
   normalize,
   pow,
   reflect,
+  select,
+  sqrt,
   step,
   uniform,
+  uv,
   vec2,
   vec3,
   vec4,
+  type TslNode,
   type TslUniform,
 } from '../../platform/three/tsl.js';
 import type { FrameContext, LocalSignal, PassExecutor, RenderPassSpec } from '../graph/types.js';
@@ -30,15 +34,27 @@ import {
   buildSpecularResolveNode,
   specularHistoryAlphaFromMaxFrames,
 } from '../reflection/specularResolve.js';
-import { buildSsrHitTraceNode } from '../reflection/ssrRayMarch.js';
+import {
+  SSR_RAY_PDF_SIGNAL,
+  buildSsrHitTraceMrtMaterial,
+} from '../reflection/ssrRayMarch.js';
 import { evalIridescenceFresnelTsl } from '../materials/extendedBrdf.js';
 import type { RenderSession } from '../session/RenderSession.js';
+import { SHARED_VISIBILITY_SIGNAL } from '../transport/sharedVisibility.js';
+import {
+  coneConeSpecularOcclusionTsl,
+  jimenezMultiBounceAoTsl,
+} from '../transport/specularOcclusion.js';
 import { SKIN_DIFFUSED_SIGNAL } from './skinDiffusionFeature.js';
+import { ATMOSPHERE_LUTS_SIGNAL } from './atmosphereFeature.js';
+import { WEATHER_WETNESS_SIGNAL } from '../materials/weatherWetness.js';
 import { ROUGH_SPECULAR_SIGNAL, ssrWeightNode } from './ssilvbTransportFeature.js';
+import { XEGTAO_AO_SIGNAL } from './xegtaoFeature.js';
 import { makePassSpec, type RenderFeature } from './types.js';
 
 export const REFLECTION_LOCAL_SIGNALS: readonly LocalSignal[] = [
   SSR_HIT_BUFFER_SIGNAL,
+  SSR_RAY_PDF_SIGNAL,
   SPECULAR_HISTORY_SIGNAL,
   REFLECTION_PROBE_ATLAS_SIGNAL,
   PLANAR_REFLECTION_SIGNAL,
@@ -86,23 +102,24 @@ export const REFLECTION_COMPOSE_PASS_SPECS: readonly RenderPassSpec[] = [
   ),
   makePassSpec(
     'P08_Specular',
-    'P08 Specular · 7-level Min/Max ConservativeHiZ hierarchical ray march',
+    'P08 Specular · 7-level Min/Max ConservativeHiZ + Stochastic GGX VNDF SSSR (2-MRT HitBuffer + RayPdf)',
     'specular',
     'M2',
     ['ConservativeHiZ', 'GBufferDepth'],
-    [SSR_HIT_BUFFER_SIGNAL],
+    [SSR_HIT_BUFFER_SIGNAL, SSR_RAY_PDF_SIGNAL],
     'specular',
     {
+      optionalReads: [WEATHER_WETNESS_SIGNAL],
       requiresFeatures: ['screen_space_reflection'],
       condition: { kind: 'flag', path: 'reflection.enabled', equals: true },
     },
   ),
   makePassSpec(
     'P09_SpecularResolve',
-    'P09 SpecularResolve · virtual hit-point reprojection + YCoCg 3x3 variance clip',
+    'P09 SpecularResolve · 3x3 BRDF-weighted neighbor ray reuse + 5-level cone mip + virtual reprojection + YCoCg clip',
     'specular',
     'M2',
-    [SSR_HIT_BUFFER_SIGNAL, 'ReflectionSourceHDR', 'GBufferDepth', 'VelocityBuffer'],
+    [SSR_HIT_BUFFER_SIGNAL, SSR_RAY_PDF_SIGNAL, 'ReflectionSourceHDR', 'GBufferDepth', 'VelocityBuffer'],
     ['IndirectSpecularRadiance'],
     'specular_resolve',
     {
@@ -130,6 +147,11 @@ export const REFLECTION_COMPOSE_PASS_SPECS: readonly RenderPassSpec[] = [
         ROUGH_SPECULAR_SIGNAL,
         // §6.4 skin subsurface diffused irradiance; 'zero' fallback when skin is off/absent.
         SKIN_DIFFUSED_SIGNAL,
+        // §10.1 Bent-normal & cone-spread inputs from active AO backend for Cone-Cone Specular Occlusion.
+        SHARED_VISIBILITY_SIGNAL,
+        XEGTAO_AO_SIGNAL,
+        // §12.2 Dynamic Hillaire Sky IBL (pruned at zero cost when atmosphere is off).
+        ATMOSPHERE_LUTS_SIGNAL,
       ],
     },
   ),
@@ -139,9 +161,27 @@ export interface ReflectionFeatureUniforms {
   readonly ssrStrength: TslUniform<number>;
   readonly reflectionFallback: TslUniform<number>;
   readonly ssrHiZEnabled: TslUniform<number>;
+  /** §11.1: 1 = Stochastic GGX VNDF SSSR; 0 = deterministic mirror control. */
+  readonly ssrStochasticOn: TslUniform<number>;
+  /** §11.1: GGX VNDF radial truncation bias `[0, 0.5]`. */
+  readonly ssrRoughnessBias: TslUniform<number>;
+  /** §11.1: 1 = 5-level separable Gaussian cone-filtered ReflectionSourceHDR lookup. */
+  readonly ssrConeFilteringOn: TslUniform<number>;
+  /** §11.1: 1 = 3x3 BRDF-weighted neighbor ray reuse in P09. */
+  readonly ssrLocalRayReuseOn: TslUniform<number>;
+  /** §12.4: 1 = reflection-path fog integration along `refl:HitBuffer.b` (`hitDistance`) in P09. */
+  readonly reflectionFogOn: TslUniform<number>;
   readonly specHistoryAlpha: TslUniform<number>;
   readonly specHistoryValid: TslUniform<number>;
   readonly virtualReprojectOn: TslUniform<number>;
+  /** §10.1 Gate for Cone-Cone Bent-Normal Specular Occlusion (1 = on, 0 = legacy scalar AO). */
+  readonly specularOcclusionOn: TslUniform<number>;
+  /** §10.1 Gate for Jimenez 2016 chromatic Multi-Bounce AO on diffuse IBL (1 = on, 0 = legacy scalar AO). */
+  readonly multiBounceAoOn: TslUniform<number>;
+  /** Active AO backend selector for bent-normal source: 0 = none, 1 = shared_ssilvb, 2 = xegtao. */
+  readonly aoBackendMode: TslUniform<number>;
+  /** 1 when `P07a_Transport` already integrated diffuse sky IBL via `environment_fallback` (prevents 2x diffuse sky wash). */
+  readonly giHasEnvMiss: TslUniform<number>;
 }
 
 export function createReflectionComposeFeature(
@@ -151,18 +191,36 @@ export function createReflectionComposeFeature(
     ssrStrength: uniform(1),
     reflectionFallback: uniform(0),
     ssrHiZEnabled: uniform(1),
+    ssrStochasticOn: uniform(1),
+    ssrRoughnessBias: uniform(0.15),
+    ssrConeFilteringOn: uniform(1),
+    ssrLocalRayReuseOn: uniform(1),
+    reflectionFogOn: uniform(1),
     specHistoryAlpha: uniform(specularHistoryAlphaFromMaxFrames(4)),
     specHistoryValid: uniform(0),
     virtualReprojectOn: uniform(1),
+    specularOcclusionOn: uniform(1),
+    multiBounceAoOn: uniform(1),
+    aoBackendMode: uniform(1),
+    giHasEnvMiss: uniform(0),
   };
 
   session.registerUniforms({
     ssrStrength: uniforms.ssrStrength,
     reflectionFallback: uniforms.reflectionFallback,
     ssrHiZEnabled: uniforms.ssrHiZEnabled,
+    ssrStochasticOn: uniforms.ssrStochasticOn,
+    ssrRoughnessBias: uniforms.ssrRoughnessBias,
+    ssrConeFilteringOn: uniforms.ssrConeFilteringOn,
+    ssrLocalRayReuseOn: uniforms.ssrLocalRayReuseOn,
+    reflectionFogOn: uniforms.reflectionFogOn,
     specHistoryAlpha: uniforms.specHistoryAlpha,
     specHistoryValid: uniforms.specHistoryValid,
     virtualReprojectOn: uniforms.virtualReprojectOn,
+    specularOcclusionOn: uniforms.specularOcclusionOn,
+    multiBounceAoOn: uniforms.multiBounceAoOn,
+    aoBackendMode: uniforms.aoBackendMode,
+    giHasEnvMiss: uniforms.giHasEnvMiss,
   });
   session.onResetHistory(() => {
     uniforms.specHistoryValid.value = 0;
@@ -187,15 +245,25 @@ export function createReflectionComposeFeature(
       }
       const rCfg = ctx.config.reflection;
       // Physical reflectance gain is 1.0 regardless of tracing resolution scale
-      // (`rCfg.scale` only sets the hit-buffer resolution, never doubles energy).
-      uniforms.ssrStrength.value = rCfg.enabled ? rCfg.scale : 0;
+      // (`rCfg.scale` only sets the hit-buffer resolution, never attenuates energy).
+      uniforms.ssrStrength.value = rCfg.enabled ? 1 : 0;
       uniforms.ssrHiZEnabled.value = rCfg.hiZTracing ? 1 : 0;
+      uniforms.ssrStochasticOn.value = rCfg.tracingMode === 'stochastic_vndf' ? 1 : 0;
+      uniforms.ssrRoughnessBias.value = rCfg.roughnessBias;
+      uniforms.ssrConeFilteringOn.value = rCfg.coneFiltering ? 1 : 0;
+      uniforms.ssrLocalRayReuseOn.value = rCfg.localRayReuse ? 1 : 0;
+      uniforms.reflectionFogOn.value = ctx.config.fog.reflectionFog && ctx.config.fog.mode !== 'off' ? 1 : 0;
       uniforms.virtualReprojectOn.value = rCfg.virtualReprojection ? 1 : 0;
       uniforms.specHistoryAlpha.value = specularHistoryAlphaFromMaxFrames(rCfg.historyMaxFrames);
       uniforms.reflectionFallback.value = rCfg.fallback === 'environment'
         ? 1
         : rCfg.fallback === 'probe'
           ? 2
+          : 0;
+      uniforms.aoBackendMode.value = ctx.config.lighting.aoBackend === 'xegtao'
+        ? 2
+        : ctx.config.lighting.aoBackend === 'shared_ssilvb'
+          ? 1
           : 0;
 
       const strict = ctx.config.inputMode === 'strict_screen';
@@ -208,6 +276,12 @@ export function createReflectionComposeFeature(
       session.envState.envSpecularOn.value = !strict
         && Boolean(channels?.specularRadiance)
         && ctx.config.lighting.environmentSpecular
+        ? 1
+        : 0;
+      uniforms.giHasEnvMiss.value = !strict
+        && Boolean(channels?.giMissFallback)
+        && ctx.config.transport.backend !== 'none'
+        && ctx.config.transport.missPolicy === 'environment_fallback'
         ? 1
         : 0;
       if (ctx.replayFrame?.environment) {
@@ -236,27 +310,36 @@ export function createReflectionComposeFeature(
         probes.runProbeCapture(active, sun.dir, sun.color, sun.intensity);
       });
 
-      executors.set(
-        'P07c_ReflectionSource',
-        session.writeSignalPass('ReflectionSourceHDR', () => {
-          const direct = session.sampleSignal('DirectDiffuseIrradiance').rgb;
-          const spec = session.sampleSignal('DirectSpecularRadiance').rgb;
-          const gi = session.sampleSignal('IndirectDiffuseIrradiance').rgb;
-          const g0 = session.gbufferSample(0);
-          const albedo = g0.rgb;
-          const metallic = g0.a;
-          const emission = session.gbufferSample(2).rgb;
-          const envRaw = max(env.envTexNode.rgb.mul(env.envIntensity), vec3(0));
-          const envAvg = envRaw.div(vec3(1).add(envRaw.div(4)));
-          const envDiffuse = envAvg.mul(albedo).mul(float(1).sub(metallic))
-            .mul(env.envDiffuseOn).mul(envAllowed);
-          const indirect = gi.mul(albedo).mul(float(1).sub(metallic));
-          return max(
-            vec4(direct.add(spec).add(indirect).add(envDiffuse).add(emission).mul(geometryMask), 1),
-            vec4(0),
+      const baseReflSourceExec = session.writeSignalPass('ReflectionSourceHDR', () => {
+        const direct = session.sampleSignal('DirectDiffuseIrradiance').rgb;
+        const spec = session.sampleSignal('DirectSpecularRadiance').rgb;
+        const gi = session.sampleSignal('IndirectDiffuseIrradiance').rgb;
+        const g0 = session.gbufferSample(0);
+        const albedo = g0.rgb;
+        const metallic = g0.a;
+        const emission = session.gbufferSample(2).rgb;
+        const envRaw = max(env.envTexNode.rgb.mul(env.envIntensity), vec3(0));
+        const envAvg = envRaw.div(vec3(1).add(envRaw.div(4)));
+        // Avoid double-counting diffuse sky IBL in ReflectionSourceHDR when
+        // `P07a_Transport` already integrated `envMiss` into `gi`.
+        const envDiffuse = envAvg.mul(albedo).mul(float(1).sub(metallic))
+          .mul(env.envDiffuseOn).mul(float(1).sub(uniforms.giHasEnvMiss)).mul(envAllowed);
+        const indirect = gi.mul(albedo).mul(float(1).sub(metallic));
+        return max(
+          vec4(direct.add(spec).add(indirect).add(envDiffuse).add(emission).mul(geometryMask), 1),
+          vec4(0),
+        );
+      });
+      executors.set('P07c_ReflectionSource', (ctx) => {
+        baseReflSourceExec();
+        if (ctx.config.reflection.coneFiltering) {
+          session.reflectionPyramid.build(
+            session.platform.renderer,
+            session.platform.quad,
+            session.pool.resolve('ReflectionSourceHDR'),
           );
-        }),
-      );
+        }
+      });
 
       executors.set('P07d_PlanarReflection', (ctx) => {
         const active = ctx.config.inputMode !== 'strict_screen'
@@ -272,16 +355,25 @@ export function createReflectionComposeFeature(
         );
       });
 
-      executors.set(
-        'P08_Specular',
-        session.writeSignalPass(
-          SSR_HIT_BUFFER_SIGNAL,
-          buildSsrHitTraceNode(session, {
-            ssrStrength: uniforms.ssrStrength,
-            hiZEnabled: uniforms.ssrHiZEnabled,
-          }),
-        ),
-      );
+      const ssrTraceMrtMat = buildSsrHitTraceMrtMaterial(session, {
+        ssrStrength: uniforms.ssrStrength,
+        hiZEnabled: uniforms.ssrHiZEnabled,
+        stochasticOn: uniforms.ssrStochasticOn,
+        roughnessBias: uniforms.ssrRoughnessBias,
+      });
+      session.onDispose(() => {
+        ssrTraceMrtMat.dispose();
+      });
+
+      executors.set('P08_Specular', () => {
+        session.clearSignalOverride(SSR_HIT_BUFFER_SIGNAL);
+        session.clearSignalOverride(SSR_RAY_PDF_SIGNAL);
+        const target = session.pool.current(SSR_HIT_BUFFER_SIGNAL);
+        session.platform.quad.material = ssrTraceMrtMat;
+        session.platform.renderer.setRenderTarget(target);
+        session.platform.quad.render(session.platform.renderer);
+        session.platform.renderer.setRenderTarget(null);
+      });
 
       executors.set(
         'P09_SpecularResolve',
@@ -292,6 +384,11 @@ export function createReflectionComposeFeature(
             specHistoryAlpha: uniforms.specHistoryAlpha,
             specHistoryValid: uniforms.specHistoryValid,
             virtualReprojectOn: uniforms.virtualReprojectOn,
+            stochasticOn: uniforms.ssrStochasticOn,
+            roughnessBias: uniforms.ssrRoughnessBias,
+            coneFilteringOn: uniforms.ssrConeFilteringOn,
+            localRayReuseOn: uniforms.ssrLocalRayReuseOn,
+            reflectionFogOn: uniforms.reflectionFogOn,
           }),
         ),
       );
@@ -306,6 +403,9 @@ export function createReflectionComposeFeature(
           const aoJbuNode = session.sampleAoJbu();
           const roughSpecNode = session.sampleSignal(ROUGH_SPECULAR_SIGNAL);
           const skinSampleNode = session.sampleSignal(SKIN_DIFFUSED_SIGNAL);
+          const sharedField0Node = session.sharedVisibility.readField0(uv());
+          const sharedField1Node = session.sharedVisibility.readField1(uv());
+          const xegtaoSampleNode = session.sampleSignal(XEGTAO_AO_SIGNAL);
           const g0Node = session.gbufferSample(0);
           const g1Node = session.gbufferSample(1);
           const g2Node = session.gbufferSample(2);
@@ -331,9 +431,95 @@ export function createReflectionComposeFeature(
           const ao = clamp(aoJbuNode.mul(materialAO), 0, 1);
 
           const viewRay = normalize(cVp.position.xyz);
+          const reflView = normalize(reflect(viewRay, nView));
           const worldPos = env.viewToWorldPos(cVp.position.xyz);
           const worldN = env.viewToWorldDir(nView);
-          const reflWorld = env.viewToWorldDir(reflect(viewRay, nView));
+          const reflWorld = env.viewToWorldDir(reflView);
+
+          // §10.1 Cross-bilateral 5-tap denoised Bent-Normal extraction from active AO backend:
+          // `P04f_SharedVisibility` stores raw half-res IGN-jittered `bentNormal` in `field0.yz`.
+          // A depth- & validity-weighted 5-tap cross filter removes half-res IGN noise before
+          // feeding `coneConeSpecularOcclusionTsl`, preventing black speckles on glossy floors!
+          const halfTexel = vec2(1, 1).div(max(session.sharedVisibility.uniforms.grid, vec2(2, 2)));
+          const bentSignZ = select(nView.z.lessThan(float(0)), float(-1), float(1));
+          const decodeSharedBent = (f0: TslNode): TslNode => {
+            const bxy = vec2(f0.y, f0.z);
+            const bz = sqrt(max(float(1).sub(dot(bxy, bxy)), float(0.0001))).mul(bentSignZ);
+            return normalize(vec3(bxy.x, bxy.y, bz));
+          };
+          const centerDepthZ = max(cVp.z, float(0.05));
+          const depthTol = max(centerDepthZ.mul(0.08), float(0.04));
+          const sampleBentTap = (offsetX: number, offsetY: number, baseW: number) => {
+            const tapUv = clamp(
+              uv().add(vec2(offsetX, offsetY).mul(halfTexel)),
+              vec2(0.001),
+              vec2(0.999),
+            );
+            const tf0 = offsetX === 0 && offsetY === 0
+              ? sharedField0Node
+              : session.sharedVisibility.readField0(tapUv);
+            const tf1 = offsetX === 0 && offsetY === 0
+              ? sharedField1Node
+              : session.sharedVisibility.readField1(tapUv);
+            const tf2 = session.sharedVisibility.readField2(tapUv);
+            const tb = decodeSharedBent(tf0);
+            const dz = abs(tf2.g.sub(centerDepthZ)).div(depthTol);
+            const dw = float(1).div(float(1).add(dz.mul(dz).mul(4)));
+            const valid = step(float(0.5), tf1.a).mul(step(float(0), dot(tb, nView)));
+            const w = dw.mul(valid).mul(baseW);
+            return { vec: tb.mul(w), w };
+          };
+          const btC = sampleBentTap(0, 0, 2.0);
+          const btL = sampleBentTap(-1, 0, 1.0);
+          const btR = sampleBentTap(1, 0, 1.0);
+          const btU = sampleBentTap(0, -1, 1.0);
+          const btD = sampleBentTap(0, 1, 1.0);
+          const btUL = sampleBentTap(-2, -2, 0.5);
+          const btUR = sampleBentTap(2, -2, 0.5);
+          const btDL = sampleBentTap(-2, 2, 0.5);
+          const btDR = sampleBentTap(2, 2, 0.5);
+          const bentSum = btC.vec.add(btL.vec).add(btR.vec).add(btU.vec).add(btD.vec)
+            .add(btUL.vec).add(btUR.vec).add(btDL.vec).add(btDR.vec);
+          const bentWSum = btC.w.add(btL.w).add(btR.w).add(btU.w).add(btD.w)
+            .add(btUL.w).add(btUR.w).add(btDL.w).add(btDR.w);
+          const sharedBent = select(
+            bentWSum.greaterThan(float(0.001)),
+            normalize(bentSum.div(max(bentWSum, float(0.001)))),
+            nView,
+          );
+
+          const xegBentVec = vec3(xegtaoSampleNode.g, xegtaoSampleNode.b, xegtaoSampleNode.a);
+          const xegBentRaw = normalize(xegBentVec.add(vec3(0, 0, 0.0001)));
+          const xegBentValid = step(float(0.01), dot(xegBentVec, xegBentVec))
+            .mul(step(float(0), dot(xegBentRaw, nView)));
+          const xegBent = normalize(mix(nView, xegBentRaw, xegBentValid));
+
+          const useXegBent = step(float(1.5), uniforms.aoBackendMode);
+          const hasAoBackend = step(float(0.5), uniforms.aoBackendMode);
+          const rawActiveBent = select(
+            hasAoBackend.greaterThan(0.5),
+            normalize(mix(sharedBent, xegBent, useXegBent)),
+            nView,
+          );
+          // Smoothly ramp bent-normal deviation from clean full-res `nView` proportional
+          // to actual occlusion `(1 - ao)` so open / lightly occluded glossy planes keep
+          // rock-solid reflection stability while deep crevices adopt the bent direction.
+          const bentTiltWeight = clamp(float(1).sub(ao).mul(1.8), float(0), float(1));
+          const activeBentView = normalize(mix(nView, rawActiveBent, bentTiltWeight));
+
+          // §10.1 Jimenez 2016 chromatic Multi-Bounce AO for diffuse IBL (never double-multiplies GI)
+          const mbAo = jimenezMultiBounceAoTsl(ao, albedo);
+          const diffuseAo = mix(vec3(ao), mbAo, uniforms.multiBounceAoOn.mul(hasAoBackend));
+
+          // §10.1 Oat & Sander Cone-Cone Specular Occlusion for indirect specular fallback/probes
+          const coneSpecOcc = coneConeSpecularOcclusionTsl(
+            ao,
+            roughness,
+            nView,
+            activeBentView,
+            reflView,
+          );
+          const specOcc = mix(ao, coneSpecOcc, uniforms.specularOcclusionOn.mul(hasAoBackend));
 
           const F0 = mix(vec3(0.04), albedo, metallic);
           const cosV = clamp(dot(nView, viewRay.negate()), 0, 1);
@@ -385,13 +571,31 @@ export function createReflectionComposeFeature(
           const skinGate = session.allUniforms['skinDiffusionEnabled'] ?? float(1);
           const useSkin = meta.isSkin.mul(skinGate).mul(step(float(0.5), skinSample.a));
           const diffuse = mix(rawDiffuse, skinSample.rgb, useSkin);
-          const envDiffRaw = max(env.envTexNode.rgb.mul(env.envIntensity), vec3(0));
+          // §12.2 Dynamic Hillaire 2020 Sky IBL rebinds `envTexNode` / `envReflTexNode`
+          // in-place (ZERO extra texture bindings -> stays strictly <= 16 WebGPU baseline!)
+          const atmosIblOn = session.atmosphere.uniforms.dynamicIblOn.mul(envAllowed);
+          const effEnvInt = mix(env.envIntensity, float(1.0), atmosIblOn);
+          const envDiffRaw = max(env.envTexNode.rgb.mul(effEnvInt), vec3(0));
           const envDiffAvg = envDiffRaw.div(vec3(1).add(envDiffRaw.div(4)));
-          const envReflRaw = max(env.envReflTexNode.rgb.mul(env.envIntensity), vec3(0));
+          const envReflRaw = max(env.envReflTexNode.rgb.mul(effEnvInt), vec3(0));
           const envReflAvg = envReflRaw.div(vec3(1).add(envReflRaw.div(6)));
           const envSpecSample = mix(envReflAvg, envDiffAvg, clamp(roughness.mul(roughness), 0, 1));
-          const envDiffuse = envDiffAvg.mul(albedo).mul(float(1).sub(metallic)).mul(ao)
-            .mul(env.envDiffuseOn).mul(envAllowed);
+          const diffIblActive = max(env.envDiffuseOn, atmosIblOn);
+          const specIblActive = max(env.envSpecularOn, atmosIblOn);
+          // Single-source diffuse sky IBL (ZERO double-counting between P07a_Transport
+          // `environment_fallback` and P10 `envDiffuse`):
+          //  - When `giHasEnvMiss == 0`: full `diffuseAo` sky fill in P10.
+          //  - When `giHasEnvMiss == 1`: P07a already integrated horizon-occluded
+          //    single-bounce sky into `giIncoming`; P10 adds only the Jimenez
+          //    multi-bounce chromatic excess `max(diffuseAo - ao, 0)` so shaded
+          //    interiors/courtyards keep deep contrast and colored bounce!
+          const residualDiffuseAo = mix(
+            diffuseAo,
+            max(diffuseAo.sub(vec3(ao)), vec3(0)),
+            uniforms.giHasEnvMiss,
+          );
+          const envDiffuse = envDiffAvg.mul(albedo).mul(float(1).sub(metallic)).mul(residualDiffuseAo)
+            .mul(diffIblActive).mul(envAllowed);
           // Energy-conserving roughness attenuation: rough metals still reflect
           // diffuse-convolved environment irradiance (`envDiffAvg * F0`) rather
           // than collapsing to dark charcoal at roughness -> 1.
@@ -401,8 +605,8 @@ export function createReflectionComposeFeature(
             metallic,
           );
           const missEnv = envSpecSample.mul(specFresnel)
-            .mul(envSpecRoughAtten).mul(ao).mul(envAllowed);
-          const envSpecular = missEnv.mul(env.envSpecularOn);
+            .mul(envSpecRoughAtten).mul(specOcc).mul(envAllowed);
+          const envSpecular = missEnv.mul(specIblActive);
 
           const fallbackOn = step(0.5, uniforms.reflectionFallback);
           const isProbeFallback = step(1.5, uniforms.reflectionFallback);
@@ -412,10 +616,10 @@ export function createReflectionComposeFeature(
             const pcc = probes.evaluateParallaxProbesTsl(worldPos, reflWorld, roughness);
             const probeSpec = pcc.radiance.mul(specFresnel)
               .mul(mix(float(1).sub(roughness.mul(0.65)), float(1).sub(roughness.mul(0.25)), metallic))
-              .mul(ao);
+              .mul(specOcc);
             // Outside all local probe volumes, smoothly hand off to sky IBL if enabled.
             missProbe.assign(
-              probeSpec.add(missEnv.mul(env.envSpecularOn).mul(float(1).sub(pcc.weight))),
+              probeSpec.add(missEnv.mul(specIblActive).mul(float(1).sub(pcc.weight))),
             );
           });
 
@@ -438,7 +642,13 @@ export function createReflectionComposeFeature(
           const roughSpecSample = roughSpecNode;
           const roughSpec = roughSpecSample.rgb;
           const roughSpecConf = clamp(roughSpecSample.a, 0, 1);
-          const ssrW = ssrWeightNode(roughness);
+          // §11.1: Stochastic GGX VNDF SSSR faithfully resolves glossy reflections
+          // across roughness 0.15–0.55; widen its C1 handoff to SH2 rough specular
+          // (`0.38..0.68`) while keeping legacy `0.12..0.48` for deterministic A/B.
+          const detSsrW = ssrWeightNode(roughness);
+          const stochT = clamp(roughness.sub(0.38).div(0.30), 0, 1);
+          const stochSsrW = float(1).sub(stochT.mul(stochT).mul(float(3).sub(stochT.mul(2))));
+          const ssrW = mix(detSsrW, stochSsrW, uniforms.ssrStochasticOn);
           const screenSpecRad = mix(roughSpec, primarySpecRad, ssrW);
           const screenSpecConf = clamp(mix(roughSpecConf, primarySpecConf, ssrW), 0, 1);
           const baseSpecular = screenSpecRad.add(
@@ -484,7 +694,7 @@ export function createReflectionComposeFeature(
               const fCc = float(0.04).add(float(0.96).mul(pow(float(1).sub(cosV), 5)));
               const ccCoatRefl = mix(envReflAvg, envDiffAvg, clamp(ccRough.mul(ccRough), 0, 1));
               const ccIndirect = max(primarySpecRad, ccCoatRefl.mul(envAllowed))
-                .mul(fCc).mul(cc).mul(ao);
+                .mul(fCc).mul(cc).mul(specOcc);
               const atten = float(1).sub(cc.mul(fCc));
               finalDiffuse.assign(finalDiffuse.mul(atten));
               finalSpecular.assign(finalSpecular.mul(atten).add(ccIndirect));

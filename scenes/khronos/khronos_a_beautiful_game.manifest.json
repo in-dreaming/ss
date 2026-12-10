@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 4,
+  "sceneId": "khronos_a_beautiful_game",
+  "status": "cooked",
+  "kind": "downloaded",
+  "tier": "heavy",
+  "featureTags": [
+    "T09",
+    "T13",
+    "transmission",
+    "clearcoat",
+    "heavy_scene",
+    "khronos_sample"
+  ],
+  "source": {
+    "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/ABeautifulGame/glTF-Binary/ABeautifulGame.glb",
+    "assetVersionOrCommit": "KhronosGroup/glTF-Sample-Assets@main",
+    "archiveSha256": "bd7133b4b322aae97c589b8839dae8155ad2546acb35ae32a127e722a959d007",
+    "archiveBytes": 42977928,
+    "archiveFilename": "ABeautifulGame.glb",
+    "retrievedAtUTC": "2026-12-02T02:29:29.862Z",
+    "authors": [
+      "Eric Chadwick (Wayfair)",
+      "Khronos Group"
+    ]
+  },
+  "license": {
+    "spdxExpression": "CC0-1.0",
+    "licenseUrl": "https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/README.md",
+    "localNoticePath": "assets/notices/khronos-samples.txt",
+    "modifications": "Verbatim Khronos binary glTF 2.0 (.glb) sample asset.",
+    "citation": "Eric Chadwick (Wayfair), Khronos Group, Khronos glTF-Sample-Assets (ABeautifulGame.glb)"
+  },
+  "cooked": {
+    "uri": "assets/cooked/khronos/ABeautifulGame.glb",
+    "sha256": "bd7133b4b322aae97c589b8839dae8155ad2546acb35ae32a127e722a959d007",
+    "converterVersion": "{\"node\":\"v22.22.2\",\"mode\":\"glb-direct\"}",
+    "optionsHash": "bd7133b4b322aae97c589b8839dae8155ad2546acb35ae32a127e722a959d007",
+    "unitScale": 1,
+    "upAxis": "Y",
+    "triangleCount": 573952,
+    "materialCount": 15,
+    "textureBytes": 25786757,
+    "geometryBytes": 17191171,
+    "transferBytes": 42977928
+  },
+  "variants": [
+    {
+      "id": "web",
+      "uri": "assets/cooked/khronos/ABeautifulGame.glb",
+      "sha256": "bd7133b4b322aae97c589b8839dae8155ad2546acb35ae32a127e722a959d007",
+      "transferSetSha256": "bd7133b4b322aae97c589b8839dae8155ad2546acb35ae32a127e722a959d007",
+      "transferSetFileCount": 1,
+      "maxTextureSize": 1024,
+      "triangleTarget": 573952,
+      "transferBytes": 42977928,
+      "encoderVersions": {
+        "geometry": "khronos-glb-verbatim",
+        "texture": "glb-embedded"
+      },
+      "notes": "meshes=15, animations=0"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "base",
+      "description": "Khronos ABeautifulGame（玻璃/木纹/清漆国际象棋）",
+      "cameraReplayId": "khronos_a_beautiful_game_fixed_60",
+      "status": "available",
+      "reason": null
+    }
+  ],
+  "replay": {
+    "uri": "scenes/khronos/khronos_a_beautiful_game.replay.json",
+    "sha256": "8b3bffbcb0b47eb0e442e73aadbaf6a2a939689119d1e2f470960463e8f96885",
+    "tickRateHz": 60,
+    "seed": 36449,
+    "historyStart": "cold"
+  },
+  "reference": {
+    "rendererVersion": null,
+    "sceneHash": null,
+    "cameraHash": null,
+    "convergenceCriterion": null
+  },
+  "readiness": "ready"
+}

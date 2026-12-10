@@ -34,6 +34,7 @@ import {
   mix,
   mrt,
   normalize,
+  select,
   sin,
   sqrt,
   step,
@@ -47,7 +48,11 @@ import {
 import { makeGBufferRenderTarget } from '../../platform/three/createPlatform.js';
 import type { LocalSignal, PassExecutor, RenderPassSpec } from '../graph/types.js';
 import type { RenderSession } from '../session/RenderSession.js';
-import { DECAL_STRIDE_VEC4 } from '../materials/decals.js';
+import {
+  DECAL_CLUSTER_SIGNAL,
+  DECAL_STRIDE_VEC4,
+  MAX_DECALS_PER_CLUSTER,
+} from '../materials/decals.js';
 import {
   FLAG_REACTIVE_DECAL,
   octDecode,
@@ -58,15 +63,32 @@ import { makePassSpec, type RenderFeature } from './types.js';
 
 /** Full-res RGBA16F decal reactive mask (`.r = reactive`, `.g = coverage`). */
 export const DECAL_REACTIVE_SIGNAL: LocalSignal = 'mat:DecalReactive';
-export const DECAL_LOCAL_SIGNALS: readonly LocalSignal[] = [DECAL_REACTIVE_SIGNAL];
+export const DECAL_LOCAL_SIGNALS: readonly LocalSignal[] = [
+  DECAL_CLUSTER_SIGNAL,
+  DECAL_REACTIVE_SIGNAL,
+];
 
 export const DECAL_PASS_SPECS: readonly RenderPassSpec[] = [
   makePassSpec(
-    'P03_Decal',
-    'P03 Decal · ping-pong depth-projected OBB decals + reactive mask',
+    'P02c_DecalCluster',
+    'P02c DecalCluster · 16×9×8 frustum OBB clustering up to 256 decals (Compute · §14.5)',
     'gbuffer',
     'M4',
     ['GBufferDepth'],
+    [DECAL_CLUSTER_SIGNAL],
+    'gbuffer',
+    {
+      usage: 'storage',
+      requiresFeatures: ['depth_decals', 'clustered_decals'],
+      condition: { kind: 'flag', path: 'materials.decals', equals: true },
+    },
+  ),
+  makePassSpec(
+    'P03_Decal',
+    'P03 Decal · clustered ping-pong depth-projected OBB decals + reactive mask (<=256 decals)',
+    'gbuffer',
+    'M4',
+    ['GBufferDepth', DECAL_CLUSTER_SIGNAL],
     [DECAL_REACTIVE_SIGNAL],
     'gbuffer',
     {
@@ -82,6 +104,8 @@ function evaluateDecalStackTsl(
   snapG1: TslNode,
   worldPos: TslNode,
   worldN: TslNode,
+  screenUV: TslNode,
+  viewZ: TslNode,
 ): {
   readonly outBaseColor: TslNode;
   readonly outMetallic: TslNode;
@@ -100,10 +124,13 @@ function evaluateDecalStackTsl(
   const accumCov = float(0).toVar('decalCov');
   const accumReact = float(0).toVar('decalReact');
 
-  const countInt = uint(clamp(decals.countUniform, 0, 16));
+  const clusterId = decals.clusterIndexTsl(session, screenUV, viewZ);
+  const clusterCount = decals.clusterCountsRead.element(clusterId);
+  const clusterBase = clusterId.mul(uint(MAX_DECALS_PER_CLUSTER));
   const worldPos4 = vec4(worldPos, 1);
 
-  Loop({ start: 0, end: countInt, type: 'uint', name: 'li' }, ({ li }) => {
+  Loop({ start: 0, end: clusterCount, type: 'uint', name: 'ci' }, ({ ci }) => {
+    const li = decals.clusterIndicesRead.element(clusterBase.add(ci));
     const base = li.mul(DECAL_STRIDE_VEC4);
     const d0 = decals.bufferRead.element(base);
     const d1 = decals.bufferRead.element(base.add(1));
@@ -172,12 +199,14 @@ function evaluateDecalStackTsl(
   // Transform world normal back into view space via TRUE transpose of camWorldRows!
   const outNormalView = session.envState.worldToViewDir(accumWorldN);
 
-  // OR FLAG_REACTIVE_DECAL into packed G1.a without double-adding if already set.
+  // OR FLAG_REACTIVE_DECAL into packed G1.a while preserving §14.5 Bank 1 negative sign bit (materialId 32..63)!
   const meta = unpackG1MetaTsl(snapG1.a);
   const addReactiveBit = step(float(0.02), accumReact)
     .mul(float(1).sub(meta.isReactiveDecal))
     .mul(FLAG_REACTIVE_DECAL);
-  const outMeta = meta.packed.add(addReactiveBit);
+  const nextLowBits = meta.packed.add(addReactiveBit);
+  const isHighBank = step(snapG1.a, float(-0.5));
+  const outMeta = select(isHighBank.greaterThan(0.5), nextLowBits.add(1).negate(), nextLowBits);
 
   return {
     outBaseColor: baseAlbedo,
@@ -236,7 +265,7 @@ export function createDecalFeature(session: RenderSession): RenderFeature {
           const vp = session.viewPosition();
           const worldPos = env.viewToWorldPos(vp.position.xyz);
           const worldN = env.viewToWorldDir(octDecode(snap1.rg));
-          const res = evaluateDecalStackTsl(session, snap0, snap1, worldPos, worldN);
+          const res = evaluateDecalStackTsl(session, snap0, snap1, worldPos, worldN, uv(), vp.z);
           // Only modify pixels actually covered by a decal; non-decal pixels pass
           // through `snap0`/`snap1` verbatim with zero normal re-encoding drift!
           const hasDecal = step(float(0.001), res.coverage).mul(vp.geom);
@@ -263,10 +292,13 @@ export function createDecalFeature(session: RenderSession): RenderFeature {
         const worldN = env.viewToWorldDir(octDecode(snap1.rg));
         const worldPos4 = vec4(worldPos, 1);
         const decals = session.decals;
-        const countInt = uint(clamp(decals.countUniform, 0, 16));
+        const clusterId = decals.clusterIndexTsl(session, uv(), vp.z);
+        const clusterCount = decals.clusterCountsRead.element(clusterId);
+        const clusterBase = clusterId.mul(uint(MAX_DECALS_PER_CLUSTER));
         const maxCov = float(0).toVar('reactMaxCov');
         const maxReact = float(0).toVar('reactMaxVal');
-        Loop({ start: 0, end: countInt, type: 'uint', name: 'li' }, ({ li }) => {
+        Loop({ start: 0, end: clusterCount, type: 'uint', name: 'ci' }, ({ ci }) => {
+          const li = decals.clusterIndicesRead.element(clusterBase.add(ci));
           const base = li.mul(DECAL_STRIDE_VEC4);
           const d0 = decals.bufferRead.element(base);
           const d1 = decals.bufferRead.element(base.add(1));
@@ -307,6 +339,11 @@ export function createDecalFeature(session: RenderSession): RenderFeature {
         copyMat.dispose();
         applyMat.dispose();
         reactiveMat.dispose();
+      });
+
+      executors.set('P02c_DecalCluster', () => {
+        if (session.decals.count === 0) return;
+        session.decals.dispatchClusters(session);
       });
 
       executors.set('P03_Decal', () => {

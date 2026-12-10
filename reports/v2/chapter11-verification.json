@@ -1,0 +1,783 @@
+{
+  "generatedAt": "2026-12-02T09:32:56.780Z",
+  "passed": 18,
+  "total": 18,
+  "allPassed": true,
+  "errors": [],
+  "checks": [
+    {
+      "name": "11.1 Stochastic GGX VNDF produces signed IndirectSpecularRadiance & raw-canvas difference vs deterministic",
+      "ok": true,
+      "detail": "hdrMaxAbs=76.726563 hdrMeanAbs=0.01212 canvasChanged=0.174"
+    },
+    {
+      "name": "11.1 P08_Specular 2-MRT refl:RayPdf emits valid positive VNDF ray PDFs (finite, mean.w > 0.1)",
+      "ok": true,
+      "detail": "pdfMeanW=489.0085 pdfMaxW=8192"
+    },
+    {
+      "name": "11.1 5-level Separable Gaussian Cone Filtering pyramid produces real HDR difference (coneFiltering ON vs OFF)",
+      "ok": true,
+      "detail": "coneMaxAbs=20.631226 coneMeanAbs=0.007295"
+    },
+    {
+      "name": "11.1 3x3 BRDF-weighted neighbor ray reuse produces real HDR difference (localRayReuse ON vs OFF)",
+      "ok": true,
+      "detail": "reuseMaxAbs=13.719727 reuseMeanAbs=0.007318"
+    },
+    {
+      "name": "11.1 Split-screen ablation_deterministic_ssr wipe moves cleanly (mid changes, outer bands bit-stable under deterministicCapture)",
+      "ok": true,
+      "detail": "mid(changed=0.6252,meanAbs=16.0515) left=0 right=0"
+    },
+    {
+      "name": "11.1 t01_mirror_sphere Cycles 4096-SPP comparison finite & matches/improves over deterministic (strict_screen)",
+      "ok": true,
+      "detail": "det(SMAPE=1.0369, SSIM=0.5713) | vndf(SMAPE=1.0287, SSIM=0.5751)"
+    },
+    {
+      "name": "11.2 P04m_BendSSS executes in bend_sss mode and prunes to zero GPU cost in contact/off modes",
+      "ok": true,
+      "detail": "bend=true contact=false off=false"
+    },
+    {
+      "name": "11.2 BendSSS Compute dispatch uses 128-entry Workgroup Shared Memory, 60 samples/px, >= 8 m range & finite shadow:BendSSS",
+      "ok": true,
+      "detail": "quads=3 wg=[16,2025,3] range=8m minVis=0.05 meanVis=0.9829"
+    },
+    {
+      "name": "11.2 BendSSS produces signed darkening on DirectDiffuseIrradiance & raw canvas vs off (meanB < meanA)",
+      "ok": true,
+      "detail": "signedMeanDelta=-0.00106 maxAbs=0.393738 canvasChanged=0.005"
+    },
+    {
+      "name": "11.2 BendSSS differs measurably from legacy 0.6 m contactShadows (mid/far fine shadow extension)",
+      "ok": true,
+      "detail": "maxAbs=0.364395 signedDelta=-0.00082 canvasChanged=0.005"
+    },
+    {
+      "name": "11.3 ss_restir compiles P07j/P07k/P07l + P07a->P07b and prunes cleanly under ssilvb",
+      "ok": true,
+      "detail": "restirPasses=true prunedInSsilvb=true"
+    },
+    {
+      "name": "11.3 ReSTIR GPU atomic telemetry reports real screen hits, bounded temporal M growth (<= temporalCapM), and 0 NaN/Inf",
+      "ok": true,
+      "detail": "hitFrac=0.9664 meanM=11.9213/12 (noHist=1) giLuma=0.0664"
+    },
+    {
+      "name": "11.3 ss_restir honors missPolicy (presentation environment_fallback lifts GI vs strict_screen)",
+      "ok": true,
+      "detail": "strictLuma=0.0664 presLuma=0.2635"
+    },
+    {
+      "name": "11.3 3-Way Cycles 4096-SPP comparison valid & finite across ssilvb / radiance_cascades / ss_restir",
+      "ok": true,
+      "detail": "ssilvb(SMAPE=0.7064,SSIM=0.6404,1.474ms) | rc(SMAPE=0.8207,SSIM=0.6691,2.435ms) | restir(SMAPE=0.6687,SSIM=0.7492,2.983ms)"
+    },
+    {
+      "name": "11.4 RC Bilinear Fix produces real signed delta on rc:Merged & IndirectDiffuseIrradiance (full + thin-wall closeup, finite)",
+      "ok": true,
+      "detail": "fullMergedMaxAbs=0.058832 thinWallMaxAbs=0.568909 thinWallSigned=0.000113 naiveSMAPE=0.8157 fixedSMAPE=0.8279"
+    },
+    {
+      "name": "11.4 RC sub-probe anchor stabilization actively tracks camera motion (phaseX < 0 moving right, 0 when off) and keeps rc:Merged smooth",
+      "ok": true,
+      "detail": "offPhaseMax=0 onPhase=[-0.2713,0.4573,0.1859,-0.0854,-0.3568,0.3719] jumpOff=0.000214 jumpOn=0.000224"
+    },
+    {
+      "name": "11.4 RCPG rcGuiding activates ONLY P07f_RC_Cascade0 (pruning P07g/h/i), preserves seedFrame=0 determinism & alters ss_restir DirectionalRadiance",
+      "ok": true,
+      "detail": "p07f(off=false,on=true) seed0Diff=0 dirMaxAbs=3.246094 meanOff=0.079216 meanOn=0.075208"
+    },
+    {
+      "name": "Chapter 11 zero WebGPU validation / browser console / page errors across all 4 subsystems",
+      "ok": true,
+      "detail": "0 errors"
+    }
+  ],
+  "evidence": {
+    "section11_1": {
+      "detVsVndfHdr": {
+        "maxAbsDiff": 76.726563,
+        "meanAbsDiff": 0.01212,
+        "rmse": 0.169956,
+        "meanA": 0.01991,
+        "meanB": 0.027462,
+        "signedMeanDelta": 0.007552,
+        "nonFinite": 0
+      },
+      "detVsVndfCanvas": {
+        "comparable": true,
+        "meanAbsDiff": 6.45,
+        "changedFraction": 0.174,
+        "strongFraction": 0.116
+      },
+      "coneAbHdr": {
+        "maxAbsDiff": 20.631226,
+        "meanAbsDiff": 0.007295,
+        "rmse": 0.083971,
+        "meanA": 0.026049,
+        "meanB": 0.027462,
+        "signedMeanDelta": 0.001413,
+        "nonFinite": 0
+      },
+      "reuseAbHdr": {
+        "maxAbsDiff": 13.719727,
+        "meanAbsDiff": 0.007318,
+        "rmse": 0.079864,
+        "meanA": 0.026491,
+        "meanB": 0.027462,
+        "signedMeanDelta": 0.000971,
+        "nonFinite": 0
+      },
+      "splitWipeDiff": {
+        "comparable": true,
+        "meanAbsDiff": 4.76,
+        "changedFraction": 0.138,
+        "strongFraction": 0.088
+      },
+      "splitBands": {
+        "left": {
+          "meanAbsDiff": 0,
+          "changedFraction": 0
+        },
+        "mid": {
+          "meanAbsDiff": 16.0515,
+          "changedFraction": 0.6252
+        },
+        "right": {
+          "meanAbsDiff": 0,
+          "changedFraction": 0
+        }
+      },
+      "rayPdfStatsDet": {
+        "signal": "refl:RayPdf",
+        "width": 1280,
+        "height": 720,
+        "mean": [
+          0.04815,
+          0.16898,
+          -0.18447,
+          818.71889
+        ],
+        "min": [
+          -0.99951,
+          -0.99951,
+          -0.99951,
+          0
+        ],
+        "max": [
+          0.99951,
+          0.99951,
+          1,
+          1024
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0.20047
+      },
+      "rayPdfStatsVndf": {
+        "signal": "refl:RayPdf",
+        "width": 1280,
+        "height": 720,
+        "mean": [
+          0.0793,
+          0.15574,
+          0.04312,
+          489.00854
+        ],
+        "min": [
+          -0.99951,
+          -0.99951,
+          -0.99951,
+          0
+        ],
+        "max": [
+          0.99951,
+          0.99951,
+          1,
+          8192
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0.20144
+      },
+      "mirrorSphereCycles": {
+        "deterministic": {
+          "sceneId": "t01_mirror_sphere",
+          "smape": 1.0369,
+          "ssim": 0.5713,
+          "rmse": 1.3856,
+          "giMeanRgb": [
+            0.0506,
+            0.0332,
+            0.0311
+          ],
+          "ssrMeanRgb": [
+            0.0052,
+            0.0037,
+            0.0035
+          ],
+          "nanCount": 0
+        },
+        "stochastic_vndf": {
+          "sceneId": "t01_mirror_sphere",
+          "smape": 1.0287,
+          "ssim": 0.5751,
+          "rmse": 1.4103,
+          "giMeanRgb": [
+            0.0508,
+            0.0332,
+            0.0311
+          ],
+          "ssrMeanRgb": [
+            0.0067,
+            0.0047,
+            0.0045
+          ],
+          "nanCount": 0
+        }
+      }
+    },
+    "section11_2": {
+      "bendActivePassesHasP04m": true,
+      "contactPrunedP04m": true,
+      "offPrunedP04m": true,
+      "bendStats": {
+        "enabled": true,
+        "width": 1280,
+        "height": 720,
+        "activeQuadrants": 3,
+        "dispatchWorkgroups": [
+          16,
+          2025,
+          3
+        ],
+        "totalWaves": 97200,
+        "maxRangeMeters": 8,
+        "sampleCountPerPixel": 60,
+        "sharedMemoryEntries": 128
+      },
+      "bendSignal": {
+        "signal": "shadow:BendSSS",
+        "width": 1280,
+        "height": 720,
+        "mean": [
+          0.98295,
+          0.88046,
+          0.96357,
+          0.89898
+        ],
+        "min": [
+          0.04999,
+          0,
+          0.01562,
+          0
+        ],
+        "max": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "nanCount": 0,
+        "infCount": 0,
+        "zeroAlphaFraction": 0.10102
+      },
+      "bendVsOffHdr": {
+        "maxAbsDiff": 0.393738,
+        "meanAbsDiff": 0.00106,
+        "rmse": 0.017586,
+        "meanA": 0.231235,
+        "meanB": 0.230174,
+        "signedMeanDelta": -0.00106,
+        "nonFinite": 0
+      },
+      "bendVsContactHdr": {
+        "maxAbsDiff": 0.364395,
+        "meanAbsDiff": 0.000901,
+        "rmse": 0.015191,
+        "meanA": 0.230994,
+        "meanB": 0.230174,
+        "signedMeanDelta": -0.00082,
+        "nonFinite": 0
+      },
+      "bendVsOffCanvas": {
+        "comparable": true,
+        "meanAbsDiff": 0.69,
+        "changedFraction": 0.005,
+        "strongFraction": 0.004
+      },
+      "bendVsContactCanvas": {
+        "comparable": true,
+        "meanAbsDiff": 0.51,
+        "changedFraction": 0.005,
+        "strongFraction": 0.004
+      }
+    },
+    "section11_3": {
+      "threeWayStrict": {
+        "ssilvb": {
+          "backend": "ssilvb",
+          "inputMode": "strict_screen",
+          "cycles": {
+            "sceneId": "t01_color_bounce_box",
+            "smape": 0.7064,
+            "ssim": 0.6404,
+            "rmse": 0.1956,
+            "giMeanRgb": [
+              0.0872,
+              0.0654,
+              0.0595
+            ],
+            "ssrMeanRgb": [
+              0.0067,
+              0.005,
+              0.0047
+            ],
+            "nanCount": 0
+          },
+          "passes": [
+            "P00_Update",
+            "P01c_GpuCull",
+            "P01_Shadow",
+            "P02_GBuffer",
+            "P02c_DecalCluster",
+            "P03_Decal",
+            "P03_Velocity",
+            "P04b_HiZ",
+            "P04k_TemporalGradients",
+            "P04l_TileClassify",
+            "P04f_SharedVisibility",
+            "P04a_AODepth",
+            "P04d_AreaLightPrefilter",
+            "P04e_ReflectionProbe",
+            "P04c_LightCull",
+            "P05a_DirectDiffuse",
+            "P07a_Transport",
+            "P07b_DiffuseResolve",
+            "P07s_SkinDiffusion",
+            "P07d_PlanarReflection",
+            "P07c_ReflectionSource",
+            "P08_Specular",
+            "P07e_RoughSpecular",
+            "P09_SpecularResolve",
+            "P10_OpaqueCompose",
+            "P13_FSSS",
+            "P14a_OITBoundsWarp",
+            "P14b_OITExtinctionSplat",
+            "P14c_OITIntegrate",
+            "P14d_OITAccumulateResolve",
+            "P14f_TransmissionWater",
+            "P15_TemporalOutput",
+            "P16_HistoryCopy",
+            "P17_Present",
+            "P18_Metrics"
+          ],
+          "restirStats": {
+            "enabled": false,
+            "gridWidth": 640,
+            "gridHeight": 360,
+            "activeCells": 0,
+            "validHitFraction": 0,
+            "meanM": 0,
+            "meanW": 0,
+            "meanGiLuma": 0,
+            "rcGuidingEnabled": false,
+            "historyValid": false,
+            "temporalCapM": 12,
+            "nonFiniteCount": 0
+          },
+          "gpuMs": {
+            "supported": true,
+            "cpuFrameMs": 26.575,
+            "totalMs": 7.045,
+            "transportMs": 1.474,
+            "shadowMs": 0.085,
+            "ssrMs": 2.487
+          }
+        },
+        "radiance_cascades": {
+          "backend": "radiance_cascades",
+          "inputMode": "strict_screen",
+          "cycles": {
+            "sceneId": "t01_color_bounce_box",
+            "smape": 0.8207,
+            "ssim": 0.6691,
+            "rmse": 0.2289,
+            "giMeanRgb": [
+              0.0344,
+              0.0262,
+              0.0242
+            ],
+            "ssrMeanRgb": [
+              0.0047,
+              0.0037,
+              0.0034
+            ],
+            "nanCount": 0
+          },
+          "passes": [
+            "P00_Update",
+            "P01c_GpuCull",
+            "P01_Shadow",
+            "P02_GBuffer",
+            "P02c_DecalCluster",
+            "P03_Decal",
+            "P03_Velocity",
+            "P04b_HiZ",
+            "P04k_TemporalGradients",
+            "P04l_TileClassify",
+            "P04f_SharedVisibility",
+            "P04a_AODepth",
+            "P04d_AreaLightPrefilter",
+            "P04e_ReflectionProbe",
+            "P04c_LightCull",
+            "P05a_DirectDiffuse",
+            "P07f_RC_Cascade0",
+            "P07g_RC_Cascade1",
+            "P07h_RC_Cascade2",
+            "P07i_RC_Merge",
+            "P07a_Transport",
+            "P07b_DiffuseResolve",
+            "P07s_SkinDiffusion",
+            "P07d_PlanarReflection",
+            "P07c_ReflectionSource",
+            "P08_Specular",
+            "P07e_RoughSpecular",
+            "P09_SpecularResolve",
+            "P10_OpaqueCompose",
+            "P13_FSSS",
+            "P14a_OITBoundsWarp",
+            "P14b_OITExtinctionSplat",
+            "P14c_OITIntegrate",
+            "P14d_OITAccumulateResolve",
+            "P14f_TransmissionWater",
+            "P15_TemporalOutput",
+            "P16_HistoryCopy",
+            "P17_Present",
+            "P18_Metrics"
+          ],
+          "restirStats": {
+            "enabled": false,
+            "gridWidth": 640,
+            "gridHeight": 360,
+            "activeCells": 0,
+            "validHitFraction": 0,
+            "meanM": 0,
+            "meanW": 0,
+            "meanGiLuma": 0,
+            "rcGuidingEnabled": false,
+            "historyValid": false,
+            "temporalCapM": 12,
+            "nonFiniteCount": 0
+          },
+          "gpuMs": {
+            "supported": true,
+            "cpuFrameMs": 28.85,
+            "totalMs": 7.852,
+            "transportMs": 2.435,
+            "shadowMs": 0.087,
+            "ssrMs": 2.471
+          }
+        },
+        "ss_restir": {
+          "backend": "ss_restir",
+          "inputMode": "strict_screen",
+          "cycles": {
+            "sceneId": "t01_color_bounce_box",
+            "smape": 0.6687,
+            "ssim": 0.7492,
+            "rmse": 0.2091,
+            "giMeanRgb": [
+              0.0838,
+              0.0599,
+              0.0549
+            ],
+            "ssrMeanRgb": [
+              0.0056,
+              0.0041,
+              0.0038
+            ],
+            "nanCount": 0
+          },
+          "passes": [
+            "P00_Update",
+            "P01c_GpuCull",
+            "P01_Shadow",
+            "P02_GBuffer",
+            "P02c_DecalCluster",
+            "P03_Decal",
+            "P03_Velocity",
+            "P04b_HiZ",
+            "P04k_TemporalGradients",
+            "P04l_TileClassify",
+            "P04f_SharedVisibility",
+            "P04a_AODepth",
+            "P04d_AreaLightPrefilter",
+            "P04e_ReflectionProbe",
+            "P04c_LightCull",
+            "P05a_DirectDiffuse",
+            "P07j_ReSTIR_Candidates",
+            "P07k_ReSTIR_Temporal",
+            "P07l_ReSTIR_Spatial",
+            "P07a_Transport",
+            "P07b_DiffuseResolve",
+            "P07s_SkinDiffusion",
+            "P07d_PlanarReflection",
+            "P07c_ReflectionSource",
+            "P08_Specular",
+            "P07e_RoughSpecular",
+            "P09_SpecularResolve",
+            "P10_OpaqueCompose",
+            "P13_FSSS",
+            "P14a_OITBoundsWarp",
+            "P14b_OITExtinctionSplat",
+            "P14c_OITIntegrate",
+            "P14d_OITAccumulateResolve",
+            "P14f_TransmissionWater",
+            "P15_TemporalOutput",
+            "P16_HistoryCopy",
+            "P17_Present",
+            "P18_Metrics"
+          ],
+          "restirStats": {
+            "enabled": true,
+            "gridWidth": 640,
+            "gridHeight": 360,
+            "activeCells": 14109,
+            "validHitFraction": 0.9664044227089092,
+            "meanM": 11.921326812672762,
+            "meanW": 2.073371606775817,
+            "meanGiLuma": 0.06644149124672195,
+            "rcGuidingEnabled": false,
+            "historyValid": true,
+            "temporalCapM": 12,
+            "nonFiniteCount": 0
+          },
+          "gpuMs": {
+            "supported": true,
+            "cpuFrameMs": 40.762,
+            "totalMs": 9.82,
+            "transportMs": 2.983,
+            "shadowMs": 0.09,
+            "ssrMs": 2.465
+          }
+        }
+      },
+      "restirNoTemporalStats": {
+        "enabled": true,
+        "gridWidth": 640,
+        "gridHeight": 360,
+        "activeCells": 14110,
+        "validHitFraction": 0.659603118355776,
+        "meanM": 1,
+        "meanW": 3.0075818568391215,
+        "meanGiLuma": 0.0725586817859674,
+        "rcGuidingEnabled": false,
+        "historyValid": true,
+        "temporalCapM": 0,
+        "nonFiniteCount": 0
+      },
+      "restirPresentation": {
+        "cycles": {
+          "sceneId": "t01_color_bounce_box",
+          "smape": 0.3067,
+          "ssim": 0.871,
+          "rmse": 0.181,
+          "giMeanRgb": [
+            0.3045,
+            0.2784,
+            0.2707
+          ],
+          "ssrMeanRgb": [
+            0.0084,
+            0.0065,
+            0.006
+          ],
+          "nanCount": 0
+        },
+        "restirStats": {
+          "enabled": true,
+          "gridWidth": 640,
+          "gridHeight": 360,
+          "activeCells": 14108,
+          "validHitFraction": 0.9992911823079104,
+          "meanM": 11.9169265664871,
+          "meanW": 3.818870853416501,
+          "meanGiLuma": 0.26347462432662316,
+          "rcGuidingEnabled": false,
+          "historyValid": true,
+          "temporalCapM": 12,
+          "nonFiniteCount": 0
+        }
+      }
+    },
+    "section11_4": {
+      "rcBilinearMergedDiff": {
+        "maxAbsDiff": 0.058832,
+        "meanAbsDiff": 0.000151,
+        "rmse": 0.001053,
+        "meanA": 0.028117,
+        "meanB": 0.028086,
+        "signedMeanDelta": -0.000031,
+        "nonFinite": 0
+      },
+      "rcBilinearGiDiff": {
+        "maxAbsDiff": 0.0327,
+        "meanAbsDiff": 0.001229,
+        "rmse": 0.001471,
+        "meanA": 0.030097,
+        "meanB": 0.028907,
+        "signedMeanDelta": -0.001191,
+        "nonFinite": 0
+      },
+      "rcBilinearCanvasDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.69,
+        "changedFraction": 0,
+        "strongFraction": 0
+      },
+      "thinWallMergedDiff": {
+        "maxAbsDiff": 0.568909,
+        "meanAbsDiff": 0.000574,
+        "rmse": 0.007618,
+        "meanA": 0.035461,
+        "meanB": 0.035574,
+        "signedMeanDelta": 0.000113,
+        "nonFinite": 0
+      },
+      "thinWallCanvasDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.13,
+        "changedFraction": 0.004,
+        "strongFraction": 0.001
+      },
+      "rcNaiveCycles": {
+        "sceneId": "t01_color_bounce_box",
+        "smape": 0.8157,
+        "ssim": 0.6723,
+        "rmse": 0.2323,
+        "giMeanRgb": [
+          0.0366,
+          0.0281,
+          0.0256
+        ],
+        "ssrMeanRgb": [
+          0,
+          0,
+          0
+        ],
+        "nanCount": 0
+      },
+      "rcFixedCycles": {
+        "sceneId": "t01_color_bounce_box",
+        "smape": 0.8279,
+        "ssim": 0.6633,
+        "rmse": 0.2332,
+        "giMeanRgb": [
+          0.0351,
+          0.0269,
+          0.0247
+        ],
+        "ssrMeanRgb": [
+          0,
+          0,
+          0
+        ],
+        "nanCount": 0
+      },
+      "rcMotionOff": {
+        "lumaSeries": [
+          0.02778,
+          0.027928,
+          0.028142,
+          0.028263,
+          0.028463,
+          0.028571
+        ],
+        "phaseXSeries": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maxAbsPhaseX": 0,
+        "maxStepJump": 0.000214
+      },
+      "rcMotionFixed": {
+        "lumaSeries": [
+          0.02779,
+          0.027951,
+          0.028175,
+          0.028362,
+          0.028491,
+          0.028579
+        ],
+        "phaseXSeries": [
+          -0.2713,
+          0.4573,
+          0.1859,
+          -0.0854,
+          -0.3568,
+          0.3719
+        ],
+        "maxAbsPhaseX": 0.4573,
+        "maxStepJump": 0.000224
+      },
+      "rcGuidingOffHasP07f": false,
+      "rcGuidingOnHasP07f": true,
+      "rcGuidingOffHasP07g": false,
+      "rcGuidingOnHasP07g": false,
+      "restirSeed0Diff": {
+        "maxAbsDiff": 0,
+        "meanAbsDiff": 0,
+        "rmse": 0,
+        "meanA": 0.079216,
+        "meanB": 0.079216,
+        "signedMeanDelta": 0,
+        "nonFinite": 0
+      },
+      "guidingDiff": {
+        "maxAbsDiff": 3.246094,
+        "meanAbsDiff": 0.053542,
+        "rmse": 0.13778,
+        "meanA": 0.079216,
+        "meanB": 0.075208,
+        "signedMeanDelta": -0.004008,
+        "nonFinite": 0
+      },
+      "guidingOffStats": {
+        "enabled": true,
+        "gridWidth": 640,
+        "gridHeight": 360,
+        "activeCells": 14109,
+        "validHitFraction": 0.29385498617903466,
+        "meanM": 1,
+        "meanW": 1.744458147281877,
+        "meanGiLuma": 0.12180338790842724,
+        "rcGuidingEnabled": false,
+        "historyValid": true,
+        "temporalCapM": 0,
+        "nonFiniteCount": 0
+      },
+      "guidingOnStats": {
+        "enabled": true,
+        "gridWidth": 640,
+        "gridHeight": 360,
+        "activeCells": 14109,
+        "validHitFraction": 0.30930611666312285,
+        "meanM": 1,
+        "meanW": 1.6767878659011977,
+        "meanGiLuma": 0.11350981642922957,
+        "rcGuidingEnabled": true,
+        "historyValid": true,
+        "temporalCapM": 0,
+        "nonFiniteCount": 0
+      }
+    }
+  }
+}

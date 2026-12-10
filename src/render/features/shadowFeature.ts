@@ -51,6 +51,11 @@ export interface ShadowFeature extends RenderFeature {
     lightDirectionView: TslUniform<unknown>,
     viewPosition?: TslNode,
     normalView?: TslNode,
+    options?: {
+      readonly includeContactShadow?: boolean;
+      readonly sunAuxTexNode?: TslNode;
+      readonly sigmaShadowEnabled?: TslNode;
+    },
   ): TslNode;
   /**
    * Short-range screen-space contact shadow (§1.5). It is folded into the SUN
@@ -93,10 +98,15 @@ export function createShadowFeature(
     lightDirectionView: TslUniform<unknown>,
     viewPosition?: TslNode,
     normalView?: TslNode,
+    options?: {
+      readonly includeContactShadow?: boolean;
+      readonly sunAuxTexNode?: TslNode;
+      readonly sigmaShadowEnabled?: TslNode;
+    },
   ): TslNode => {
     const position = viewPosition ?? session.viewPosition().position;
     const nView = normalView ?? session.decodeGBufferNormal();
-    return buildSunShadowVisibility(session, position, nView, lightDirectionView, screenUV);
+    return buildSunShadowVisibility(session, position, nView, lightDirectionView, screenUV, options);
   };
 
   return {

@@ -49,7 +49,74 @@
         "sourceRadius": 0.22
       }
     ],
-    "bistro_exterior": [],
+    "bistro_exterior": [
+      {
+        "id": "bistro_ext_lamp_corner",
+        "type": "point",
+        "enabled": true,
+        "intensity": 68.0,
+        "unit": "cd",
+        "color": [1.0, 0.72, 0.36],
+        "position": [-6.94, 6.7, -6.71],
+        "range": 24.0,
+        "sourceRadius": 0.28
+      },
+      {
+        "id": "bistro_ext_lamp_west",
+        "type": "point",
+        "enabled": true,
+        "intensity": 62.0,
+        "unit": "cd",
+        "color": [1.0, 0.72, 0.36],
+        "position": [-15.44, 6.7, 3.34],
+        "range": 24.0,
+        "sourceRadius": 0.28
+      },
+      {
+        "id": "bistro_ext_lamp_terrace",
+        "type": "point",
+        "enabled": true,
+        "intensity": 68.0,
+        "unit": "cd",
+        "color": [1.0, 0.72, 0.36],
+        "position": [-3.33, 6.7, 7.44],
+        "range": 24.0,
+        "sourceRadius": 0.28
+      },
+      {
+        "id": "bistro_ext_lamp_east",
+        "type": "point",
+        "enabled": true,
+        "intensity": 64.0,
+        "unit": "cd",
+        "color": [1.0, 0.72, 0.36],
+        "position": [12.51, 6.7, 13.85],
+        "range": 24.0,
+        "sourceRadius": 0.28
+      },
+      {
+        "id": "bistro_ext_awning_1",
+        "type": "point",
+        "enabled": true,
+        "intensity": 30.0,
+        "unit": "cd",
+        "color": [1.0, 0.66, 0.30],
+        "position": [-2.8, 3.3, -0.5],
+        "range": 14.0,
+        "sourceRadius": 0.22
+      },
+      {
+        "id": "bistro_ext_awning_2",
+        "type": "point",
+        "enabled": true,
+        "intensity": 30.0,
+        "unit": "cd",
+        "color": [1.0, 0.66, 0.30],
+        "position": [2.0, 3.3, 5.2],
+        "range": 14.0,
+        "sourceRadius": 0.22
+      }
+    ],
     "san_miguel_web": [],
     "sponza_intel_web": [],
     "t15_environment": [],
@@ -444,6 +511,21 @@
       "displayName": "分簇压力 256 灯（确定性轨道）",
       "config": { "maxLights": 256, "shadowCascades": 1, "shadowFilter": "pcf" },
       "generator": { "kind": "point", "count": 256, "intensity": 0.8, "range": 9, "radius": 4.5, "height": 2.0, "center": [0, 0, -8], "color": [1, 0.85, 0.7] }
+    },
+    "stress_1024_lights": {
+      "displayName": "§14.1 1024 灯 ReSTIR DI 压测",
+      "config": { "maxLights": 1024, "directMode": "restir_di", "restirDiCandidates": 8, "restirDiSpatialNeighbors": 2, "restirDiTemporalReuse": true },
+      "generator": { "kind": "point", "count": 1024, "intensity": 0.22, "range": 4.2, "radius": 6.5, "height": 1.6, "center": [0, 0, -6], "color": [1, 0.88, 0.76] }
+    },
+    "stress_4096_lights": {
+      "displayName": "§14.1 4096 灯 ReSTIR DI 极限压测",
+      "config": { "maxLights": 4096, "directMode": "restir_di", "restirDiCandidates": 8, "restirDiSpatialNeighbors": 2, "restirDiTemporalReuse": true },
+      "generator": { "kind": "point", "count": 4095, "intensity": 0.06, "range": 4.2, "radius": 7.5, "height": 1.6, "center": [0, 0, -6], "color": [1, 0.88, 0.76] }
+    },
+    "tsm_12_points": {
+      "displayName": "§14.3 12 阴影点光 TSM 压测",
+      "config": { "maxLights": 64, "directMode": "clustered", "shadowMaps": true, "shadowFilter": "pcf", "pointShadowBackend": "tetrahedral_4face", "tsmPacking": "packed_square_1tile", "localShadowBudget": 16 },
+      "generator": { "kind": "point", "count": 12, "intensity": 4.5, "range": 11.0, "radius": 4.2, "height": 1.05, "center": [-1.2, 0, -5.8], "color": [1, 0.9, 0.8] }
     }
   }
 }

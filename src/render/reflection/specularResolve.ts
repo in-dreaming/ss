@@ -21,6 +21,7 @@
  */
 import {
   Fn,
+  If,
   abs,
   clamp,
   dot,
@@ -32,6 +33,7 @@ import {
   mix,
   normalize,
   pow,
+  select,
   sqrt,
   step,
   uv,
@@ -47,6 +49,8 @@ import {
   hitDistanceFilterRadiusTsl,
   reblurAntiLagFactorTsl,
 } from '../reconstruction/reblurLite.js';
+import { SSR_RAY_PDF_SIGNAL } from './ssrRayMarch.js';
+import { computeSsrConeLodTsl, evalGgxVndfPdfTsl } from './stochasticSsr.js';
 
 export const SSR_HIT_BUFFER_SIGNAL: LocalSignal = 'refl:HitBuffer';
 export const SPECULAR_HISTORY_SIGNAL: LocalSignal = 'refl:SpecularHistory';
@@ -186,6 +190,16 @@ export interface SpecularResolveUniforms {
   readonly specHistoryAlpha: TslUniform<number>;
   readonly specHistoryValid: TslUniform<number>;
   readonly virtualReprojectOn: TslUniform<number>;
+  /** §11.1: 1 = Stochastic GGX VNDF SSSR; 0 = deterministic mirror control. */
+  readonly stochasticOn: TslUniform<number>;
+  /** §11.1: GGX VNDF radial truncation bias matching `P08_Specular`'s `refl:RayPdf` denominator. */
+  readonly roughnessBias: TslUniform<number>;
+  /** §11.1: 1 = sample 5-level separable Gaussian ReflectionSourceHDR cone mip chain. */
+  readonly coneFilteringOn: TslUniform<number>;
+  /** §11.1: 1 = BRDF-weighted 3x3 local neighbor ray reuse (Stachowiak 2015). */
+  readonly localRayReuseOn: TslUniform<number>;
+  /** §12.4: 1 = integrate reflection-path medium transmittance & in-scatter along `refl:HitBuffer.b`. */
+  readonly reflectionFogOn: TslUniform<number>;
 }
 
 const NEIGHBOR_OFFSETS = [
@@ -204,18 +218,34 @@ export function buildSpecularResolveNode(
   return () => Fn(() => {
     const texel = vec2(1, 1).div(f.resolution);
     const cVp = session.viewPosition();
+    const roughness = session.gbufferSample(1).b;
+    const finalOut = vec4(0, 0, 0, 0).toVar('ssrResolveOut');
+
+    // Early-out sky pixels, disabled SSR, and fully matte surfaces (`r >= 0.92`
+    // where P08_Specular does not trace and SH2 rough specular owns the lobe).
+    const ssrActive = cVp.geom.greaterThan(0.5)
+      .and(roughness.lessThan(0.92))
+      .and(uniforms.ssrStrength.greaterThan(0.001));
+
+    If(ssrActive, () => {
     const origin = cVp.position.xyz;
     const centerDepth = cVp.normDepth;
     const n = session.decodeGBufferNormal();
     const albedo = session.gbufferSample(0).rgb;
-    const roughness = session.gbufferSample(1).b;
     const metallic = session.gbufferSample(0).a;
 
     const viewDir = normalize(origin);
-    const cosV = clamp(dot(n, viewDir.negate()), 0, 1);
+    const V = viewDir.negate();
+    const cosV = clamp(dot(n, V), 0, 1);
     const F0 = mix(vec3(0.04), albedo, metallic);
-    const gloss = clamp(float(1).sub(roughness.mul(0.88)), 0, 1);
-    const fresnel = F0.add(vec3(1).sub(F0).mul(pow(float(1).sub(cosV), 5))).mul(gloss);
+    const isStoch = uniforms.stochasticOn.greaterThan(0.5);
+    const detGloss = clamp(float(1).sub(roughness.mul(0.88)), 0, 1);
+    const detFresnel = F0.add(vec3(1).sub(F0).mul(pow(float(1).sub(cosV), 5))).mul(detGloss);
+    // Lagarde roughness-aware Fresnel for stochastic GGX VNDF SSSR: preserves full
+    // energy on rough metals & grazing elongation on r=0.15..0.50 without chalky dielectric rims.
+    const stochGrazing = max(vec3(float(1).sub(roughness.mul(0.75))), F0);
+    const stochFresnel = F0.add(stochGrazing.sub(F0).mul(pow(float(1).sub(cosV), 5)));
+    const fresnel = select(isStoch, stochFresnel, detFresnel);
 
     // §8.3 / §8.4: NEVER blindly bilinearly filter `refl:HitBuffer` (averaging a
     // valid hit UV with a miss `(0, 0)` fabricates garbage UVs). Instead, snap
@@ -229,8 +259,54 @@ export function buildSpecularResolveNode(
       const snapped = clampedIdx.add(0.5).div(hitGrid);
       return session.sampleSignalLevel(SSR_HIT_BUFFER_SIGNAL, snapped, 0);
     };
+    const sampleRayPdfAtTexel = (texelIdx: TslNode): TslNode => {
+      const clampedIdx = clamp(texelIdx, vec2(0, 0), hitGrid.sub(vec2(1, 1)));
+      const snapped = clampedIdx.add(0.5).div(hitGrid);
+      return session.sampleSignalLevel(SSR_RAY_PDF_SIGNAL, snapped, 0);
+    };
     const sampleHitNearest = (coord: TslNode): TslNode =>
       sampleHitAtTexel(floor(coord.mul(hitGrid)));
+    const sampleRayPdfNearest = (coord: TslNode): TslNode =>
+      sampleRayPdfAtTexel(floor(coord.mul(hitGrid)));
+
+    // §11.1 + §12.4: Cone-filtered `ReflectionSourceHDR` lookup over the 5-level separable
+    // Gaussian mip pyramid, with reflection-path fog integration along `refl:HitBuffer.b` (`hitDist`).
+    const surfaceWorldPos = session.envState.viewToWorldPos(origin);
+    const sampleConeReflection = (hitUVRaw: TslNode, hitDist: TslNode): TslNode => {
+      const clampedHitUV = clamp(hitUVRaw, vec2(0.001), vec2(0.999));
+      const baseSrc = session.sampleSignalLevel('ReflectionSourceHDR', clampedHitUV, 0).rgb;
+      const outCol = baseSrc.toVar('ssrConeOut');
+      const coneOn = uniforms.coneFilteringOn.greaterThan(0.5);
+      const fogOn = uniforms.reflectionFogOn.greaterThan(0.5);
+      // 100% uniform branch: avoid 5-level Gaussian pyramid + hit-depth + ray-fog ALU when disabled.
+      If(coneOn.or(fogOn), () => {
+        const hitVp = session.viewPositionAt(clampedHitUV);
+        If(coneOn, () => {
+          const hitZ = max(hitVp.z, float(0.15));
+          const coneLod = computeSsrConeLodTsl(
+            hitDist,
+            hitZ,
+            roughness,
+            f.camTanHalfFov,
+            f.resolution.y,
+          );
+          outCol.assign(session.reflectionPyramid.sampleConeLod(baseSrc, clampedHitUV, coneLod));
+        });
+        If(fogOn, () => {
+          const hitWorldPos = session.envState.viewToWorldPos(hitVp.position.xyz);
+          const reflVecW = hitWorldPos.sub(surfaceWorldPos);
+          const reflDirW = normalize(reflVecW.add(vec3(0, 1e-4, 0)));
+          const reflFog = session.froxelVolume.integrateRaySegmentFogTsl(
+            surfaceWorldPos,
+            reflDirW,
+            hitDist,
+            uniforms.reflectionFogOn,
+          );
+          outCol.assign(outCol.mul(reflFog.transmittance).add(reflFog.inscatter));
+        });
+      });
+      return outCol;
+    };
 
     // 2x2 hit-validity & hit-distance-aware bilateral upsample of `refl:HitBuffer`
     // at `uv()` so smooth mirrors (`roughness < 0.08`) reflect full-res contours.
@@ -297,30 +373,44 @@ export function buildSpecularResolveNode(
       );
     };
 
-    // §8.4 REBLUR-lite: Hit-distance-guided spatial kernel scaling.
-    // Pre-read center hit distance so contact reflections (`hitDistance → 0`)
-    // collapse spatial reuse toward 0 px and stay crisp even on glossy floors.
-    const centerHitPre = sampleHitBilateralCenter();
+    // §8.4 / §11.1: For smooth mirrors (`roughness < 0.08`) or deterministic mode,
+    // use the 2x2 bilateral hit-UV upsample so mirror contours stay full-res crisp.
+    // For rough stochastic GGX VNDF surfaces (`roughness >= 0.08`), keep the exact
+    // center ray hit UV (never averaging two different stochastic ray hit UVs!) and
+    // let the 3x3 BRDF-weighted neighbor reuse blend shaded radiances cleanly.
+    const centerHitBilateral = sampleHitBilateralCenter();
+    const centerHitNearest = sampleHitNearest(uv());
+    const useNearestStochCenter = isStoch.and(roughness.greaterThanEqual(0.08));
+    const centerHitPre = select(useNearestStochCenter, centerHitNearest, centerHitBilateral);
     const spatialSpread = hitDistanceFilterRadiusTsl(centerHitPre.b, roughness, 2.5);
 
-    let spatialColor = vec3(0);
-    let spatialConf = float(0);
-    let spatialHitDist = float(0);
-    let hitDistWeight = float(0);
-    let spatialWeightSum = float(0);
+    const spatialColor = vec3(0).toVar('ssrSpCol');
+    const spatialConf = float(0).toVar('ssrSpConf');
+    const spatialHitDist = float(0).toVar('ssrSpDist');
+    const hitDistWeight = float(0).toVar('ssrDistW');
+    const spatialWeightSum = float(0).toVar('ssrSpW');
 
-    let m1 = vec3(0);
-    let m2 = vec3(0);
-    let confM1 = float(0);
-    let confM2 = float(0);
+    const m1 = vec3(0).toVar('ssrM1');
+    const m2 = vec3(0).toVar('ssrM2');
+    const confM1 = float(0).toVar('ssrCM1');
+    const confM2 = float(0).toVar('ssrCM2');
+    const varCount = float(0).toVar('ssrVCount');
 
     let centerHitUV = vec2(0.5, 0.5);
     let centerConf = float(0);
-    let minNormalDot = float(1);
+    const minNormalDot = float(1).toVar('ssrMinNDot');
 
+    const reuseStepUV = select(
+      isStoch,
+      max(texel.mul(spatialSpread), invHitGrid),
+      texel.mul(spatialSpread),
+    );
+
+    const doSpatialReuse = roughness.greaterThanEqual(0.07);
     for (let i = 0; i < NEIGHBOR_OFFSETS.length; i += 1) {
       const [ox, oy] = NEIGHBOR_OFFSETS[i]!;
       const isCenter = i === 0;
+      const isDiagonal = i >= 5;
       const varianceUV = clamp(
         uv().add(vec2(ox, oy).mul(texel)),
         vec2(0.001),
@@ -329,52 +419,88 @@ export function buildSpecularResolveNode(
       const spatialUV = isCenter
         ? uv()
         : clamp(
-            uv().add(vec2(ox, oy).mul(texel).mul(spatialSpread)),
+            uv().add(vec2(ox, oy).mul(reuseStepUV)),
             vec2(0.001),
             vec2(0.999),
           );
 
-      // Variance neighborhood uses the smooth bilateral center hit at i === 0 and
-      // discrete nearest hits for the 8 surrounding taps.
-      const vHit = isCenter ? centerHitPre : sampleHitNearest(varianceUV);
-      const vConf = clamp(vHit.a, 0, 1);
-      const vSrc = session.sampleSignalLevel('ReflectionSourceHDR', clamp(vHit.rg, vec2(0.001), vec2(0.999)), 0).rgb;
-      const vSpec = vSrc.mul(fresnel).mul(uniforms.ssrStrength).mul(vConf);
-      const ycc = rgbToYCoCgTsl(vSpec);
-      m1 = m1.add(ycc);
-      m2 = m2.add(ycc.mul(ycc));
-      confM1 = confM1.add(vConf);
-      confM2 = confM2.add(vConf.mul(vConf));
+      const evalTap = () => {
+        const vHit = isCenter ? centerHitPre : sampleHitNearest(varianceUV);
+        const vConf = clamp(vHit.a, 0, 1);
+        const vSrc = sampleConeReflection(vHit.rg, vHit.b);
+        const vSpec = vSrc.mul(fresnel).mul(uniforms.ssrStrength).mul(vConf);
+        const ycc = rgbToYCoCgTsl(vSpec);
+        m1.addAssign(ycc);
+        m2.addAssign(ycc.mul(ycc));
+        confM1.addAssign(vConf);
+        confM2.addAssign(vConf.mul(vConf));
+        varCount.addAssign(float(1));
 
-      if (isCenter) {
-        centerHitUV = clamp(vHit.rg, vec2(0.001), vec2(0.999));
-        centerConf = vConf;
-        const w0 = float(2.0);
-        spatialColor = spatialColor.add(vSpec.mul(w0));
-        spatialConf = spatialConf.add(vConf.mul(w0));
-        const hitMask0 = step(0.01, vConf);
-        spatialHitDist = spatialHitDist.add(vHit.b.mul(w0).mul(hitMask0));
-        hitDistWeight = hitDistWeight.add(w0.mul(hitMask0));
-        spatialWeightSum = spatialWeightSum.add(w0);
+        if (isCenter) {
+          centerHitUV = clamp(vHit.rg, vec2(0.001), vec2(0.999));
+          centerConf = vConf;
+          const w0 = select(isStoch, float(1.25), float(2.0));
+          spatialColor.addAssign(vSpec.mul(w0));
+          spatialConf.addAssign(vConf.mul(w0));
+          const hitMask0 = step(0.01, vConf);
+          spatialHitDist.addAssign(vHit.b.mul(w0).mul(hitMask0));
+          hitDistWeight.addAssign(w0.mul(hitMask0));
+          spatialWeightSum.addAssign(w0);
+        } else {
+          const adjN = session.decodeGBufferNormal(varianceUV);
+          minNormalDot.assign(min(minNormalDot, max(dot(n, adjN), float(0))));
+          // Skip spatial neighbor fetches entirely on sharp mirrors (`r < 0.07`, where roughGate === 0).
+          If(doSpatialReuse, () => {
+            const sHit = sampleHitNearest(spatialUV);
+            const sConf = clamp(sHit.a, 0, 1);
+            const sSrc = sampleConeReflection(sHit.rg, sHit.b);
+            const sSpec = sSrc.mul(fresnel).mul(uniforms.ssrStrength).mul(sConf);
+            const tapN = session.decodeGBufferNormal(spatialUV);
+            const tapDepth = session.viewPositionAt(spatialUV).normDepth;
+            const normalW = pow(max(dot(n, tapN), float(0)), 8);
+            const depthW = clamp(float(1).sub(abs(tapDepth.sub(centerDepth)).mul(60)), 0, 1);
+
+            // §11.1 Stachowiak 2015 / AMD SSSR BRDF-weighted 3x3 local ray reuse:
+            // uniform-branch gated so deterministic mode pays zero rayPdf/GGX-PDF cost.
+            const reuseFactor = float(1.0).toVar('ssrReuseF');
+            If(isStoch.and(uniforms.localRayReuseOn.greaterThan(0.5)), () => {
+              const sRayInfo = sampleRayPdfNearest(spatialUV);
+              const clampedHit = clamp(sHit.rg, vec2(0.001), vec2(0.999));
+              const hitVp = session.viewPositionAt(clampedHit);
+              const toHitVec = hitVp.position.xyz.sub(origin);
+              const toHitLen = toHitVec.length();
+              const dirToHit = toHitVec.div(max(toHitLen, float(1e-4)));
+              const reuseDir = select(
+                sConf.greaterThan(0.05).and(hitVp.geom.greaterThan(0.5)).and(toHitLen.greaterThan(0.02)),
+                dirToHit,
+                normalize(sRayInfo.xyz.add(vec3(0, 0, 1e-5))),
+              );
+              const centerPdf = evalGgxVndfPdfTsl(V, n, reuseDir, roughness, uniforms.roughnessBias);
+              reuseFactor.assign(
+                clamp(
+                  centerPdf.div(max(sRayInfo.w, float(1e-4))),
+                  float(0),
+                  float(6.0),
+                ).mul(step(float(0.01), dot(n, reuseDir))),
+              );
+            });
+
+            const w = normalW.mul(depthW).mul(reuseFactor);
+            spatialColor.addAssign(sSpec.mul(w));
+            spatialConf.addAssign(sConf.mul(w));
+            const hitMask = step(0.01, sConf);
+            spatialHitDist.addAssign(sHit.b.mul(w).mul(hitMask));
+            hitDistWeight.addAssign(w.mul(hitMask));
+            spatialWeightSum.addAssign(w);
+          });
+        }
+      };
+
+      // Uniform branch: deterministic mirror SSR uses a fast 5-tap cross; stochastic SSSR uses full 3x3.
+      if (isDiagonal) {
+        If(isStoch, evalTap);
       } else {
-        const adjN = session.decodeGBufferNormal(varianceUV);
-        minNormalDot = min(minNormalDot, max(dot(n, adjN), float(0)));
-        const sHit = sampleHitNearest(spatialUV);
-        const sConf = clamp(sHit.a, 0, 1);
-        const sSrc = session.sampleSignalLevel('ReflectionSourceHDR', clamp(sHit.rg, vec2(0.001), vec2(0.999)), 0).rgb;
-        const sSpec = sSrc.mul(fresnel).mul(uniforms.ssrStrength).mul(sConf);
-        const tapN = session.decodeGBufferNormal(spatialUV);
-        const tapDepth = session.viewPositionAt(spatialUV).normDepth;
-        const normalW = pow(max(dot(n, tapN), float(0)), 8);
-        const depthW = clamp(float(1).sub(abs(tapDepth.sub(centerDepth)).mul(60)), 0, 1);
-        const roughGate = step(0.08, roughness);
-        const w = normalW.mul(depthW).mul(roughGate);
-        spatialColor = spatialColor.add(sSpec.mul(w));
-        spatialConf = spatialConf.add(sConf.mul(w));
-        const hitMask = step(0.01, sConf);
-        spatialHitDist = spatialHitDist.add(sHit.b.mul(w).mul(hitMask));
-        hitDistWeight = hitDistWeight.add(w.mul(hitMask));
-        spatialWeightSum = spatialWeightSum.add(w);
+        evalTap();
       }
     }
 
@@ -410,8 +536,8 @@ export function buildSpecularResolveNode(
     const inBounds = step(0, reprojUV.x).mul(step(reprojUV.x, 1))
       .mul(step(0, reprojUV.y)).mul(step(reprojUV.y, 1));
 
-    // --- YCoCg 3x3 variance clipping --------------------------------------
-    const inv9 = float(1 / 9);
+    // --- YCoCg 3x3 (stochastic) / 5-tap cross (deterministic) variance clipping ---
+    const inv9 = float(1).div(max(varCount, float(1)));
     const mu = m1.mul(inv9);
     const rawSigma = sqrt(max(m2.mul(inv9).sub(mu.mul(mu)), vec3(1e-8)));
     // Small Weber floor stabilizes sub-pixel TAA jitter on thin specular rims
@@ -422,7 +548,11 @@ export function buildSpecularResolveNode(
       abs(mu.z).mul(0.12).add(0.003),
     );
     const sigma = max(rawSigma, weberFloor);
-    const gamma = mix(float(0.75), float(1.85), clamp(roughness, 0, 1));
+    const gamma = select(
+      isStoch,
+      mix(float(0.85), float(2.45), clamp(roughness, 0, 1)),
+      mix(float(0.75), float(1.85), clamp(roughness, 0, 1)),
+    );
 
     // Validate virtual reprojection target: if the reprojected pixel had a
     // different surface normal or large depth jump (e.g. an occluding foreground
@@ -476,6 +606,8 @@ export function buildSpecularResolveNode(
 
     const outRGB = mix(currentRGB, clippedHistRGB, wHist).mul(geometryMask);
     const outConf = clamp(mix(currentConf, clippedHistConf, wHist), 0, 1).mul(geometryMask);
-    return max(vec4(outRGB, outConf), vec4(0));
+    finalOut.assign(max(vec4(outRGB, outConf), vec4(0)));
+    });
+    return finalOut;
   })();
 }

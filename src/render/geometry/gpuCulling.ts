@@ -51,6 +51,8 @@ import {
   assignMaterialNodes,
   atomicAdd,
   atomicStore,
+  batchIndirectIndex,
+  bitOr,
   cameraProjectionMatrix,
   cameraViewMatrix,
   ceil,
@@ -70,12 +72,15 @@ import {
   normalGeometry,
   normalize,
   positionGeometry,
+  positionLocal,
   select,
+  shiftLeft,
   step,
   storage,
   textureLevel,
   uint,
   uniform,
+  uvec4,
   varying,
   vec2,
   vec3,
@@ -99,7 +104,10 @@ import type { RenderSession } from '../session/RenderSession.js';
 
 export const MAX_CULLED_MESHES = 2048;
 export const MAX_CROWD_INSTANCES = 512;
-export const GPU_CULL_STATS_WORDS = 12;
+export const MAX_BATCHED_SUB_INSTANCES = 1024;
+/** Reserved Visibility Buffer `drawId` (`14-bit` field in `rg32uint.r`) for GPU-culled indirect crowd instances. */
+export const CROWD_VIS_DRAW_ID = 16383;
+export const GPU_CULL_STATS_WORDS = 16;
 
 export interface CrowdInstanceSpec {
   readonly id: number;
@@ -129,6 +137,11 @@ export interface GpuCullingStats {
   readonly crowdVisible: number;
   readonly crowdCulledFrustum: number;
   readonly crowdCulledOcclusion: number;
+  /** §14.5 BatchedMesh per-sub-instance GPU frustum + Hi-Z occlusion culling stats. */
+  readonly batchedTotal?: number;
+  readonly batchedVisible?: number;
+  readonly batchedCulledFrustum?: number;
+  readonly batchedCulledOcclusion?: number;
   readonly lod0Count: number;
   readonly lod1Count: number;
   readonly lod2Count: number;
@@ -361,6 +374,32 @@ function writeMat4(dst: Float32Array, slot: number, m: Matrix4): void {
 // GpuCullingSystem (owned by RenderSession)
 // ---------------------------------------------------------------------------
 
+/**
+ * §14.5 Vertex-stage TSL `positionNode` that directly consumes GPU
+ * `cullBatchedKernel` (`batchedVisibleRead`, covering BOTH 6-plane frustum
+ * AND previous-frame Conservative Hi-Z occlusion!) on `BatchedMesh` draws
+ * with zero overhead on non-batched meshes.
+ */
+export function buildBatchedGpuCullPositionNode(session?: RenderSession): TslNode {
+  return Fn((builder) => {
+    const maybeBatched = builder.object as { isBatchedMesh?: boolean } | undefined;
+    if (!maybeBatched?.isBatchedMesh || !session?.gpuCulling) {
+      return positionLocal;
+    }
+    const baseSlot = uniform(0).onObjectUpdate((frame, self) => {
+      const ud = (frame.object as { userData?: Record<string, unknown> })?.userData;
+      self.value = typeof ud?.['enjinBatchedCullBase'] === 'number' ? ud['enjinBatchedCullBase'] : 0;
+    });
+    const active = session.gpuCulling.batchedCullingActive;
+    const vis = session.gpuCulling.batchedVisibleRead.element(
+      uint(baseSlot).add(uint(batchIndirectIndex)),
+    );
+    const culled = active.greaterThan(0.5).and(vis.equal(uint(0)));
+    // Degenerate off-frustum point -> hardware rasterizer drops the triangle before fragment stage!
+    return select(culled, vec3(0, 0, 1e6), positionLocal);
+  })();
+}
+
 export class GpuCullingSystem {
   private readonly session: RenderSession;
 
@@ -385,8 +424,26 @@ export class GpuCullingSystem {
   readonly crowdBoundsAttr: TslStorageAttribute;
   readonly crowdColorsAttr: TslStorageAttribute;
   readonly crowdLodParamsAttr: TslStorageAttribute;
+  readonly crowdColorsRead: TslStorageNode;
+  readonly crowdLodRead: TslStorageNode;
   readonly lodVisibleIdsAttr: TslStorageAttribute;
   readonly lodIndirectAttr: TslStorageAttribute;
+
+  // --- §14.5 BatchedMesh per-sub-instance GPU culling buffers ---
+  private readonly batchedBoundsArray = new Float32Array(MAX_BATCHED_SUB_INSTANCES * 8);
+  private readonly batchedVisibleArray = new Uint32Array(MAX_BATCHED_SUB_INSTANCES);
+  readonly batchedBoundsAttr: TslStorageAttribute;
+  readonly batchedVisibleAttr: TslStorageAttribute;
+  readonly batchedVisibleRead: TslStorageNode;
+  readonly batchedCullingActive: TslUniform<number> = uniform(0);
+  private batchedSlotCursor = 0;
+  private batchedSubInstances: {
+    readonly mesh: BatchedMesh;
+    readonly instanceId: number;
+    readonly localBox: Box3;
+    readonly slot: number;
+    wasVisible: boolean;
+  }[] = [];
 
   // --- GPU atomic stats buffer ---
   private readonly statsArray = new Uint32Array(GPU_CULL_STATS_WORDS);
@@ -396,6 +453,7 @@ export class GpuCullingSystem {
   private readonly resetStatsKernel: TslNode;
   private readonly cullMeshesKernel: TslNode;
   private readonly cullCrowdKernel: TslNode;
+  private readonly cullBatchedKernel: TslNode;
 
   // --- Crowd 3-LOD renderables (GBuffer + SceneDepth) ---
   readonly crowdScene = new Scene();
@@ -404,6 +462,7 @@ export class GpuCullingSystem {
   private readonly crowdLodMeshes: readonly [Mesh, Mesh, Mesh];
   private readonly crowdGbufferMaterials: readonly [MeshBasicNodeMaterial, MeshBasicNodeMaterial, MeshBasicNodeMaterial];
   private readonly crowdDepthMaterials: readonly [MeshBasicNodeMaterial, MeshBasicNodeMaterial, MeshBasicNodeMaterial];
+  private readonly crowdVisMaterials: readonly [MeshBasicNodeMaterial, MeshBasicNodeMaterial, MeshBasicNodeMaterial];
 
   // --- Uniforms ---
   readonly uniforms: {
@@ -420,6 +479,7 @@ export class GpuCullingSystem {
     readonly nearPlane: TslUniform<number>;
     readonly meshCount: TslUniform<number>;
     readonly crowdCount: TslUniform<number>;
+    readonly batchedCount: TslUniform<number>;
     readonly frustumOn: TslUniform<number>;
     readonly occlusionOn: TslUniform<number>;
     readonly lodOn: TslUniform<number>;
@@ -467,6 +527,8 @@ export class GpuCullingSystem {
     this.lodVisibleIdsAttr = new StorageBufferAttribute(this.lodVisibleIdsArray, 1, Uint32Array);
     this.lodIndirectAttr = new IndirectStorageBufferAttribute(this.lodIndirectArray, 1, Uint32Array);
     this.statsAttr = new StorageBufferAttribute(this.statsArray, 1, Uint32Array);
+    this.batchedBoundsAttr = new StorageBufferAttribute(this.batchedBoundsArray, 4);
+    this.batchedVisibleAttr = new StorageBufferAttribute(this.batchedVisibleArray, 1, Uint32Array);
 
     // 2. Build 3 distinct indexed LOD geometries (LOD0 high, LOD1 medium, LOD2 low)
     const lod0Geo = new SphereGeometry(1, 20, 14);
@@ -515,6 +577,7 @@ export class GpuCullingSystem {
       nearPlane: uniform(0.05),
       meshCount: uniform(0),
       crowdCount: uniform(0),
+      batchedCount: uniform(0),
       frustumOn: uniform(1),
       occlusionOn: uniform(1),
       lodOn: uniform(1),
@@ -536,10 +599,15 @@ export class GpuCullingSystem {
     const lodVisibleRead = storage(this.lodVisibleIdsAttr, 'uint', MAX_CROWD_INSTANCES * 3).toReadOnly();
     const lodIndirectAtomic = storage(this.lodIndirectAttr, 'uint', 15).toAtomic();
     const statsAtomic = storage(this.statsAttr, 'uint', GPU_CULL_STATS_WORDS).toAtomic();
+    const batchedBoundsRead = storage(this.batchedBoundsAttr, 'vec4', MAX_BATCHED_SUB_INSTANCES * 2).toReadOnly();
+    const batchedVisibleRW = storage(this.batchedVisibleAttr, 'uint', MAX_BATCHED_SUB_INSTANCES);
+    this.batchedVisibleRead = storage(this.batchedVisibleAttr, 'uint', MAX_BATCHED_SUB_INSTANCES).toReadOnly();
 
     const crowdTransformsRead = storage(this.crowdTransformsAttr, 'vec4', MAX_CROWD_INSTANCES * 4).toReadOnly();
     const crowdPrevTransformsRead = storage(this.crowdPrevTransformsAttr, 'vec4', MAX_CROWD_INSTANCES * 4).toReadOnly();
     const crowdColorsRead = storage(this.crowdColorsAttr, 'vec4', MAX_CROWD_INSTANCES).toReadOnly();
+    this.crowdColorsRead = crowdColorsRead;
+    this.crowdLodRead = crowdLodRead;
 
     const u = this.uniforms;
     const prevClipRows = session.frameUniforms.prevWorldToClipRows;
@@ -701,6 +769,10 @@ export class GpuCullingSystem {
       atomicStore(statsAtomic.element(uint(9)), uint(0));
       atomicStore(statsAtomic.element(uint(10)), uint(0));
       atomicAdd(statsAtomic.element(uint(11)), uint(1));
+      atomicStore(statsAtomic.element(uint(12)), uint(u.batchedCount));
+      atomicStore(statsAtomic.element(uint(13)), uint(0));
+      atomicStore(statsAtomic.element(uint(14)), uint(0));
+      atomicStore(statsAtomic.element(uint(15)), uint(0));
 
       // Reset 3 LOD drawIndexedIndirect commands: [indexCount, 0, 0, 0, 0]
       atomicStore(lodIndirectAtomic.element(uint(0)), uint(u.lod0IndexCount));
@@ -762,6 +834,43 @@ export class GpuCullingSystem {
         });
       });
     })().compute(MAX_CULLED_MESHES, [64]);
+
+    // ---- Kernel 2b (§14.5): BatchedMesh per-sub-instance GPU frustum + Hi-Z occlusion culling ----
+    this.cullBatchedKernel = Fn(() => {
+      const idx = instanceIndex;
+      If(idx.lessThan(uint(u.batchedCount)), () => {
+        const b0 = batchedBoundsRead.element(idx.mul(uint(2)));
+        const b1 = batchedBoundsRead.element(idx.mul(uint(2)).add(uint(1)));
+        const center = b0.xyz;
+        const radius = b0.w;
+        const halfExtents = b1.xyz;
+        const allowOcc = b1.w;
+
+        // Skip inactive/deleted sparse BatchedMesh slots (`radius <= 0`) cleanly
+        If(radius.lessThanEqual(float(0)), () => {
+          batchedVisibleRW.element(idx).assign(uint(0));
+        }).Else(() => {
+          const frustumPass = select(
+            u.frustumOn.greaterThan(0.5),
+            testFrustumNode(center, radius),
+            float(1),
+          );
+          If(frustumPass.lessThan(0.5), () => {
+            batchedVisibleRW.element(idx).assign(uint(0));
+            atomicAdd(statsAtomic.element(uint(14)), uint(1));
+          }).Else(() => {
+            const occluded = testHiZOcclusionNode(center, halfExtents, radius, allowOcc);
+            If(occluded.greaterThan(0.5), () => {
+              batchedVisibleRW.element(idx).assign(uint(0));
+              atomicAdd(statsAtomic.element(uint(15)), uint(1));
+            }).Else(() => {
+              batchedVisibleRW.element(idx).assign(uint(1));
+              atomicAdd(statsAtomic.element(uint(13)), uint(1));
+            });
+          });
+        });
+      });
+    })().compute(MAX_BATCHED_SUB_INSTANCES, [64]);
 
     // ---- Kernel 3: Multi-LOD crowd frustum + Hi-Z occlusion + LOD compaction ----
     this.cullCrowdKernel = Fn(() => {
@@ -825,6 +934,7 @@ export class GpuCullingSystem {
     const buildCrowdMaterials = (lod: 0 | 1 | 2): {
       gbMat: MeshBasicNodeMaterial;
       depthMat: MeshBasicNodeMaterial;
+      visMat: MeshBasicNodeMaterial;
     } => {
       const lodOffset = uint(lod * MAX_CROWD_INSTANCES);
 
@@ -892,7 +1002,34 @@ export class GpuCullingSystem {
         ),
       });
 
-      return { gbMat, depthMat };
+      // §14.5 RG32UI Visibility Buffer crowd material: writes `(CROWD_VIS_DRAW_ID | octN9x9, instId)` (8 B/sample)
+      const visMat = new MeshBasicNodeMaterial();
+      visMat.blending = NoBlending;
+      visMat.depthWrite = true;
+      visMat.depthTest = true;
+      visMat.side = DoubleSide;
+      const visInstId = lodVisibleRead.element(lodOffset.add(instanceIndex));
+      const visCurrM = loadCrowdMat(crowdTransformsRead, visInstId);
+      const visCurrW = visCurrM.mul(vec4(positionGeometry, float(1)));
+      const visClip = cameraProjectionMatrix.mul(cameraViewMatrix.mul(visCurrW));
+      const visWorldN = normalize(visCurrM.mul(vec4(normalGeometry, float(0))).xyz);
+      const visViewN = session.envState.worldToViewDir(visWorldN);
+      const vVisN = varying(visViewN, `vCrowdVisN_${lod}`);
+      const vVisInstF = varying(float(visInstId), `vCrowdVisInst_${lod}`);
+      const octN = octEncode(normalize(vVisN));
+      const qx = uint(clamp(floor(octN.x.mul(0.5).add(0.5).mul(511).add(0.5)), float(0), float(511)));
+      const qy = uint(clamp(floor(octN.y.mul(0.5).add(0.5).mul(511).add(0.5)), float(0), float(511)));
+      const word0 = bitOr(
+        uint(CROWD_VIS_DRAW_ID),
+        bitOr(shiftLeft(qx, uint(14)), shiftLeft(qy, uint(23))),
+      );
+      const word1 = uint(floor(vVisInstF.add(0.5)));
+      assignMaterialNodes(visMat, {
+        vertexNode: visClip,
+        fragmentNode: uvec4(word0, word1, uint(0), uint(0)),
+      });
+
+      return { gbMat, depthMat, visMat };
     };
 
     const m0 = buildCrowdMaterials(0);
@@ -900,6 +1037,7 @@ export class GpuCullingSystem {
     const m2 = buildCrowdMaterials(2);
     this.crowdGbufferMaterials = [m0.gbMat, m1.gbMat, m2.gbMat];
     this.crowdDepthMaterials = [m0.depthMat, m1.depthMat, m2.depthMat];
+    this.crowdVisMaterials = [m0.visMat, m1.visMat, m2.visMat];
 
     const mesh0 = new Mesh(this.crowdLodGeometries[0], this.crowdGbufferMaterials[0]);
     const mesh1 = new Mesh(this.crowdLodGeometries[1], this.crowdGbufferMaterials[1]);
@@ -926,9 +1064,13 @@ export class GpuCullingSystem {
     this.detachIndirectAfterGBuffer();
     this.sceneMeshes = [];
     this.activeCrowdCount = 0;
+    this.batchedSubInstances = [];
+    this.batchedSlotCursor = 0;
+    this.batchedCullingActive.value = 0;
     this.hizValidState = false;
     this.uniforms.meshCount.value = 0;
     this.uniforms.crowdCount.value = 0;
+    this.uniforms.batchedCount.value = 0;
     this.uniforms.hizValid.value = 0;
   }
 
@@ -1008,6 +1150,10 @@ export class GpuCullingSystem {
   rebuildFromScene(opaqueItems: readonly MeshRenderItem[]): void {
     this.detachIndirectAfterGBuffer();
     this.sceneMeshes = [];
+    this.batchedSubInstances = [];
+    this.batchedSlotCursor = 0;
+    this.batchedBoundsArray.fill(0);
+    this.batchedVisibleArray.fill(1);
     const usedGeometries = new Set<BufferGeometry>();
 
     let slot = 0;
@@ -1019,10 +1165,45 @@ export class GpuCullingSystem {
         continue;
       }
       const mesh = item.mesh;
-      const maybeBatched = mesh as unknown as BatchedMesh & { isBatchedMesh?: boolean };
-      // Three.js r187 BatchedMesh executes its own multi-draw path (`_mergedDrawStarts`),
-      // bypassing `geometry.indirect`. Exclude BatchedMesh from per-mesh indirect draw.
-      if (maybeBatched.isBatchedMesh) continue;
+      const maybeBatched = mesh as unknown as BatchedMesh & {
+        isBatchedMesh?: boolean;
+        instanceCount?: number;
+        getGeometryIdAt?: (id: number) => number;
+        getBoundingBoxAt?: (geoId: number, target: Box3) => Box3 | null;
+        getVisibleAt?: (id: number) => boolean;
+      };
+      // §14.5: Enumerate every active BatchedMesh sub-instance into a contiguous
+      // slot block `[baseSlot + id]` so `P02_GBuffer` / `P02b_Depth` vertex shaders
+      // directly consume GPU `batchedVisibleRead[baseSlot + batchIndirectIndex]`!
+      if (maybeBatched.isBatchedMesh) {
+        const subCount = Math.max(0, maybeBatched.instanceCount ?? 0);
+        const baseSlot = this.batchedSlotCursor;
+        (maybeBatched.userData as Record<string, unknown>)['enjinBatchedCullBase'] = baseSlot;
+        for (let id = 0; id < subCount && baseSlot + id < MAX_BATCHED_SUB_INSTANCES; id += 1) {
+          let localBox = new Box3(new Vector3(-0.5, -0.5, -0.5), new Vector3(0.5, 0.5, 0.5));
+          try {
+            const geoId = maybeBatched.getGeometryIdAt?.(id);
+            if (typeof geoId === 'number' && geoId >= 0) {
+              const b = new Box3();
+              if (maybeBatched.getBoundingBoxAt?.(geoId, b) && !b.isEmpty()) localBox = b;
+            }
+          } catch {
+            // Skip deleted sparse instance handles cleanly (radius stays 0 -> culled)
+            continue;
+          }
+          const subSlot = baseSlot + id;
+          this.batchedSubInstances.push({
+            mesh: maybeBatched,
+            instanceId: id,
+            localBox,
+            slot: subSlot,
+            wasVisible: maybeBatched.getVisibleAt ? maybeBatched.getVisibleAt(id) : true,
+          });
+          this.batchedVisibleArray[subSlot] = 1;
+        }
+        this.batchedSlotCursor = Math.min(MAX_BATCHED_SUB_INSTANCES, baseSlot + subCount);
+        continue;
+      }
 
       const geo = mesh.geometry;
       if (!geo || !geo.getAttribute('position')) continue;
@@ -1116,9 +1297,11 @@ export class GpuCullingSystem {
     }
 
     this.uniforms.meshCount.value = this.sceneMeshes.length;
+    this.uniforms.batchedCount.value = this.batchedSlotCursor;
     this.uploadSceneBounds(true);
     this.meshDrawMetaAttr.needsUpdate = true;
     this.meshIndirectAttr.needsUpdate = true;
+    this.batchedVisibleAttr.needsUpdate = true;
   }
 
   /** Upload world-space bounding spheres & half-extents for scene meshes. */
@@ -1181,6 +1364,35 @@ export class GpuCullingSystem {
     }
     if (boundsDirty) this.meshBoundsAttr.needsUpdate = true;
     if (metaDirty) this.meshDrawMetaAttr.needsUpdate = true;
+
+    // §14.5: Update BatchedMesh sub-instance world-space bounds every frame
+    if (this.batchedSubInstances.length > 0) {
+      for (const sub of this.batchedSubInstances) {
+        sub.mesh.updateWorldMatrix(true, false);
+        try {
+          sub.mesh.getMatrixAt(sub.instanceId, this.scratchInstMat);
+        } catch {
+          continue;
+        }
+        this.scratchBox.copy(sub.localBox).applyMatrix4(this.scratchInstMat).applyMatrix4(sub.mesh.matrixWorld);
+        this.scratchBox.getCenter(this.scratchCenter);
+        this.scratchBox.getSize(this.scratchSize);
+        const hx = Math.max(0.05, this.scratchSize.x * 0.55);
+        const hy = Math.max(0.05, this.scratchSize.y * 0.55);
+        const hz = Math.max(0.05, this.scratchSize.z * 0.55);
+        const radius = Math.max(0.05, Math.hypot(hx, hy, hz));
+        const base = sub.slot * 8;
+        this.batchedBoundsArray[base] = this.scratchCenter.x;
+        this.batchedBoundsArray[base + 1] = this.scratchCenter.y;
+        this.batchedBoundsArray[base + 2] = this.scratchCenter.z;
+        this.batchedBoundsArray[base + 3] = radius;
+        this.batchedBoundsArray[base + 4] = hx;
+        this.batchedBoundsArray[base + 5] = hy;
+        this.batchedBoundsArray[base + 6] = hz;
+        this.batchedBoundsArray[base + 7] = radius < 25 ? 1 : 0;
+      }
+      this.batchedBoundsAttr.needsUpdate = true;
+    }
   }
 
   /** Register or update a scene's multi-LOD GPU-culled instanced crowd. */
@@ -1256,10 +1468,25 @@ export class GpuCullingSystem {
     if (this.sceneMeshes.length > 0) {
       gpu.compute(this.cullMeshesKernel);
     }
+    if (this.batchedSubInstances.length > 0) {
+      gpu.compute(this.cullBatchedKernel);
+    }
     if (this.activeCrowdCount > 0) {
       gpu.compute(this.cullCrowdKernel);
     }
     this.localDispatchCount += 1;
+  }
+
+  /** §14.5: Synchronize Reversed-Z / Standard-Z depthFunc across GPU-culled crowd materials. */
+  setCrowdDepthFunc(depthFunc: number): void {
+    for (let lod = 0; lod < 3; lod += 1) {
+      const gm = this.crowdGbufferMaterials[lod] as unknown as { depthFunc?: number };
+      const dm = this.crowdDepthMaterials[lod] as unknown as { depthFunc?: number };
+      const vm = this.crowdVisMaterials[lod] as unknown as { depthFunc?: number };
+      if (gm.depthFunc !== depthFunc) gm.depthFunc = depthFunc;
+      if (dm.depthFunc !== depthFunc) dm.depthFunc = depthFunc;
+      if (vm.depthFunc !== depthFunc) vm.depthFunc = depthFunc;
+    }
   }
 
   /** Bind GPU `drawIndexedIndirect` / `drawIndirect` args to opaque meshes for `P02_GBuffer`. */
@@ -1270,21 +1497,20 @@ export class GpuCullingSystem {
     }
     for (const entry of this.sceneMeshes) {
       entry.mesh.geometry = entry.indirectGeometry;
-      // Static meshes keep CPU frustum culling enabled so off-screen draw calls
-      // skip JS/WebGPU submit overhead (P01c_GpuCull still computes exact GPU
-      // frustum/occlusion counters across every registered mesh); dynamic
-      // skinned/morph/instanced meshes disable CPU frustumCulled to prevent
-      // animated-pose popping.
       entry.mesh.frustumCulled = entry.isDynamic ? false : entry.originalFrustumCulled;
       const g = entry.indirectGeometry as unknown as {
         setIndirect(attr: unknown, offset?: number): void;
       };
       g.setIndirect(this.meshIndirectAttr, entry.slot * 20);
     }
+    // §14.5: Enable GPU vertex-stage consumption of `batchedVisibleRead` (covering BOTH
+    // 6-plane frustum AND Conservative Hi-Z occlusion from `cullBatchedKernel`, ZERO CPU loop!).
+    this.batchedCullingActive.value = this.batchedSubInstances.length > 0 ? 1 : 0;
   }
 
   /** Detach indirect buffers after `P02_GBuffer` so `P01_Shadow` keeps drawing off-screen casters. */
   detachIndirectAfterGBuffer(): void {
+    this.batchedCullingActive.value = 0;
     for (const entry of this.sceneMeshes) {
       const g = entry.indirectGeometry as unknown as {
         setIndirect(attr: unknown, offset?: number): void;
@@ -1295,14 +1521,16 @@ export class GpuCullingSystem {
     }
   }
 
-  /** Render the 3-tier GPU-culled indirect crowd into GBuffer (mode='gbuffer') or sceneDepth ('depth'). */
-  renderCrowd(mode: 'gbuffer' | 'depth'): void {
+  /** Render the 3-tier GPU-culled indirect crowd into GBuffer ('gbuffer'), sceneDepth ('depth'), or RG32UI Visibility Buffer ('visibility'). */
+  renderCrowd(mode: 'gbuffer' | 'depth' | 'visibility'): void {
     if (this.activeCrowdCount <= 0) return;
     for (let lod = 0; lod < 3; lod += 1) {
       this.crowdLodMeshes[lod]!.material = (
         mode === 'gbuffer'
           ? this.crowdGbufferMaterials[lod]!
-          : this.crowdDepthMaterials[lod]!
+          : mode === 'visibility'
+            ? this.crowdVisMaterials[lod]!
+            : this.crowdDepthMaterials[lod]!
       ) as Material;
     }
     const renderer = this.session.platform.renderer;
@@ -1343,6 +1571,10 @@ export class GpuCullingSystem {
       crowdVisible: this.cullingEnabledState ? (st[5] ?? 0) : this.activeCrowdCount,
       crowdCulledFrustum: this.cullingEnabledState ? (st[6] ?? 0) : 0,
       crowdCulledOcclusion: this.cullingEnabledState ? (st[7] ?? 0) : 0,
+      batchedTotal: this.cullingEnabledState ? (st[12] ?? 0) : this.batchedSubInstances.length,
+      batchedVisible: this.cullingEnabledState ? (st[13] ?? 0) : this.batchedSubInstances.length,
+      batchedCulledFrustum: this.cullingEnabledState ? (st[14] ?? 0) : 0,
+      batchedCulledOcclusion: this.cullingEnabledState ? (st[15] ?? 0) : 0,
       lod0Count: this.cullingEnabledState ? (st[8] ?? 0) : this.activeCrowdCount,
       lod1Count: this.cullingEnabledState ? (st[9] ?? 0) : 0,
       lod2Count: this.cullingEnabledState ? (st[10] ?? 0) : 0,
@@ -1367,6 +1599,8 @@ export class GpuCullingSystem {
       this.crowdLodParamsAttr,
       this.lodVisibleIdsAttr,
       this.lodIndirectAttr,
+      this.batchedBoundsAttr,
+      this.batchedVisibleAttr,
       this.statsAttr,
     ]);
   }

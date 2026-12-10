@@ -28,25 +28,29 @@
  *      (WGSL uniform-control-flow compliant).
  *   5. Outputs `refl:HitBuffer = vec4(hitUV.x, hitUV.y, hitDistance, hitConfidence)`.
  */
+import { MeshBasicNodeMaterial, NoBlending } from 'three/webgpu';
 import {
   Break,
   Fn,
   If,
   Loop,
   abs,
+  assignMaterialNodes,
   clamp,
   dot,
   float,
   floor,
   fract,
-   int,
+  int,
   max,
   min,
   mix,
+  mrt,
   normalize,
   reflect,
   select,
   step,
+  struct,
   textureLevel,
   uint,
   uv,
@@ -56,8 +60,12 @@ import {
   type TslNode,
   type TslUniform,
 } from '../../platform/three/tsl.js';
+import type { LocalSignal } from '../graph/types.js';
 import type { RenderSession } from '../session/RenderSession.js';
 import { HIZ_EMPTY_MIN_Z, type HiZCell, type HiZMipDimension, type SourceDepthSample } from './hizPyramid.js';
+import { sampleBlueNoiseR2Tsl, sampleGgxVndfTsl } from './stochasticSsr.js';
+
+export const SSR_RAY_PDF_SIGNAL: LocalSignal = 'refl:RayPdf';
 
 export const MAX_HIZ_STEPS = 96;
 export const MAX_HIZ_HIERARCHY_LEVEL = 6;
@@ -222,20 +230,28 @@ export function traceHiZRayCpu(input: CpuHiZTraceInput): CpuHiZTraceResult {
 export interface SsrTraceShaderUniforms {
   readonly ssrStrength: TslUniform<number>;
   readonly hiZEnabled: TslUniform<number>;
+  /** §11.1: 1 = Stochastic Heitz 2018 GGX VNDF sampling (SSSR); 0 = deterministic mirror ray. */
+  readonly stochasticOn: TslUniform<number>;
+  /** §11.1: GGX VNDF radial truncation bias in [0, 0.5] preventing grazing sub-horizon rays. */
+  readonly roughnessBias: TslUniform<number>;
 }
 
 /**
- * Builds the `P08_Specular` fullscreen TSL shader writing `refl:HitBuffer`:
- * `vec4(hitUV.x, hitUV.y, hitDistanceMetres, hitConfidence)`.
+ * Core TSL node factory for `P08_Specular`: traces either a deterministic mirror
+ * ray or a Blue-Noise/R2-driven Heitz 2018 GGX VNDF stochastic ray over the
+ * 7-level Min/Max ConservativeHiZ pyramid and returns both:
+ *  - `hit`:    `vec4(hitUV.x, hitUV.y, hitDistanceMetres, hitConfidence)`
+ *  - `rayPdf`: `vec4(reflDirView.x, reflDirView.y, reflDirView.z, rayPdfL)`
  */
-export function buildSsrHitTraceNode(
+function buildSsrHitAndRayNode(
   session: RenderSession,
   uniforms: SsrTraceShaderUniforms,
-): () => TslNode {
+) {
   const f = session.frameUniforms;
   const pyramid = session.hizPyramid;
   const sceneDepthTex = session.sceneDepth.textures[0]!;
   const geometryMask = session.geometryMask();
+  const SsrTraceMrt = struct({ hit: 'vec4', rayPdf: 'vec4' }, 'SsrTraceMrt');
 
   const projectViewToUV = (posView: TslNode, posZ: TslNode): TslNode => {
     const ndcX = posView.x.div(posZ.mul(f.camTanHalfFov).mul(f.camAspect));
@@ -247,14 +263,32 @@ export function buildSsrHitTraceNode(
 
   return () => Fn(() => {
     const cVp = session.viewPosition();
+    const isGeom = cVp.geom.greaterThan(0.5);
     const origin = cVp.position.xyz;
-    const n = session.decodeGBufferNormal();
+    const nRaw = session.decodeGBufferNormal();
+    const nLen = max(nRaw.length(), float(1e-4));
+    const n = select(isGeom, nRaw.div(nLen), vec3(0, 0, 1));
     const roughness = session.gbufferSample(1).b;
-    const viewRay = normalize(origin);
-    const reflDir = normalize(reflect(viewRay, n));
+    const origLen = max(origin.length(), float(1e-4));
+    const viewRay = select(isGeom, origin.div(origLen), vec3(0, 0, -1));
+    const V = viewRay.negate();
+    const detReflRaw = reflect(viewRay, n);
+    const detReflDir = detReflRaw.div(max(detReflRaw.length(), float(1e-4)));
+
+    const pixelCoord = floor(uv().mul(f.reflectionSignalResolution));
+    const xi = sampleBlueNoiseR2Tsl(session.blueNoise64, pixelCoord, f.frame);
+    const vndf = sampleGgxVndfTsl(V, n, roughness, xi, uniforms.roughnessBias);
+    const isStoch = uniforms.stochasticOn.greaterThan(0.5);
+    const reflDir = select(isGeom, select(isStoch, vndf.rayDir, detReflDir), vec3(0, 0, 1));
+    const rayPdfL = select(isGeom, select(isStoch, vndf.pdfL, float(1024.0)), float(0));
 
     const forwardOk = clamp(float(0.72).sub(reflDir.z).mul(3), 0, 1);
-    const gloss = clamp(float(1).sub(roughness.mul(0.92)), 0, 1);
+    // Deterministic mode fades out cleanly on fully matte surfaces (`r >= 0.92`)
+    // where SH2 rough specular owns reflection energy; stochastic GGX VNDF SSSR
+    // keeps full tracing confidence across glossy `r = 0.0..0.55` and fades over `0.55..0.85`.
+    const detGloss = clamp(float(1).sub(roughness.mul(1.08)), 0, 1);
+    const stochGloss = clamp(float(1).sub(max(roughness.sub(0.55), float(0)).div(0.30)), 0, 1);
+    const gloss = select(isStoch, stochGloss, detGloss);
     const activeRay = cVp.geom.mul(step(0.01, gloss)).mul(step(0.01, forwardOk))
       .mul(step(0.001, uniforms.ssrStrength));
 
@@ -262,16 +296,7 @@ export function buildSsrHitTraceNode(
     const outHitDist = float(0).toVar('ssrOutHitDist');
     const outHitConf = float(0).toVar('ssrOutHitConf');
 
-    const pixelCoord = floor(uv().mul(f.resolution));
-    const ign = fract(
-      float(52.9829189).mul(
-        fract(
-          pixelCoord.x.mul(0.06711056)
-            .add(pixelCoord.y.mul(0.00583715))
-            .add(f.frame.mul(0.75487766)),
-        ),
-      ),
-    );
+    const ign = xi.x;
 
     If(activeRay.greaterThan(0.5), () => {
       const cosV = clamp(dot(n, viewRay.negate()), 0, 1);
@@ -419,20 +444,30 @@ export function buildSsrHitTraceNode(
             const zExit = zAtS(sExitRaw);
             const zRayMin = min(zEnter, zExit);
             const zRayMax = max(zEnter, zExit);
-            // Tight physical contact thickness prevents rays that pass UNDER an
-            // overhanging panel from falsely snapping to its silhouette back-wall,
-            // while capturing 100% of thin vertical surfaces via [zRayMin, zRayMax].
-            const backThickness = max(zRayMin.mul(0.018), float(0.05));
+            // Physical screen-space object thickness:
+            //  - Near-contact zone (`rayDist < 0.38 m`, fading out by `0.60 m`):
+            //    curved solids resting directly on a mirror floor (spheres/pillars
+            //    of radius ~0.32 m) overhang their contact point by up to ~0.32 m.
+            //  - Beyond `0.60 m`: stay tightly bound to `max(zRayMin * 0.018, 0.05)`
+            //    so rays passing underneath elevated overhangs / floating panels
+            //    never falsely snap to their silhouette back-wall.
+            const rayDistApprox = max(s, float(0)).mul(segLen);
+            const contactBlend = clamp(float(0.60).sub(rayDistApprox).div(0.22), float(0), float(1));
+            const farThickness = max(zRayMin.mul(0.018), float(0.05));
+            const contactThickness = max(farThickness, float(0.36));
+            const backThickness = mix(farThickness, contactThickness, contactBlend);
 
             const overlaps = cellGeom.greaterThan(0.5)
-              .and(zRayMax.greaterThanEqual(cellMinZ.sub(0.004)))
+              .and(zRayMax.greaterThanEqual(cellMinZ.sub(0.006)))
               .and(zRayMin.lessThanEqual(cellMaxZ.add(backThickness)));
 
-            const advanceStep = (): void => {
+            const advanceStep = (stayAtLevel0 = false): void => {
               If(level.equal(int(0)), () => {
                 // Uludag 2014 cell-boundary coarsening: ascend to mip 1 only once
                 // sNext crosses a 2x2 texel boundary so grazing floors never
                 // ping-pong 0 <-> 1 inside the same 2x2 block.
+                // When skipping coplanar self-hits (`samePlane`), stay at level 0
+                // so flat mirror floors do not burn 2x iterations ping-ponging 0<->1.
                 const nextUV = clamp(uv0.add(duv.mul(sNext)), vec2(0.0005), vec2(0.9995));
                 const nextPx = clamp(floor(nextUV.mul(baseRes)), vec2(0, 0), maxBasePx);
                 const curHalf = floor(basePx.mul(0.5));
@@ -440,9 +475,11 @@ export function buildSsrHitTraceNode(
                 const crossed2x2 = abs(nextHalf.x.sub(curHalf.x)).greaterThan(0.25)
                   .or(abs(nextHalf.y.sub(curHalf.y)).greaterThan(0.25));
                 s.assign(sNext);
-                If(crossed2x2, () => {
-                  level.assign(int(1));
-                });
+                if (!stayAtLevel0) {
+                  If(crossed2x2, () => {
+                    level.assign(int(1));
+                  });
+                }
               }).Else(() => {
                 s.assign(sNext);
                 level.assign(min(level.add(int(1)), int(MAX_HIZ_HIERARCHY_LEVEL)));
@@ -466,9 +503,11 @@ export function buildSsrHitTraceNode(
                 const candUV = clamp(uv0.add(duv.mul(sRef)), vec2(0.001), vec2(0.999));
                 const candN = session.decodeGBufferNormalLevel(candUV, 0);
                 // Physical front-face test: reject back-facing surfaces
-                // (`dot(N, R) > 0.02`, e.g. undersides of overhangs/ramps).
-                If(dot(candN, reflDir).greaterThan(0.02), () => {
-                  advanceStep();
+                // (`dot(N, R) > 0.12`, e.g. horizontal box tops & undersides of
+                // overhangs) while keeping curved convex sphere bottom-tangent
+                // silhouettes smooth without faceted spiky black teeth.
+                If(dot(candN, reflDir).greaterThan(0.12), () => {
+                  advanceStep(false);
                 }).Else(() => {
                   // Geometric coplanar self-hit guard: skip grazing hits lying
                   // on the reflector's own plane without erasing real contact
@@ -489,18 +528,25 @@ export function buildSsrHitTraceNode(
                   const samePlane = dot(candN, n).greaterThan(0.96)
                     .and(abs(dot(toCand, n)).lessThan(selfPlaneTol));
                   If(samePlane.or(candDist.lessThan(minContactDist)), () => {
-                    advanceStep();
+                    advanceStep(true);
                   }).Else(() => {
                     const backPen = max(zRayMin.sub(cellMinZ), float(0));
-                    hitThickFade.assign(clamp(float(1).sub(backPen.div(backThickness)).mul(5.0), 0, 1));
-                    hitFound.assign(1);
-                    hitS.assign(sRef);
-                    Break();
+                    // Only terminate on solid intersections (`backPen <= 0.85 * backThickness`);
+                    // rays grazing the trailing 15% silhouette skirt continue cleanly to real
+                    // background geometry instead of terminating as dark translucent halos.
+                    If(backPen.greaterThan(backThickness.mul(0.85)), () => {
+                      advanceStep(false);
+                    }).Else(() => {
+                      hitThickFade.assign(clamp(float(1).sub(backPen.div(backThickness)).mul(5.0), 0, 1));
+                      hitFound.assign(1);
+                      hitS.assign(sRef);
+                      Break();
+                    });
                   });
                 });
               });
             }).Else(() => {
-              advanceStep();
+              advanceStep(false);
             });
           });
 
@@ -522,7 +568,7 @@ export function buildSsrHitTraceNode(
             );
             const hitN = session.decodeGBufferNormalLevel(finalUV, 0);
             const backfaceFade = clamp(
-              float(0.02).sub(dot(hitN, reflDir)).div(0.08),
+              float(0.14).sub(dot(hitN, reflDir)).div(0.18),
               0,
               1,
             );
@@ -592,6 +638,32 @@ export function buildSsrHitTraceNode(
       });
     });
 
-    return vec4(outHitUV, outHitDist, outHitConf.mul(geometryMask));
+    return SsrTraceMrt(
+      vec4(outHitUV, outHitDist, outHitConf.mul(geometryMask)),
+      vec4(reflDir, rayPdfL.mul(geometryMask)),
+    );
   })();
+}
+
+/**
+ * Builds the `P08_Specular` 2-MRT fullscreen material writing:
+ *  - `#0 output` (`refl:HitBuffer`): `vec4(hitUV.x, hitUV.y, hitDistance, hitConfidence)`
+ *  - `#1 rayPdf` (`refl:RayPdf`):    `vec4(reflDirView.xyz, rayPdfL)` (signed float dir + PDF)
+ */
+export function buildSsrHitTraceMrtMaterial(
+  session: RenderSession,
+  uniforms: SsrTraceShaderUniforms,
+): MeshBasicNodeMaterial {
+  const mat = new MeshBasicNodeMaterial();
+  mat.depthTest = false;
+  mat.depthWrite = false;
+  mat.blending = NoBlending;
+  const res = buildSsrHitAndRayNode(session, uniforms)().toVar('ssrTraceMrtRes');
+  assignMaterialNodes(mat, {
+    mrtNode: mrt({
+      output: res.get('hit'),
+      rayPdf: res.get('rayPdf'),
+    }),
+  });
+  return mat;
 }

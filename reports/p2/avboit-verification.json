@@ -31,7 +31,7 @@
     {
       "name": "§3.2 P14b GPU readback: 8|8|8|8 mono atomic extinction buffer written (non-zero u32 words)",
       "ok": true,
-      "detail": "monoNonZeroWords=6109 monoMaxQuant=163"
+      "detail": "monoNonZeroWords=6109 monoMaxQuant=155"
     },
     {
       "name": "§3.2 P14b GPU readback: 10|10|10 colour atomic extinction buffer preserves red glass pass-band (G/B >> R)",
@@ -61,27 +61,27 @@
     {
       "name": "T09-1 AVBOIT raw-canvas order independence: front-to-back vs back-to-front identical (unlike baseline)",
       "ok": true,
-      "detail": "avboitOrderDiff=0.0157 baselineOrderDiff=62.4365"
+      "detail": "avboitOrderDiff=0.0228 baselineOrderDiff=62.4337"
     },
     {
       "name": "T09-1 AVBOIT raw-canvas zero background bleed: front red card dominates over 4.2x white backdrop (R >> G, B)",
       "ok": true,
-      "detail": "Zone1 RGB={\"r\":166.447,\"g\":87.7654,\"b\":71.0556,\"luma\":108.4227,\"pixels\":37584}"
+      "detail": "Zone1 RGB={\"r\":166.4436,\"g\":87.7054,\"b\":71.0079,\"luma\":108.3856,\"pixels\":37584}"
     },
     {
       "name": "T09-2 AVBOIT raw-canvas camera push shift invariance: no WBOIT luminance/occlusion oscillation",
       "ok": true,
-      "detail": "rShares=[0.5,0.4996,0.4992,0.4987,0.4969] spread=0.0031"
+      "detail": "rShares=[0.5,0.4996,0.4993,0.4988,0.4969] spread=0.0031"
     },
     {
       "name": "T09-3 AVBOIT SIGNED A/B: -2.0 physical slice offset eliminates slanted single-layer glass self-occlusion & stripes",
       "ok": true,
-      "detail": "offset=-2 luma=127.8569 stripe=0.0952 vs offset=0 luma=126.7894 signedDelta=1.0675"
+      "detail": "offset=-2 luma=126.5179 stripe=0.1041 vs offset=0 luma=125.3362 signedDelta=1.1817"
     },
     {
       "name": "T09-4 AVBOIT SIGNED A/B: white smoke behind red tinted glass is dyed transmitted red (R/G >> 1 vs neutral white)",
       "ok": true,
-      "detail": "withGlass={\"r\":174.0803,\"g\":76.7574,\"b\":75.4677,\"luma\":108.7685,\"pixels\":52920} (R/G=2.2679) vs noGlass={\"r\":174.1592,\"g\":173.767,\"b\":173.7402,\"luma\":173.8888,\"pixels\":52920} (R/G=1.0023)"
+      "detail": "withGlass={\"r\":173.4471,\"g\":76.7083,\"b\":75.4138,\"luma\":108.523,\"pixels\":52920} (R/G=2.2611) vs noGlass={\"r\":173.4419,\"g\":173.0476,\"b\":172.9961,\"luma\":173.1619,\"pixels\":52920} (R/G=1.0023)"
     },
     {
       "name": "§3.5 GPU particle compute readback: 512 active particles advance deterministically across frames",
@@ -91,7 +91,7 @@
     {
       "name": "§3.5 GPU particles raw-canvas A/B: sparks & rain_snow presets visibly render over off baseline",
       "ok": true,
-      "detail": "sparkDiff=9.08 snowDiff=13.46"
+      "detail": "sparkDiff=9.36 snowDiff=13.51"
     },
     {
       "name": "§9.1 Additive GPU sparks GPU readback: analytic fog attenuates via T(z) without adding S(z) or writing alpha",
@@ -118,7 +118,7 @@
         "activeBoundsCount": 12,
         "depthOffsetSlices": -2,
         "monoNonZeroWords": 6109,
-        "monoMaxQuant": 163,
+        "monoMaxQuant": 155,
         "colorNonZeroWords": 864,
         "colorMaxQuantRgb": [
           1,
@@ -170,26 +170,26 @@
     },
     "t09OrderIndependence": {
       "z1AvboitF2b": {
-        "r": 166.447,
-        "g": 87.7654,
-        "b": 71.0556,
-        "luma": 108.4227,
+        "r": 166.4436,
+        "g": 87.7054,
+        "b": 71.0079,
+        "luma": 108.3856,
         "pixels": 37584
       },
       "z1AvboitB2f": {
-        "r": 166.447,
-        "g": 87.7869,
-        "b": 71.078,
-        "luma": 108.4373,
+        "r": 166.4382,
+        "g": 87.7131,
+        "b": 71.0095,
+        "luma": 108.387,
         "pixels": 37584
       },
       "avboitOrderDiff": {
-        "meanAbs": 0.0157,
-        "meanSigned": 0.0146
+        "meanAbs": 0.0228,
+        "meanSigned": 0.0013
       },
       "baseOrderDiff": {
-        "meanAbs": 62.4365,
-        "meanSigned": -9.2543
+        "meanAbs": 62.4337,
+        "meanSigned": -9.2568
       }
     },
     "t09ShiftInvariance": {
@@ -198,8 +198,8 @@
           "camZ": 2.4,
           "r": 168,
           "g": 93,
-          "b": 75.0306,
-          "luma": 112.0102,
+          "b": 75.0004,
+          "luma": 112.0001,
           "pixels": 10208,
           "rShare": 0.5
         },
@@ -207,35 +207,35 @@
           "camZ": 3,
           "r": 168,
           "g": 93,
-          "b": 75.2999,
-          "luma": 112.1,
+          "b": 75.2459,
+          "luma": 112.082,
           "pixels": 10208,
           "rShare": 0.4996
         },
         {
           "camZ": 3.6,
-          "r": 167.9984,
-          "g": 93.0787,
-          "b": 75.468,
-          "luma": 112.1817,
+          "r": 167.9967,
+          "g": 93.0289,
+          "b": 75.4222,
+          "luma": 112.1493,
           "pixels": 10208,
-          "rShare": 0.4992
+          "rShare": 0.4993
         },
         {
           "camZ": 4.4,
           "r": 167.9942,
-          "g": 93.2231,
-          "b": 75.6301,
-          "luma": 112.2825,
+          "g": 93.2017,
+          "b": 75.5966,
+          "luma": 112.2642,
           "pixels": 10208,
-          "rShare": 0.4987
+          "rShare": 0.4988
         },
         {
           "camZ": 5.2,
-          "r": 166.8367,
-          "g": 93.4717,
-          "b": 75.4493,
-          "luma": 111.9192,
+          "r": 166.8366,
+          "g": 93.4665,
+          "b": 75.4469,
+          "luma": 111.9167,
           "pixels": 10208,
           "rShare": 0.4969
         }
@@ -244,24 +244,24 @@
     },
     "t09SlantedGlass": {
       "glassMeanOn": {
-        "r": 116.556,
-        "g": 129.8739,
-        "b": 137.1407,
-        "luma": 127.8569,
+        "r": 115.2026,
+        "g": 128.5472,
+        "b": 135.8037,
+        "luma": 126.5179,
         "pixels": 45472
       },
       "glassMeanZero": {
-        "r": 115.5316,
-        "g": 128.7931,
-        "b": 136.0434,
-        "luma": 126.7894,
+        "r": 114.0539,
+        "g": 127.3552,
+        "b": 134.5996,
+        "luma": 125.3362,
         "pixels": 45472
       },
       "glassDelta": {
-        "meanAbs": 1.0783,
-        "meanSigned": 1.0675
+        "meanAbs": 1.1918,
+        "meanSigned": 1.1817
       },
-      "glassStripeOn": 0.0952,
+      "glassStripeOn": 0.1041,
       "accumRgbOn": [
         0.1207,
         0.0454,
@@ -269,26 +269,26 @@
       ],
       "accumRgbZero": [
         0.0415,
-        0.0274,
+        0.0273,
         0.0289
       ]
     },
     "t09TintedSmoke": {
       "z3WithGlass": {
-        "r": 174.0803,
-        "g": 76.7574,
-        "b": 75.4677,
-        "luma": 108.7685,
+        "r": 173.4471,
+        "g": 76.7083,
+        "b": 75.4138,
+        "luma": 108.523,
         "pixels": 52920
       },
       "z3NoGlass": {
-        "r": 174.1592,
-        "g": 173.767,
-        "b": 173.7402,
-        "luma": 173.8888,
+        "r": 173.4419,
+        "g": 173.0476,
+        "b": 172.9961,
+        "luma": 173.1619,
         "pixels": 52920
       },
-      "rgRatioWith": 2.2679,
+      "rgRatioWith": 2.2611,
       "rgRatioWithout": 1.0023
     },
     "particles": {
@@ -296,21 +296,21 @@
       "p0Disp": 0.1154,
       "sparkVsOff": {
         "comparable": true,
-        "meanAbsDiff": 9.08,
-        "changedFraction": 0.102,
+        "meanAbsDiff": 9.36,
+        "changedFraction": 0.103,
         "strongFraction": 0.094
       },
       "snowVsOff": {
         "comparable": true,
-        "meanAbsDiff": 13.46,
+        "meanAbsDiff": 13.51,
         "changedFraction": 0.207,
-        "strongFraction": 0.17
+        "strongFraction": 0.171
       },
       "fogSigned": {
         "comparable": true,
-        "brighter": 0.84418,
-        "darker": 0.08257,
-        "meanSigned": 40.9387
+        "brighter": 0.84291,
+        "darker": 0.08259,
+        "meanSigned": 40.791
       },
       "sparksIsolOff": [
         0.6125,

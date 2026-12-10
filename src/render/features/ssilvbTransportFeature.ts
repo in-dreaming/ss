@@ -35,8 +35,10 @@ import {
   pow,
   select,
   sin,
+  sqrt,
   step,
   texture,
+  textureLevel,
   uniform,
   uv,
   vec2,
@@ -55,6 +57,8 @@ import {
 } from '../transport/sharedVisibility.js';
 import { SH_Y0, SH_Y1 } from '../transport/sh2.js';
 import { RC_CASCADE_SIGNALS, RC_MERGED_SIGNAL } from './radianceCascadesFeature.js';
+import { RESTIR_SPATIAL_SIGNAL } from './ssRestirFeature.js';
+import { SHARC_CACHE_SIGNAL } from '../transport/sharcCache.js';
 import { historyAlphaFromMaxFrames, type MissPolicy } from '../transport/incrementalInputs.js';
 import { RC_CASCADES, cascadeAtlasLayout } from '../transport/radianceCascades.js';
 import { VISIBILITY_BINS, sectorElevation, sectorWeight } from '../transport/visibilityBitmask.js';
@@ -67,6 +71,7 @@ import {
   reblurDualHistoryTsl,
 } from '../reconstruction/reblurLite.js';
 import { makePassSpec, type RenderFeature } from './types.js';
+import { VRRT_GRADIENT_SIGNAL } from './vrrtFeature.js';
 import { octDecode } from '../materials/octNormal.js';
 
 export const DIRECTIONAL_SH_SIGNAL: LocalSignal = 'transport:DirectionalSH';
@@ -85,13 +90,14 @@ const TRANSPORT_BACKEND_CONDITION: RenderPassSpec['condition'] = {
   conditions: [
     { kind: 'flag', path: 'transport.backend', equals: 'ssilvb' },
     { kind: 'flag', path: 'transport.backend', equals: 'radiance_cascades' },
+    { kind: 'flag', path: 'transport.backend', equals: 'ss_restir' },
   ],
 };
 
 export const TRANSPORT_PASS_SPECS: readonly RenderPassSpec[] = [
   makePassSpec(
     'P07a_Transport',
-    'P07a Transport · single-pass 2-MRT SH2 diffuse radiance + signed L1 anisotropy',
+    'P07a Transport · single-pass 2-MRT SH2 diffuse radiance + signed L1 anisotropy (SSILVB / RC / SS-ReSTIR)',
     'transport',
     'M2',
     ['SourceRadiance', 'GBufferDepth', 'AOFilteredDepth'],
@@ -104,6 +110,8 @@ export const TRANSPORT_PASS_SPECS: readonly RenderPassSpec[] = [
         SHARED_VISIBILITY_SIGNAL,
         RC_MERGED_SIGNAL,
         RC_CASCADE_SIGNALS[0]!,
+        RESTIR_SPATIAL_SIGNAL,
+        SHARC_CACHE_SIGNAL,
         DEEP_LAYER_SIGNAL,
         REFLECTION_PROBE_ATLAS_SIGNAL,
       ],
@@ -119,6 +127,7 @@ export const TRANSPORT_PASS_SPECS: readonly RenderPassSpec[] = [
     ['IndirectDiffuseIrradiance', GI_FAST_HISTORY_SIGNAL],
     'reconstruction',
     {
+      optionalReads: [VRRT_GRADIENT_SIGNAL],
       historyReads: ['GIHistory', GI_FAST_HISTORY_SIGNAL],
       usesHistory: true,
     },
@@ -261,6 +270,28 @@ export function createSsilvbTransportFeature(
         const allowed = float(1).sub(uniforms.strictOn).mul(envAllowed);
         const envPolicy = step(0.5, uniforms.missPolicy).mul(step(uniforms.missPolicy, 1.5));
 
+        // §14.4 Arm D SHaRC World-Space Hash Radiance Cache: first-priority directional
+        // off-screen GI miss fallback along the open-hemisphere bent normal (strictly
+        // gated off in `strict_screen`).
+        const sharcRad = vec3(0).toVar('giSharcMissRad');
+        const sharcHit = float(0).toVar('giSharcMissHit');
+        If(session.sharc.uniforms.enabled.mul(allowed).greaterThan(0.5), () => {
+          const cVp = session.viewPosition();
+          const worldPos = env.viewToWorldPos(cVp.position.xyz);
+          // Reconstruct open-hemisphere bent normal from P04f field0.yz so SHaRC
+          // probes toward the unoccluded off-screen opening/wall instead of isotropically along N.
+          const f0 = field.readField0(uv());
+          const bx = f0.y;
+          const by = f0.z;
+          const bz = sqrt(max(float(1).sub(bx.mul(bx)).sub(by.mul(by)), float(0.0001)));
+          const bentViewRaw = normalize(vec3(bx, by, bz));
+          const bentView = select(dot(bentViewRaw, nView).greaterThan(0.05), bentViewRaw, nView);
+          const queryDirWorld = normalize(env.viewToWorldDir(bentView));
+          const sh = session.sharc.queryMissRayTsl(worldPos, queryDirWorld);
+          sharcRad.assign(sh.radiance);
+          sharcHit.assign(sh.hit);
+        });
+
         const envRaw = max(env.envTexNode.rgb.mul(env.envIntensity), vec3(0));
         // Matches P07c / P10 `envDiffAvg` soft-knee contract (`raw / (1 + raw / 4)`).
         const envCompressed = envRaw.div(vec3(1).add(envRaw.div(4)));
@@ -279,7 +310,8 @@ export function createSsilvbTransportFeature(
           probeMiss.assign(probeBounded);
         });
 
-        return envMiss.add(probeMiss).mul(confidence);
+        const fallbackMiss = envMiss.add(probeMiss);
+        return mix(fallbackMiss, sharcRad, sharcHit).mul(confidence);
       })();
 
       /**
@@ -452,7 +484,7 @@ export function createSsilvbTransportFeature(
         const field1 = field.readField1(uv());
         const confidence = clamp(field1.z, 0, 1);
         const validity = clamp(field1.a, 0, 1);
-        const { n, tangent, bitangent } = surfaceFrame();
+        const { n } = surfaceFrame();
         const rcSample = session.sampleSignal(RC_MERGED_SIGNAL);
         const rcTransmittance = clamp(rcSample.a, 0, 1);
         const missTerm = evaluateMissPolicy(n, confidence).mul(rcTransmittance);
@@ -474,12 +506,12 @@ export function createSsilvbTransportFeature(
             probeXY.y.mul(c0TileRows).add(ty + 0.5),
           ).div(uniforms.rcC0AtlasSize);
           const sample = session.sampleSignalLevel(RC_CASCADE_SIGNALS[0]!, atlasUV, 0).rgb;
-          const a = (2 * Math.PI * bin) / RC_CASCADES[0]!.directions;
-          const dir3 = normalize(
-            tangent.mul(Math.cos(a) * 0.85)
-              .add(bitangent.mul(Math.sin(a) * 0.85))
-              .add(n.mul(0.52)),
-          );
+          const a = (2 * Math.PI * (bin + 0.5)) / RC_CASCADES[0]!.directions;
+          // §11.4 Screen-plane aligned view direction: RC bin angle traces WebGPU UV
+          // `(+U = +X_view, +V = -Y_view)`, projected onto the surface's upper hemisphere.
+          const screenDir = vec3(Math.cos(a), -Math.sin(a), 0);
+          const hemiDir = screenDir.sub(n.mul(min(dot(screenDir, n), float(0))));
+          const dir3 = normalize(hemiDir.mul(0.85).add(n.mul(0.52)));
           const y = luma(sample);
           l1Raw = l1Raw.add(dir3.mul(y));
           lumaSum = lumaSum.add(y);
@@ -496,16 +528,37 @@ export function createSsilvbTransportFeature(
         });
       }
 
+      // §11.3 Single-pass 2-MRT Screen-Space ReSTIR GI transport adapter feeding
+      // the exact same `P07b_DiffuseResolve` À-Trous denoiser and `P07e_RoughSpecular`.
+      const directionalRestirMaterial = new MeshBasicNodeMaterial();
+      directionalRestirMaterial.depthTest = false;
+      directionalRestirMaterial.depthWrite = false;
+      {
+        const restirGi = textureLevel(session.ssRestir.resolvedGiTexture, uv(), 0);
+        const restirSh = textureLevel(session.ssRestir.resolvedShTexture, uv(), 0);
+        const gi = max(restirGi.rgb, vec3(0)).mul(uniforms.giStrength).mul(geometryMask);
+        const conf = clamp(restirGi.a, 0, 1);
+        assignMaterialNodes(directionalRestirMaterial, {
+          mrtNode: mrt({
+            output: max(vec4(gi, conf), vec4(0)),
+            directionalSh: vec4(restirSh.xyz.mul(geometryMask), clamp(restirSh.w, 0, Math.PI / 2)),
+          }),
+        });
+      }
+
       session.onDispose(() => {
         directionalShMaterial.dispose();
         directionalRcMaterial.dispose();
+        directionalRestirMaterial.dispose();
       });
 
       executors.set('P07a_Transport', (ctx) => {
         session.clearSignalOverride('DirectionalRadiance');
         session.platform.quad.material = ctx.config.transport.backend === 'radiance_cascades'
           ? directionalRcMaterial
-          : directionalShMaterial;
+          : ctx.config.transport.backend === 'ss_restir'
+            ? directionalRestirMaterial
+            : directionalShMaterial;
         const target = session.pool.current('DirectionalRadiance');
         session.platform.renderer.setRenderTarget(target);
         session.platform.quad.render(session.platform.renderer);
@@ -672,7 +725,11 @@ export function createSsilvbTransportFeature(
         const clampedPrevious = clamp(rawPrevious, max(neighMin.sub(margin), vec3(0)), neighMax.add(margin));
         const clampGate = max(motionGate, antiLag.mul(0.4));
         const previous = mix(rawPrevious, clampedPrevious, clampGate);
-        const disoccAtten = float(1).sub(max(motionGate.mul(0.45), antiLag.mul(0.65)));
+        const vrrtAlphaBoost = session.vrrt.readTileGradAtUv(uv()).a
+          .mul(session.vrrt.uniforms.enabled);
+        const disoccAtten = float(1).sub(
+          max(motionGate.mul(0.45), max(antiLag.mul(0.65), vrrtAlphaBoost.mul(0.55))),
+        );
         const historyWeight = uniforms.giHistoryAlpha
           .mul(histValidMask)
           .mul(disoccAtten);

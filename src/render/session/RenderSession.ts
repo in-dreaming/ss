@@ -75,19 +75,34 @@ import {
 } from '../lighting/lightLuts.js';
 import { buildCookieAtlas } from '../lighting/cookieAtlas.js';
 import { AreaLightPrefilter } from '../lighting/areaLightPrefilter.js';
-import { ShadowAtlasController } from '../lighting/shadowAtlas.js';
+import { ShadowAtlasController, buildTsmClipKeepNode } from '../lighting/shadowAtlas.js';
+import { RestirDiSystem } from '../lighting/restirDi.js';
+import { ShadowBlockerHierarchySystem } from '../lighting/shadowBlockerHierarchy.js';
+import { SigmaShadowSystem } from '../lighting/sigmaShadow.js';
+import { SharcCacheSystem } from '../transport/sharcCache.js';
 import { ConservativeHiZPyramid } from '../reflection/hizPyramid.js';
 import { ReflectionProbeController } from '../reflection/reflectionProbes.js';
+import {
+  ReflectionSourcePyramid,
+  createBlueNoise64Texture,
+} from '../reflection/stochasticSsr.js';
+import { SSR_RAY_PDF_SIGNAL } from '../reflection/ssrRayMarch.js';
+import { BEND_SSS_SIGNAL, BendSssSystem } from '../lighting/bendSss.js';
 import { SharedVisibilityField } from '../transport/sharedVisibility.js';
+import { RESTIR_SPATIAL_SIGNAL, SsRestirSystem } from '../transport/ssRestir.js';
+import { VrrtTileSystem } from '../transport/vrrtTileClassifier.js';
 import { SourceRadiancePyramid } from '../transport/sourcePyramid.js';
 import { XegtaoDepthPyramid } from '../transport/xegtaoDepthPyramid.js';
 import { FroxelVolumeState } from '../fog/froxelVolume.js';
 import { AvboitState } from '../transparency/avboitState.js';
 import { MaterialRecordDatabase } from '../materials/materialRecords.js';
 import { DecalDatabase } from '../materials/decals.js';
+import { CausticsSystem } from '../materials/causticsNewton.js';
+import { WeatherWetnessSystem } from '../materials/weatherWetness.js';
+import { HillaireAtmosphereSystem } from '../atmosphere/hillaireAtmosphere.js';
 import { octDecode, unpackG1MetaTsl, type G1MetaTsl } from '../materials/octNormal.js';
 import { DynamicMotionSystem } from '../geometry/motionContract.js';
-import { GpuCullingSystem } from '../geometry/gpuCulling.js';
+import { GpuCullingSystem, buildBatchedGpuCullPositionNode } from '../geometry/gpuCulling.js';
 import {
   SPECULAR_HISTORY_SIGNAL,
   SSR_HIT_BUFFER_SIGNAL,
@@ -192,6 +207,8 @@ export interface SharedFrameUniforms {
   readonly camWorldRow2: TslUniform<Vector4>;
   /** §2.6 Guard-band viewport inset scale (`[1, 1]` when guardBandPixels === 0). */
   readonly guardScale: TslUniform<Vector2>;
+  /** §14.5 WebGPU Reversed-Z [1, 0] depth-buffer mode flag (`1` when coordinates.depth === 'reversed'). */
+  readonly reversedZ: TslUniform<number>;
 }
 
 export interface SharedEnvironmentState {
@@ -201,11 +218,14 @@ export interface SharedEnvironmentState {
   readonly envMissTexNode: TslTextureNode;
   readonly envIntensity: TslUniform<number>;
   readonly envRotation: TslUniform<number>;
+  readonly envRotationMask: TslUniform<number>;
   readonly envBackgroundOn: TslUniform<number>;
   readonly envDiffuseOn: TslUniform<number>;
   readonly envSpecularOn: TslUniform<number>;
   readonly giMissFallbackOn: TslUniform<number>;
   equirectUV(direction: TslNode): TslNode;
+  /** §11.3: Create a live rebindable equirectangular environment texture lookup along `worldDir`. */
+  sampleEnvDirection(worldDir: TslNode): TslTextureNode;
   viewToWorldDir(viewDir: TslNode): TslNode;
   worldToViewDir(worldDir: TslNode): TslNode;
   viewToWorldPos(viewPos: TslNode): TslNode;
@@ -249,8 +269,13 @@ export class RenderSession {
   };
   /** §9.2: first-class deterministic capture flag (freezes stochastic frame seeds). */
   deterministicCapture = false;
+  /** §14.5 Screen Oracle per-batch low-discrepancy R2 / golden-ratio phase offsets (strictly 0 in normal rendering). */
+  oracleRotationOffset = 0;
+  oracleRadialOffset = 0;
   readonly shadowFrustum = new ShadowFrustumController();
   readonly matrixTracker: FrameMatrixTracker;
+  /** §14.3 Shared TSM packed-square 45° diagonal clip uniform (0 = off, 1..4 = triangle quadrant). */
+  readonly tsmClipCode: TslUniform<number> = uniform(0);
   readonly defaultShadowMaterial: MeshBasicNodeMaterial;
   readonly defaultDepthMaterial: MeshBasicNodeMaterial;
   /** Depth material with `.b = 0` so `noShadowCast` roofs/lamps never cast screen contact shadows. */
@@ -280,16 +305,34 @@ export class RenderSession {
   readonly shadowSlots = new Map<string, number>();
   /** M1 §1.4/§1.5: CSM + spot/point shadow atlas, GPU matrices and PCSS uniforms. */
   readonly shadowAtlas: ShadowAtlasController;
+  /** §14.1: Tile-Level Stochastic Direct Lighting / Spatiotemporal ReSTIR DI (1024-4096 lights). */
+  readonly restirDi: RestirDiSystem;
+  /** §14.2: Light-Space Min/Max Blocker Hierarchy (`P01b_ShadowBlockerHiZ`) for PCSS Early-Out. */
+  readonly shadowBlockerHiZ: ShadowBlockerHierarchySystem;
+  /** §14.2: SIGMA-lite Penumbra-Width-Guided Spatiotemporal Shadow Denoiser (`P05s_SigmaShadow`). */
+  readonly sigmaShadow: SigmaShadowSystem;
+  /** §14.4: Arm D World-Space Hash Radiance Cache (`SHaRC` · `P07m_SharcUpdate`). */
+  readonly sharc: SharcCacheSystem;
   /** §5.1: 6-level conservative Min/Max Hi-Z depth pyramid (`1/2 .. 1/64`). */
   readonly hizPyramid: ConservativeHiZPyramid;
   /** §2.4: 5-level depth-similarity weighted depth pyramid for XeGTAO. */
   readonly xegtaoPyramid: XegtaoDepthPyramid;
   /** §5.1 P06: 4-level Tent-filtered SourceRadiance pyramid for cone-traced GI. */
   readonly sourcePyramid: SourceRadiancePyramid;
+  /** §11.1: Tileable 64×64 Blue-Noise DataTexture shared by SSSR & SS-ReSTIR. */
+  readonly blueNoise64: DataTexture;
+  /** §11.1: 5-level Separable Gaussian ReflectionSourceHDR cone-filtering pyramid. */
+  readonly reflectionPyramid: ReflectionSourcePyramid;
+  /** §11.2: Bend Studio Wave-Based Screen-Space Shadows (`P04m_BendSSS`) compute engine. */
+  readonly bendSss: BendSssSystem;
+  /** §11.3: Screen-Space ReSTIR GI (`P07j`–`P07l`) compute reservoir resampling engine. */
+  readonly ssRestir: SsRestirSystem;
   /** §5.3: Box/Sphere Parallax-Corrected Reflection Probes + Planar Reflection controller. */
   readonly reflectionProbes: ReflectionProbeController;
   /** §2.1: one shared `u32` visibility bitmask + AO / bent / SH field storage. */
   readonly sharedVisibility: SharedVisibilityField;
+  /** §10.3: Screen-space 8x8 tile classifier + Temporal Gradients + constant-budget VRRT. */
+  readonly vrrt: VrrtTileSystem;
   /** §4: real 3D StorageTexture Froxel volume (CSM/local shadow + local fog volumes + temporal + RGB/tau_s). */
   readonly froxelVolume: FroxelVolumeState;
   /** §3: AVBOIT adaptive voxel OIT + deterministic Compute GPU particles. */
@@ -298,6 +341,12 @@ export class RenderSession {
   readonly materials = new MaterialRecordDatabase();
   /** §6.5: GPU OBB depth-projected decal storage database (`P03_Decal`). */
   readonly decals = new DecalDatabase();
+  /** §12.1: Real-time light-space Newton-projected dispersive caustics (`P14g_Caustics`). */
+  readonly caustics: CausticsSystem;
+  /** §12.2: Hillaire (EGSR 2020) 4-LUT Compute physical atmosphere & dynamic Sky IBL (`P00d_Atmosphere`). */
+  readonly atmosphere: HillaireAtmosphereSystem;
+  /** §12.3: Screen-space weather wetness, puddles, rain-occlusion & raindrop ripples (`P03b_Wetness`). */
+  readonly weather: WeatherWetnessSystem;
   /** §7.1: Per-object dynamic motion contract (Skinned / Morph / Instanced / Batched + Reactive reset). */
   readonly dynamicMotion = new DynamicMotionSystem();
   /** §7.2: GPU compute frustum + prev-frame Hi-Z occlusion culling + 3-tier LOD indirect draw. */
@@ -319,7 +368,27 @@ export class RenderSession {
   /** Default attachment index for signals that share a multi-attachment MRT target. */
   private readonly defaultSignalAttachment = new Map<GraphSignal, number>([
     ['DirectSpecularRadiance', 1],
+    ['SourceRadiance', 2],
+    ['FogPrefix', 1],
+    ['fog:TransmittanceTauS' as LocalSignal, 2],
+    [SSR_RAY_PDF_SIGNAL, 1],
   ]);
+  /** Active HUD/API debug signal name (used to gate diagnostic-only 2D atlas mirrors). */
+  activeDebugSignal = 'FinalHDR';
+  /** Active pipeline P17_Present capabilities (keeps `snapshotFinalToSplitCompare` in lockstep). */
+  private activePresentUsesPost = false;
+  private readonly splitUsesPostUniform = uniform(0);
+  private readonly splitUsesRefractionUniform = uniform(0);
+  /** Optional hook registered by P11a_Froxel to refresh 2D diagnostic slices on readback. */
+  froxelDiagnosticRefresh: (() => void) | null = null;
+  /** Optional hook registered by P04l_TileClassify to refresh VRRT visualization on readback. */
+  vrrtDiagnosticRefresh: (() => void) | null = null;
+  /** Optional hook registered by P04m_BendSSS to blit StorageTexture on diagnostic readback. */
+  bendSssDiagnosticRefresh: (() => void) | null = null;
+  /** Optional hook registered by P07l_ReSTIR_Spatial to blit StorageTexture on diagnostic readback. */
+  restirDiagnosticRefresh: (() => void) | null = null;
+  /** Frame counter stamped when shared L0 depth pass already built Hi-Z mip 0. */
+  hizL0BuiltFrame = -1;
   private readonly boundEnvNodes: TslTextureNode[] = [];
   private readonly activeFallbackPolicies = new Map<GraphSignal, SignalFallbackPolicy>();
   private readonly perSignalFallbacks = new Map<string, RenderTarget>();
@@ -375,19 +444,38 @@ export class RenderSession {
       dividerWidth: uniform(0.002),
     };
 
-    // Fused 2-MRT direct-lighting RenderTarget shared by `DirectDiffuseIrradiance`
-    // (attachment #0 `output`) and `DirectSpecularRadiance` (attachment #1 `directSpecular`).
-    const directLightingTarget = makeRenderTarget(renderW, renderH, { hdr: true, count: 2 });
+    // §10.2 Fused 3-MRT direct-lighting + source-radiance RenderTarget (24 B/sample <= 32 B):
+    //   #0 `output`         -> DirectDiffuseIrradiance
+    //   #1 `directSpecular` -> DirectSpecularRadiance
+    //   #2 `sourceRadiance` -> SourceRadiance
+    const directLightingTarget = makeRenderTarget(renderW, renderH, { hdr: true, count: 3 });
     if (directLightingTarget.textures[0]) directLightingTarget.textures[0].name = 'output';
     if (directLightingTarget.textures[1]) directLightingTarget.textures[1].name = 'directSpecular';
+    if (directLightingTarget.textures[2]) directLightingTarget.textures[2].name = 'sourceRadiance';
+
+    // §10.2 Fused 3-MRT fog-medium + compose RenderTarget (24 B/sample <= 32 B):
+    //   #0 `output`       -> OpaqueFogHDR
+    //   #1 `fogPrefix`    -> FogPrefix
+    //   #2 `fogTransTauS` -> fog:TransmittanceTauS
+    const fogComposeTarget = makeRenderTarget(renderW, renderH, { hdr: true, count: 3 });
+    if (fogComposeTarget.textures[0]) fogComposeTarget.textures[0].name = 'output';
+    if (fogComposeTarget.textures[1]) fogComposeTarget.textures[1].name = 'fogPrefix';
+    if (fogComposeTarget.textures[2]) fogComposeTarget.textures[2].name = 'fogTransTauS';
 
     for (const signal of RENDER_HDR_SIGNALS) {
-      if (signal === 'DirectDiffuseIrradiance' || signal === 'DirectSpecularRadiance') {
+      if (
+        signal === 'DirectDiffuseIrradiance'
+        || signal === 'DirectSpecularRadiance'
+        || signal === 'SourceRadiance'
+      ) {
         this.pool.registerSingle(signal, directLightingTarget);
+      } else if (signal === 'OpaqueFogHDR' || signal === 'FogPrefix') {
+        this.pool.registerSingle(signal, fogComposeTarget);
       } else {
         this.pool.registerSingle(signal, makeRenderTarget(renderW, renderH, { hdr: true }));
       }
     }
+    this.pool.registerSingle('fog:TransmittanceTauS' as LocalSignal, fogComposeTarget);
     for (const signal of DISPLAY_HDR_SIGNALS) {
       this.pool.registerSingle(signal, makeRenderTarget(physDispW, physDispH, { hdr: true }));
     }
@@ -420,11 +508,13 @@ export class RenderSession {
     // `depth: true` already gives the atlas a depth renderbuffer for z-testing.
     // Attaching a full DepthTexture here wasted ~16 MiB of VRAM: no shader ever
     // sampled it (shadow depth is stored in the COLOR attachment instead).
-    // 32-bit float (`FloatType`) + `NearestFilter`: eliminates fp16 depth
-    // quantization shadow-acne stripes on walls and forbids hardware filter-before-compare.
+    // Single-channel 32-bit float (`r32float`) + `NearestFilter`: delivers a
+    // 4096² CSM atlas (2048² per cascade = 4× texel density) in the exact same
+    // 64 MiB VRAM footprint as legacy 2048² RGBA32F while keeping zero fp16 acne.
     const shadowTarget = makeRenderTarget(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE, {
       hdr: true,
       float32: true,
+      redOnly: true,
       nearest: true,
       depth: true,
     });
@@ -487,6 +577,7 @@ export class RenderSession {
       camWorldRow1: uniform(new Vector4(0, 1, 0, 0)),
       camWorldRow2: uniform(new Vector4(0, 0, 1, 0)),
       guardScale: uniform(new Vector2(1, 1)),
+      reversedZ: uniform(initialConfig.coordinates.depth === 'reversed' ? 1 : 0),
     };
 
     this.registerUniforms({
@@ -518,20 +609,23 @@ export class RenderSession {
       camWorldRow1: this.frameUniforms.camWorldRow1,
       camWorldRow2: this.frameUniforms.camWorldRow2,
       guardScale: this.frameUniforms.guardScale,
+      reversedZ: this.frameUniforms.reversedZ,
       splitEnabled: this.splitState.enabled,
       splitPos: this.splitState.splitPos,
     });
 
     this.defaultShadowMaterial = new MeshBasicNodeMaterial();
     this.defaultShadowMaterial.side = 2; // DoubleSide
+    this.defaultShadowMaterial.alphaTest = 0.5;
+    const defaultShadowZ = clamp(modelViewProjection.z.div(modelViewProjection.w), 0, 1);
     assignMaterialNodes(this.defaultShadowMaterial, {
-      colorNode: vec4(
-        clamp(modelViewProjection.z.div(modelViewProjection.w), 0, 1),
-      ),
+      colorNode: vec4(defaultShadowZ, defaultShadowZ, defaultShadowZ, 1),
+      opacityNode: buildTsmClipKeepNode(this.tsmClipCode),
     });
 
     this.defaultDepthMaterial = new MeshBasicNodeMaterial();
     assignMaterialNodes(this.defaultDepthMaterial, {
+      positionNode: buildBatchedGpuCullPositionNode(this),
       colorNode: vec4(
         clamp(positionView.z.mul(-1).div(this.frameUniforms.depthScale), 0, 1),
         positionView.z.mul(-1),
@@ -542,6 +636,7 @@ export class RenderSession {
 
     this.noCasterDepthMaterial = new MeshBasicNodeMaterial();
     assignMaterialNodes(this.noCasterDepthMaterial, {
+      positionNode: buildBatchedGpuCullPositionNode(this),
       colorNode: vec4(
         clamp(positionView.z.mul(-1).div(this.frameUniforms.depthScale), 0, 1),
         positionView.z.mul(-1),
@@ -552,6 +647,7 @@ export class RenderSession {
 
     const envIntensity = uniform(1);
     const envRotation = uniform(0);
+    const envRotationMask = uniform(1);
     const envBackgroundOn = uniform(0);
     const envDiffuseOn = uniform(0);
     const envSpecularOn = uniform(0);
@@ -559,7 +655,7 @@ export class RenderSession {
 
     const equirectUV = (direction: TslNode): TslNode =>
       vec2(
-        atan(direction.z, direction.x).div(6.2831853).add(0.5).add(envRotation),
+        atan(direction.z, direction.x).div(6.2831853).add(0.5).add(envRotation.mul(envRotationMask)),
         float(1).sub(acos(clamp(direction.y, -1, 1)).div(3.14159265)),
       );
 
@@ -611,20 +707,35 @@ export class RenderSession {
     const envTexNode = texture(platform.blackPlaceholderTex, equirectUV(envSurfaceDir));
     const envReflTexNode = texture(platform.blackPlaceholderTex, equirectUV(envReflDir));
     const envMissTexNode = texture(platform.blackPlaceholderTex, equirectUV(envMissDir));
+    // Prevent Three.js r187 TextureNode UUID-merging at WGSL compile time so
+    // `envTexNode` (skyIblDiffuseTex) and `envReflTexNode` (skyIblSpecularTex)
+    // keep independent GPU bindings when Dynamic Sky IBL activates later (§12.2).
+    (envTexNode as unknown as { mergeable: boolean }).mergeable = false;
+    (envReflTexNode as unknown as { mergeable: boolean }).mergeable = false;
+    (envMissTexNode as unknown as { mergeable: boolean }).mergeable = false;
     this.boundEnvNodes.push(envTexNode, envReflTexNode, envMissTexNode);
 
+    const textureRef = { value: platform.blackPlaceholderTex as unknown };
+    const sampleEnvDirection = (worldDir: TslNode): TslTextureNode => {
+      const node = textureLevel(textureRef.value, equirectUV(worldDir), 0);
+      this.boundEnvNodes.push(node);
+      return node;
+    };
+
     this.envState = {
-      textureRef: { value: platform.blackPlaceholderTex },
+      textureRef,
       envTexNode,
       envReflTexNode,
       envMissTexNode,
       envIntensity,
       envRotation,
+      envRotationMask,
       envBackgroundOn,
       envDiffuseOn,
       envSpecularOn,
       giMissFallbackOn,
       equirectUV,
+      sampleEnvDirection,
       viewToWorldDir,
       worldToViewDir,
       viewToWorldPos,
@@ -633,6 +744,7 @@ export class RenderSession {
     this.registerUniforms({
       envIntensity,
       envRotation,
+      envRotationMask,
       envBackgroundOn,
       envDiffuseOn,
       envSpecularOn,
@@ -659,25 +771,54 @@ export class RenderSession {
     this.lights.setIesScales(new Array(IES_PROFILE_COUNT).fill(ANALYTIC_IES_SCALE));
     this.clusters = new LightClusterResources(this, this.lights);
     this.shadowAtlas = new ShadowAtlasController(this);
+    this.shadowBlockerHiZ = new ShadowBlockerHierarchySystem(this);
     this.areaLightPrefilter = new AreaLightPrefilter(platform);
     this.hizPyramid = new ConservativeHiZPyramid(renderW, renderH, this.sceneDepth);
-    this.xegtaoPyramid = new XegtaoDepthPyramid(renderW, renderH, this.sceneDepth);
+    this.xegtaoPyramid = new XegtaoDepthPyramid(
+      renderW,
+      renderH,
+      this.sceneDepth,
+      this.hizPyramid.sharedXeGtaoL0Texture(),
+    );
     this.sourcePyramid = new SourceRadiancePyramid(
       renderW,
       renderH,
       this.pool.current('SourceRadiance'),
       this.sceneDepth.textures[0]!,
+      this.defaultSignalAttachment.get('SourceRadiance') ?? 0,
     );
+    this.blueNoise64 = createBlueNoise64Texture();
+    this.reflectionPyramid = new ReflectionSourcePyramid(
+      renderW,
+      renderH,
+      this.pool.current('ReflectionSourceHDR'),
+    );
+    this.bendSss = new BendSssSystem(this);
+    this.restirDi = new RestirDiSystem(this, this.lights);
+    this.sigmaShadow = new SigmaShadowSystem(this);
+    this.sharc = new SharcCacheSystem(this);
     this.reflectionProbes = new ReflectionProbeController(this);
+    this.ssRestir = new SsRestirSystem(this);
     // Pre-allocate post:ImportanceFeedback before SharedVisibilityField so P04f
     // can consume the previous frame's motion/DOF importance feedback (§8.2).
     this.ensureLocalSignalTarget('post:ImportanceFeedback', 'quarter', { hdr: true });
+    this.vrrt = new VrrtTileSystem(this);
     this.sharedVisibility = new SharedVisibilityField(this);
     this.froxelVolume = new FroxelVolumeState(this, initialConfig);
+    this.weather = new WeatherWetnessSystem(this);
     this.avboit = new AvboitState(this);
+    this.caustics = new CausticsSystem(this);
+    this.atmosphere = new HillaireAtmosphereSystem(this);
     this.gpuCulling = new GpuCullingSystem(this);
     this.gpuCulling.syncConfig(initialConfig.culling);
-    this.ensureLocalSignalTarget(SSR_HIT_BUFFER_SIGNAL, 'refl_signal', { hdr: true });
+    // §11.1: `refl:HitBuffer` (#0) + `refl:RayPdf` (#1) share one 2-MRT NearestFilter
+    // RGBA16F target at `refl_signal` resolution so P08_Specular writes both in 1 pass.
+    const ssrMrtTarget = makeRenderTarget(reflSigW, reflSigH, { hdr: true, count: 2, nearest: true });
+    if (ssrMrtTarget.textures[0]) ssrMrtTarget.textures[0].name = 'output';
+    if (ssrMrtTarget.textures[1]) ssrMrtTarget.textures[1].name = 'rayPdf';
+    this.pool.registerSingle(SSR_HIT_BUFFER_SIGNAL, ssrMrtTarget);
+    this.pool.registerSingle(SSR_RAY_PDF_SIGNAL, ssrMrtTarget);
+    this.localResizerSpecs.set(SSR_HIT_BUFFER_SIGNAL, 'refl_signal');
     this.ensureLocalSignalTarget(SPECULAR_HISTORY_SIGNAL, 'render', { hdr: true });
 
     // §8.3: Reusable GPU bilinear resample material for smooth history transfer
@@ -780,6 +921,19 @@ export class RenderSession {
     const rt = makeRenderTarget(w, h, opts);
     this.pool.registerSingle(signal, rt);
     this.localResizerSpecs.set(signal, scale);
+    return rt;
+  }
+
+  /** Register a fixed-resolution pipeline-local target (never resized with canvas). */
+  ensureFixedLocalSignalTarget(
+    signal: LocalSignal,
+    width: number,
+    height: number,
+    opts: RenderTargetOptions = { hdr: true },
+  ): RenderTarget {
+    if (this.pool.has(signal)) return this.pool.current(signal);
+    const rt = makeRenderTarget(Math.max(1, width), Math.max(1, height), opts);
+    this.pool.registerSingle(signal, rt);
     return rt;
   }
 
@@ -1021,6 +1175,14 @@ export class RenderSession {
     this.rebindSignalNodes(signal);
   }
 
+  /** Bind semantic `white` fallback RT to `signal` and rebind all sampling nodes. */
+  bindWhiteFallback(signal: GraphSignal): void {
+    this.platform.ensureFallbacksCleared();
+    this.pool.setOverride(signal, this.getPerSignalFallback(signal, 'white'));
+    this.activeFallbackPolicies.set(signal, 'white');
+    this.rebindSignalNodes(signal);
+  }
+
   clearSignalOverride(signal: GraphSignal): void {
     if (!this.pool.hasOverride(signal)) return;
     this.pool.setOverride(signal, null);
@@ -1064,9 +1226,22 @@ export class RenderSession {
       this.rebindSignalNodes(signal);
     }
 
-    for (const { signal, target } of passthroughs) {
-      if (!this.pool.has(target)) continue;
-      this.pool.setOverride(signal, this.pool.resolve(target));
+    // Resolve chained passthroughs transitively (e.g. FoggedHDR -> OpaqueFogHDR -> ClearOpaqueHDR)
+    // independent of declaration order.
+    const passthroughMap = new Map<GraphSignal, GraphSignal>(
+      passthroughs.map((p) => [p.signal, p.target]),
+    );
+    for (const { signal } of passthroughs) {
+      let cur: GraphSignal = signal;
+      const visited = new Set<GraphSignal>([cur]);
+      while (passthroughMap.has(cur)) {
+        const next = passthroughMap.get(cur)!;
+        if (visited.has(next)) break;
+        visited.add(next);
+        cur = next;
+      }
+      if (!this.pool.has(cur)) continue;
+      this.pool.setOverride(signal, this.pool.resolve(cur));
       this.rebindSignalNodes(signal);
     }
 
@@ -1161,6 +1336,9 @@ export class RenderSession {
       return readRenderTargetStats(this.platform.renderer, this.sceneDepth, signal, 0);
     }
     if (signal === 'FroxelInject') {
+      if (this.froxelDiagnosticRefresh) {
+        this.froxelDiagnosticRefresh();
+      }
       return readRenderTargetStats(this.platform.renderer, this.froxelInject, signal);
     }
     if (signal === 'transport:DirectionalSH') {
@@ -1173,6 +1351,12 @@ export class RenderSession {
       return readRenderTargetStats(this.platform.renderer, target, signal, target.textures.length > 1 ? 1 : 0);
     }
     const mapped: GraphSignal = signal === 'History' ? 'TemporalHistory' : signal;
+    if (mapped === 'FroxelGrid' && this.froxelDiagnosticRefresh) {
+      this.froxelDiagnosticRefresh();
+    }
+    if (mapped === 'gi:VrrtTileClass' && this.vrrtDiagnosticRefresh) {
+      this.vrrtDiagnosticRefresh();
+    }
     const policy = this.activeFallbackPolicies.get(mapped);
     if (typeof policy === 'string') {
       const rgba: readonly [number, number, number, number] = policy === 'white'
@@ -1182,6 +1366,12 @@ export class RenderSession {
           : [0, 0, 0, 0];
       const baseTarget = this.pool.current(mapped);
       return constantSignalStats(signal, baseTarget.width, baseTarget.height, rgba);
+    }
+    if (mapped === BEND_SSS_SIGNAL && this.bendSssDiagnosticRefresh) {
+      this.bendSssDiagnosticRefresh();
+    }
+    if (mapped === RESTIR_SPATIAL_SIGNAL && this.restirDiagnosticRefresh) {
+      this.restirDiagnosticRefresh();
     }
     const target = this.pool.resolve(mapped);
     const att = this.defaultSignalAttachment.get(mapped) ?? 0;
@@ -1198,6 +1388,18 @@ export class RenderSession {
     signal: GraphSignal | 'History' | 'FinalHDR' | 'IndirectDiffuseIrradiance' | 'ClearOpaqueHDR' | 'FoggedHDR' | 'FogPrefix' = 'FinalHDR',
   ): Promise<LinearHdrReadback> {
     const mapped: GraphSignal = (signal === 'History' ? 'TemporalHistory' : signal) as GraphSignal;
+    if (mapped === 'FroxelGrid' && this.froxelDiagnosticRefresh) {
+      this.froxelDiagnosticRefresh();
+    }
+    if (mapped === 'gi:VrrtTileClass' && this.vrrtDiagnosticRefresh) {
+      this.vrrtDiagnosticRefresh();
+    }
+    if (mapped === BEND_SSS_SIGNAL && this.bendSssDiagnosticRefresh) {
+      this.bendSssDiagnosticRefresh();
+    }
+    if (mapped === RESTIR_SPATIAL_SIGNAL && this.restirDiagnosticRefresh) {
+      this.restirDiagnosticRefresh();
+    }
     const target = this.pool.resolve(mapped);
     const att = this.defaultSignalAttachment.get(mapped) ?? 0;
     return readRenderTargetFloat32(
@@ -1225,33 +1427,54 @@ export class RenderSession {
     }
   }
 
+  /** Sync active pipeline P17_Present source flags so `snapshotFinalToSplitCompare` matches 1:1. */
+  setActivePresentCapabilities(includePost: boolean, includeRefraction: boolean): void {
+    this.activePresentUsesPost = includePost;
+    this.splitUsesPostUniform.value = includePost ? 1 : 0;
+    this.splitUsesRefractionUniform.value = includeRefraction ? 1 : 0;
+  }
+
   /**
-   * §9.2: Copy the current scene-linear HDR (`post:PostHDR` when available, else
-   * `FinalHDR`, with sky background baked in linear space using the same
-   * `adaptedExposureGain` as `P17_Present`) into `splitCompareTarget` so
-   * `P17_Present` can wipe seamlessly between two arms/pipelines.
+   * §9.2: Copy the current scene-linear HDR (`post:PostHDR` when active on the
+   * current pipeline, else `FinalHDR`, with sky background baked in linear space
+   * using the same `adaptedExposureGain` as `P17_Present`) into
+   * `splitCompareTarget` so `P17_Present` can wipe seamlessly between two
+   * arms/pipelines.
    */
   snapshotFinalToSplitCompare(): void {
     const postSignal = 'post:PostHDR' as GraphSignal;
-    const finalTex = this.pool.has(postSignal)
+    const finalTex = this.activePresentUsesPost && this.pool.has(postSignal)
       ? this.pool.resolve(postSignal).textures[0]!
       : this.pool.resolve('FinalHDR').textures[0]!;
     if (!this.splitCopyMaterial || !this.splitCopyTexNode) {
       const srcNode = texture(finalTex, uv());
       const depthMask = clamp(texture(this.sceneDepth.textures[0]!, uv()).a.mul(100000), 0, 1);
-      const transCov = step(float(0.004), this.sampleSignal('TransparentAccum', uv()).a);
+      const transCov = clamp(this.sampleSignal('TransparentAccum', uv()).a, float(0), float(1));
       const refractCov = this.pool.has('mat:RefractionHDR')
-        ? step(float(0.004), this.sampleSignal('mat:RefractionHDR', uv()).a)
+        ? clamp(this.sampleSignal('mat:RefractionHDR', uv()).a, float(0), float(1)).mul(this.splitUsesRefractionUniform)
         : float(0);
       const geomMask = max(depthMask, max(transCov, refractCov));
-      const skyAutoGain = this.adaptedExposureGainNode ?? float(1);
-      const skyLinear = max(
+      const skyAutoGain = mix(float(1), this.adaptedExposureGainNode ?? float(1), this.splitUsesPostUniform);
+      const snapRayView = vec3(
+        uv().x.mul(2).sub(1).mul(this.frameUniforms.camTanHalfFov).mul(this.frameUniforms.camAspect),
+        float(1).sub(uv().y.mul(2)).mul(this.frameUniforms.camTanHalfFov),
+        float(-1),
+      );
+      const snapRayWorld = this.envState.viewToWorldDir(snapRayView);
+      const atmosSkyLinear = max(
+        this.atmosphere.sampleSkyViewTsl(snapRayWorld).mul(this.frameUniforms.exposure).mul(skyAutoGain),
+        vec3(0),
+      );
+      const hdriSkyLinear = max(
         this.envState.envMissTexNode.rgb.mul(this.envState.envIntensity).mul(this.frameUniforms.exposure).mul(skyAutoGain),
         vec3(0),
       );
+      const atmosOn = this.atmosphere.uniforms.enabled;
+      const skyLinear = mix(hdriSkyLinear, atmosSkyLinear, atmosOn);
+      const skyBgActive = max(this.envState.envBackgroundOn, atmosOn);
       const withSky = mix(
         srcNode.rgb,
-        mix(srcNode.rgb, skyLinear, this.envState.envBackgroundOn),
+        mix(srcNode.rgb, skyLinear, skyBgActive),
         float(1).sub(geomMask),
       );
       this.splitCopyTexNode = srcNode;
@@ -1310,14 +1533,16 @@ export class RenderSession {
     this.froxelVolume.invalidateHistory('lighting_revision');
   }
 
-  updateFrameMatrices(worldLightDir: Vector3): void {
+  updateFrameMatrices(worldLightDir: Vector3, reversedZ = false): void {
     const j = this.frameUniforms.jitter.value;
+    this.frameUniforms.reversedZ.value = reversedZ ? 1 : 0;
     const res = this.matrixTracker.update(
       this.platform.camera,
       this.shadowFrustum.camera,
       worldLightDir,
       this.guardScaleState,
       [j.x, j.y],
+      reversedZ,
     );
     this.frameUniforms.lightRows.row0.value = res.lightRows[0];
     this.frameUniforms.lightRows.row1.value = res.lightRows[1];
@@ -1535,6 +1760,10 @@ export class RenderSession {
       this.hizPyramid.resize(renderW, renderH);
       this.xegtaoPyramid.resize(renderW, renderH);
       this.sourcePyramid.resize(renderW, renderH);
+      this.reflectionPyramid.resize(renderW, renderH);
+      this.bendSss.resize(renderW, renderH);
+      this.ssRestir.resize(renderW, renderH);
+      this.vrrt.resize(renderW, renderH);
       this.sharedVisibility.resize(renderW, renderH);
       this.froxelVolume.resizeCanvas(renderW, renderH);
       this.avboit.resize(renderW, renderH);
@@ -1619,13 +1848,25 @@ export class RenderSession {
     this.decals.dispose(renderer);
     this.dynamicMotion.dispose(renderer);
     this.shadowAtlas.dispose();
+    this.restirDi.dispose(renderer);
+    this.shadowBlockerHiZ.dispose(renderer);
+    this.sigmaShadow.dispose();
+    this.sharc.dispose(renderer);
     this.hizPyramid.dispose();
     this.xegtaoPyramid.dispose();
     this.sourcePyramid.dispose();
+    this.blueNoise64.dispose();
+    this.reflectionPyramid.dispose();
+    this.bendSss.dispose(renderer);
+    this.ssRestir.dispose(renderer);
     this.reflectionProbes.dispose();
+    this.vrrt.dispose();
     this.sharedVisibility.dispose(renderer);
     this.froxelVolume.dispose(renderer);
     this.avboit.dispose(renderer);
+    this.caustics.dispose();
+    this.atmosphere.dispose();
+    this.weather.dispose();
     this.gpuCulling.dispose(renderer);
     this.iesAtlas.dispose();
     this.cookieAtlas.dispose();

@@ -1,6 +1,8 @@
 import {
   Color,
   DoubleSide,
+  GreaterEqualDepth,
+  LessEqualDepth,
   MeshBasicNodeMaterial,
   type Material,
   type Side,
@@ -32,6 +34,7 @@ import {
 } from '../../platform/three/tsl.js';
 import type { PbrSurfaceDesc } from '../../platform/three/createPlatform.js';
 import { accumulateDirectLights } from '../lighting/directLightLoop.js';
+import { buildTsmClipKeepNode } from '../lighting/shadowAtlas.js';
 import { LOCAL_SHADOW_ATLAS_SIGNAL } from '../lighting/shadowAtlas.js';
 import { factorRGBA } from '../../scene/materialHeuristics.js';
 import { AREA_LIGHT_PREFILTER_SIGNAL } from './areaLightPrefilterFeature.js';
@@ -249,9 +252,10 @@ export function createForwardMaterialAdapter(
       if (cutoff > 0 && desc.map) {
         shadowMat = new MeshBasicNodeMaterial();
         shadowMat.side = desc.side !== undefined ? (desc.side as Side) : DoubleSide;
+        const shadowZ = clamp(modelViewProjection.z.div(modelViewProjection.w), 0, 1);
         assignMaterialNodes(shadowMat, {
-          colorNode: vec4(clamp(modelViewProjection.z.div(modelViewProjection.w), 0, 1)),
-          opacityNode: texture(desc.map, uv()).a.mul(fa),
+          colorNode: vec4(shadowZ, shadowZ, shadowZ, 1),
+          opacityNode: texture(desc.map, uv()).a.mul(fa).mul(buildTsmClipKeepNode(session.tsmClipCode)),
         });
         shadowMat.alphaTest = cutoff;
 
@@ -312,21 +316,28 @@ export function createForwardShadingFeature(session: RenderSession): RenderFeatu
       const executors = new Map<string, PassExecutor<RenderSession>>();
       const f = session.frameUniforms;
 
-      executors.set('F01_DepthPrepass', () => {
+      executors.set('F01_DepthPrepass', (ctx) => {
         session.clearSignalOverride('GBufferDepth');
+        const reversedZ = ctx.config.coordinates.depth === 'reversed';
+        const depthFunc = reversedZ ? GreaterEqualDepth : LessEqualDepth;
+        const rendererApi = session.platform.renderer as unknown as { setClearDepth?: (d: number) => void };
         const opaque = session.platform.queues.opaque;
         for (const item of opaque) {
           const d = item.desc;
           const selfLum = (d.emissive[0] + d.emissive[1] + d.emissive[2]) > 0.05 || Boolean(d.emissiveMap);
           const noContact = d.noContactShadow === true || selfLum;
           const fallbackDepth = noContact ? session.noCasterDepthMaterial : session.defaultDepthMaterial;
-          item.mesh.material = (item.adapted.depth ?? fallbackDepth) as Material;
+          const dm = (item.adapted.depth ?? fallbackDepth) as Material;
+          if (dm.depthFunc !== depthFunc) dm.depthFunc = depthFunc;
+          item.mesh.material = dm;
         }
         session.platform.camera.layers.set(0);
         session.platform.renderer.setRenderTarget(session.sceneDepth);
         session.platform.renderer.setClearColor(clearBlack, 0);
+        rendererApi.setClearDepth?.(reversedZ ? 0 : 1);
         session.platform.renderer.clear();
         session.platform.renderer.render(session.platform.scene, session.platform.camera);
+        rendererApi.setClearDepth?.(1);
         session.platform.renderer.setRenderTarget(null);
         for (const item of opaque) {
           item.mesh.material = item.adapted.main as Material;
@@ -348,13 +359,22 @@ export function createForwardShadingFeature(session: RenderSession): RenderFeatu
         }),
       );
 
-      executors.set('F02_ForwardOpaque', () => {
+      executors.set('F02_ForwardOpaque', (ctx) => {
         session.clearSignalOverride(FORWARD_OPAQUE_SIGNAL);
+        const reversedZ = ctx.config.coordinates.depth === 'reversed';
+        const depthFunc = reversedZ ? GreaterEqualDepth : LessEqualDepth;
+        const rendererApi = session.platform.renderer as unknown as { setClearDepth?: (d: number) => void };
+        for (const item of session.platform.queues.opaque) {
+          const mat = item.adapted.main as Material;
+          if (mat.depthFunc !== depthFunc) mat.depthFunc = depthFunc;
+        }
         session.platform.camera.layers.set(0);
         session.platform.renderer.setRenderTarget(opaqueTarget);
         session.platform.renderer.setClearColor(clearBlack, 0);
+        rendererApi.setClearDepth?.(reversedZ ? 0 : 1);
         session.platform.renderer.clear();
         session.platform.renderer.render(session.platform.scene, session.platform.camera);
+        rendererApi.setClearDepth?.(1);
         session.platform.renderer.setRenderTarget(null);
         session.pool.swap(FORWARD_OPAQUE_SIGNAL);
       });

@@ -45,10 +45,25 @@ const { browser, page, errors } = await openRuntime({ viewport: { width: 960, he
 // EVERY stage so A/B is deterministic and asserts exact signed GPU readback.
 await page.evaluate(() => {
   const api = window.__P2_RUNTIME;
+  // Isolate direct-lighting A/B from interactive presentation sky IBL & post bloom
+  // so deferred/forward gains and subtle LTC/cookie/penumbra deltas are measured honestly.
+  api.applyPostPreset('scientific_neutral');
   const c = api.getConfig();
   api.setConfig({
     ...c,
-    transport: { ...c.transport, historyMaxFrames: 0, multiBounce: false },
+    inputMode: 'strict_screen',
+    lighting: {
+      ...c.lighting,
+      environmentDiffuse: false,
+      environmentSpecular: false,
+    },
+    reflection: { ...c.reflection, fallback: 'none' },
+    transport: {
+      ...c.transport,
+      missPolicy: 'zero_with_confidence',
+      historyMaxFrames: 0,
+      multiBounce: false,
+    },
     post: { ...c.post, taa: false },
   });
   api.setDeterministicCapture(true, { seedFrame: 1 });
@@ -417,6 +432,9 @@ try {
   /* ---------------- §1.4 CSM + local shadow atlas ---------------------- */
   await setDiagnostics({ depthOrigin: 0, angularRadius: 0.0045 });
   await setLighting({ ...BASE });
+  // One steady-state warmup frame so local atlas tiles are cached identically for
+  // both 1-cascade (`shadowBase`: 1 CSM + 4 local) and 4-cascade (`csm4`: 4 CSM + 4 local).
+  await pin();
   const shadowBase = await stage('shadow_base', {}, { cap: true });
   const shadowsOff = await stage('shadow_off', { shadowMaps: false }, { cap: true });
   const shadowDelta = delta(shadowBase.diffuse, shadowsOff.diffuse);

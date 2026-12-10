@@ -197,6 +197,18 @@ export function strictScreenConfigIssues(config: RendererConfig): CapabilityIssu
       message: 'lighting.environmentDiffuse/Specular must both be false in strict_screen',
     });
   }
+  if (config.atmosphere.enabled && config.atmosphere.dynamicSkyIbl) {
+    issues.push({
+      severity: 'error', code: 'STRICT_SCREEN_ATMOSPHERE_IBL',
+      message: 'atmosphere.dynamicSkyIbl injects external sky IBL and must be false in strict_screen',
+    });
+  }
+  if (config.transport.sharcCache) {
+    issues.push({
+      severity: 'error', code: 'STRICT_SCREEN_SHARC_CACHE',
+      message: 'transport.sharcCache persists off-screen world-space radiance (Arm D expanded_inputs only) and is forbidden in strict_screen',
+    });
+  }
   return issues;
 }
 
@@ -214,7 +226,7 @@ export function validateImplementedValues(config: RendererConfig): CapabilityIss
   if (config.post.outputTransformCount !== 1) {
     issues.push({
       severity: 'error', code: 'POST_OUTPUT_TRANSFORM_UNSUPPORTED',
-      message: `post.outputTransformCount=${config.post.outputTransformCount}: P17 applies exactly one ACES+gamma output transform; other counts are unimplemented and must not be silently ignored`,
+      message: `post.outputTransformCount=${config.post.outputTransformCount}: P17 applies strictly one Domain B output transform (ToneMapper / 32^3 LUT + OETF); other counts are forbidden`,
     });
   }
   return issues;
@@ -301,6 +313,39 @@ const FEATURE_BINDINGS: ReadonlyArray<{ id: string; enabled: (config: RendererCo
   { id: 'jbu_upsampling', enabled: () => true },
   { id: 'dynamic_resolution', enabled: (c) => c.resolution.dynamic },
   { id: 'reblur_mrt_transport', enabled: (c) => c.transport.backend !== 'none' },
+  // §11: 2nd-generation screen-space breakthroughs (SSSR, BendSSS, SS-ReSTIR GI, RC Bilinear Fix & Guiding).
+  { id: 'stochastic_vndf_ssr', enabled: (c) => c.reflection.enabled && c.reflection.tracingMode === 'stochastic_vndf' },
+  { id: 'bend_screen_space_shadows', enabled: (c) => c.lighting.contactShadows && c.lighting.screenShadowMode === 'bend_sss' },
+  { id: 'ss_restir_gi', enabled: (c) => c.transport.backend === 'ss_restir' },
+  { id: 'rc_bilinear_fix', enabled: (c) => c.transport.backend === 'radiance_cascades' && c.transport.rcBilinearFix },
+  { id: 'rc_importance_guiding', enabled: (c) => c.transport.backend === 'ss_restir' && c.transport.rcGuiding },
+  // §12: Newton-method refraction & light-space caustics, Hillaire 2020 atmosphere/TOD, screen-space weather, advanced volumetric fog.
+  { id: 'newton_refraction', enabled: (c) => c.materials.newtonRefraction && (c.materials.transmission || c.materials.water) },
+  { id: 'light_space_caustics', enabled: (c) => c.materials.caustics && (c.materials.transmission || c.materials.water) },
+  { id: 'physical_atmosphere_tod', enabled: (c) => c.atmosphere.enabled },
+  { id: 'screen_space_weather', enabled: (c) => c.weather.enabled },
+  { id: 'volumetric_self_shadowing', enabled: (c) => c.fog.mode === 'froxel' && c.fog.selfShadowing },
+  { id: 'reflection_path_fog', enabled: (c) => c.fog.mode !== 'off' && c.fog.reflectionFog && c.reflection.enabled },
+  // §13: Modular 3-Domain PostProcessFeatures stack (Domain A optical, Domain B ToneMappers & 32^3 LUT, Domain C imaging & Scopes).
+  { id: 'post_lens_flare_glare', enabled: (c) => c.post.lensFlare || c.post.anamorphicStreak || c.post.starburst },
+  { id: 'post_halation_lens_dirt', enabled: (c) => c.post.halation || (c.post.bloom && c.post.lensDirtIntensity > 0) },
+  { id: 'post_local_tonemap', enabled: (c) => c.post.localToneMap },
+  { id: 'post_tonemapper_suite', enabled: (c) => c.post.toneMapper !== 'aces_fitted' },
+  { id: 'post_color_grading_3dlut', enabled: (c) => c.post.colorGrading },
+  { id: 'post_cas_sharpen', enabled: (c) => c.post.sharpen },
+  { id: 'post_smaa_1x', enabled: (c) => c.post.smaa },
+  { id: 'post_lens_optics_film', enabled: (c) => c.post.lensDistortion || c.post.chromaticAberration || c.post.vignette || c.post.filmGrain || c.post.dithering },
+  { id: 'post_stylized_filters', enabled: (c) => c.post.outline || c.post.kuwahara || c.post.retro },
+  { id: 'post_gpu_color_scopes', enabled: (c) => c.post.colorScopes !== 'off' },
+  // §14: ReSTIR DI, Blocker Hierarchy + SIGMA-lite, Tetrahedral TSM, Arm D SHaRC, Reversed-Z, Clustered Decals & Visibility Buffer.
+  { id: 'restir_di', enabled: (c) => c.lighting.directMode === 'restir_di' },
+  { id: 'shadow_blocker_hierarchy', enabled: (c) => c.lighting.shadowMaps && c.lighting.shadowBlockerHierarchy },
+  { id: 'sigma_lite_shadow_denoiser', enabled: (c) => c.lighting.shadowMaps && c.lighting.shadowDenoiser === 'sigma_lite' },
+  { id: 'tetrahedral_shadow_mapping', enabled: (c) => c.lighting.shadowMaps && c.lighting.pointShadowBackend !== 'cubemap_6face' },
+  { id: 'sharc_world_radiance_cache', enabled: (c) => c.transport.sharcCache },
+  { id: 'reversed_z_depth', enabled: (c) => c.coordinates.depth === 'reversed' },
+  { id: 'clustered_decals', enabled: (c) => c.materials.decals },
+  { id: 'visibility_buffer_deferred', enabled: (c) => c.pipelineId === 'visibility_buffer_deferred' },
 ];
 
 /**

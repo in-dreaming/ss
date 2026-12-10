@@ -1,5 +1,6 @@
 import {
   If,
+  Loop,
   acos,
   atan,
   clamp,
@@ -11,7 +12,9 @@ import {
   mix,
   mod,
   normalize,
+  select,
   step,
+  uint,
   vec3,
   vec4,
   type TslNode,
@@ -85,6 +88,10 @@ export interface DirectLightInputs {
   readonly isHair?: TslNode | undefined;
   readonly extendedPbrEnabled?: TslUniform<number> | undefined;
   readonly hairEnabled?: TslUniform<number> | undefined;
+  /** §12.1 Optional RGB dispersive caustics modulation applied strictly to directional sun irradiance. */
+  readonly sunCausticMod?: TslNode | undefined;
+  /** §14.1 Optional runtime gate enabling ReSTIR DI 1-2 winning light evaluation (deferred P05a). */
+  readonly restirDiEnabled?: TslUniform<number> | undefined;
 }
 
 export interface DirectLightAccumulation {
@@ -133,7 +140,7 @@ export function accumulateDirectLights(
     ? input.isHair.mul(input.hairEnabled)
     : null;
 
-  clusters.forEachLight(input.screenUV, input.viewZ, (li) => {
+  const evaluateSingleLight = (li: TslNode, weightScale: TslNode): void => {
     const v0 = clusters.lightField(li, 0);
     const v1 = clusters.lightField(li, 1);
     const v2 = clusters.lightField(li, 2);
@@ -211,7 +218,10 @@ export function accumulateDirectLights(
       input.screenUV,
     );
     const visibility = mix(localVisibility, input.sunVisibility, isDirectional);
-    const lightColor = v2.rgb.mul(v2.w);
+    const causticMod = input.sunCausticMod
+      ? mix(vec3(1, 1, 1), input.sunCausticMod, isDirectional)
+      : vec3(1, 1, 1);
+    const lightColor = v2.rgb.mul(v2.w).mul(causticMod);
     const radiance = lightColor.mul(attenuation).mul(coneMask).mul(iesMask).mul(visibility);
     // Area / extended emitters must NOT be pre-multiplied by 1/d^2 or NdotL:
     // the LTC form factor already contains both.
@@ -442,10 +452,53 @@ export function accumulateDirectLights(
     });
 
     // extendedLightShapes = false MUST remove every extended contribution.
-    const keep = float(1).sub(isExtended.mul(float(1).sub(input.shapesEnabled)));
+    const keep = float(1).sub(isExtended.mul(float(1).sub(input.shapesEnabled))).mul(weightScale);
     diffuse.addAssign(lightDiffuse.mul(keep));
     specular.addAssign(lightSpecular.mul(keep));
-  });
+  };
+
+  // Single unified light loop emitting `evaluateSingleLight` EXACTLY ONCE in WGSL
+  // across clustered, unclustered, and §14.1 ReSTIR DI paths (5x smaller WGSL & fast compile!).
+  const clusterRange = clusters.clusterRangeAt(input.screenUV, input.viewZ);
+  const useCluster = clusters.uniforms.enabled.greaterThan(0.5);
+  const stdCount = select(useCluster, clusterRange.count, uint(session.lights.lightCount));
+
+  if (input.restirDiEnabled) {
+    const useRestir = input.restirDiEnabled.greaterThan(0.5);
+    const winners = session.restirDi.sampleWinnersAt(input.screenUV);
+    const gCount = uint(session.lights.globalLightCount).toVar();
+    const loopCount = select(useRestir, gCount.add(uint(2)), stdCount).toVar();
+
+    Loop({ start: uint(0), end: loopCount, type: 'uint', condition: '<', name: 'k' }, ({ k }) => {
+      const stdLi = select(useCluster, clusters.indicesRead.element(clusterRange.base.add(k)), k);
+
+      // ReSTIR DI slots:
+      //   k < globalLightCount  -> ALL leading directional & hemisphere lights evaluated deterministically (W = 1)
+      //   k == globalLightCount -> local reservoir winner A
+      //   k == globalLightCount + 1 -> local reservoir winner B
+      const isGlobalSlot = k.lessThan(gCount);
+      const isSlotA = k.equal(gCount);
+      const restirRawIdx = select(isGlobalSlot, float(k), select(isSlotA, winners.lightA, winners.lightB));
+      const restirW = select(isGlobalSlot, float(1), select(isSlotA, winners.weightA, winners.weightB));
+      const restirValid = select(
+        isGlobalSlot,
+        float(1),
+        step(float(-0.5), restirRawIdx).mul(step(float(1e-6), restirW)),
+      );
+
+      const li = select(useRestir, uint(max(restirRawIdx, float(0))), stdLi);
+      const wScale = select(useRestir, restirW, float(1));
+      const active = select(useRestir, restirValid, float(1));
+      If(active.greaterThan(0.5), () => {
+        evaluateSingleLight(li, wScale);
+      });
+    });
+  } else {
+    Loop({ start: uint(0), end: stdCount, type: 'uint', condition: '<', name: 'k' }, ({ k }) => {
+      const li = select(useCluster, clusters.indicesRead.element(clusterRange.base.add(k)), k);
+      evaluateSingleLight(li, float(1));
+    });
+  }
 
   return {
     diffuse: max(diffuse.mul(input.surfaceMask), vec3(0)),

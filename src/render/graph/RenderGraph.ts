@@ -59,7 +59,7 @@ export const DEFAULT_SIGNAL_FALLBACKS: Readonly<Record<string, SignalFallbackPol
   ReflectionSourceHDR: 'zero',
   FroxelGrid: 'identity_fog',
   FogPrefix: 'identity_fog',
-  OpaqueFogHDR: 'zero',
+  OpaqueFogHDR: { passthrough: 'ClearOpaqueHDR' },
   FoggedHDR: { passthrough: 'OpaqueFogHDR' },
   TransparentAccum: 'zero',
   GIHistory: 'zero',
@@ -84,6 +84,8 @@ export function evaluateCondition(
   switch (condition.kind) {
     case 'flag':
       return configValue(config, condition.path) === condition.equals;
+    case 'notEquals':
+      return configValue(config, condition.path) !== condition.value;
     case 'milestoneAtMost': {
       const ceiling = MILESTONE_ORDER.indexOf(milestoneCeiling);
       return MILESTONE_ORDER.indexOf(condition.milestone) <= ceiling;
@@ -515,12 +517,27 @@ export class RenderGraph {
       }
     }
 
-    // Record semantic fallbacks for any declared signal whose producer was disabled.
+    // Record semantic fallbacks for any declared signal whose producer was disabled,
+    // resolving transitive passthrough chains to the actual live upstream producer.
     const allDeclaredSignals = new Set<GraphSignal>(this.specs.flatMap((spec) => spec.writes));
     const fallbacks: SignalFallbackBinding[] = [];
     for (const signal of allDeclaredSignals) {
       if (produced.has(signal)) continue;
-      const policy = this.signalFallbacks[signal] ?? 'zero';
+      let policy: SignalFallbackPolicy = this.signalFallbacks[signal] ?? 'zero';
+      if (typeof policy === 'object' && 'passthrough' in policy) {
+        let cur: GraphSignal = policy.passthrough;
+        const visited = new Set<GraphSignal>([signal]);
+        while (!produced.has(cur) && !visited.has(cur)) {
+          visited.add(cur);
+          const next = this.signalFallbacks[cur];
+          if (next && typeof next === 'object' && 'passthrough' in next) {
+            cur = next.passthrough;
+          } else {
+            break;
+          }
+        }
+        policy = { passthrough: cur };
+      }
       fallbacks.push({ signal, policy });
     }
     fallbacks.sort((a, b) => a.signal.localeCompare(b.signal));

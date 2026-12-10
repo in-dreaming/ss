@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "engine": "blender-5.2.3-cycles",
   "device": "Cycles-OPTIX (NVIDIA GeForce RTX 4080 SUPER)",
-  "generatedAtUTC": "2026-11-21T14:49:17Z",
+  "generatedAtUTC": "2026-12-01T19:05:38Z",
   "width": 480,
   "height": 270,
-  "sppPerSeed": 2048,
-  "totalSpp": 4096,
+  "sppPerSeed": 6144,
+  "totalSpp": 12288,
   "seedA": 36449,
   "seedB": 72898,
   "darkRegionEpsilon": 0.01,
@@ -118,6 +118,366 @@
         "converged": true
       },
       "elapsedSec": 18.16
+    },
+    {
+      "sceneId": "khronos_fox",
+      "milestone": "M5",
+      "description": "Khronos Fox (Skinned skeletal sample, Cycles-OPTIX dual-seed reference)",
+      "camera": {
+        "position": [
+          140.0,
+          75.0,
+          165.0
+        ],
+        "target": [
+          0.0,
+          45.0,
+          0.0
+        ],
+        "fovDegrees": 52.0
+      },
+      "fogEnabled": false,
+      "f32Path": "G:/work/tech/tools/ss/reports/reference/khronos_fox.f32",
+      "exrPath": "G:/work/tech/tools/ss/reports/reference/khronos_fox.exr",
+      "pngPath": "G:/work/tech/tools/ss/reports/reference/khronos_fox.png",
+      "sha256": "5a1a5afa6d060e713318e89d2fa1645933ad262372e191e8625c7a0d6ed090cc",
+      "width": 480,
+      "height": 270,
+      "meanRgb": [
+        0.180152,
+        0.187803,
+        0.209126
+      ],
+      "dualSeedConvergence": {
+        "linearSmape": 0.000131,
+        "acesSsim": 0.999996,
+        "converged": true
+      },
+      "elapsedSec": 4.38
+    },
+    {
+      "sceneId": "khronos_transmission_test",
+      "milestone": "M5",
+      "description": "Khronos TransmissionTest (KHR_materials_transmission + IOR reference)",
+      "camera": {
+        "position": [
+          0.0,
+          0.25,
+          2.6
+        ],
+        "target": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "fovDegrees": 52.0
+      },
+      "fogEnabled": false,
+      "f32Path": "G:/work/tech/tools/ss/reports/reference/khronos_transmission_test.f32",
+      "exrPath": "G:/work/tech/tools/ss/reports/reference/khronos_transmission_test.exr",
+      "pngPath": "G:/work/tech/tools/ss/reports/reference/khronos_transmission_test.png",
+      "sha256": "3d757d54efb2621fc75cc610f32bde654c8bec210295d12725aaac21f46f433e",
+      "width": 480,
+      "height": 270,
+      "meanRgb": [
+        0.25913,
+        0.273911,
+        0.294171
+      ],
+      "dualSeedConvergence": {
+        "linearSmape": 0.003008,
+        "acesSsim": 0.998844,
+        "converged": true
+      },
+      "elapsedSec": 3.54
+    },
+    {
+      "sceneId": "khronos_a_beautiful_game",
+      "milestone": "M5",
+      "description": "Khronos ABeautifulGame (glass/wood/transmission/clearcoat chess reference)",
+      "camera": {
+        "position": [
+          0.42,
+          0.34,
+          0.52
+        ],
+        "target": [
+          0.0,
+          0.08,
+          0.0
+        ],
+        "fovDegrees": 52.0
+      },
+      "fogEnabled": false,
+      "f32Path": "G:/work/tech/tools/ss/reports/reference/khronos_a_beautiful_game.f32",
+      "exrPath": "G:/work/tech/tools/ss/reports/reference/khronos_a_beautiful_game.exr",
+      "pngPath": "G:/work/tech/tools/ss/reports/reference/khronos_a_beautiful_game.png",
+      "sha256": "e63a8e0c0f45419677e1d6eb3e4e49e84cf58def8cac763eeedbe528a9684f16",
+      "width": 480,
+      "height": 270,
+      "meanRgb": [
+        0.151703,
+        0.166185,
+        0.182336
+      ],
+      "dualSeedConvergence": {
+        "linearSmape": 0.00273,
+        "acesSsim": 0.999042,
+        "converged": true
+      },
+      "elapsedSec": 4.91
+    },
+    {
+      "sceneId": "blender_classroom",
+      "milestone": "M5",
+      "description": "Blender Classroom CC0 (indoor multi-bounce GI standard architectural reference)",
+      "camera": {
+        "position": [
+          -2.2,
+          1.45,
+          2.8
+        ],
+        "target": [
+          0.8,
+          1.15,
+          -1.5
+        ],
+        "fovDegrees": 52.0
+      },
+      "fogEnabled": false,
+      "f32Path": "G:/work/tech/tools/ss/reports/reference/blender_classroom.f32",
+      "exrPath": "G:/work/tech/tools/ss/reports/reference/blender_classroom.exr",
+      "pngPath": "G:/work/tech/tools/ss/reports/reference/blender_classroom.png",
+      "sha256": "ef4755da6a2d9178ecd305b48b73f0238af8de601181278b0cac45059e346f84",
+      "width": 480,
+      "height": 270,
+      "meanRgb": [
+        0.298292,
+        0.231535,
+        0.197715
+      ],
+      "dualSeedConvergence": {
+        "linearSmape": 0.025852,
+        "acesSsim": 0.987574,
+        "converged": true
+      },
+      "elapsedSec": 33.2
+    },
+    {
+      "sceneId": "khronos_morph_stress_test",
+      "milestone": "M5",
+      "description": "Khronos MorphStressTest (high-count morph target stress reference)",
+      "camera": {
+        "position": [
+          0.0,
+          0.2,
+          2.8
+        ],
+        "target": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "fovDegrees": 52.0
+      },
+      "fogEnabled": false,
+      "f32Path": "G:/work/tech/tools/ss/reports/reference/khronos_morph_stress_test.f32",
+      "exrPath": "G:/work/tech/tools/ss/reports/reference/khronos_morph_stress_test.exr",
+      "pngPath": "G:/work/tech/tools/ss/reports/reference/khronos_morph_stress_test.png",
+      "sha256": "c5f97d6961a99da892875ef226bd71fcc77306daf1ac8edfe9be79ce2fced909",
+      "width": 480,
+      "height": 270,
+      "meanRgb": [
+        0.218536,
+        0.239486,
+        0.260535
+      ],
+      "dualSeedConvergence": {
+        "linearSmape": 0.001268,
+        "acesSsim": 0.999643,
+        "converged": true
+      },
+      "elapsedSec": 2.85
+    },
+    {
+      "sceneId": "bistro_exterior",
+      "milestone": "M5",
+      "description": "Amazon Lumberyard Bistro Exterior (Paris street heavy architectural Cycles-OPTIX reference)",
+      "camera": {
+        "position": [
+          -16.5,
+          2.3,
+          -1.5
+        ],
+        "target": [
+          -1.5,
+          2.8,
+          0.8
+        ],
+        "fovDegrees": 56.0
+      },
+      "fogEnabled": false,
+      "f32Path": "G:/work/tech/tools/ss/reports/reference/bistro_exterior.f32",
+      "exrPath": "G:/work/tech/tools/ss/reports/reference/bistro_exterior.exr",
+      "pngPath": "G:/work/tech/tools/ss/reports/reference/bistro_exterior.png",
+      "sha256": "b5c9ac5132357c214099aa3069895477a5d6bff2408ce071472794cf25b7697b",
+      "width": 480,
+      "height": 270,
+      "meanRgb": [
+        0.045957,
+        0.040553,
+        0.037207
+      ],
+      "dualSeedConvergence": {
+        "linearSmape": 0.022223,
+        "acesSsim": 0.994775,
+        "converged": true
+      },
+      "elapsedSec": 22.92
+    },
+    {
+      "sceneId": "sponza_intel_web",
+      "milestone": "M5",
+      "description": "Intel Sponza PBR (courtyard architectural bounce Cycles-OPTIX reference)",
+      "camera": {
+        "position": [
+          -9.5,
+          1.8,
+          0.2
+        ],
+        "target": [
+          3.5,
+          6.4,
+          -0.2
+        ],
+        "fovDegrees": 58.0
+      },
+      "fogEnabled": false,
+      "f32Path": "G:/work/tech/tools/ss/reports/reference/sponza_intel_web.f32",
+      "exrPath": "G:/work/tech/tools/ss/reports/reference/sponza_intel_web.exr",
+      "pngPath": "G:/work/tech/tools/ss/reports/reference/sponza_intel_web.png",
+      "sha256": "66cfa6bf069699366498a31750a26c30529842d020698a4483e89c9e55d43857",
+      "width": 480,
+      "height": 270,
+      "meanRgb": [
+        0.020231,
+        0.020248,
+        0.020723
+      ],
+      "dualSeedConvergence": {
+        "linearSmape": 0.024256,
+        "acesSsim": 0.989861,
+        "converged": true
+      },
+      "elapsedSec": 21.68
+    },
+    {
+      "sceneId": "san_miguel_web",
+      "milestone": "M5",
+      "description": "San Miguel 2.0 (foliage courtyard heavy architectural Cycles-OPTIX reference)",
+      "camera": {
+        "position": [
+          6.5,
+          2.0,
+          6.0
+        ],
+        "target": [
+          16.5,
+          4.6,
+          0.8
+        ],
+        "fovDegrees": 56.0
+      },
+      "fogEnabled": false,
+      "f32Path": "G:/work/tech/tools/ss/reports/reference/san_miguel_web.f32",
+      "exrPath": "G:/work/tech/tools/ss/reports/reference/san_miguel_web.exr",
+      "pngPath": "G:/work/tech/tools/ss/reports/reference/san_miguel_web.png",
+      "sha256": "a8a2d97738c37d7cd0867d16618258cccfd103cbc2574e52443a1fb83e371afb",
+      "width": 480,
+      "height": 270,
+      "meanRgb": [
+        0.024975,
+        0.022866,
+        0.023539
+      ],
+      "dualSeedConvergence": {
+        "linearSmape": 0.024332,
+        "acesSsim": 0.99277,
+        "converged": true
+      },
+      "elapsedSec": 25.0
+    },
+    {
+      "sceneId": "khronos_clearcoat_test",
+      "milestone": "M5",
+      "description": "Khronos ClearCoatTest (KHR_materials_clearcoat dual-lobe specular reference)",
+      "camera": {
+        "position": [
+          0.0,
+          0.0,
+          14.8
+        ],
+        "target": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "fovDegrees": 52.0
+      },
+      "fogEnabled": false,
+      "f32Path": "G:/work/tech/tools/ss/reports/reference/khronos_clearcoat_test.f32",
+      "exrPath": "G:/work/tech/tools/ss/reports/reference/khronos_clearcoat_test.exr",
+      "pngPath": "G:/work/tech/tools/ss/reports/reference/khronos_clearcoat_test.png",
+      "sha256": "90ad16a74395b451ca57b602a1ecd91e8aa6b9c45fc0cd863af8431c7ac90a61",
+      "width": 480,
+      "height": 270,
+      "meanRgb": [
+        0.200558,
+        0.214059,
+        0.243002
+      ],
+      "dualSeedConvergence": {
+        "linearSmape": 0.002202,
+        "acesSsim": 0.995733,
+        "converged": true
+      },
+      "elapsedSec": 3.86
+    },
+    {
+      "sceneId": "bistro_web",
+      "milestone": "M5",
+      "description": "Amazon Lumberyard Bistro Interior (heavy architectural multi-material Cycles-OPTIX reference)",
+      "camera": {
+        "position": [
+          1.5,
+          1.8,
+          1.5
+        ],
+        "target": [
+          6.5,
+          1.6,
+          -2.5
+        ],
+        "fovDegrees": 55.0
+      },
+      "fogEnabled": false,
+      "f32Path": "G:/work/tech/tools/ss/reports/reference/bistro_web.f32",
+      "exrPath": "G:/work/tech/tools/ss/reports/reference/bistro_web.exr",
+      "pngPath": "G:/work/tech/tools/ss/reports/reference/bistro_web.png",
+      "sha256": "67f8a3f5bf3a08042cdbdd1103183788417770504c3dd32f0ff7e61d90632625",
+      "width": 480,
+      "height": 270,
+      "meanRgb": [
+        0.108231,
+        0.087049,
+        0.061795
+      ],
+      "dualSeedConvergence": {
+        "linearSmape": 0.025454,
+        "acesSsim": 0.989555,
+        "converged": true
+      },
+      "elapsedSec": 40.74
     }
   ]
 }

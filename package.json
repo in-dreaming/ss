@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "cook": "node tools/cook/cli.mjs",
+    "cook:ch14-assets": "node tools/cook/cook-ch14-assets.mjs",
     "probe": "node tools/probe/run.mjs",
     "verify:p1": "node --import tsx tools/verify-p1.ts",
     "preview": "node preview/server.mjs",
@@ -34,6 +35,11 @@
     "reference:generate": "node tools/reference/generate-references.mjs",
     "verify:chapter9": "node --import tsx tools/p2/verify-chapter9.mjs",
     "verify:v2-baseline": "node --import tsx tools/p2/verify-v2-baseline.mjs",
+    "verify:chapter10": "node --import tsx tools/p2/verify-chapter10.mjs",
+    "verify:chapter11": "node --import tsx tools/p2/verify-chapter11.mjs",
+    "verify:chapter12": "node --import tsx tools/p2/verify-chapter12.mjs",
+    "verify:post": "node --import tsx tools/p2/verify-post-stack.mjs",
+    "verify:chapter14": "node --import tsx tools/p2/verify-chapter14.mjs",
     "sync:readiness": "node tools/p2/sync-readiness.mjs"
   },
   "dependencies": {

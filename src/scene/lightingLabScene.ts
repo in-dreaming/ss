@@ -126,10 +126,14 @@ export function createLightingLabScene(
       );
       // A matching flat swatch directly behind the sphere exposes the same
       // roughness at grazing angles for the rect/disk/tube highlight test.
+      // Elevated +0.008 m above the underlying floor (`lab_mirror_floor` top
+      // 0.040 m for row 0, `lab_tube_reflection_strip` top 0.060 m for row 1)
+      // to eliminate coplanar Z-fighting stripes.
+      const swatchY = m === 0 ? 0.048 : 0.068;
       addOpaque(
         `lab_brdf_swatch_${m}_${r}`,
-        box(0.78, 0.02, 0.72),
-        [x, 0.03, z - 0.62],
+        box(0.78, 0.016, 0.64),
+        [x, swatchY, z - 0.62],
         {
           baseColor: [0.82, 0.84, 0.88],
           roughness: roughnessRow[r]!,

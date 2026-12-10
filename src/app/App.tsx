@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import type { RuntimeApi, RuntimeStatus } from '../runtime/types.js';
+import type { PostPresetId } from '../render/post/postPresets.js';
 import type { FeatureMatrix, RendererConfig } from '../contracts/index.js';
 import {
   DEFAULT_RENDERER_CONFIG,
@@ -9,6 +10,7 @@ import {
   parseConfig,
 } from '../contracts/index.js';
 import { FEATURE_MATRIX_P1 } from '../contracts/feature-matrix.js';
+import type { ScreenOracleRunResult } from '../benchmark/screenOracle.js';
 import { createRuntime } from '../runtime/createRuntime.js';
 import {
   EMPTY_STATUS,
@@ -36,6 +38,8 @@ const INTERACTIVE_RENDERER_CONFIG: RendererConfig = parseConfig({
     ...DEFAULT_RENDERER_CONFIG.lighting,
     environmentDiffuse: true,
     environmentSpecular: true,
+    shadowCascades: 4,
+    shadowFilter: 'pcss',
   },
   transport: {
     ...DEFAULT_RENDERER_CONFIG.transport,
@@ -46,6 +50,10 @@ const INTERACTIVE_RENDERER_CONFIG: RendererConfig = parseConfig({
     scale: 1,
     fallback: 'environment',
     historyMaxFrames: 8,
+  },
+  post: {
+    ...DEFAULT_RENDERER_CONFIG.post,
+    bloom: true,
   },
 });
 import type {
@@ -108,6 +116,8 @@ export function App(): ReactElement {
 
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [capture, setCapture] = useState<string | null>(null);
+  const [screenOracle, setScreenOracle] = useState<ScreenOracleRunResult | null>(null);
+  const [screenOracleRunning, setScreenOracleRunning] = useState(false);
 
   /* HUD chrome state */
   const [hudVisible, setHudVisible] = useState(true);
@@ -262,13 +272,17 @@ export function App(): ReactElement {
   const onLightRigSelect = useCallback((value: string): void => {
     setSelectedLightRig(value);
     const runtime = runtimeRef.current;
-    if (runtime) {
-      const preset = value === 'scene_default' ? null : value;
-      invoke(() => runtime.setLightRigPreset(preset).then(() => {
-        // The preset may patch lighting.maxLights / shadowCascades / etc.
-        setConfig(runtime.getConfig());
-      }));
+    if (!runtime) return;
+    if (value === 'stress_1024_lights' || value === 'stress_4096_lights' || value === 'tsm_12_points') {
+      runtime.setChapter14LightRig(value);
+      setConfig(runtime.getConfig());
+      return;
     }
+    const preset = value === 'scene_default' ? null : value;
+    invoke(() => runtime.setLightRigPreset(preset).then(() => {
+      // The preset may patch lighting.maxLights / shadowCascades / etc.
+      setConfig(runtime.getConfig());
+    }));
   }, [invoke]);
 
   const onPipelineSelect = useCallback((value: string): void => {
@@ -327,7 +341,35 @@ export function App(): ReactElement {
   }, []);
 
   const onScientificNeutralPost = useCallback((): void => {
-    runtimeRef.current?.applyScientificNeutralPost();
+    const runtime = runtimeRef.current;
+    if (!runtime) return;
+    runtime.applyScientificNeutralPost();
+    setConfig(runtime.getConfig());
+  }, []);
+
+  const onApplyPostPreset = useCallback((presetId: PostPresetId): void => {
+    const runtime = runtimeRef.current;
+    if (!runtime) return;
+    runtime.applyPostPreset(presetId);
+    setConfig(runtime.getConfig());
+  }, []);
+
+  const onLoadCubeLut = useCallback((cubeText: string | null): void => {
+    const runtime = runtimeRef.current;
+    if (!runtime) return;
+    try {
+      setActionError(null);
+      runtime.setExternalCubeLut(cubeText);
+    } catch (err: unknown) {
+      setActionError(err instanceof Error ? err.message : String(err));
+    }
+  }, []);
+
+  const onApplyRainyNightPreset = useCallback((): void => {
+    const runtime = runtimeRef.current;
+    if (!runtime) return;
+    runtime.applyRainyNightPreset();
+    setConfig(runtime.getConfig());
   }, []);
 
   const onSplitScreenPatch = useCallback(
@@ -342,6 +384,19 @@ export function App(): ReactElement {
     const runtime = runtimeRef.current;
     if (runtime) invoke(() => runtime.refreshSplitCompare());
   }, [invoke]);
+
+  const onRunScreenOracle = useCallback((spp = 64): void => {
+    const runtime = runtimeRef.current;
+    if (!runtime || screenOracleRunning) return;
+    setActionError(null);
+    setScreenOracleRunning(true);
+    void runtime.runScreenOracle({ samplesPerPixel: spp })
+      .then((res) => setScreenOracle(res))
+      .catch((err: unknown) => {
+        setActionError(err instanceof Error ? err.message : String(err));
+      })
+      .finally(() => setScreenOracleRunning(false));
+  }, [screenOracleRunning]);
 
   const onExport = useCallback((): void => {
     const runtime = runtimeRef.current;
@@ -446,11 +501,15 @@ export function App(): ReactElement {
     onConfigPatch,
     onConfigReset,
     onScientificNeutralPost,
+    onApplyPostPreset,
+    onLoadCubeLut,
+    onApplyRainyNightPreset,
     onBenchmark,
     onBenchmarkSuite,
     onDeterministicCapture,
     onSplitScreenPatch,
     onRefreshSplitCompare,
+    onRunScreenOracle,
     onExport,
     onCapture,
   };
@@ -471,6 +530,8 @@ export function App(): ReactElement {
     selectedEnvironment,
     selectedDebug,
     capture,
+    screenOracle,
+    screenOracleRunning,
     configError,
     actionError,
     actions,

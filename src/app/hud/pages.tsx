@@ -7,9 +7,13 @@ import {
   AA_OPTIONS,
   AO_BACKEND_OPTIONS,
   BENCHMARK_ORDERING_OPTIONS,
+  BLOOM_BLEND_OPTIONS,
+  COLOR_SCOPES_OPTIONS,
   COMPARISON_MODE_OPTIONS,
   CONFIG_INPUT_MODE_OPTIONS,
   DEBUG_OPTIONS,
+  DEPTH_CONVENTION_OPTIONS,
+  DIRECT_LIGHT_MODE_OPTIONS,
   FSSS_VARIANT_OPTIONS,
   FOG_MODE_OPTIONS,
   FOG_TRANSMITTANCE_OPTIONS,
@@ -17,22 +21,30 @@ import {
   INERT_CONFIG_NOTE,
   INPUT_SOURCE_OPTIONS,
   LIGHT_RIG_OPTIONS,
+  LUT_INTERP_OPTIONS,
   MAX_LIGHTS_OPTIONS,
   MISS_POLICY_OPTIONS,
   PARTICLE_PRESET_OPTIONS,
   PIPELINE_OPTIONS,
+  POINT_SHADOW_BACKEND_OPTIONS,
   REFLECTION_FALLBACK_OPTIONS,
+  REFLECTION_TRACING_MODE_OPTIONS,
+  SCREEN_SHADOW_MODE_OPTIONS,
   SHADOW_CASCADE_OPTIONS,
+  SHADOW_DENOISER_OPTIONS,
   SHADOW_FILTER_OPTIONS,
   SPLIT_RIGHT_MODE_OPTIONS,
+  TONE_MAPPER_OPTIONS,
   TRANSPARENCY_MODE_OPTIONS,
   TRANSPORT_BACKEND_OPTIONS,
+  TSM_PACKING_OPTIONS,
   VIRTUAL_SLICE_OPTIONS,
   featureClass,
   featureLabel,
   fmtVec3,
   tierLabel,
 } from './constants.js';
+import { POST_PRESETS } from '../../render/post/postPresets.js';
 import {
   Badge, BigStat, BtnRow, ChannelRow, ErrorBox, Hint, MetaLine, Section, Slider, Stat, Toggle,
 } from './primitives.js';
@@ -393,9 +405,18 @@ export function RenderPage({ ctx }: { ctx: PageCtx }): ReactElement {
         {toggle('cfg-envDiffuse', 'environmentDiffuse', config.lighting.environmentDiffuse, ['lighting', 'environmentDiffuse'])}
         {toggle('cfg-envSpecular', 'environmentSpecular', config.lighting.environmentSpecular, ['lighting', 'environmentSpecular'])}
         {toggle('cfg-shadowMaps', 'shadowMaps', config.lighting.shadowMaps, ['lighting', 'shadowMaps'])}
-        {toggle('cfg-contactShadows', 'contactShadows', config.lighting.contactShadows, ['lighting', 'contactShadows'], '屏幕空间接触阴影（并入主太阳可见性，不影响局部灯与自发光）')}
+        {toggle('cfg-contactShadows', 'contactShadows', config.lighting.contactShadows, ['lighting', 'contactShadows'], '屏幕空间精细阴影总开关（并入主太阳可见性，关闭时 P04m_BendSSS 零开销裁剪）')}
+        {dd('cfg-screenShadowMode', 'screenShadowMode', config.lighting.screenShadowMode, SCREEN_SHADOW_MODE_OPTIONS, ['lighting', 'screenShadowMode'])}
         {dd('cfg-ao', 'aoBackend', config.lighting.aoBackend, AO_BACKEND_OPTIONS, ['lighting', 'aoBackend'])}
         {dd('cfg-shadowFilter', 'shadowFilter', config.lighting.shadowFilter, SHADOW_FILTER_OPTIONS, ['lighting', 'shadowFilter'])}
+        {dd('cfg-directMode', 'directMode', config.lighting.directMode, DIRECT_LIGHT_MODE_OPTIONS, ['lighting', 'directMode'])}
+        {slider('cfg-restirDiCandidates', 'restirDiCandidates', config.lighting.restirDiCandidates, 4, 32, 2, ['lighting', 'restirDiCandidates'], int)}
+        {slider('cfg-restirDiSpatialNeighbors', 'restirDiSpatialNeighbors', config.lighting.restirDiSpatialNeighbors, 0, 4, 1, ['lighting', 'restirDiSpatialNeighbors'], int)}
+        {toggle('cfg-restirDiTemporalReuse', 'restirDiTemporalReuse', config.lighting.restirDiTemporalReuse, ['lighting', 'restirDiTemporalReuse'], '§14.1：ReSTIR DI 时域蓄水池复用（VelocityBuffer 重投影）')}
+        {toggle('cfg-shadowBlockerHierarchy', 'shadowBlockerHierarchy', config.lighting.shadowBlockerHierarchy, ['lighting', 'shadowBlockerHierarchy'], '§14.2：P01b_ShadowBlockerHiZ 光源空间 Min/Max 遮挡层级 PCSS Early-Out')}
+        {dd('cfg-shadowDenoiser', 'shadowDenoiser', config.lighting.shadowDenoiser, SHADOW_DENOISER_OPTIONS, ['lighting', 'shadowDenoiser'])}
+        {dd('cfg-pointShadowBackend', 'pointShadowBackend', config.lighting.pointShadowBackend, POINT_SHADOW_BACKEND_OPTIONS, ['lighting', 'pointShadowBackend'])}
+        {dd('cfg-tsmPacking', 'tsmPacking', config.lighting.tsmPacking, TSM_PACKING_OPTIONS, ['lighting', 'tsmPacking'])}
         {ddNum('cfg-maxLights', 'maxLights', config.lighting.maxLights, MAX_LIGHTS_OPTIONS, ['lighting', 'maxLights'])}
         {toggle('cfg-clusteredCulling', 'clusteredCulling', config.lighting.clusteredCulling, ['lighting', 'clusteredCulling'])}
         {ddNum('cfg-shadowCascades', 'shadowCascades', config.lighting.shadowCascades, SHADOW_CASCADE_OPTIONS, ['lighting', 'shadowCascades'])}
@@ -434,10 +455,18 @@ export function RenderPage({ ctx }: { ctx: PageCtx }): ReactElement {
         {toggle('cfg-deepLayer', 'deepLayer', config.transport.deepLayer, ['transport', 'deepLayer'], '§2.6：P04j BackSide 第二深度层写入 u32 掩码高 16 bit；strict_screen 禁止，需先切 screen_projection / presentation')}
         {slider('cfg-historyMaxFrames', 'historyMaxFrames', config.transport.historyMaxFrames, 0, 64, 1, ['transport', 'historyMaxFrames'], int)}
         {slider('cfg-guardBand', 'guardBandPixels', config.transport.guardBandPixels, 0, 64, 1, ['transport', 'guardBandPixels'], int)}
+        {toggle('cfg-rcBilinearFix', 'rcBilinearFix', config.transport.rcBilinearFix, ['transport', 'rcBilinearFix'], '§11.4：Radiance Cascades Bilinear Fix 角点预追踪阻断跨薄墙漏光 + 子探针相位锚定抗闪烁')}
+        {toggle('cfg-rcGuiding', 'rcGuiding', config.transport.rcGuiding, ['transport', 'rcGuiding'], '§11.4：RCPG 风格粗层 RC 方向重要性引导随机 SS-ReSTIR 射线追踪（关闭时零开销裁剪）')}
+        {toggle('cfg-sharcCache', 'sharcCache', config.transport.sharcCache, ['transport', 'sharcCache'], '§14.4：Arm D 世界空间哈希辐射度缓存（SHaRC 262k 槽位，strict_screen 严格禁止）')}
+        {dd('cfg-depthConvention', 'coordinates.depth', config.coordinates.depth, DEPTH_CONVENTION_OPTIONS, ['coordinates', 'depth'])}
       </Section>
 
       <Section title="reflection" defaultOpen>
         {toggle('cfg-reflection-enabled', 'enabled', config.reflection.enabled, ['reflection', 'enabled'])}
+        {dd('cfg-reflection-tracingMode', 'tracingMode', config.reflection.tracingMode, REFLECTION_TRACING_MODE_OPTIONS, ['reflection', 'tracingMode'])}
+        {slider('cfg-reflection-roughnessBias', 'roughnessBias', config.reflection.roughnessBias, 0, 0.5, 0.01, ['reflection', 'roughnessBias'], two)}
+        {toggle('cfg-reflection-coneFiltering', 'coneFiltering', config.reflection.coneFiltering, ['reflection', 'coneFiltering'], '§11.1：5 级可分离高斯 ReflectionSourceHDR 锥滤波 Mip 链')}
+        {toggle('cfg-reflection-localRayReuse', 'localRayReuse', config.reflection.localRayReuse, ['reflection', 'localRayReuse'], '§11.1：P09 3×3 BRDF PDF 加权邻域射线复用')}
         {slider('cfg-reflection-scale', 'scale', config.reflection.scale, 0.05, 1, 0.05, ['reflection', 'scale'], two)}
         {toggle('cfg-reflection-hiz', 'hiZTracing', config.reflection.hiZTracing, ['reflection', 'hiZTracing'], '§5.1：7 级 Min/Max ConservativeHiZ 层级跳跃追踪 + 1x 二分细分；关闭时退回 24 步固定采样对照')}
         {toggle('cfg-reflection-virtualReproj', 'virtualReprojection', config.reflection.virtualReprojection, ['reflection', 'virtualReprojection'], '§5.2：利用 Hit Distance 计算虚拟反射点三维重投影，消除平移视差鬼影')}
@@ -455,6 +484,8 @@ export function RenderPage({ ctx }: { ctx: PageCtx }): ReactElement {
         {dd('cfg-fog-transmittance', 'transmittance', config.fog.transmittance, FOG_TRANSMITTANCE_OPTIONS, ['fog', 'transmittance'])}
         {toggle('cfg-fog-scatter', 'scatterOpticalDepth', config.fog.scatterOpticalDepth, ['fog', 'scatterOpticalDepth'], '§4.4 分离总消光 τ_t 与散射光学厚度 τ_s（纯吸收 σ_s=0 时 FSSS 严格零模糊）')}
         {toggle('cfg-fog-light-inscatter', 'lightInscatter', config.fog.lightInscatter, ['fog', 'lightInscatter'], '§1.7/§4.1 P11a 消费 airIndicesRead + Shadow Atlas + HG 相位计算空气内散射与体积光束')}
+        {toggle('cfg-fog-selfShadow', 'selfShadowing', config.fog.selfShadowing, ['fog', 'selfShadowing'], '§12.4 P11a 沿主光源方向多步积分异构介质消光，使浓密雾团产生向阳亮面与背阳暗部自阴影')}
+        {toggle('cfg-fog-reflectionFog', 'reflectionFog', config.fog.reflectionFog, ['fog', 'reflectionFog'], '§12.4 P09/P14f 利用 HitBuffer.b（hitDistance）沿反射路径积分介质雾衰减，避免雾中远景镜面过清晰穿帮')}
         {slider('cfg-fog-history', 'historyMaxFrames', config.fog.historyMaxFrames, 0, 64, 1, ['fog', 'historyMaxFrames'], int)}
       </Section>
 
@@ -517,7 +548,40 @@ export function RenderPage({ ctx }: { ctx: PageCtx }): ReactElement {
         {toggle('cfg-mat-hair', 'hair', config.materials.hair, ['materials', 'hair'], '§6.5 头发双瓣高光（Kajiya-Kay / Marschner R + TRT）')}
         {toggle('cfg-mat-decals', 'decals', config.materials.decals, ['materials', 'decals'], '§6.5 深度投影 OBB 贴花（修改 GBuffer + Reactive Mask）')}
         {toggle('cfg-mat-pom', 'pom', config.materials.pom, ['materials', 'pom'], '§6.5 12 层陡峭视差遮蔽映射（POM + 高度法线 + 自阴影 + 视差运动矢量）')}
+        {toggle('cfg-mat-newton', 'newtonRefraction', config.materials.newtonRefraction, ['materials', 'newtonRefraction'], '§12.1 JCGT 2026 切平面牛顿迭代屏幕折射（2–3 步求交 + 深度不连续检测与安全回退）')}
+        {toggle('cfg-mat-caustics', 'caustics', config.materials.caustics, ['materials', 'caustics'], '§12.1 P14g 实时光空间色散焦散（dFdx/dFdy 面积压缩比，关闭时 RenderGraph 零开销裁剪）')}
+        {slider('cfg-mat-caustDisp', 'causticsDispersion', config.materials.causticsDispersion, 0, 0.1, 0.005, ['materials', 'causticsDispersion'], (v) => v.toFixed(3))}
+        {slider('cfg-mat-caustInt', 'causticsIntensity', config.materials.causticsIntensity, 0, 4, 0.05, ['materials', 'causticsIntensity'], two)}
         <Hint>§6.1 GBuffer 已固定升级为精确 24 B/sample 异构 4-MRT（rgba8unorm + rgba16f Oct 法线 + rgba16f HDR 自发光/AO + rg16f 无截断速度）。</Hint>
+      </Section>
+
+      <Section title="atmosphere & TOD (M5 · §12.2 Hillaire 2020)" defaultOpen={false}>
+        {toggle('cfg-atmos-enabled', 'enabled', config.atmosphere.enabled, ['atmosphere', 'enabled'], '§12.2 Hillaire EGSR 2020 四张轻量 Compute LUT 物理大气（关闭时 P00d 零开销裁剪）')}
+        <div className="btn-row">
+          <button type="button" className="btn" onClick={() => patch(['atmosphere'], { ...config.atmosphere, enabled: true, sunElevationDeg: 4, sunAzimuthDeg: 75 })}>日出 4°</button>
+          <button type="button" className="btn" onClick={() => patch(['atmosphere'], { ...config.atmosphere, enabled: true, sunElevationDeg: 55, sunAzimuthDeg: 135 })}>正午 55°</button>
+          <button type="button" className="btn" onClick={() => patch(['atmosphere'], { ...config.atmosphere, enabled: true, sunElevationDeg: 2, sunAzimuthDeg: 255 })}>黄昏 2°</button>
+          <button type="button" className="btn" onClick={() => patch(['atmosphere'], { ...config.atmosphere, enabled: true, sunElevationDeg: -4, sunAzimuthDeg: 270 })}>蓝调 -4°</button>
+        </div>
+        {slider('cfg-atmos-elev', 'sunElevationDeg', config.atmosphere.sunElevationDeg, -12, 90, 0.5, ['atmosphere', 'sunElevationDeg'], (v) => `${v.toFixed(1)}°`)}
+        {slider('cfg-atmos-azim', 'sunAzimuthDeg', config.atmosphere.sunAzimuthDeg, 0, 360, 1, ['atmosphere', 'sunAzimuthDeg'], (v) => `${Math.round(v)}°`)}
+        {slider('cfg-atmos-rayleigh', 'rayleighScale', config.atmosphere.rayleighScale, 0, 4, 0.05, ['atmosphere', 'rayleighScale'], two)}
+        {slider('cfg-atmos-mie', 'mieScale', config.atmosphere.mieScale, 0, 4, 0.05, ['atmosphere', 'mieScale'], two)}
+        {slider('cfg-atmos-mieG', 'mieG', config.atmosphere.mieG, 0, 0.95, 0.01, ['atmosphere', 'mieG'], two)}
+        {slider('cfg-atmos-ozone', 'ozoneScale', config.atmosphere.ozoneScale, 0, 4, 0.05, ['atmosphere', 'ozoneScale'], two)}
+        {toggle('cfg-atmos-aerial', 'aerialPerspective', config.atmosphere.aerialPerspective, ['atmosphere', 'aerialPerspective'], '32×32×32 3D Aerial Perspective LUT 远景大气衰减（与 P11 体积雾无缝融合）')}
+        {toggle('cfg-atmos-ibl', 'dynamicSkyIbl', config.atmosphere.dynamicSkyIbl, ['atmosphere', 'dynamicSkyIbl'], '太阳角/大气变更时自动重滤波动态天空漫反射/镜面 IBL（strict_screen 自动隔离）')}
+      </Section>
+
+      <Section title="weather (M5 · §12.3 Wetness & Puddles)" defaultOpen={false}>
+        {toggle('cfg-weather-enabled', 'enabled', config.weather.enabled, ['weather', 'enabled'], '§12.3 条件 Pass P03b_Wetness（位于 P03_Decal 之后，采用 GBuffer Ping-Pong 契约，关闭零开销裁剪）')}
+        {slider('cfg-weather-wetness', 'wetness', config.weather.wetness, 0, 1, 0.02, ['weather', 'wetness'], two)}
+        {slider('cfg-weather-puddle', 'puddleStrength', config.weather.puddleStrength, 0, 1, 0.02, ['weather', 'puddleStrength'], two)}
+        {slider('cfg-weather-ripple', 'rippleIntensity', config.weather.rippleIntensity, 0, 1, 0.02, ['weather', 'rippleIntensity'], two)}
+        {toggle('cfg-weather-occ', 'rainOcclusion', config.weather.rainOcclusion, ['weather', 'rainOcclusion'], '顶视正交遮雨深度图，自动区分露天淋雨区与屋檐/廊下干燥区')}
+        <div className="btn-row">
+          <button type="button" className="btn" onClick={actions.onApplyRainyNightPreset}>一键开启雨夜展示预设（建议配合 Bistro 外景 / Sponza）</button>
+        </div>
       </Section>
 
       <Section title="culling (M5 · §7.2)" defaultOpen>
@@ -529,13 +593,116 @@ export function RenderPage({ ctx }: { ctx: PageCtx }): ReactElement {
         <Hint>§7.1 动态几何运动合同（骨骼/Morph/Instanced/Batched 前帧状态 + Reactive 重置）常驻 P02_GBuffer/P03_Velocity，不依赖非标准 Mesh Shader。</Hint>
       </Section>
 
-      <Section title="post (M1/M3 · §8.1–§8.2)" defaultOpen>
+      <Section title="post · 三域模块化后处理栈（§8.1–§8.2 / §13.1–§13.5）" defaultOpen>
+        <div className="btn-row" style={{ flexWrap: 'wrap' }}>
+          {POST_PRESETS.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              className="btn"
+              title={preset.description}
+              onClick={() => actions.onApplyPostPreset(preset.id)}
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
         {toggle('cfg-post-taa', 'taa', config.post.taa, ['post', 'taa'], '§8.1 完整 TAA/TAAU：Halton(2,3) 投影抖动 + Catmull-Rom 5-tap + YCoCg 3×3 方差裁剪 + ΔV 显露检测 + 统一 Reactive Mask')}
-        {toggle('cfg-post-autoExposure', 'autoExposure', config.post.autoExposure, ['post', 'autoExposure'], '§8.2 P16a Compute 64-bin 对数亮度直方图 + 裁剪百分位眼适应（场景线性域）')}
-        {toggle('cfg-post-bloom', 'bloom', config.post.bloom, ['post', 'bloom'], '§8.2 P16d Karis 抗萤火虫 13-tap 降采样 + 3×3 Tent 4 级上采样 Bloom（与 FSSS 独立）')}
-        {toggle('cfg-post-dof', 'depthOfField', config.post.depthOfField, ['post', 'depthOfField'], '§8.2 P16c 薄透镜物理有符号 CoC 前后景分层散景（结合 OIT 光学深度与重要性反馈）')}
-        {toggle('cfg-post-motionBlur', 'motionBlur', config.post.motionBlur, ['post', 'motionBlur'], '§8.2 P16b Jimenez TileMaxVel 扩张 + 深度感知双向重构运动模糊')}
         {slider('cfg-post-exposure', 'exposureEV', config.post.exposureEV, -24, 24, 0.5, ['post', 'exposureEV'], (v) => v.toFixed(1))}
+
+        <MetaLine><b>Domain A · 场景线性 HDR 光学域（P16a–P16g）</b></MetaLine>
+        {toggle('cfg-post-autoExposure', 'autoExposure', config.post.autoExposure, ['post', 'autoExposure'], 'P16a Compute 64-bin 对数亮度直方图（中心加权 / AE Lock / 可配裁剪百分位）')}
+        {config.post.autoExposure && (
+          <>
+            {toggle('cfg-post-aeCenter', 'aeCenterWeighted', config.post.aeCenterWeighted, ['post', 'aeCenterWeighted'], '高斯中心加权测光（中心区域权重 ~5×）')}
+            {toggle('cfg-post-aeLock', 'aeLock', config.post.aeLock, ['post', 'aeLock'], '锁定当前自适应曝光增益')}
+            {slider('cfg-post-aeLo', 'aeLowPercent', config.post.aeLowPercent, 0, 0.45, 0.01, ['post', 'aeLowPercent'], (v) => `${Math.round(v * 100)}%`)}
+            {slider('cfg-post-aeHi', 'aeHighPercent', config.post.aeHighPercent, 0.55, 1.0, 0.01, ['post', 'aeHighPercent'], (v) => `${Math.round(v * 100)}%`)}
+          </>
+        )}
+        {toggle('cfg-post-bloom', 'bloom', config.post.bloom, ['post', 'bloom'], 'P16d Karis 抗萤火虫 13-tap / Dual-Kawase Bloom + 能量守恒散射 + 镜头灰尘')}
+        {config.post.bloom && (
+          <>
+            {dd('cfg-post-bloomMode', 'bloomBlendMode', config.post.bloomBlendMode, BLOOM_BLEND_OPTIONS, ['post', 'bloomBlendMode'])}
+            {slider('cfg-post-bloomInt', 'bloomIntensity', config.post.bloomIntensity, 0, 2.5, 0.05, ['post', 'bloomIntensity'], two)}
+            {slider('cfg-post-bloomThr', 'bloomThreshold', config.post.bloomThreshold, 0, 6, 0.05, ['post', 'bloomThreshold'], two)}
+            {config.post.bloomBlendMode === 'scatter' && slider('cfg-post-bloomScat', 'bloomScatter', config.post.bloomScatter, 0, 0.9, 0.02, ['post', 'bloomScatter'], two)}
+            {toggle('cfg-post-bloomKawase', 'bloomFastKawase', config.post.bloomFastKawase, ['post', 'bloomFastKawase'], 'Dual-Kawase 轻量快速模式')}
+            {slider('cfg-post-bloomCurve', 'bloomMipWeightCurve', config.post.bloomMipWeightCurve, -1, 1, 0.05, ['post', 'bloomMipWeightCurve'], two)}
+            {slider('cfg-post-dirt', 'lensDirtIntensity', config.post.lensDirtIntensity, 0, 2.5, 0.05, ['post', 'lensDirtIntensity'], two)}
+          </>
+        )}
+        {toggle('cfg-post-flare', 'lensFlare（多边形鬼影 + 径向光环）', config.post.lensFlare, ['post', 'lensFlare'], 'P16e 复用 Bloom 高亮 Mip 的多边形色散鬼影与径向光环')}
+        {config.post.lensFlare && slider('cfg-post-flareInt', 'lensFlareIntensity', config.post.lensFlareIntensity, 0, 2.5, 0.05, ['post', 'lensFlareIntensity'], two)}
+        {toggle('cfg-post-anamorphic', 'anamorphicStreak（变形宽银幕水平拉丝）', config.post.anamorphicStreak, ['post', 'anamorphicStreak'], 'P16e 科幻宽银幕水平炫光拉丝')}
+        {config.post.anamorphicStreak && slider('cfg-post-anaInt', 'anamorphicIntensity', config.post.anamorphicIntensity, 0, 2.5, 0.05, ['post', 'anamorphicIntensity'], two)}
+        {toggle('cfg-post-starburst', 'starburst（4–8 叶片光圈星芒）', config.post.starburst, ['post', 'starburst'], 'P16e 多叶片光圈衍射星芒')}
+        {config.post.starburst && slider('cfg-post-starBlades', 'starburstBlades', config.post.starburstBlades, 4, 8, 1, ['post', 'starburstBlades'], int)}
+        {toggle('cfg-post-halation', 'halation（胶片防光晕物理红橙渗色）', config.post.halation, ['post', 'halation'], 'P16f 物理非对称 RGB 扩散（R 最宽、G 中等、B 极微）')}
+        {config.post.halation && slider('cfg-post-halInt', 'halationIntensity', config.post.halationIntensity, 0, 2.5, 0.05, ['post', 'halationIntensity'], two)}
+        {toggle('cfg-post-ltm', 'localToneMap（Mertens 多曝光融合局部对比）', config.post.localToneMap, ['post', 'localToneMap'], 'P16g 三曝光虚拟括号 + 多尺度无光晕局部对比压缩')}
+        {config.post.localToneMap && slider('cfg-post-ltmStr', 'localToneMapStrength', config.post.localToneMapStrength, 0, 1, 0.05, ['post', 'localToneMapStrength'], two)}
+        {toggle('cfg-post-dof', 'depthOfField（半分辨率近景扩张 + 多边形/猫眼散景）', config.post.depthOfField, ['post', 'depthOfField'], 'P16c 薄透镜物理有符号 CoC + 5×5 近景扩张防硬边 + 多边形光圈与猫眼暗角')}
+        {config.post.depthOfField && (
+          <>
+            {slider('cfg-post-dofFocus', 'dofFocusDistance', config.post.dofFocusDistance, 0.5, 25, 0.1, ['post', 'dofFocusDistance'], (v) => `${v.toFixed(1)}m`)}
+            {slider('cfg-post-dofFstop', 'dofApertureFStop', config.post.dofApertureFStop, 1.2, 11, 0.2, ['post', 'dofApertureFStop'], (v) => `f/${v.toFixed(1)}`)}
+            {slider('cfg-post-dofBlades', 'dofApertureBlades', config.post.dofApertureBlades, 0, 8, 1, ['post', 'dofApertureBlades'], int)}
+            {slider('cfg-post-dofCats', 'dofCatsEye', config.post.dofCatsEye, 0, 1, 0.05, ['post', 'dofCatsEye'], two)}
+          </>
+        )}
+        {toggle('cfg-post-motionBlur', 'motionBlur（快门角 + 静态防漏）', config.post.motionBlur, ['post', 'motionBlur'], 'P16b Jimenez TileMaxVel 扩张 + 深度感知双向重构')}
+        {config.post.motionBlur && slider('cfg-post-mbShutter', 'motionBlurShutterAngle', config.post.motionBlurShutterAngle, 90, 360, 45, ['post', 'motionBlurShutterAngle'], (v) => `${Math.round(v)}°`)}
+
+        <MetaLine><b>Domain B · 色彩科学、ToneMapper 与 32³ GPU 3D LUT（P16h → P17）</b></MetaLine>
+        {dd('cfg-post-tm', 'toneMapper', config.post.toneMapper, TONE_MAPPER_OPTIONS, ['post', 'toneMapper'])}
+        {toggle('cfg-post-grading', 'colorGrading（32³ GPU Compute 3D LUT 烘焙）', config.post.colorGrading, ['post', 'colorGrading'], 'P16h 脏标记缓存烘焙全套 ACEScct 调色 + ToneMapper + .cube LUT（稳态零开销）')}
+        {dd('cfg-post-lutInterp', 'lutInterpolation', config.post.lutInterpolation, LUT_INTERP_OPTIONS, ['post', 'lutInterpolation'])}
+        {config.post.colorGrading && (
+          <>
+            {slider('cfg-post-wbTemp', 'whiteBalanceTemp (K)', config.post.whiteBalanceTemp, 2500, 12000, 100, ['post', 'whiteBalanceTemp'], (v) => `${Math.round(v)}K`)}
+            {slider('cfg-post-wbTint', 'whiteBalanceTint', config.post.whiteBalanceTint, -1, 1, 0.02, ['post', 'whiteBalanceTint'], two)}
+            {slider('cfg-post-contrast', 'contrast', config.post.contrast, 0.5, 2.0, 0.02, ['post', 'contrast'], two)}
+            {slider('cfg-post-sat', 'saturation', config.post.saturation, 0, 2.0, 0.02, ['post', 'saturation'], two)}
+            {slider('cfg-post-vib', 'vibrance', config.post.vibrance, -1, 1, 0.02, ['post', 'vibrance'], two)}
+            {slider('cfg-post-splitBal', 'splitToneBalance', config.post.splitToneBalance, -1, 1, 0.05, ['post', 'splitToneBalance'], two)}
+          </>
+        )}
+        <div className="btn-row" style={{ alignItems: 'center' }}>
+          <label className="btn" style={{ cursor: 'pointer' }}>
+            导入 .cube 3D LUT
+            <input
+              type="file"
+              accept=".cube,.txt"
+              style={{ display: 'none' }}
+              onChange={(ev) => {
+                const file = ev.target.files?.[0];
+                if (!file) return;
+                void file.text().then((txt) => actions.onLoadCubeLut(txt));
+                ev.target.value = '';
+              }}
+            />
+          </label>
+          <button type="button" className="btn" onClick={() => actions.onLoadCubeLut(null)}>清除 .cube LUT</button>
+        </div>
+
+        <MetaLine><b>Domain C · 显示域影像、风格化与 GPU 示波器（P17a–P17e / P18b）</b></MetaLine>
+        {toggle('cfg-post-cas', 'sharpen（AMD FidelityFX CAS / RCAS）', config.post.sharpen, ['post', 'sharpen'], 'P17a 5-tap 对比度自适应锐化，严格钳制在邻域极值内零振铃')}
+        {config.post.sharpen && slider('cfg-post-casStr', 'sharpenStrength', config.post.sharpenStrength, 0, 1, 0.05, ['post', 'sharpenStrength'], two)}
+        {toggle('cfg-post-smaa', 'smaa（完整三 Pass SMAA 1x）', config.post.smaa, ['post', 'smaa'], 'P17b Luma/Color+Depth 边缘检测 → 预计算 AreaTex/SearchTex 权重 → 邻域混合')}
+        {toggle('cfg-post-dist', 'lensDistortion（Brown-Conrady 畸变 + 自动裁切）', config.post.lensDistortion, ['post', 'lensDistortion'], 'P17c 桶形/枕形光学径向畸变（自动缩放防黑角）')}
+        {config.post.lensDistortion && slider('cfg-post-distK1', 'lensDistortionK1', config.post.lensDistortionK1, -0.4, 0.4, 0.02, ['post', 'lensDistortionK1'], two)}
+        {toggle('cfg-post-ca', 'chromaticAberration（5 步连续光谱色散）', config.post.chromaticAberration, ['post', 'chromaticAberration'], 'P17c 红→黄→绿→青→蓝连续光谱径向色散')}
+        {config.post.chromaticAberration && slider('cfg-post-caStr', 'chromaticAberrationStrength', config.post.chromaticAberrationStrength, 0, 2, 0.05, ['post', 'chromaticAberrationStrength'], two)}
+        {toggle('cfg-post-vig', 'vignette（物理 cos^4 暗角）', config.post.vignette, ['post', 'vignette'], 'P17e 物理 cos^4(θ) 镜头暗角')}
+        {config.post.vignette && slider('cfg-post-vigInt', 'vignetteIntensity', config.post.vignetteIntensity, 0, 2, 0.05, ['post', 'vignetteIntensity'], two)}
+        {toggle('cfg-post-grain', 'filmGrain（银盐胶片颗粒 · 确定性）', config.post.filmGrain, ['post', 'filmGrain'], 'P17e 中间调增强银盐胶片颗粒，deterministicCapture 下完全冻结')}
+        {config.post.filmGrain && slider('cfg-post-grainInt', 'filmGrainIntensity', config.post.filmGrainIntensity, 0, 0.25, 0.005, ['post', 'filmGrainIntensity'], (v) => v.toFixed(3))}
+        {toggle('cfg-post-dither', 'dithering（三角分布蓝噪声 ±0.5 LSB）', config.post.dithering, ['post', 'dithering'], 'P17e 8-bit 输出前蓝噪声抖动消除天空/体积雾色带')}
+        {toggle('cfg-post-outline', 'outline（Depth + OctNormal + MaterialId 轮廓线）', config.post.outline, ['post', 'outline'], 'P17d 多信号 Sobel 建筑/线稿轮廓线')}
+        {toggle('cfg-post-kuwahara', 'kuwahara（各向异性 Kuwahara 油画滤波）', config.post.kuwahara, ['post', 'kuwahara'], 'P17d 结构张量导向各向异性 Kuwahara 笔触滤波')}
+        {toggle('cfg-post-retro', 'retro（有序抖动 + CRT 扫描线）', config.post.retro, ['post', 'retro'], 'P17d 4×4 Bayer 有序抖动色阶量化 + 柔和 CRT 扫描线')}
+        {dd('cfg-post-scopes', 'colorScopes（GPU 示波器 / 曝光伪彩）', config.post.colorScopes, COLOR_SCOPES_OPTIONS, ['post', 'colorScopes'])}
         {slider('cfg-post-transforms', 'outputTransformCount', config.post.outputTransformCount, 0, 4, 1, ['post', 'outputTransformCount'], int, true)}
         <div className="btn-row">
           <button
@@ -547,7 +714,7 @@ export function RenderPage({ ctx }: { ctx: PageCtx }): ReactElement {
             {isScientificNeutralPost(config) ? '科学中性已就绪（零艺术后处理）' : '一键切回科学中性（关全艺术后处理）'}
           </button>
         </div>
-        <Hint>§8.2 / v2.0 §0.2.2：三域分离（Domain A 场景线性 HDR → Domain B 唯一一次 ACES+Gamma → Domain C 显示域），全关时经 RenderGraph 条件裁剪实现零开销 passthrough，且绝不污染 SourceRadiance（T14）。</Hint>
+        <Hint>§13.1 三域严格分离（Domain A 场景线性 HDR → Domain B 唯一一次 Output Transform [outputTransformCount === 1] → Domain C 显示域），每个 Pass 关闭时经 RenderGraph 条件裁剪实现零 GPU 开销，绝不污染 SourceRadiance（T14）。</Hint>
       </Section>
 
       <Section title="resolution (M3 · §8.3)" defaultOpen={false}>
@@ -655,8 +822,7 @@ export function DiagnosticsPage({ ctx }: { ctx: PageCtx }): ReactElement {
               </table>
             </div>
             <Hint>
-              gpuMs 为 null 时显示 N/A：three r187 的公开 API 只提供整帧 timestamp query，
-              <b>不提供逐 pass GPU 时间归因</b>，因此不会伪造数值；cpuSubmitMs 为实测 CPU 提交耗时。
+              §10.4：已接入真实 WebGPU <code>timestamp-query</code> 逐 Pass + 8 逻辑组（Shadow / GBuffer / Direct / Transport / SSR / Fog+FSSS / AVBOIT / TAA+Post）硬件 GPU 时间戳归因（含 Render 与 Compute Pass）；仅当设备不支持或处于非采样帧时显示 N/A，绝不伪造数值。
               点击行可查看该 pass 的完整信息。
             </Hint>
           </>
@@ -901,6 +1067,36 @@ export function BenchmarkPage({ ctx }: { ctx: PageCtx }): ReactElement {
             </MetaLine>
           </div>
         )}
+      </Section>
+
+      <Section title="Screen Oracle 误差分解（§14.5 · Doc §13.2）" defaultOpen>
+        <BtnRow>
+          <button
+            type="button"
+            className="btn"
+            disabled={ctx.screenOracleRunning || s.benchmarkRunning}
+            onClick={() => actions.onRunScreenOracle(64)}
+          >
+            {ctx.screenOracleRunning ? 'Screen Oracle 累积中…' : '运行 Screen Oracle (64 spp)'}
+          </button>
+        </BtnRow>
+        {ctx.screenOracle !== null && (
+          <div className="status-grid" style={{ marginTop: 8 }}>
+            <Stat label="SPP / Batches" value={`${ctx.screenOracle.samplesPerPixel} / ${ctx.screenOracle.batches}`} />
+            <Stat label="estimatorDenoise" value={ctx.screenOracle.estimatorDenoiseSmape.toFixed(4)} />
+            <Stat label="convHalfSMAPE" value={ctx.screenOracle.convergenceHalfSmape.toFixed(4)} />
+            <Stat label="rtMeanLuma" value={ctx.screenOracle.realtimeMeanLuma.toFixed(4)} />
+            <Stat label="oracleMeanLuma" value={ctx.screenOracle.oracleMeanLuma.toFixed(4)} />
+            <Stat
+              label="infoDeficit"
+              value={ctx.screenOracle.screenInfoDeficitSmape === null ? '需 Cycles 参考' : ctx.screenOracle.screenInfoDeficitSmape.toFixed(4)}
+            />
+          </div>
+        )}
+        <Hint>
+          在完全相同的 GBuffer / SceneDepth / SourceRadiance / missPolicy 下关闭时域历史并累积 16+ 独立原始 P07a 传输批次，
+          分离「估计器+去噪误差」与「屏幕信息缺失误差」。
+        </Hint>
       </Section>
 
       <Section title="导出结果" defaultOpen>

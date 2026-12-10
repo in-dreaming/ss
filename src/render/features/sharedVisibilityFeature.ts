@@ -50,6 +50,8 @@ import {
   SHARED_VISIBILITY_SIGNAL,
 } from '../transport/sharedVisibility.js';
 import { guardBandScale } from '../transport/incrementalInputs.js';
+import { WEATHER_WETNESS_SIGNAL } from '../materials/weatherWetness.js';
+import { VRRT_TILE_CLASS_SIGNAL } from './vrrtFeature.js';
 import { makePassSpec, type RenderFeature } from './types.js';
 
 export const SHARED_VISIBILITY_LOCAL_SIGNALS: readonly LocalSignal[] = [
@@ -90,9 +92,7 @@ export const SHARED_VISIBILITY_PASS_SPECS: readonly RenderPassSpec[] = [
     {
       usage: 'storage',
       extent: 'half',
-      optionalReads: [DEEP_LAYER_SIGNAL],
-      historyReads: ['post:ImportanceFeedback'],
-      usesHistory: true,
+      optionalReads: [DEEP_LAYER_SIGNAL, VRRT_TILE_CLASS_SIGNAL, WEATHER_WETNESS_SIGNAL],
       condition: SHARED_VISIBILITY_CONDITION,
     },
   ),
@@ -247,9 +247,13 @@ export function createSharedVisibilityFeature(
           strict ? 0 : cfg.transport.guardBandPixels,
         ),
       );
-      u.rotation.value = 0;
+      u.rotation.value = session.oracleRotationOffset;
+      u.radialOffset.value = session.oracleRadialOffset;
       u.radiusScale.value = 0.75 + cfg.transport.scale * 0.5;
       u.enabled.value = cfg.transport.backend === 'none' && cfg.lighting.aoBackend === 'none' ? 0 : 1;
+      // T14 invariance: P04f_SharedVisibility never consumes post:ImportanceFeedback
+      // (downstream P15_TemporalOutput consumes post:ImportanceFeedback after P06_Source).
+      u.impHistoryValid.value = 0;
       peelAmbient.value = peelLightIntensity.value > 0.01 ? 0.06 : 0;
     },
     createExecutors(): ReadonlyMap<string, PassExecutor<RenderSession>> {
@@ -272,15 +276,22 @@ export function createSharedVisibilityFeature(
         }
         const opaque = session.platform.queues.opaque;
         const transparent = session.platform.queues.transparent;
+        const reversedZ = ctx.config.coordinates.depth === 'reversed';
+        const depthFunc = reversedZ ? 6 : 3; // GreaterEqualDepth : LessEqualDepth
+        const rendererApi = renderer as unknown as { setClearDepth?: (d: number) => void };
         const original = opaque.map((item) => item.mesh.material);
         for (const item of opaque) {
-          item.mesh.material = getPeelMaterial(item) as unknown as Material;
+          const pm = getPeelMaterial(item) as unknown as Material;
+          if (pm.depthFunc !== depthFunc) pm.depthFunc = depthFunc;
+          item.mesh.material = pm;
         }
         for (const item of transparent) item.mesh.visible = false;
         renderer.setRenderTarget(target);
         renderer.setClearColor(clearBlack, 0);
+        rendererApi.setClearDepth?.(reversedZ ? 0 : 1);
         renderer.clear();
         renderer.render(session.platform.scene, session.platform.camera);
+        rendererApi.setClearDepth?.(1);
         renderer.setRenderTarget(null);
         session.pool.swap(DEEP_LAYER_SIGNAL);
         for (let i = 0; i < opaque.length; i += 1) {

@@ -202,3 +202,116 @@ export function ownershipWeight(
 export function cascadeLodBias(cascadeIndex: number): number {
   return Math.min(4, cascadeIndex * 1.25);
 }
+
+export interface BilinearFixCornerCpu {
+  /** Bilinear × ownership weight of this corner probe. */
+  readonly weight: number;
+  /** Connecting interval traced specifically from shading point -> this corner probe. */
+  readonly connecting: IntervalSample;
+  /** Coarse cascade radiance/transmittance stored at this corner probe. */
+  readonly coarse: IntervalSample;
+}
+
+/**
+ * §11.4 — Radiance Cascades Bilinear Fix (CPU Oracle):
+ * merges each corner's connecting interval with its coarse cascade interval
+ * BEFORE bilinearly averaging the 4 corners, completely preventing thin-wall
+ * light leaking when a wall separates the shading point from a bright corner.
+ */
+export function bilinearFixMergeCpu(corners: readonly BilinearFixCornerCpu[]): IntervalSample {
+  let sumR = 0;
+  let sumG = 0;
+  let sumB = 0;
+  let sumT = 0;
+  let sumW = 0;
+  for (const c of corners) {
+    const w = Math.max(0, c.weight);
+    if (w <= 0) continue;
+    const merged = intervalMerge(c.connecting, c.coarse);
+    sumR += merged.radiance[0] * w;
+    sumG += merged.radiance[1] * w;
+    sumB += merged.radiance[2] * w;
+    sumT += merged.transmittance * w;
+    sumW += w;
+  }
+  if (sumW <= 1e-6) {
+    return { radiance: [0, 0, 0], transmittance: 1, confidence: 0 };
+  }
+  return {
+    radiance: [sumR / sumW, sumG / sumW, sumB / sumW],
+    transmittance: clamp01(sumT / sumW),
+    confidence: clamp01(sumW),
+  };
+}
+
+/**
+ * Legacy pre-11.4 merge (single near interval merged against pre-averaged coarse
+ * corners), kept as CPU Oracle A/B control to prove thin-wall leak suppression.
+ */
+export function naiveBilinearMergeCpu(
+  singleNear: IntervalSample,
+  corners: ReadonlyArray<{ readonly weight: number; readonly coarse: IntervalSample }>,
+): IntervalSample {
+  let sumR = 0;
+  let sumG = 0;
+  let sumB = 0;
+  let sumT = 0;
+  let sumW = 0;
+  for (const c of corners) {
+    const w = Math.max(0, c.weight);
+    if (w <= 0) continue;
+    sumR += c.coarse.radiance[0] * w;
+    sumG += c.coarse.radiance[1] * w;
+    sumB += c.coarse.radiance[2] * w;
+    sumT += c.coarse.transmittance * w;
+    sumW += w;
+  }
+  const avgCoarse: IntervalSample = sumW > 1e-6
+    ? {
+        radiance: [sumR / sumW, sumG / sumW, sumB / sumW],
+        transmittance: clamp01(sumT / sumW),
+        confidence: clamp01(sumW),
+      }
+    : { radiance: [0, 0, 0], transmittance: 1, confidence: 0 };
+  return intervalMerge(singleNear, avgCoarse);
+}
+
+/**
+ * §11.4 — Camera-motion sub-probe phase anchor update (`[-0.5, 0.5)` cell units).
+ * `cameraMotionUv` is the exact screen-UV displacement `(dU, dV)` of world points
+ * across frames (e.g., moving camera right shifts scene left => `dU < 0`).
+ * Adding `+cameraMotionUv * probeGrid` moves `probeUV = (i + 0.5 + phase) / N`
+ * WITH the projected world geometry so screen-space probes stay world-locked.
+ */
+export function advanceProbeAnchorPhaseCpu(
+  prevPhase: readonly [number, number],
+  cameraMotionUv: readonly [number, number],
+  probeGridWidth: number,
+  probeGridHeight: number,
+  reset: boolean,
+): readonly [number, number] {
+  if (reset) return [0, 0];
+  const wrapHalf = (v: number): number => {
+    const m = ((v + 0.5) % 1 + 1) % 1;
+    return m - 0.5;
+  };
+  const nextX = wrapHalf(prevPhase[0] + cameraMotionUv[0] * Math.max(1, probeGridWidth));
+  const nextY = wrapHalf(prevPhase[1] + cameraMotionUv[1] * Math.max(1, probeGridHeight));
+  return [nextX, nextY];
+}
+
+/**
+ * §11.4 — 4-tap median-closest probe depth selector: rejects sky outliers and
+ * single-pixel thin silhouettes when a probe slides sub-pixel across an edge.
+ */
+export function selectStableProbeDepthCpu(
+  samples: readonly (readonly [number, number])[], // [viewZ, geomMask]
+): number {
+  const valid: number[] = [];
+  for (const [z, g] of samples) {
+    if (g > 0.5 && z > 0) valid.push(z);
+  }
+  if (valid.length === 0) return 0;
+  valid.sort((a, b) => a - b);
+  return valid[Math.floor(valid.length / 2)]!;
+}

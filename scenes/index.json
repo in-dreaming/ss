@@ -54,7 +54,15 @@
     {
       "sceneId": "bistro_web",
       "manifestPath": "scenes/bistro/manifest.json",
-      "displayName": "Amazon Lumberyard Bistro（默认重场景）",
+      "displayName": "Amazon Lumberyard Bistro（室内默认重场景）",
+      "tier": "heavy",
+      "loadPolicy": "on_demand_with_size_prompt",
+      "enabled": true
+    },
+    {
+      "sceneId": "bistro_exterior",
+      "manifestPath": "scenes/bistro/manifest.json",
+      "displayName": "Amazon Lumberyard Bistro Exterior（巴黎街区外景）",
       "tier": "heavy",
       "loadPolicy": "on_demand_with_size_prompt",
       "enabled": true
@@ -71,6 +79,54 @@
       "sceneId": "san_miguel_web",
       "manifestPath": "scenes/san-miguel/manifest.json",
       "displayName": "San Miguel 2.0",
+      "tier": "heavy",
+      "loadPolicy": "on_demand_with_size_prompt",
+      "enabled": true
+    },
+    {
+      "sceneId": "khronos_fox",
+      "manifestPath": "scenes/khronos/khronos_fox.manifest.json",
+      "displayName": "Khronos Fox（骨骼蒙皮动画标准资产）",
+      "tier": "light",
+      "loadPolicy": "on_demand_with_size_prompt",
+      "enabled": true
+    },
+    {
+      "sceneId": "khronos_transmission_test",
+      "manifestPath": "scenes/khronos/khronos_transmission_test.manifest.json",
+      "displayName": "Khronos TransmissionTest（物理透射与折射率测试）",
+      "tier": "light",
+      "loadPolicy": "on_demand_with_size_prompt",
+      "enabled": true
+    },
+    {
+      "sceneId": "khronos_clearcoat_test",
+      "manifestPath": "scenes/khronos/khronos_clearcoat_test.manifest.json",
+      "displayName": "Khronos ClearCoatTest（清漆双高光瓣标准测试）",
+      "tier": "light",
+      "loadPolicy": "on_demand_with_size_prompt",
+      "enabled": true
+    },
+    {
+      "sceneId": "khronos_morph_stress_test",
+      "manifestPath": "scenes/khronos/khronos_morph_stress_test.manifest.json",
+      "displayName": "Khronos MorphStressTest（多变形目标压力测试）",
+      "tier": "light",
+      "loadPolicy": "on_demand_with_size_prompt",
+      "enabled": true
+    },
+    {
+      "sceneId": "khronos_a_beautiful_game",
+      "manifestPath": "scenes/khronos/khronos_a_beautiful_game.manifest.json",
+      "displayName": "Khronos ABeautifulGame（玻璃/木纹/清漆国际象棋）",
+      "tier": "heavy",
+      "loadPolicy": "on_demand_with_size_prompt",
+      "enabled": true
+    },
+    {
+      "sceneId": "blender_classroom",
+      "manifestPath": "scenes/classroom/manifest.json",
+      "displayName": "Blender Classroom（CC0 室内全局光照标准教室）",
       "tier": "heavy",
       "loadPolicy": "on_demand_with_size_prompt",
       "enabled": true

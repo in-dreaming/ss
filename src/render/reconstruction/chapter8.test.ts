@@ -220,15 +220,22 @@ describe('§8.2 P16_Post scene-linear physics & zero-cost graph pruning', () => 
     });
     expect(g.validate()).toEqual([]);
 
-    // Default config: all 4 post toggles off -> pruned + passthrough to FinalHDR
+    // Default config: all Domain A/B/C post passes pruned & post:PostHDR transitively aliases FinalHDR
     const offPlan = g.compile(DEFAULT_RENDERER_CONFIG, { matrix: FEATURE_MATRIX_P1 });
     for (const id of ['P16a_AutoExposure', 'P16b_MotionBlur', 'P16c_DepthOfField', 'P16d_PostCompose']) {
       expect(offPlan.passes.some((p) => p.id === id)).toBe(false);
     }
-    expect(offPlan.fallbacks).toContainEqual({
-      signal: POST_HDR_SIGNAL,
-      policy: { passthrough: 'FinalHDR' },
-    });
+    const fbMap = new Map(offPlan.fallbacks.map((f) => [f.signal, f.policy]));
+    let cur: string = POST_HDR_SIGNAL;
+    for (let hops = 0; hops < 12; hops += 1) {
+      const pol = fbMap.get(cur as never);
+      if (pol && typeof pol === 'object' && 'passthrough' in pol) {
+        cur = pol.passthrough;
+      } else {
+        break;
+      }
+    }
+    expect(cur).toBe('FinalHDR');
 
     // Enable all post toggles: ordered strictly after P15_TemporalOutput & before P17_Present,
     // and NEVER read by P06_Source (T14 isolation invariant).
@@ -265,7 +272,7 @@ describe('§8.2 P16_Post scene-linear physics & zero-cost graph pruning', () => 
     });
     expect(bloomOnly.fallbacks).toContainEqual({
       signal: POST_DOF_SIGNAL,
-      policy: { passthrough: POST_MOTION_BLUR_SIGNAL },
+      policy: { passthrough: 'FinalHDR' },
     });
   });
 });

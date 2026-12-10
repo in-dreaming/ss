@@ -59,12 +59,19 @@ function makeMipTarget(width: number, height: number, name: string): RenderTarge
 
 export class XegtaoDepthPyramid {
   readonly mipTargets: readonly RenderTarget[];
+  private readonly sharedL0Texture: unknown | null;
   private readonly baseSize: TslUniform<Vector2>;
   private readonly mipSizes: TslUniform<Vector2>[];
   private readonly reduceMaterials: ReturnType<typeof makeFullscreenMaterial>[];
   private readonly exportMaterial: ReturnType<typeof makeFullscreenMaterial>;
 
-  constructor(baseWidth: number, baseHeight: number, sceneDepthTarget: RenderTarget) {
+  constructor(
+    baseWidth: number,
+    baseHeight: number,
+    sceneDepthTarget: RenderTarget,
+    sharedL0Texture: unknown | null = null,
+  ) {
+    this.sharedL0Texture = sharedL0Texture;
     const dims = computeXeGtaoMipDimensions(baseWidth, baseHeight, XEGTAO_MIP_LEVELS);
     this.baseSize = uniform(new Vector2(baseWidth, baseHeight));
     this.mipSizes = dims.map((d) => uniform(new Vector2(d.width, d.height)));
@@ -77,7 +84,11 @@ export class XegtaoDepthPyramid {
     for (let level = 0; level < XEGTAO_MIP_LEVELS; level += 1) {
       const dstSize = this.mipSizes[level]!;
       const srcSize = level === 0 ? this.baseSize : this.mipSizes[level - 1]!;
-      const srcTex = level === 0 ? depthTex : this.mipTargets[level - 1]!.textures[0]!;
+      const srcTex = level === 0
+        ? depthTex
+        : level === 1 && this.sharedL0Texture
+          ? this.sharedL0Texture
+          : this.mipTargets[level - 1]!.textures[0]!;
       const fromBase = level === 0;
 
       this.reduceMaterials.push(makeFullscreenMaterial(() => {
@@ -127,19 +138,22 @@ export class XegtaoDepthPyramid {
 
   mipTexture(level: number): unknown {
     const i = Math.max(0, Math.min(XEGTAO_MIP_LEVELS - 1, level));
+    if (i === 0 && this.sharedL0Texture) return this.sharedL0Texture;
     return this.mipTargets[i]!.textures[0];
   }
 
   /**
-   * Build all 5 weighted mips and export mip 3 into the declared
-   * `gi:XegtaoDepth` semantic signal (used by the main horizon pass).
+   * Build weighted mips (skipping L0 when shared 2-MRT depth L0 already ran)
+   * and export mip 3 into the declared `gi:XegtaoDepth` semantic signal.
    */
   build(
     renderer: WebGPURenderer,
     quad: { material: unknown; render(r: WebGPURenderer): void },
     exportTarget: RenderTarget,
+    skipL0 = false,
   ): void {
-    for (let level = 0; level < XEGTAO_MIP_LEVELS; level += 1) {
+    const startLevel = skipL0 && this.sharedL0Texture ? 1 : 0;
+    for (let level = startLevel; level < XEGTAO_MIP_LEVELS; level += 1) {
       quad.material = this.reduceMaterials[level]!;
       renderer.setRenderTarget(this.mipTargets[level]!);
       quad.render(renderer);

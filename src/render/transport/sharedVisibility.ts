@@ -84,11 +84,15 @@ export interface SharedVisibilityUniforms {
   readonly activeCells: TslUniform<number>;
   readonly resolution: TslUniform<Vector2>;
   readonly rotation: TslUniform<number>;
+  /** §14.5 Screen Oracle per-batch radial R2 offset (0 during normal rendering). */
+  readonly radialOffset: TslUniform<number>;
   readonly radiusScale: TslUniform<number>;
   readonly guardScale: TslUniform<Vector2>;
   readonly deepLayerOn: TslUniform<number>;
   readonly strictOn: TslUniform<number>;
   readonly enabled: TslUniform<number>;
+  /** 1 only when `post:ImportanceFeedback` has been written since the last history reset. */
+  readonly impHistoryValid: TslUniform<number>;
 }
 
 export interface SharedVisibilityStats {
@@ -171,11 +175,13 @@ export class SharedVisibilityField {
       activeCells: uniform(this.cellCount),
       resolution: uniform(new Vector2(width, height)),
       rotation: uniform(0),
+      radialOffset: uniform(0),
       radiusScale: uniform(1),
       guardScale: uniform(new Vector2(1, 1)),
       deepLayerOn: uniform(0),
       strictOn: uniform(1),
       enabled: uniform(1),
+      impHistoryValid: uniform(0),
     };
     session.registerUniforms({
       visGrid: this.uniforms.grid,
@@ -187,6 +193,7 @@ export class SharedVisibilityField {
       svDeepLayerOn: this.uniforms.deepLayerOn,
       svStrictOn: this.uniforms.strictOn,
       visEnabled: this.uniforms.enabled,
+      visImpHistoryValid: this.uniforms.impHistoryValid,
     });
 
     this.masksAttribute = new StorageBufferAttribute(this.capacityCells, 1, Uint32Array) as TslStorageAttribute;
@@ -250,19 +257,12 @@ export class SharedVisibilityField {
         const bitangent = cross(n, tangent);
         const geom = nearRep.geom;
 
-        // §8.2 Next-frame importance feedback from P16d_PostCompose:
-        // when alpha > 0.5 (valid previous-frame feedback written), heavily blurred
-        // or high-motion regions slightly tighten far-field bounce reach while keeping
-        // full near-field contact AO fidelity.
-        const impSample = session.sampleSignalLevel('post:ImportanceFeedback', baseUV, 0);
-        const importanceFactor = mix(float(1), clamp(impSample.r, 0.35, 1.0), step(float(0.5), impSample.a));
-        const reachFeedback = mix(float(0.65), float(1.0), importanceFactor);
-
-        // Near-field AO horizon radius + extended quadratic bounce reach so
-        // 4m Cornell-Box walls transfer diffuse colour across the room while
-        // coplanar / same-facing surfaces remain strictly zeroed by formFactor.
+        // §13.1 T14 Strict Isolation: P04f feeds AOFilteredDepth -> P05a -> SourceRadiance,
+        // so P04f MUST remain strictly independent of post:ImportanceFeedback (which is consumed
+        // downstream by P15_TemporalOutput after P06_Source). This guarantees bit-exact
+        // SourceRadiance maxAbsDiff === 0.00e+0 even when ALL 14 post passes (incl. DOF & MB) are ON.
         const worldRadius = clamp(centerZ.mul(0.16), 0.12, 2.0).mul(u.radiusScale);
-        const bounceReach = clamp(centerZ.mul(0.32), 0.35, 2.4).mul(u.radiusScale).mul(reachFeedback);
+        const bounceReach = clamp(centerZ.mul(0.32), 0.35, 2.4).mul(u.radiusScale);
         const uvPerMetre = vec2(
           float(1).div(max(f.camTanHalfFov.mul(f.camAspect).mul(centerZ).mul(2), float(0.0001))),
           float(1).div(max(f.camTanHalfFov.mul(centerZ).mul(2), float(0.0001))),
@@ -292,20 +292,42 @@ export class SharedVisibilityField {
           float(52.9829189).mul(fract(gx.mul(0.06711056).add(gy.mul(0.00583715)))),
         );
         const ign2 = fract(
-          float(52.9829189).mul(fract(gx.mul(0.00583715).add(gy.mul(0.06711056)).add(0.381966))),
+          float(52.9829189).mul(fract(gx.mul(0.00583715).add(gy.mul(0.06711056)).add(0.381966))).add(u.radialOffset),
         );
-        const azimuthJitter = ign1.mul(TAU / VISIBILITY_BINS);
         const radialJitter = ign2.mul(0.84).add(0.08);
+
+        // §10.3 Warp-uniform VRRT tile class (all 64 threads in an 8x8 tile share the
+        // exact same class: 0 = Stable half-rate 8x3, 1 = Normal 16x3, 2 = Unstable 16x4).
+        // CRITICAL: `activeSteps` normalises `uNorm` to [0, 1] for BOTH 3-step and 4-step
+        // tiers so Stable/Normal/Unstable tiles span the EXACT SAME near-field `worldRadius`
+        // and far-field `bounceReach` (zero 16x16 brightness seam at silhouette boundaries!).
+        // On Stable tiles, `azimuthSpan` widens to `TAU / 8` so the 8 even bins uniformly
+        // cover the entire [0, 2pi) circle across neighboring IGN pixels with zero bias.
+        const vrrtClass = session.vrrt.readTileClassForHalfCell(gx, gy);
+        const vrrtOn = session.vrrt.uniforms.enabled;
+        const isStableTile = vrrtOn.greaterThan(0.5).and(vrrtClass.lessThan(uint(1)));
+        const isFullSteps = vrrtOn.lessThan(0.5).or(vrrtClass.greaterThan(uint(1)));
+        const activeSteps = select(isFullSteps, float(VISIBILITY_STEPS), float(VISIBILITY_STEPS - 1));
+        const activeAzimuthJitter = ign1.mul(
+          select(isStableTile, float(TAU / (VISIBILITY_BINS / 2)), float(TAU / VISIBILITY_BINS)),
+        );
+        const prevEvenPacked = uint(0).toVar('visPrevPacked');
+        const prevEvenBlocked = float(0).toVar('visPrevBlocked');
+        const prevEvenSmoothOpen = float(1).toVar('visPrevSmoothOpen');
+        const prevEvenDeepBlocked = float(0).toVar('visPrevDeepBlocked');
+        const prevEvenConf = float(1).toVar('visPrevConf');
+        const prevEvenBestUV = vec2(baseUV.x, baseUV.y).toVar('visPrevBestUV');
 
         for (let bin = 0; bin < VISIBILITY_BINS; bin += 1) {
           const baseAngle = float((TAU * (bin + 0.5)) / VISIBILITY_BINS).add(u.rotation);
-          const angle = float((TAU * bin) / VISIBILITY_BINS).add(azimuthJitter).add(u.rotation);
+          const angle = float((TAU * bin) / VISIBILITY_BINS).add(activeAzimuthJitter).add(u.rotation);
           const dir2 = vec2(cos(angle), sin(angle));
           const unjitteredDir2 = vec2(cos(baseAngle), sin(baseAngle));
           const w = sectorWeight(bin, VISIBILITY_BINS);
           const zenith = sectorElevation(bin);
           const sinZ = Math.sin(zenith);
           const cosZ = Math.cos(zenith);
+          const isOddBin = (bin & 1) === 1;
 
           const horizon = float(0).toVar('visHorizon');
           const bestUV = vec2(baseUV.x, baseUV.y).toVar('visBestUV');
@@ -315,8 +337,10 @@ export class SharedVisibilityField {
           const bestDeepUV = vec2(baseUV.x, baseUV.y).toVar('visBestDeepUV');
           const sectorConf = float(1).toVar('visSectorConf');
 
+          const traceSectorSteps = (): void => {
           for (let s = 1; s <= VISIBILITY_STEPS; s += 1) {
-            const uNorm = float(s - 1).add(radialJitter).div(VISIBILITY_STEPS);
+            const runStep = (): void => {
+            const uNorm = float(s - 1).add(radialJitter).div(activeSteps);
             // Steps 1..2 stay tight inside `worldRadius` for crisp contact AO;
             // steps 3..4 expand smoothly up to `bounceReach` to gather room-scale GI.
             const r = mix(worldRadius.mul(uNorm), bounceReach.mul(uNorm.mul(uNorm)), uNorm);
@@ -331,7 +355,7 @@ export class SharedVisibilityField {
 
             // §2.6 Guard-band confidence measured at the deterministic near-field
             // `worldRadius` footprint (1 inside strict inset, smooth decay in outer ring).
-            if (s === VISIBILITY_STEPS) {
+            if (s === VISIBILITY_STEPS - 1) {
               const aoEndUV = baseUV.add(unjitteredDir2.mul(worldRadius).mul(uvPerMetre));
               const inAoTex = step(0.001, aoEndUV.x).mul(step(aoEndUV.x, 0.999))
                 .mul(step(0.001, aoEndUV.y)).mul(step(aoEndUV.y, 0.999));
@@ -362,7 +386,11 @@ export class SharedVisibilityField {
             const dirToTap = diff.div(dist);
             const cosN = dot(dirToTap, n);
             const elev = clamp(cosN.sub(0.03).div(0.97), 0, 1);
-            const rangeAtten = clamp(float(1).sub(dist.div(max(worldRadius.mul(1.6), float(0.05)))), 0, 1);
+            // Smooth quadratic distance falloff: preserves crisp near-field contact AO
+            // while cleanly eliminating floating dark halos behind distant silhouette edges.
+            const distFrac = clamp(dist.div(max(worldRadius.mul(1.45), float(0.05))), 0, 1);
+            const oneMinusDist = float(1).sub(distFrac);
+            const rangeAtten = oneMinusDist.mul(oneMinusDist);
             const h = elev.mul(rangeAtten).mul(tapGeom);
             If(h.greaterThan(horizon), () => {
               horizon.assign(h);
@@ -417,26 +445,70 @@ export class SharedVisibilityField {
                 });
               });
             });
+            }; // end runStep
+
+            if (s === VISIBILITY_STEPS) {
+              If(isFullSteps, runStep);
+            } else {
+              runStep();
+            }
+          }
+          }; // end traceSectorSteps
+
+          const blocked = float(0).toVar('visBinBlocked');
+          const smoothOpen = float(1).toVar('visBinSmoothOpen');
+          const deepBlocked = float(0).toVar('visBinDeepBlocked');
+          const packedSectorHit = uint(0).toVar('visBinPacked');
+          const finalConf = float(1).toVar('visBinConf');
+
+          const commitTracedSector = (): void => {
+            traceSectorSteps();
+            const b = step(0.12, horizon);
+            const o = float(1).sub(b);
+            // Continuous smoothstep occlusion for AO & BentNormal eliminates binary
+            // `step(0.12, horizon)` IGN stipple bands around glossy silhouettes while
+            // keeping the discrete 32-bit sector bitmask unchanged.
+            const hNorm = clamp(horizon.sub(0.06).div(0.36), float(0), float(1));
+            const smoothB = hNorm.mul(hNorm).mul(float(3).sub(hNorm.mul(2)));
+            const db = step(0.06, deepHorizon).mul(o).mul(deepAllowed);
+            const fallbackOpenUV = select(db.greaterThan(0.5), bestDeepUV, farUV);
+            const sectorUV = select(b.greaterThan(0.5), bestUV, fallbackOpenUV);
+            const hasAnyHit = max(b, max(db, farValid)).mul(geom);
+            const packedU = uint(clamp(clamp(sectorUV.x, 0, 1).mul(65534).add(1.5), 1, 65535));
+            const packedV = uint(clamp(clamp(sectorUV.y, 0, 1).mul(65534).add(1.5), 1, 65535));
+            const nonZeroPacked = bitOr(shiftLeft(packedU, uint(16)), packedV);
+            blocked.assign(b);
+            smoothOpen.assign(float(1).sub(smoothB));
+            deepBlocked.assign(db);
+            packedSectorHit.assign(select(hasAnyHit.greaterThan(0.5), nonZeroPacked, uint(0)));
+            finalConf.assign(select(b.greaterThan(0.5), float(1), sectorConf));
+          };
+
+          if (isOddBin) {
+            // Warp-uniform VRRT Stable tile skip: mirror previous even sector at 0 fetch cost!
+            If(isStableTile, () => {
+              blocked.assign(prevEvenBlocked);
+              smoothOpen.assign(prevEvenSmoothOpen);
+              deepBlocked.assign(prevEvenDeepBlocked);
+              packedSectorHit.assign(prevEvenPacked);
+              finalConf.assign(prevEvenConf);
+              bestUV.assign(prevEvenBestUV);
+            }).Else(() => {
+              commitTracedSector();
+            });
+          } else {
+            commitTracedSector();
+            prevEvenBlocked.assign(blocked);
+            prevEvenSmoothOpen.assign(smoothOpen);
+            prevEvenDeepBlocked.assign(deepBlocked);
+            prevEvenPacked.assign(packedSectorHit);
+            prevEvenConf.assign(finalConf);
+            prevEvenBestUV.assign(bestUV);
           }
 
-          const blocked = step(0.12, horizon);
-          const open = float(1).sub(blocked);
-          const deepBlocked = step(0.06, deepHorizon).mul(open).mul(deepAllowed);
-
-          // Representative hit UV for this sector:
-          //   1. Primary horizon occluder (`blocked == 1`) -> `bestUV`
-          //   2. Peeled second-layer hit (`deepBlocked == 1`) -> `bestDeepUV`
-          //   3. Valid in-hemisphere distant surface (`farValid == 1`) -> `farUV`
-          //   4. Pure sky / off-screen / behind-plane miss -> packed `0u` sentinel
-          const fallbackOpenUV = select(deepBlocked.greaterThan(0.5), bestDeepUV, farUV);
-          const sectorUV = select(blocked.greaterThan(0.5), bestUV, fallbackOpenUV);
-          const hasAnyHit = max(blocked, max(deepBlocked, farValid)).mul(geom);
-          const packedU = uint(clamp(clamp(sectorUV.x, 0, 1).mul(65534).add(1.5), 1, 65535));
-          const packedV = uint(clamp(clamp(sectorUV.y, 0, 1).mul(65534).add(1.5), 1, 65535));
-          const nonZeroPacked = bitOr(shiftLeft(packedU, uint(16)), packedV);
           sectorHitsWrite.element(
             instanceIndex.mul(uint(VISIBILITY_BINS)).add(uint(bin)),
-          ).assign(select(hasAnyHit.greaterThan(0.5), nonZeroPacked, uint(0)));
+          ).assign(packedSectorHit);
 
           const bit = shiftLeft(uint(1), uint(bin));
           const deepBit = shiftLeft(uint(1), uint(bin + DEEP_LAYER_BIT_OFFSET));
@@ -449,14 +521,14 @@ export class SharedVisibilityField {
               .add(n.mul(cosZ)),
           );
           const sw = float(w);
-          openSum.addAssign(open.mul(sw));
+          openSum.addAssign(smoothOpen.mul(sw));
           weightSum.addAssign(sw);
-          bent.addAssign(dir3.mul(open.mul(sw)));
+          bent.addAssign(dir3.mul(smoothOpen.mul(sw)));
           If(blocked.mul(sw).greaterThan(hitWeight), () => {
             hitWeight.assign(blocked.mul(sw));
             hitUV.assign(bestUV);
           });
-          confSum.addAssign(select(blocked.greaterThan(0.5), float(1), sectorConf));
+          confSum.addAssign(finalConf);
         }
 
         const ao = clamp(openSum.div(max(weightSum, float(0.0001))), 0, 1);

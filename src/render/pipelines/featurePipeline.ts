@@ -69,14 +69,21 @@ export function assembleFeaturePipeline<TResources>(
     f.frame.value = outerCtx.history.frameId;
     const [renderW, renderH] = session.resolutionTiers.renderSize;
     // §8.1: Single jitter owner (`temporal_output`): Halton(2, 3) sub-pixel
-    // projection jitter active iff `post.taa` is on and `deterministicCapture` is off.
+    // projection jitter active iff `post.taa` is on, `deterministicCapture` is off,
+    // AND the user is not inspecting an un-resolved pre-TAA raw debug buffer
+    // (otherwise raw GBufferDepth / DirectSpecularRadiance / DirectionalRadiance /
+    // IndirectSpecularRadiance debug views strobe at 60 Hz from ±0.5 px subpixel jitter).
+    const isPreTaaDebugView = outerCtx.debugSignal !== null
+      && outerCtx.debugSignal !== 'FinalHDR'
+      && outerCtx.debugSignal !== 'TemporalHistory'
+      && outerCtx.debugSignal !== 'post:PostHDR';
     const taaJitter = outerCtx.config.coordinates.jitterOwner === 'temporal_output'
       ? haltonJitterUvCpu(
           outerCtx.history.frameId,
           renderW,
           renderH,
           outerCtx.config.post.taa,
-          session.deterministicCapture,
+          session.deterministicCapture || isPreTaaDebugView,
         )
       : ([0, 0] as const);
     f.jitter.value.set(taaJitter[0], taaJitter[1]);
@@ -107,7 +114,12 @@ export function assembleFeaturePipeline<TResources>(
         strict ? 0 : outerCtx.config.transport.guardBandPixels,
       ),
     );
-    session.updateFrameMatrices(worldLightDirection.value);
+    // Stock Three.js SSGINode/SSRNode/TRAANode in `three_independent_baseline`
+    // hardcode Forward-Z [0, 1] projection depth; keep Arm A safely Forward-Z
+    // while all 3 custom pipelines (deferred, forward, visibility_buffer) run true Reversed-Z!
+    const pipelineReversedZ = spec.id !== 'three_independent_baseline'
+      && outerCtx.config.coordinates.depth === 'reversed';
+    session.updateFrameMatrices(worldLightDirection.value, pipelineReversedZ);
   });
 
   for (const feature of features) {

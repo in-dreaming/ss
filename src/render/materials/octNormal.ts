@@ -39,10 +39,14 @@ export const GBUFFER_ATTACHMENT_FORMATS = [
 export const GBUFFER_TOTAL_COLOR_BYTES = 24;
 
 // ---------------------------------------------------------------------------
-// Packed G1.a metadata bitfield (11 exact integer bits in IEEE 754 binary16:
-// FP16 represents EVERY integer 0..2048 with zero quantization error).
+// Packed G1.a metadata bitfield (12 exact integer bits in IEEE 754 binary16:
+//  - Bank 0 (`materialId 0..31`):  non-negative integers `[0 .. +2047]`
+//  - Bank 1 (`materialId 32..63`): negative integers `[-2048 .. -1]` via sign bit
+// Every integer in `[-2048 .. +2047]` is 100% lossless in IEEE 754 binary16,
+// doubling MaterialRecord capacity `32 -> 64` at ZERO extra GBuffer bytes!).
 // ---------------------------------------------------------------------------
-export const G1_MATERIAL_ID_MASK = 31;           // bits 0..4: MaterialRecord slot 0..31
+export const G1_MATERIAL_ID_MASK = 31;           // bits 0..4: low 5 bits of MaterialRecord slot
+export const G1_MATERIAL_ID_MAX = 63;            // §14.5: 6-bit lossless capacity (0..63 via sign bit)
 export const FLAG_EMISSIVE_PROXY_COUPLED = 32;   // bit 5: mask G2 emission from P06_Source
 export const FLAG_DYNAMIC_OBJECT = 64;           // bit 6: moving object velocity active
 export const FLAG_SKIN_SUBSURFACE = 128;         // bit 7: profile-based SkinDiffusion
@@ -61,23 +65,26 @@ export interface G1MetaFields {
   readonly extendedBrdf: boolean;
 }
 
-/** Pack material slot (0..31) + 6 boolean flags into an exact FP16 integer [0..2047]. */
+/** Pack material slot (0..63) + 6 boolean flags into an exact FP16 signed integer `[-2048..+2047]`. */
 export function packG1Meta(fields: Partial<G1MetaFields>): number {
-  let v = Math.max(0, Math.min(G1_MATERIAL_ID_MASK, Math.round(fields.materialId ?? 0)));
+  const matId = Math.max(0, Math.min(G1_MATERIAL_ID_MAX, Math.round(fields.materialId ?? 0)));
+  let v = matId & G1_MATERIAL_ID_MASK;
   if (fields.emissiveProxyCoupled) v |= FLAG_EMISSIVE_PROXY_COUPLED;
   if (fields.dynamicObject) v |= FLAG_DYNAMIC_OBJECT;
   if (fields.skinSubsurface) v |= FLAG_SKIN_SUBSURFACE;
   if (fields.reactiveDecal) v |= FLAG_REACTIVE_DECAL;
   if (fields.hairStrand) v |= FLAG_HAIR_STRAND;
   if (fields.extendedBrdf) v |= FLAG_EXTENDED_BRDF;
-  return v;
+  return matId >= 32 ? -(v + 1) : v;
 }
 
-/** CPU reference decoder for G1.a packed integer metadata. */
+/** CPU reference decoder for G1.a packed signed FP16 metadata (`materialId 0..63`). */
 export function unpackG1Meta(raw: number): G1MetaFields {
-  const bits = Math.max(0, Math.min(G1_META_MAX, Math.round(raw)));
+  const isHighBank = raw <= -0.5;
+  const mag = isHighBank ? -raw - 1 : raw;
+  const bits = Math.max(0, Math.min(G1_META_MAX, Math.round(mag)));
   return {
-    materialId: bits & G1_MATERIAL_ID_MASK,
+    materialId: (bits & G1_MATERIAL_ID_MASK) + (isHighBank ? 32 : 0),
     emissiveProxyCoupled: (bits & FLAG_EMISSIVE_PROXY_COUPLED) !== 0,
     dynamicObject: (bits & FLAG_DYNAMIC_OBJECT) !== 0,
     skinSubsurface: (bits & FLAG_SKIN_SUBSURFACE) !== 0,
@@ -88,9 +95,9 @@ export function unpackG1Meta(raw: number): G1MetaFields {
 }
 
 export interface G1MetaTsl {
-  /** Exact integer metadata rounded from FP16 (`0..2047`). */
+  /** Exact integer low-bank metadata rounded from FP16 (`0..2047`). */
   readonly packed: TslNode;
-  /** MaterialRecord slot index (`0..31`). */
+  /** MaterialRecord slot index (`0..63`). */
   readonly materialId: TslNode;
   /** 1 if FLAG_EMISSIVE_PROXY_COUPLED is set, else 0. */
   readonly isProxyCoupled: TslNode;
@@ -107,17 +114,19 @@ export interface G1MetaTsl {
 }
 
 /**
- * Pure floating-point bit extraction for FP16 exact integers [0..2047].
- * Avoids `u32` cast issues on negative/NaN sky clears while remaining 100%
- * exact because every bit position is an exact power of 2 in FP16.
+ * Pure floating-point bit extraction for FP16 signed exact integers `[-2048..+2047]`.
+ * Bank 0 (`[0..2047]`) decodes `materialId 0..31`; Bank 1 (`[-2048..-1]`) decodes
+ * `materialId 32..63` while preserving all 6 boolean flags with zero quantization error.
  */
 export function unpackG1MetaTsl(g1Alpha: TslNode): G1MetaTsl {
-  const packed = floor(clamp(g1Alpha, float(0), float(G1_META_MAX)).add(0.5));
+  const isHighBank = step(g1Alpha, float(-0.5));
+  const rawMag = select(isHighBank.greaterThan(0.5), g1Alpha.negate().sub(1), g1Alpha);
+  const packed = floor(clamp(rawMag, float(0), float(G1_META_MAX)).add(0.5));
   const testBit = (bitVal: number): TslNode =>
     step(float(0.5), mod(floor(packed.div(bitVal)), float(2)));
   return {
     packed,
-    materialId: mod(packed, float(32)),
+    materialId: mod(packed, float(32)).add(isHighBank.mul(32)),
     isProxyCoupled: testBit(FLAG_EMISSIVE_PROXY_COUPLED),
     isDynamic: testBit(FLAG_DYNAMIC_OBJECT),
     isSkin: testBit(FLAG_SKIN_SUBSURFACE),

@@ -1,0 +1,539 @@
+{
+  "schemaVersion": 4,
+  "chapter": 14,
+  "generatedAtUTC": "2026-12-02T09:43:59.115Z",
+  "passed": 20,
+  "total": 20,
+  "allPassed": true,
+  "checks": [
+    {
+      "name": "4 pipelines registered in PipelineRegistry (incl. visibility_buffer_deferred)",
+      "ok": true,
+      "detail": "pipelines=[deferred_screen_space, forward_pbr_baseline, three_independent_baseline, visibility_buffer_deferred]"
+    },
+    {
+      "name": "Baseline zero-cost pruning of all 5 opt-in Chapter 14 passes",
+      "ok": true,
+      "detail": "all 5 pruned by default"
+    },
+    {
+      "name": "§14.1 ReSTIR DI (1024 lights) compiles P05r passes, auto-configures preset & runs Bitterli Pairwise MIS + demod denoiser with tight energy parity",
+      "ok": true,
+      "detail": "presetAuto=(1024/restir_di), localLights=1024, restirLuma=0.0947 vs exact1024=0.1042 (err=9.1%, clusteredTrunc=0.0545), meanM=23.86, gpuMs=7.795 vs clustered=20.44"
+    },
+    {
+      "name": "§14.1 ReSTIR DI scales to full 4096 dynamic lights live on WebGPU with finite denoised output",
+      "ok": true,
+      "detail": "localLights4096=4095, validCells=0.605, luma=0.0980, meanW=359.99, gpuMs=10.969"
+    },
+    {
+      "name": "§14.3 TSM rect_4tile expands 12-tile atlas from 2 -> 3 point lights (-33% faces/light)",
+      "ok": true,
+      "detail": "cube6=2 pts (gpu=4.604ms, shadow=0.702ms) -> tsmRect=3 pts (gpu=4.777ms, shadow=0.757ms, tiles=12)"
+    },
+    {
+      "name": "§14.3 TSM packed_square_1tile packs 12 point lights with calibrated exposure & real receiver shadow attenuation",
+      "ok": true,
+      "detail": "packedPts=12, tiles=12, localMinDepth=0.7688, ddLuma(shadowed)=0.025 < (unshadowed)=0.028, hdrLuma=0.195, shadowGpu=0.939ms"
+    },
+    {
+      "name": "§14.3 TSM auto_tiered mixes hero 6-face cubemap + mid/far 4-face TSM automatically",
+      "ok": true,
+      "detail": "heroCube6=1, farTsm4=6"
+    },
+    {
+      "name": "§14.2 P01b_ShadowBlockerHiZ computes strictly conservative screen-pixel early-out & preserves wide-penumbra PCSS parity",
+      "ok": true,
+      "detail": "corridorEarlyOut=0.708 (lit=0.708, shadow=0.000), corridorDiff=0.00/255, t01Diff=0.00/255"
+    },
+    {
+      "name": "§14.2 P05s_SigmaShadow runs dual-cascade 4+4 PCSS + penumbra À-Trous reducing real spatial stdDev & resetting on sun rotation",
+      "ok": true,
+      "detail": "rawStd=0.0062 -> denoisedStd=0.0023, penPx=4.41, diffVsPcss=0.12/255, perPxSunJump=0.0280 (flipped=3.3%), settleDrift=0.0010"
+    },
+    {
+      "name": "§14.4 strict_screen strictly rejects transport.sharcCache = true",
+      "ok": true,
+      "detail": "Error: CONFIG_REJECTED: STRICT_SCREEN_MISS_POLICY: transport.missPolicy=environment_fallback must be zero_with_confidence in strict_screen; STRICT_SCREEN_REFLECTION_FALLBACK: reflection.fallback=environment is disabled by default in strict_screen (doc feature table); STRICT_SCREEN_IBL_CONFIG: lighting.environmentDiffuse/Specular must both be false in strict_screen; STRICT_SCREEN_SHARC_CACHE: transport.sharcCache persists off-screen world-space radiance (Arm D expanded_inputs only) and is forbidden in strict_screen"
+    },
+    {
+      "name": "§14.4 Arm D SHaRC populates >=200 voxels with lock-free CAS, true atomicMax peak luma, & 180-frame age eviction",
+      "ok": true,
+      "detail": "occupied=1186, meanLuma=0.111, maxLuma=3.226, ageEvictions=1098"
+    },
+    {
+      "name": "§14.4 Arm D SHaRC directional bent-normal query answers off-screen GI after camera turn",
+      "ok": true,
+      "detail": "offscreenGI(SHaRC ON)=0.0280 vs (SHaRC OFF)=0.0010"
+    },
+    {
+      "name": "§14.5 Reversed-Z [1,0] preserves exact linear viewZ (<1%), far-field >100m depth, AVBOIT parity & safe Arm A switching",
+      "ok": true,
+      "detail": "relErr=0.001%, t01Diff=0.00/255, avboitDiff=0.00/255, armALuma=0.244, farMaxZ=127.2m"
+    },
+    {
+      "name": "§14.5 Clustered Decals (`P02c_DecalCluster`) renders 48 decals (>16 cap) accurately under rotated camera",
+      "ok": true,
+      "detail": "decals=48/256, matRecCap=64, fogVolCap=64, rotatedCamCoverage=0.0214"
+    },
+    {
+      "name": "§14.5 BatchedMesh GPU culling (`cullBatchedKernel` + vertex `batchedVisibleRead`) culls off-frustum sub-instances",
+      "ok": true,
+      "detail": "default(vis=8/8), panned(vis=0, culledFrustum=8, culledOcc=0)"
+    },
+    {
+      "name": "§14.5 Raw-Transport Screen Oracle (>=16 independent rotated P07a batches) honestly decomposes Cycles SMAPE",
+      "ok": true,
+      "detail": "spp=64 (16 raw batches, batch0vs1=0.4513), totalSMAPE=1.2699, screenDeficit=1.2686, estimatorDenoise=0.0570, halfConv=0.0376"
+    },
+    {
+      "name": "§14.5 Pipeline #4 runs TRUE 8 B/sample rg32uint Visibility Buffer + Compute 16x16 Tile Classify on T01",
+      "ok": true,
+      "detail": "format=rg32uint (8 B/sample), tiles=5130, visPx=1.000, draws=8, hdrLuma=0.2126"
+    },
+    {
+      "name": "§14.5 Pipeline #4 shades 1M-tri textured Bistro via indirect 16x16 material tiles with crisp visual parity",
+      "ok": true,
+      "detail": "texMats=70, tiles=5130, dispatches=9562 (1.86 mats/tile), visLuma=0.329 vs defLuma=0.346, diff=1.26/255, visGpuMs=10.649 (GBuf=0.893) vs defGpuMs=10.689 (GBuf=0.155)"
+    },
+    {
+      "name": "§14.5 ALL 6 cooked open standard assets (5 Khronos + Blender Classroom) load & render live with 0 NaNs",
+      "ok": true,
+      "detail": "khronos_fox=0.005, khronos_transmission_test=0.069, khronos_clearcoat_test=0.041, khronos_morph_stress_test=0.010, khronos_a_beautiful_game=0.013, blender_classroom=0.045"
+    },
+    {
+      "name": "Zero page / console / WebGPU validation errors across entire Chapter 14 sweep",
+      "ok": true,
+      "detail": "pageErrors=0, consoleErrors=0, webgpuErrors=0"
+    }
+  ],
+  "evidence": {
+    "baseline": {
+      "pipelines": [
+        "deferred_screen_space",
+        "forward_pbr_baseline",
+        "three_independent_baseline",
+        "visibility_buffer_deferred"
+      ],
+      "passes": [
+        "P00_Update",
+        "P01c_GpuCull",
+        "P01_Shadow",
+        "P02_GBuffer",
+        "P02c_DecalCluster",
+        "P03_Decal",
+        "P03_Velocity",
+        "P04b_HiZ",
+        "P04m_BendSSS",
+        "P04k_TemporalGradients",
+        "P04l_TileClassify",
+        "P04f_SharedVisibility",
+        "P04a_AODepth",
+        "P04d_AreaLightPrefilter",
+        "P04e_ReflectionProbe",
+        "P04c_LightCull",
+        "P05a_DirectDiffuse",
+        "P07a_Transport",
+        "P07b_DiffuseResolve",
+        "P07s_SkinDiffusion",
+        "P07d_PlanarReflection",
+        "P07c_ReflectionSource",
+        "P08_Specular",
+        "P07e_RoughSpecular",
+        "P09_SpecularResolve",
+        "P10_OpaqueCompose",
+        "P11a_Froxel",
+        "P11_Medium",
+        "P13_FSSS",
+        "P14a_OITBoundsWarp",
+        "P14b_OITExtinctionSplat",
+        "P14c_OITIntegrate",
+        "P14d_OITAccumulateResolve",
+        "P14f_TransmissionWater",
+        "P15_TemporalOutput",
+        "P16_HistoryCopy",
+        "P17_Present",
+        "P18_Metrics"
+      ]
+    },
+    "restirDi": {
+      "clusteredLightCount": 1024,
+      "clusteredMeanLuma": 0.0545181,
+      "exactUnclustered1024MeanLuma": 0.10417119200000001,
+      "clusteredGpuMs": 20.44,
+      "clusteredDirectGpuMs": 17.188,
+      "clusteredCpuMs": 42.762,
+      "restir1024MeanLuma": 0.09467108999999999,
+      "restir1024EnergyRelErrVsExact": 0.09119701730973784,
+      "restir1024GpuMs": 7.795,
+      "restir1024DirectGpuMs": 4.495,
+      "restir1024CpuMs": 24.5,
+      "stats1024": {
+        "enabled": true,
+        "gridWidth": 1440,
+        "gridHeight": 900,
+        "totalActiveLights": 1024,
+        "localLightCount": 1024,
+        "candidateCount": 8,
+        "spatialNeighbors": 2,
+        "temporalReuse": true,
+        "validCellFraction": 0.6056296296296296,
+        "meanM": 23.857713633398564,
+        "meanW": 106.09160836594911,
+        "nonFiniteCount": 0
+      },
+      "restir4096LightCount": 4095,
+      "restir4096MeanLuma": 0.09797742199999998,
+      "restir4096GpuMs": 10.969,
+      "restir4096DirectGpuMs": 7.724,
+      "stats4096": {
+        "enabled": true,
+        "gridWidth": 1440,
+        "gridHeight": 900,
+        "totalActiveLights": 4095,
+        "localLightCount": 4095,
+        "candidateCount": 8,
+        "spatialNeighbors": 2,
+        "temporalReuse": true,
+        "validCellFraction": 0.6054074074074074,
+        "meanM": 23.827072882254576,
+        "meanW": 359.98965373791754,
+        "nonFiniteCount": 0
+      }
+    },
+    "tsm": {
+      "cubemap6": {
+        "pointShadowBackend": "cubemap_6face",
+        "tsmPacking": "rect_4tile",
+        "pointLightsAllocated": 2,
+        "tsmPointLights": 0,
+        "cubePointLights": 2,
+        "physicalTilesUsed": 12,
+        "totalLocalShadowJobs": 12,
+        "matrixSlotsUsed": 16,
+        "ddLuma": 0.02771858,
+        "gpuMs": 4.604,
+        "shadowGpuMs": 0.702,
+        "cpuMs": 19.425
+      },
+      "rect4Tile": {
+        "pointShadowBackend": "tetrahedral_4face",
+        "tsmPacking": "rect_4tile",
+        "pointLightsAllocated": 3,
+        "tsmPointLights": 3,
+        "cubePointLights": 0,
+        "physicalTilesUsed": 12,
+        "totalLocalShadowJobs": 12,
+        "matrixSlotsUsed": 16,
+        "ddLuma": 0.027572756000000004,
+        "hdrLuma": 0.198266284,
+        "gpuMs": 4.777,
+        "shadowGpuMs": 0.757,
+        "cpuMs": 20
+      },
+      "packed1Tile": {
+        "pointShadowBackend": "tetrahedral_4face",
+        "tsmPacking": "packed_square_1tile",
+        "pointLightsAllocated": 12,
+        "tsmPointLights": 12,
+        "cubePointLights": 0,
+        "physicalTilesUsed": 12,
+        "totalLocalShadowJobs": 48,
+        "matrixSlotsUsed": 52,
+        "localDepthMin": 0.76877,
+        "ddLuma": 0.025182366,
+        "hdrLuma": 0.194709244,
+        "gpuMs": 7.316,
+        "shadowGpuMs": 0.939,
+        "cpuMs": 36.338
+      },
+      "unshadowedDdLuma": 0.027856114,
+      "autoTiered": {
+        "pointShadowBackend": "auto_tiered",
+        "tsmPacking": "packed_square_1tile",
+        "pointLightsAllocated": 7,
+        "tsmPointLights": 6,
+        "cubePointLights": 1,
+        "physicalTilesUsed": 12,
+        "totalLocalShadowJobs": 30,
+        "matrixSlotsUsed": 34
+      }
+    },
+    "shadowOpt": {
+      "blockerHierarchy": {
+        "enabled": true,
+        "csmHierarchySize": 64,
+        "localHierarchySize": 64,
+        "earlyOutLitFraction": 0.7078866768759571,
+        "earlyOutShadowFraction": 0,
+        "penumbraFraction": 0.29211332312404287,
+        "totalEarlyOutFraction": 0.7078866768759571,
+        "csmMinDepth": 0.7293635834609494,
+        "csmMaxDepth": 1
+      },
+      "corridorPcssVsBhzMeanDiff": 0,
+      "t01PcssVsBhzMeanDiff": 0,
+      "sigmaShadow": {
+        "enabled": true,
+        "rawMeanVisibility": 0.6491332115391154,
+        "denoisedMeanVisibility": 0.6490158819024577,
+        "meanPenumbraPx": 4.410337575105973,
+        "rawStdDev": 0.006150500145435495,
+        "denoisedStdDev": 0.0022725883839927507,
+        "historyValid": true,
+        "nonFiniteCount": 0
+      },
+      "pcssVsSigmaMeanDiff": 0.12,
+      "sigmaSunRotation": {
+        "perPixelJumpMad": 0.028005703581428086,
+        "perPixelPostSettleMad": 0.0009982898350759052,
+        "flippedPixelFraction": 0.03313348765432099
+      }
+    },
+    "sharc": {
+      "strictRejection": {
+        "rejected": true,
+        "error": "Error: CONFIG_REJECTED: STRICT_SCREEN_MISS_POLICY: transport.missPolicy=environment_fallback must be zero_with_confidence in strict_screen; STRICT_SCREEN_REFLECTION_FALLBACK: reflection.fallback=environment is disabled by default in strict_screen (doc feature table); STRICT_SCREEN_IBL_CONFIG: lighting.environmentDiffuse/Specular must both be false in strict_screen; STRICT_SCREEN_SHARC_CACHE: transport.sharcCache persists off-screen world-space radiance (Arm D expanded_inputs only) and is forbidden in strict_screen"
+      },
+      "populated": {
+        "enabled": true,
+        "capacity": 262144,
+        "occupiedEntries": 1186,
+        "occupancyFraction": 0.00452423095703125,
+        "totalSamples": 322027,
+        "meanCachedLuma": 0.11107082630691399,
+        "maxCachedLuma": 3.226,
+        "frameAgeEvictions": 0,
+        "nonFiniteCount": 0
+      },
+      "offscreenWithSharc": {
+        "giLuma": 0.028002514,
+        "sharc": {
+          "enabled": true,
+          "capacity": 262144,
+          "occupiedEntries": 1186,
+          "occupancyFraction": 0.00452423095703125,
+          "totalSamples": 153784,
+          "meanCachedLuma": 0.1125725126475548,
+          "maxCachedLuma": 3.287,
+          "frameAgeEvictions": 0,
+          "nonFiniteCount": 0
+        }
+      },
+      "after185FramesEvict": {
+        "enabled": true,
+        "capacity": 262144,
+        "occupiedEntries": 88,
+        "occupancyFraction": 0.000335693359375,
+        "totalSamples": 65669,
+        "meanCachedLuma": 0.023681818181818182,
+        "maxCachedLuma": 0.399,
+        "frameAgeEvictions": 1098,
+        "nonFiniteCount": 0
+      },
+      "offscreenWithoutSharc": {
+        "giLuma": 0.0009848160000000001
+      }
+    },
+    "reversedZ": {
+      "active": true,
+      "stdViewZMean": 3.64664,
+      "revViewZMean": 3.64666,
+      "depthMeanRelErr": 0.000005484500800651267,
+      "canvasMeanDiff": 0,
+      "avboitFwdLuma": 0.10724203399999999,
+      "avboitRevLuma": 0.10724203399999999,
+      "avboitZCanvasDiff": 0,
+      "armAUnderReversedZLuma": 0.243741116,
+      "farFieldMaxDepthMeters": 127.1875
+    },
+    "capacityLifts": {
+      "decalCountActive": 48,
+      "decalCapacity": 256,
+      "decalReactiveCoverage": 0.0214,
+      "materialRecordCapacity": 64,
+      "localFogVolumeCapacity": 64
+    },
+    "batchedGpuCulling": {
+      "defaultView": {
+        "batchedTotal": 8,
+        "batchedVisible": 8,
+        "batchedCulledFrustum": 0,
+        "batchedCulledOcclusion": 0
+      },
+      "pannedView": {
+        "batchedTotal": 8,
+        "batchedVisible": 0,
+        "batchedCulledFrustum": 8,
+        "batchedCulledOcclusion": 0
+      }
+    },
+    "screenOracle": {
+      "totalSmape": 1.2699373579219848,
+      "screenInfoDeficitSmape": 1.2685562022725765,
+      "estimatorDenoiseSmape": 0.056950817339858135,
+      "screenDeficitShare": 0.9570346920105259,
+      "realtimeMeanLuma": 0.06269477136369528,
+      "oracleMeanLuma": 0.06311372348651109,
+      "cyclesMeanLuma": 0.28400740671763053,
+      "sampleCount": 64,
+      "samplesPerPixel": 64,
+      "batches": 16,
+      "width": 1440,
+      "height": 900,
+      "missPolicy": "zero_with_confidence",
+      "inputMode": "strict_screen",
+      "convergenceHalfSmape": 0.0375670934776724,
+      "interBatchDiffSmape": 0.4512658014323523
+    },
+    "visibilityBuffer": {
+      "t01": {
+        "vis": {
+          "enabled": true,
+          "bytesPerSample": 8,
+          "format": "rg32uint",
+          "registeredDraws": 8,
+          "texturedMaterialGroups": 0,
+          "activeTiles": 5130,
+          "tileMaterialDispatches": 0,
+          "avgMaterialsPerTile": 0,
+          "visiblePixelFraction": 1,
+          "uniqueVisibleDraws": 8,
+          "nonFiniteCount": 0
+        },
+        "hdrLuma": 0.212617708,
+        "passes": [
+          "P00_Update",
+          "P01c_GpuCull",
+          "P01_Shadow",
+          "V01_VisibilityRaster",
+          "V02_VisibilityResolve",
+          "P02c_DecalCluster",
+          "P03_Decal",
+          "P03_Velocity",
+          "P04b_HiZ",
+          "P04m_BendSSS",
+          "P04k_TemporalGradients",
+          "P04l_TileClassify",
+          "P04f_SharedVisibility",
+          "P04a_AODepth",
+          "P04d_AreaLightPrefilter",
+          "P04e_ReflectionProbe",
+          "P04c_LightCull",
+          "P05a_DirectDiffuse",
+          "P07a_Transport",
+          "P07b_DiffuseResolve",
+          "P07s_SkinDiffusion",
+          "P07d_PlanarReflection",
+          "P07c_ReflectionSource",
+          "P08_Specular",
+          "P07e_RoughSpecular",
+          "P09_SpecularResolve",
+          "P10_OpaqueCompose",
+          "P11a_Froxel",
+          "P11_Medium",
+          "P13_FSSS",
+          "P14a_OITBoundsWarp",
+          "P14b_OITExtinctionSplat",
+          "P14c_OITIntegrate",
+          "P14d_OITAccumulateResolve",
+          "P14f_TransmissionWater",
+          "P15_TemporalOutput",
+          "P16_HistoryCopy",
+          "P17_Present",
+          "P18_Metrics"
+        ]
+      },
+      "bistroDeferred": {
+        "hdrLuma": 0.345810342,
+        "nanCount": 0,
+        "gpuMs": 10.689,
+        "gbufferGpuMs": 0.155,
+        "cpuMs": 32.437
+      },
+      "bistroVis": {
+        "vis": {
+          "enabled": true,
+          "bytesPerSample": 8,
+          "format": "rg32uint",
+          "registeredDraws": 174,
+          "texturedMaterialGroups": 70,
+          "activeTiles": 5130,
+          "tileMaterialDispatches": 9562,
+          "avgMaterialsPerTile": 1.8639376218323587,
+          "visiblePixelFraction": 1,
+          "uniqueVisibleDraws": 107,
+          "nonFiniteCount": 0
+        },
+        "hdrLuma": 0.328611168,
+        "nanCount": 0,
+        "gpuMs": 10.649,
+        "gbufferGpuMs": 0.893,
+        "cpuMs": 38.4
+      },
+      "bistroCanvasMeanDiff": 1.26
+    },
+    "openStandardAssets": {
+      "khronos_fox": {
+        "meanLuma": 0.005033639999999999,
+        "meanRgb": [
+          0.00878,
+          0.0042,
+          0.00226
+        ],
+        "nanCount": 0
+      },
+      "khronos_transmission_test": {
+        "meanLuma": 0.06859964799999999,
+        "meanRgb": [
+          0.0702,
+          0.06856,
+          0.06428
+        ],
+        "nanCount": 0
+      },
+      "khronos_clearcoat_test": {
+        "meanLuma": 0.040755014,
+        "meanRgb": [
+          0.04127,
+          0.04045,
+          0.04226
+        ],
+        "nanCount": 0
+      },
+      "khronos_morph_stress_test": {
+        "meanLuma": 0.010121499999999999,
+        "meanRgb": [
+          0.01028,
+          0.01023,
+          0.00858
+        ],
+        "nanCount": 0
+      },
+      "khronos_a_beautiful_game": {
+        "meanLuma": 0.013489205999999998,
+        "meanRgb": [
+          0.01341,
+          0.01376,
+          0.01104
+        ],
+        "nanCount": 0
+      },
+      "blender_classroom": {
+        "meanLuma": 0.04516529999999999,
+        "meanRgb": [
+          0.04341,
+          0.04541,
+          0.04791
+        ],
+        "nanCount": 0
+      }
+    },
+    "errors": {
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "webgpuErrors": 0,
+      "samples": []
+    }
+  }
+}

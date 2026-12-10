@@ -26,6 +26,12 @@ import type { TslNode, TslTextureNode, TslUniform } from '../../platform/three/t
 import type { LinearHdrReadback } from '../../platform/three/readback.js';
 import type { SignalStats } from '../../runtime/types.js';
 import type { SharedVisibilityStats } from '../transport/sharedVisibility.js';
+import type { SsRestirStats } from '../transport/ssRestir.js';
+import type { VrrtStats } from '../transport/vrrtTileClassifier.js';
+import type { BendSssStats } from '../lighting/bendSss.js';
+import type { AtmosphereStats } from '../atmosphere/hillaireAtmosphere.js';
+import type { CausticsStats } from '../materials/causticsNewton.js';
+import type { WeatherStats } from '../materials/weatherWetness.js';
 import type { FroxelStats } from '../fog/froxelVolume.js';
 import type { AvboitStats } from '../transparency/avboitState.js';
 import type { DynamicMotionStats } from '../geometry/motionContract.js';
@@ -55,11 +61,30 @@ import {
   type AutoExposureGpuStats,
   type PostProcessFeature,
 } from '../features/postProcessFeature.js';
+import {
+  createDisplayPostFeature,
+  type DisplayPostFeature,
+} from '../features/displayPostFeature.js';
+import type { ColorLutBakeStats } from '../post/colorLutBake.js';
+import type { ColorScopesGpuStats } from '../post/colorScopes.js';
 import type { DynamicResolutionStats } from '../reconstruction/jointBilateralUpsample.js';
 import { createAvboitTransparencyFeature } from '../features/avboitTransparencyFeature.js';
 import { createSharedVisibilityFeature } from '../features/sharedVisibilityFeature.js';
+import { createVrrtFeature } from '../features/vrrtFeature.js';
 import { createXegtaoFeature } from '../features/xegtaoFeature.js';
 import { createRadianceCascadesFeature } from '../features/radianceCascadesFeature.js';
+import { createBendSssFeature } from '../features/bendSssFeature.js';
+import { createSsRestirFeature } from '../features/ssRestirFeature.js';
+import { createAtmosphereFeature } from '../features/atmosphereFeature.js';
+import { createWeatherWetnessFeature } from '../features/weatherWetnessFeature.js';
+import { createRestirDiFeature } from '../features/restirDiFeature.js';
+import { createSigmaShadowFeature } from '../features/sigmaShadowFeature.js';
+import { createSharcFeature } from '../features/sharcFeature.js';
+import type { RestirDiStats } from '../lighting/restirDi.js';
+import type { ShadowBlockerHiZStats } from '../lighting/shadowBlockerHierarchy.js';
+import type { SigmaShadowStats } from '../lighting/sigmaShadow.js';
+import type { TsmAtlasStats } from '../lighting/shadowAtlas.js';
+import type { SharcCacheStats } from '../transport/sharcCache.js';
 import { GBUFFER_ATTACHMENT_FORMATS } from '../materials/octNormal.js';
 import type { LocalSignal, PassExecutor, PipelineMaterialAdapter } from '../graph/types.js';
 import { assembleFeaturePipeline } from '../pipelines/featurePipeline.js';
@@ -82,6 +107,8 @@ export interface ThreeBundle {
   readonly session: RenderSession;
   /** §8.2 Shared post-processing feature instance reused by deferred & forward pipelines (zero duplicate VRAM). */
   readonly postProcessFeature: PostProcessFeature;
+  /** §13.4 Shared Domain C display-post & color scopes feature instance reused across pipelines. */
+  readonly displayPostFeature: DisplayPostFeature;
   readonly renderer: WebGPURenderer;
   readonly scene: Scene;
   readonly camera: PerspectiveCamera;
@@ -188,6 +215,39 @@ export interface ThreeBundle {
     readonly p07aMrtAttachments: number;
   }>;
   setDynamicScaleOverride(scale: number | null): boolean;
+  /** §10.3: Enable/disable Variable-Rate Ray Tracing (VRRT) for signed A/B. */
+  setVrrtEnabled(enabled: boolean): void;
+  /** §10.3: Async GPU readback of VRRT 8x8 tile counts, indirect workgroups & Load Balancer. */
+  readVrrtStats(): Promise<VrrtStats>;
+  /** §11.2: Snapshot of Bend Studio wave-based Compute 1D scanline SSS dispatch stats. */
+  readBendSssStats(): BendSssStats;
+  /** §11.3: Async GPU readback of Screen-Space ReSTIR GI reservoir & GI radiance stats. */
+  readRestirStats(): Promise<SsRestirStats>;
+  /** §12.1: Snapshot of light-space dispersive caustics state & wave-scale diagnostic override. */
+  readCausticsStats(): CausticsStats;
+  setCausticsWaveScaleOverride(scale: number | null): void;
+  /** §12.2: Async GPU readback of all 4 Hillaire 2020 atmosphere LUTs & Dynamic Sky IBL. */
+  readAtmosphereStats(): Promise<AtmosphereStats>;
+  /** §12.3: Snapshot of Screen-Space Weather wetness / rain-occlusion map state. */
+  readWeatherStats(): WeatherStats;
+  /** §13.3.2: Async GPU readback of baked 32^3 Color 3D LUT + dirty-cache counters. */
+  readColorLutStats(): Promise<ColorLutBakeStats>;
+  /** §13.3.2: Parse and bind an external Adobe/Resolve `.cube` 3D LUT (`null` clears). */
+  setExternalCubeLut(cubeText: string | null): { readonly title: string; readonly size: number } | null;
+  /** §13.5.1: Async GPU readback of Compute Waveform / Parade / Dual-Domain Exposure Histogram. */
+  readColorScopesStats(): Promise<ColorScopesGpuStats>;
+  /** §14: Async GPU readback of ReSTIR DI, Blocker Hi-Z, SIGMA-lite, TSM, SHaRC, and capacity stats. */
+  readChapter14Stats(): Promise<{
+    readonly restirDi: RestirDiStats;
+    readonly blockerHierarchy: ShadowBlockerHiZStats;
+    readonly sigmaShadow: SigmaShadowStats;
+    readonly tsm: TsmAtlasStats;
+    readonly sharc: SharcCacheStats;
+    readonly reversedZ: boolean;
+    readonly materialRecordCapacity: number;
+    readonly decalCapacity: number;
+    readonly localFogVolumeCapacity: number;
+  }>;
   setMsaaSamples(samples: number): void;
   setFxaaEnabled(enabled: boolean): void;
   resize(width: number, height: number): void;
@@ -203,16 +263,24 @@ export function createThreeBundle(host: HTMLElement, config: RendererConfig): Th
     config.lighting.shadowMaps,
     config.lighting.shadowFilter,
   );
+  const atmosphereFeature = createAtmosphereFeature(session);
   const gpuCullingFeature = createGpuCullingFeature(session);
   const gbufferFeature = createGBufferFeature(session);
   const decalFeature = createDecalFeature(session);
+  const weatherWetnessFeature = createWeatherWetnessFeature(session);
   const hierarchyFeature = createHierarchyFeature(session, config.lighting.aoBackend);
   const lightClusterFeature = createLightClusterFeature(session);
   const areaLightPrefilterFeature = createAreaLightPrefilterFeature(session);
   const directLightingFeature = createDirectLightingFeature(session, shadowFeature);
+  const vrrtFeature = createVrrtFeature(session);
   const sharedVisibilityFeature = createSharedVisibilityFeature(session);
   const xegtaoFeature = createXegtaoFeature(session);
+  const bendSssFeature = createBendSssFeature(session);
+  const sigmaShadowFeature = createSigmaShadowFeature(session);
+  const restirDiFeature = createRestirDiFeature(session);
+  const sharcFeature = createSharcFeature(session);
   const radianceCascadesFeature = createRadianceCascadesFeature(session);
+  const ssRestirFeature = createSsRestirFeature(session);
   const transportFeature = createSsilvbTransportFeature(session);
   const skinDiffusionFeature = createSkinDiffusionFeature(session);
   const reflectionFeature = createReflectionComposeFeature(session);
@@ -221,12 +289,16 @@ export function createThreeBundle(host: HTMLElement, config: RendererConfig): Th
     directLightingFeature.uniforms.lightDirection,
     config.fog.mode,
     config.fog.maxDistanceMeters,
+    'ClearOpaqueHDR',
+    true,
+    true,
   );
   const fsssFeature = createFsssFeature(session);
   const refractionWaterFeature = createRefractionWaterFeature(session);
   const transparencyFeature = createAvboitTransparencyFeature(session);
   const temporalFeature = createTemporalFeature(session, config.post.taa, true);
   const postProcessFeature = createPostProcessFeature(session, true);
+  const displayPostFeature = createDisplayPostFeature(session, true);
   session.setAdaptedExposureGain(postProcessFeature.adaptedExposureGain);
   const presentFeature = createPresentFeature(
     session,
@@ -234,6 +306,8 @@ export function createThreeBundle(host: HTMLElement, config: RendererConfig): Th
     true,
     true,
     postProcessFeature.adaptedExposureGain,
+    true,
+    postProcessFeature.colorLut,
   );
 
   const deferredMaterialAdapter = createDeferredMaterialAdapter(session);
@@ -259,6 +333,7 @@ export function createThreeBundle(host: HTMLElement, config: RendererConfig): Th
     platform,
     session,
     postProcessFeature,
+    displayPostFeature,
     renderer: platform.renderer,
     scene: platform.scene,
     camera: platform.camera,
@@ -346,6 +421,28 @@ export function createThreeBundle(host: HTMLElement, config: RendererConfig): Th
       p07aMrtAttachments: session.pool.current('DirectionalRadiance').textures.length,
     }),
     setDynamicScaleOverride: (scale) => session.setDynamicScaleOverride(scale),
+    setVrrtEnabled: (enabled) => session.vrrt.setEnabled(enabled),
+    readVrrtStats: () => session.vrrt.readStats(),
+    readBendSssStats: () => session.bendSss.getStats(),
+    readRestirStats: () => session.ssRestir.readStats(),
+    readCausticsStats: () => session.caustics.getStats(),
+    setCausticsWaveScaleOverride: (scale) => session.caustics.setWaveScaleOverride(scale),
+    readAtmosphereStats: () => session.atmosphere.readStats(),
+    readWeatherStats: () => session.weather.getStats(),
+    readColorLutStats: () => postProcessFeature.readColorLutStats(),
+    setExternalCubeLut: (cubeText) => postProcessFeature.setExternalCubeLut(cubeText),
+    readColorScopesStats: () => displayPostFeature.readColorScopesStats(),
+    readChapter14Stats: async () => ({
+      restirDi: await session.restirDi.readStats(platform.renderer),
+      blockerHierarchy: await session.shadowBlockerHiZ.readStats(platform.renderer),
+      sigmaShadow: await session.sigmaShadow.readStats(platform.renderer),
+      tsm: session.shadowAtlas.readTsmStats(),
+      sharc: await session.sharc.readStats(platform.renderer),
+      reversedZ: session.frameUniforms.reversedZ.value > 0.5,
+      materialRecordCapacity: 64,
+      decalCapacity: 256,
+      localFogVolumeCapacity: 64,
+    }),
     setMsaaSamples(samples) {
       bundle.msaaSamples = samples >= 4 ? 4 : 0;
       session.setMsaaSamples(bundle.msaaSamples);
@@ -363,17 +460,26 @@ export function createThreeBundle(host: HTMLElement, config: RendererConfig): Th
     session,
     resourcesHandle: bundle,
     features: [
+      atmosphereFeature,
       gpuCullingFeature,
       shadowFeature,
       gbufferFeature,
       decalFeature,
+      weatherWetnessFeature,
+      vrrtFeature,
       sharedVisibilityFeature,
       xegtaoFeature,
       hierarchyFeature,
+      bendSssFeature,
+      restirDiFeature,
       directLightingFeature,
+      // Ordered after directLightingFeature so update() reads current-frame world & view sun direction.
+      sigmaShadowFeature,
       lightClusterFeature,
       areaLightPrefilterFeature,
+      sharcFeature,
       radianceCascadesFeature,
+      ssRestirFeature,
       transportFeature,
       skinDiffusionFeature,
       reflectionFeature,
@@ -384,6 +490,7 @@ export function createThreeBundle(host: HTMLElement, config: RendererConfig): Th
       temporalFeature,
       postProcessFeature,
       presentFeature,
+      displayPostFeature,
     ],
     worldLightDirection: directLightingFeature.uniforms.lightDirection,
     materialAdapter: deferredMaterialAdapter,

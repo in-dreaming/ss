@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 4,
+  "sceneId": "khronos_transmission_test",
+  "status": "cooked",
+  "kind": "downloaded",
+  "tier": "light",
+  "featureTags": [
+    "T09",
+    "T13",
+    "transmission",
+    "refraction",
+    "khronos_sample"
+  ],
+  "source": {
+    "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/TransmissionTest/glTF-Binary/TransmissionTest.glb",
+    "assetVersionOrCommit": "KhronosGroup/glTF-Sample-Assets@main",
+    "archiveSha256": "dd9732dae5517f8605ad4324d78b077b969c3e8357c056280d0a4e4b67797d15",
+    "archiveBytes": 1473792,
+    "archiveFilename": "TransmissionTest.glb",
+    "retrievedAtUTC": "2026-12-02T02:29:29.789Z",
+    "authors": [
+      "Ed Mackey (Analytical Graphics, Inc.)",
+      "Khronos Group"
+    ]
+  },
+  "license": {
+    "spdxExpression": "CC0-1.0",
+    "licenseUrl": "https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/README.md",
+    "localNoticePath": "assets/notices/khronos-samples.txt",
+    "modifications": "Verbatim Khronos binary glTF 2.0 (.glb) sample asset.",
+    "citation": "Ed Mackey (Analytical Graphics, Inc.), Khronos Group, Khronos glTF-Sample-Assets (TransmissionTest.glb)"
+  },
+  "cooked": {
+    "uri": "assets/cooked/khronos/TransmissionTest.glb",
+    "sha256": "dd9732dae5517f8605ad4324d78b077b969c3e8357c056280d0a4e4b67797d15",
+    "converterVersion": "{\"node\":\"v22.22.2\",\"mode\":\"glb-direct\"}",
+    "optionsHash": "dd9732dae5517f8605ad4324d78b077b969c3e8357c056280d0a4e4b67797d15",
+    "unitScale": 1,
+    "upAxis": "Y",
+    "triangleCount": 128775,
+    "materialCount": 14,
+    "textureBytes": 884275,
+    "geometryBytes": 589517,
+    "transferBytes": 1473792
+  },
+  "variants": [
+    {
+      "id": "web",
+      "uri": "assets/cooked/khronos/TransmissionTest.glb",
+      "sha256": "dd9732dae5517f8605ad4324d78b077b969c3e8357c056280d0a4e4b67797d15",
+      "transferSetSha256": "dd9732dae5517f8605ad4324d78b077b969c3e8357c056280d0a4e4b67797d15",
+      "transferSetFileCount": 1,
+      "maxTextureSize": 1024,
+      "triangleTarget": 128775,
+      "transferBytes": 1473792,
+      "encoderVersions": {
+        "geometry": "khronos-glb-verbatim",
+        "texture": "glb-embedded"
+      },
+      "notes": "meshes=22, animations=0"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "base",
+      "description": "Khronos TransmissionTest（物理透射与折射率测试）",
+      "cameraReplayId": "khronos_transmission_test_fixed_60",
+      "status": "available",
+      "reason": null
+    }
+  ],
+  "replay": {
+    "uri": "scenes/khronos/khronos_transmission_test.replay.json",
+    "sha256": "fb5c8fd342bbe7524d16b88b0d7b04cba7f42662402a676a3332b38e29e03d97",
+    "tickRateHz": 60,
+    "seed": 36449,
+    "historyStart": "cold"
+  },
+  "reference": {
+    "rendererVersion": null,
+    "sceneHash": null,
+    "cameraHash": null,
+    "convergenceCriterion": null
+  },
+  "readiness": "ready"
+}

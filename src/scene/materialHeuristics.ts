@@ -4,6 +4,8 @@ import type { PbrSurfaceDesc } from '../platform/three/createPlatform.js';
 const FOLIAGE_CUTOUT_NAME = /(?:leaf|lef\d*|flo\d*|pet\d*|pe\d+|cnt\d+|sta\b|hoja|rama|flor|ivy|fern|petal|plant|foliage|palm|l\d+-upper)/i;
 const IMPLICIT_GLASS_NAME = /(?:transparentglass|glass_exterior|frozen_glass|paintings_glass|liquorbottle_\d+_glass|cashregister_glass)/i;
 const TRUE_METAL_NAME = /(?:metal|chrome|iron|steel|brass|bronze|copper|silver|gold|beertap|cashregister\b|radiator|cutlery)/i;
+const SANITIZED_BLEND_GLASS_NAME = /(?:glass|curtain)/i;
+const SANITIZED_BLEND_CUTOUT_NAME = /(?:\.DoubleSided|Foliage_.*(?:Leaves|Leaf|Hedges|Flowers)|_MASKED)/i;
 
 /**
  * Decode a baseColorFactor / emissiveFactor supplied as Color, Vector4,
@@ -68,16 +70,31 @@ export interface RawGltfMaterialLike {
 export function extractGltfSurfaceDesc(
   source: RawGltfMaterialLike | null | undefined,
   noShadowCast = false,
+  sanitizeAllBlendGltf = false,
 ): PbrSurfaceDesc {
   const matName = String(source?.name ?? '');
   const mapName = `${source?.map?.name ?? ''} ${matName}`;
-  const implicitGlass = source?.transparent !== true && !source?.map && IMPLICIT_GLASS_NAME.test(matName);
-  const isTransparent = source?.transparent === true || implicitGlass;
-  const alphaTest = typeof source?.alphaTest === 'number' ? source.alphaTest : 0;
-  const implicitCutout = !isTransparent
+  const isSanitizedGlass = sanitizeAllBlendGltf
+    && SANITIZED_BLEND_GLASS_NAME.test(matName)
+    && !/(?:emissive|masked)/i.test(matName);
+  const isSanitizedCutout = sanitizeAllBlendGltf
+    && !isSanitizedGlass
+    && SANITIZED_BLEND_CUTOUT_NAME.test(matName);
+  const implicitGlass = !sanitizeAllBlendGltf
+    && source?.transparent !== true
+    && !source?.map
+    && IMPLICIT_GLASS_NAME.test(matName);
+  const isTransparent = sanitizeAllBlendGltf
+    ? isSanitizedGlass
+    : (source?.transparent === true || implicitGlass);
+  const rawAlphaTest = typeof source?.alphaTest === 'number' ? source.alphaTest : 0;
+  const alphaTest = isSanitizedCutout ? Math.max(rawAlphaTest, 0.45) : rawAlphaTest;
+  const implicitCutout = isSanitizedCutout || (
+    !isTransparent
     && !(alphaTest > 0)
     && Boolean(source?.map)
-    && FOLIAGE_CUTOUT_NAME.test(mapName);
+    && FOLIAGE_CUTOUT_NAME.test(mapName)
+  );
 
   // Bistro FBX->glTF Phong fallback guard: uniform metalness=0.4, roughness=0.3015
   // with no metallicRoughnessMap turned plaster/stone walls into partial mirrors.
@@ -125,8 +142,8 @@ export function extractGltfSurfaceDesc(
 
   return {
     transparent: isTransparent,
-    implicitGlass,
-    opacity: isTransparent ? (implicitGlass ? 0.28 : (source?.opacity ?? 0.6)) : 1,
+    implicitGlass: implicitGlass || isSanitizedGlass,
+    opacity: isTransparent ? (isSanitizedGlass ? 0.34 : (implicitGlass ? 0.28 : (source?.opacity ?? 0.6))) : 1,
     baseColor: hasColor ? [1, 1, 1] : [0.8, 0.8, 0.8],
     baseColorFactor: colorFactor,
     roughness: resolvedRoughness,

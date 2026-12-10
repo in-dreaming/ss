@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 4,
+  "replayId": "khronos_transmission_test_fixed_60",
+  "sceneId": "khronos_transmission_test",
+  "tickRateHz": 60,
+  "seed": 36449,
+  "camera": [
+    {
+      "frame": 0,
+      "position": [
+        0,
+        0.25,
+        2.6
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "fovDegrees": 52,
+      "near": 0.02,
+      "far": 500
+    }
+  ]
+}

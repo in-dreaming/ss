@@ -14,6 +14,7 @@ import {
   QuadMesh,
   RGFormat,
   RGBAFormat,
+  RedFormat,
   RenderTarget,
   Scene,
   UnsignedByteType,
@@ -136,6 +137,7 @@ export interface RenderTargetOptions {
   readonly depth?: boolean | undefined;
   readonly hdr?: boolean | undefined;
   readonly float32?: boolean | undefined;
+  readonly redOnly?: boolean | undefined;
   readonly nearest?: boolean | undefined;
 }
 
@@ -148,7 +150,7 @@ export function makeRenderTarget(
   return new RenderTarget(Math.max(1, width), Math.max(1, height), {
     count: opts.count ?? 1,
     depthBuffer: opts.depth ?? false,
-    format: RGBAFormat,
+    format: opts.redOnly ? RedFormat : RGBAFormat,
     type: opts.float32 ? FloatType : (opts.hdr === false ? UnsignedByteType : HalfFloatType),
     minFilter: filter,
     magFilter: filter,
@@ -177,7 +179,9 @@ export function makeGBufferRenderTarget(
   if (depth) {
     depthTex = new DepthTexture(w, h);
     depthTex.format = DepthFormat;
-    depthTex.type = UnsignedIntType;
+    // §14.5: depth32float (mandatory core WebGPU format, same 4 B/sample) so
+    // Reversed-Z (`coordinates.depth = 'reversed'`) gets true float32 far-field precision.
+    depthTex.type = FloatType;
     depthTex.minFilter = NearestFilter;
     depthTex.magFilter = NearestFilter;
   }
@@ -213,6 +217,20 @@ export function makeGBufferRenderTarget(
 }
 
 /**
+ * §10.2 WebGPU device hardware capabilities probed once after `renderer.init()`.
+ * Used to expose `timestamp-query`, `shader-f16`, `subgroups`, and attachment
+ * limits for both runtime scheduling and Pareto benchmark reports.
+ */
+export interface WebGpuCapabilities {
+  readonly backendName: string;
+  readonly hasTimestampQuery: boolean;
+  readonly hasShaderF16: boolean;
+  readonly hasSubgroups: boolean;
+  readonly maxColorAttachmentBytesPerSample: number;
+  readonly maxStorageBufferBindingSize: number;
+}
+
+/**
  * Pipeline-agnostic Three.js / WebGPU platform context.
  * Owns only the WebGPURenderer, primary Scene, Camera, fullscreen QuadMesh,
  * placeholder textures and 1x1 HalfFloat fallback render targets.
@@ -228,6 +246,8 @@ export interface ThreePlatformContext {
   readonly queues: SceneRenderQueues;
   width: number;
   height: number;
+  getGpuDevice(): GPUDevice | null;
+  queryCapabilities(): WebGpuCapabilities;
   ensureFallbacksCleared(): void;
   resize(width: number, height: number): void;
   dispose(): void;
@@ -285,6 +305,34 @@ export function createThreePlatform(host: HTMLElement): ThreePlatformContext {
     all: [],
   };
 
+  const getGpuDevice = (): GPUDevice | null => {
+    const backend = (renderer as unknown as { backend?: { device?: GPUDevice } }).backend;
+    return backend?.device ?? null;
+  };
+
+  let cachedCapabilities: WebGpuCapabilities | null = null;
+  const queryCapabilities = (): WebGpuCapabilities => {
+    const device = getGpuDevice();
+    if (cachedCapabilities && (!device || cachedCapabilities.backendName === 'webgpu')) {
+      return cachedCapabilities;
+    }
+    const features = device?.features;
+    const limits = device?.limits;
+    const caps: WebGpuCapabilities = {
+      backendName: device ? 'webgpu' : 'uninitialized',
+      hasTimestampQuery: Boolean(features?.has('timestamp-query')),
+      hasShaderF16: Boolean(features?.has('shader-f16')),
+      hasSubgroups: Boolean(
+        features?.has('subgroups' as GPUFeatureName)
+        || features?.has('chromium-experimental-subgroups' as GPUFeatureName),
+      ),
+      maxColorAttachmentBytesPerSample: Number(limits?.maxColorAttachmentBytesPerSample ?? 32),
+      maxStorageBufferBindingSize: Number(limits?.maxStorageBufferBindingSize ?? 134_217_728),
+    };
+    if (device) cachedCapabilities = caps;
+    return caps;
+  };
+
   const platform: ThreePlatformContext = {
     renderer,
     scene,
@@ -296,6 +344,8 @@ export function createThreePlatform(host: HTMLElement): ThreePlatformContext {
     queues,
     width,
     height,
+    getGpuDevice,
+    queryCapabilities,
     ensureFallbacksCleared() {
       if (fallbacks.initialized.value) return;
       renderer.setRenderTarget(fallbacks.zero);

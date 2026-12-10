@@ -48,6 +48,7 @@ export type PassStage =
 export type PassCondition =
   | { kind: 'always' }
   | { kind: 'flag'; path: string; equals: boolean | number | string }
+  | { kind: 'notEquals'; path: string; value: boolean | number | string }
   | { kind: 'milestoneAtMost'; milestone: Milestone }
   | { kind: 'allOf'; conditions: readonly PassCondition[] }
   | { kind: 'anyOf'; conditions: readonly PassCondition[] };
@@ -161,7 +162,7 @@ export interface FrameContext<TResources = unknown> {
   history: HistoryState;
   config: RendererConfig;
   replayFrame: ReplayFrame;
-  debugSignal: FrameSignal | null;
+  debugSignal: GraphSignal | null;
   resources: TResources;
   timing: TimingRecorder;
   /** Signals declared by the compiled graph, for consistency assertions. */

@@ -1,5 +1,7 @@
+import type { ScreenOracleRunResult } from '../../benchmark/screenOracle.js';
 import type { FeatureMatrix, RendererConfig } from '../../contracts/index.js';
 import type { BenchmarkArmId } from '../../benchmark/runner.js';
+import type { PostPresetId } from '../../render/post/postPresets.js';
 import type { RuntimeStatus, SplitScreenState } from '../../runtime/types.js';
 
 export type PageId = 'overview' | 'scene' | 'render' | 'graph' | 'diagnostics' | 'benchmark';
@@ -70,6 +72,9 @@ export interface HudActions {
   readonly onConfigPatch: (path: readonly string[], value: unknown) => void;
   readonly onConfigReset: () => void;
   readonly onScientificNeutralPost: () => void;
+  readonly onApplyPostPreset: (presetId: PostPresetId) => void;
+  readonly onLoadCubeLut: (cubeText: string | null) => void;
+  readonly onApplyRainyNightPreset: () => void;
   readonly onBenchmark: (arm: 'A' | 'B' | 'C' | 'D') => void;
   readonly onBenchmarkSuite: (arms: readonly BenchmarkArmId[]) => void;
   readonly onDeterministicCapture: (enabled: boolean) => void;
@@ -77,6 +82,7 @@ export interface HudActions {
     patch: Partial<Pick<SplitScreenState, 'enabled' | 'splitPosition' | 'rightPipelineId' | 'rightMode'>>,
   ) => void;
   readonly onRefreshSplitCompare: () => void;
+  readonly onRunScreenOracle: (spp?: number) => void;
   readonly onExport: () => void;
   readonly onCapture: () => void;
 }
@@ -99,6 +105,8 @@ export interface PageCtx {
   readonly selectedEnvironment: string;
   readonly selectedDebug: string;
   readonly capture: string | null;
+  readonly screenOracle: ScreenOracleRunResult | null;
+  readonly screenOracleRunning: boolean;
   readonly configError: string | null;
   readonly actionError: string | null;
   readonly actions: HudActions;

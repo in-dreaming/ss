@@ -168,8 +168,19 @@ try {
   await page.evaluate(() => window.__P2_RUNTIME.setScene('t09_avboit_lab'));
   await page.waitForFunction(() => !window.__P2_RUNTIME.status().sceneLoading, { timeout: 60000 });
   await patchConfig({
+    inputMode: 'strict_screen',
+    comparisonMode: 'shared_representation',
+    lighting: { environmentDiffuse: false, environmentSpecular: false },
+    transport: { missPolicy: 'zero_with_confidence' },
+    reflection: { fallback: 'none' },
     fog: { mode: 'off' },
-    post: { taa: false },
+    post: {
+      taa: false,
+      bloom: false,
+      autoExposure: false,
+      motionBlur: false,
+      depthOfField: false,
+    },
     transparency: {
       mode: 'avboit',
       physicalSlices: 128,

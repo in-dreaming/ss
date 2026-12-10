@@ -28,7 +28,9 @@
 import {
   ClampToEdgeWrapping,
   HalfFloatType,
+  MeshBasicNodeMaterial,
   NearestFilter,
+  NoBlending,
   NoColorSpace,
   RGBAFormat,
   RenderTarget,
@@ -36,13 +38,18 @@ import {
   type WebGPURenderer,
 } from 'three/webgpu';
 import {
+  Fn,
+  abs,
+  assignMaterialNodes,
   float,
   floor,
   makeFullscreenMaterial,
   max,
   min,
   mix,
+  mrt,
   step,
+  struct,
   textureLevel,
   uniform,
   uv,
@@ -197,29 +204,128 @@ function makeNearestHalfTarget(width: number, height: number, name: string): Ren
   return rt;
 }
 
+function makeSharedDepthL0Target(width: number, height: number): RenderTarget {
+  const rt = new RenderTarget(Math.max(1, width), Math.max(1, height), {
+    count: 2,
+    depthBuffer: false,
+    format: RGBAFormat,
+    type: HalfFloatType,
+    minFilter: NearestFilter,
+    magFilter: NearestFilter,
+    generateMipmaps: false,
+  });
+  const names = ['output', 'xegtaoL0'] as const;
+  for (let i = 0; i < 2; i += 1) {
+    const tex = rt.textures[i];
+    if (tex) {
+      tex.name = names[i]!;
+      tex.wrapS = ClampToEdgeWrapping;
+      tex.wrapT = ClampToEdgeWrapping;
+      tex.colorSpace = NoColorSpace;
+    }
+  }
+  return rt;
+}
+
 export class ConservativeHiZPyramid {
   readonly mipTargets: readonly RenderTarget[];
   readonly mipSizeUniforms: readonly TslUniform<Vector2>[];
   private readonly baseSizeUniform: TslUniform<Vector2>;
+  private readonly sharedL0Material: MeshBasicNodeMaterial;
   private readonly reduceMaterials: readonly ReturnType<typeof makeFullscreenMaterial>[];
   private readonly exportMaterial: ReturnType<typeof makeFullscreenMaterial>;
 
   constructor(baseWidth: number, baseHeight: number, sceneDepthTarget: RenderTarget) {
     const dims = computeHiZMipDimensions(baseWidth, baseHeight, HIZ_MIP_LEVELS);
     this.baseSizeUniform = uniform(new Vector2(baseWidth, baseHeight));
+    // §10.2 Mip 0 is a 2-MRT target (16 B/sample):
+    //   #0 `output`   -> Conservative Min/Max Hi-Z L0 (for SSR & GPU culling)
+    //   #1 `xegtaoL0` -> Depth-Similarity Weighted XeGTAO L0 (strictly isolated!)
+    // One 2x2 fetch of `1x sceneDepth` serves both pyramids without aliasing.
     this.mipTargets = dims.map((d) =>
-      makeNearestHalfTarget(d.width, d.height, `ConservativeHiZ_Mip${d.level}`),
+      d.level === 0
+        ? makeSharedDepthL0Target(d.width, d.height)
+        : makeNearestHalfTarget(d.width, d.height, `ConservativeHiZ_Mip${d.level}`),
     );
     this.mipSizeUniforms = dims.map((d) => uniform(new Vector2(d.width, d.height)));
 
+    // Shared 2-MRT L0 reduction material: single 2x2 `1x sceneDepth` read -> #0 HiZ L0 + #1 XeGTAO L0
+    const DepthL0MrtStruct = struct({ hizL0: 'vec4', xegtaoL0: 'vec4' }, 'SharedDepthL0Mrt');
+    this.sharedL0Material = new MeshBasicNodeMaterial();
+    this.sharedL0Material.depthTest = false;
+    this.sharedL0Material.depthWrite = false;
+    this.sharedL0Material.blending = NoBlending;
+    {
+      const dstSize0 = this.mipSizeUniforms[0]!;
+      const srcSize0 = this.baseSizeUniform;
+      const depthTex = sceneDepthTarget.textures[0]!;
+      const l0Res = Fn(() => {
+        const dstCoord = floor(uv().mul(dstSize0));
+        const baseSrc = dstCoord.mul(2);
+        const maxCoord = max(srcSize0.sub(vec2(1, 1)), vec2(0, 0));
+        const fetchRaw = (ox: number, oy: number) => {
+          const c = min(baseSrc.add(vec2(ox, oy)), maxCoord);
+          return textureLevel(depthTex, c.add(vec2(0.5, 0.5)).div(srcSize0), 0);
+        };
+        const r00 = fetchRaw(0, 0);
+        const r10 = fetchRaw(1, 0);
+        const r01 = fetchRaw(0, 1);
+        const r11 = fetchRaw(1, 1);
+
+        // Attachment #0: Conservative Min/Max Hi-Z L0
+        const g00 = step(float(0.5), r00.a);
+        const g10 = step(float(0.5), r10.a);
+        const g01 = step(float(0.5), r01.a);
+        const g11 = step(float(0.5), r11.a);
+        const maxNorm = max(max(r00.r.mul(g00), r10.r.mul(g10)), max(r01.r.mul(g01), r11.r.mul(g11)));
+        const minZ = min(
+          min(mix(float(HIZ_EMPTY_MIN_Z), r00.g, g00), mix(float(HIZ_EMPTY_MIN_Z), r10.g, g10)),
+          min(mix(float(HIZ_EMPTY_MIN_Z), r01.g, g01), mix(float(HIZ_EMPTY_MIN_Z), r11.g, g11)),
+        );
+        const maxZ = max(max(r00.g.mul(g00), r10.g.mul(g10)), max(r01.g.mul(g01), r11.g.mul(g11)));
+        const anyGeom = step(float(0.5), max(max(g00, g10), max(g01, g11)));
+        const allGeom = step(float(0.95), min(min(g00, g10), min(g01, g11)));
+        const coverage = anyGeom.mul(mix(float(0.75), float(1.0), allGeom));
+        const hizL0 = vec4(maxNorm, minZ, maxZ, coverage);
+
+        // Attachment #1: Depth-Similarity Weighted XeGTAO L0 (strictly separate channel semantics)
+        const geomCount = max(g00.add(g10).add(g01).add(g11), float(0.0001));
+        const centre = r00.g.mul(g00).add(r10.g.mul(g10)).add(r01.g.mul(g01)).add(r11.g.mul(g11)).div(geomCount);
+        const radius = max(centre.mul(0.35), float(0.05));
+        const weight = (z: TslNode, g: TslNode) => {
+          const d = abs(z.sub(centre));
+          const falloff = max(float(0), float(1).sub(d.div(radius)));
+          return falloff.mul(falloff).mul(g);
+        };
+        const w00 = weight(r00.g, g00);
+        const w10 = weight(r10.g, g10);
+        const w01 = weight(r01.g, g01);
+        const w11 = weight(r11.g, g11);
+        const wsum = max(w00.add(w10).add(w01).add(w11), float(0.0001));
+        const wZ = r00.g.mul(w00).add(r10.g.mul(w10)).add(r01.g.mul(w01)).add(r11.g.mul(w11)).div(wsum);
+        const wNorm = r00.r.mul(w00).add(r10.r.mul(w10)).add(r01.r.mul(w01)).add(r11.r.mul(w11)).div(wsum);
+        const xegtaoL0 = vec4(wZ, wNorm, wsum.div(4), anyGeom);
+
+        return DepthL0MrtStruct(hizL0, xegtaoL0);
+      })().toVar('sharedDepthL0Mrt');
+      assignMaterialNodes(this.sharedL0Material, {
+        mrtNode: mrt({
+          output: l0Res.get('hizL0'),
+          xegtaoL0: l0Res.get('xegtaoL0'),
+        }),
+      });
+    }
+
     const materials: ReturnType<typeof makeFullscreenMaterial>[] = [];
     for (let level = 0; level < HIZ_MIP_LEVELS; level += 1) {
+      if (level === 0) {
+        materials.push(this.sharedL0Material);
+        continue;
+      }
       const dstSize = this.mipSizeUniforms[level]!;
-      const srcSize = level === 0 ? this.baseSizeUniform : this.mipSizeUniforms[level - 1]!;
-      const srcTex = level === 0
-        ? sceneDepthTarget.textures[0]!
-        : this.mipTargets[level - 1]!.textures[0]!;
-      const fromBase = level === 0;
+      const srcSize = this.mipSizeUniforms[level - 1]!;
+      const srcTex = this.mipTargets[level - 1]!.textures[0]!;
+      const fromBase = false;
 
       materials.push(
         makeFullscreenMaterial(() => {
@@ -290,13 +396,31 @@ export class ConservativeHiZPyramid {
     return this.mipTargets[Math.max(0, Math.min(HIZ_MIP_LEVELS - 1, level))]!.textures[0];
   }
 
-  /** Execute all 6 conservative Min/Max reductions + populate `ConservativeHiZ`. */
+  /** Shared L0 XeGTAO weighted-depth texture (attachment #1, strictly isolated from Hi-Z #0). */
+  sharedXeGtaoL0Texture(): unknown {
+    return this.mipTargets[0]!.textures[1];
+  }
+
+  /** Run ONLY the shared 2-MRT L0 `1x sceneDepth` reduction (writing both Hi-Z L0 & XeGTAO L0). */
+  buildSharedL0(
+    renderer: WebGPURenderer,
+    quad: { material: unknown; render(r: WebGPURenderer): void },
+  ): void {
+    quad.material = this.sharedL0Material;
+    renderer.setRenderTarget(this.mipTargets[0]!);
+    quad.render(renderer);
+    renderer.setRenderTarget(null);
+  }
+
+  /** Execute conservative Min/Max reductions (skipping L0 if already built this frame) + export. */
   build(
     renderer: WebGPURenderer,
     quad: { material: unknown; render(r: WebGPURenderer): void },
     conservativeHiZTarget: RenderTarget,
+    skipL0 = false,
   ): void {
-    for (let level = 0; level < HIZ_MIP_LEVELS; level += 1) {
+    const startLevel = skipL0 ? 1 : 0;
+    for (let level = startLevel; level < HIZ_MIP_LEVELS; level += 1) {
       quad.material = this.reduceMaterials[level]!;
       renderer.setRenderTarget(this.mipTargets[level]!);
       quad.render(renderer);

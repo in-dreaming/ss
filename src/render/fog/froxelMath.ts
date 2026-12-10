@@ -10,7 +10,7 @@
  * deterministically at float64 precision.
  */
 
-export const MAX_LOCAL_FOG_VOLUMES = 16;
+export const MAX_LOCAL_FOG_VOLUMES = 64;
 export const FROXEL_MIN_GRID_X = 4;
 export const FROXEL_MAX_GRID_X = 240;
 export const FROXEL_MIN_GRID_Y = 4;
@@ -562,4 +562,150 @@ export function evaluateElekFsssBCpu(
   }
   const scattered = den > 1e-6 ? num / den : center.color;
   return center.color * (1 - blend) + scattered * blend;
+}
+
+/** Non-uniform light-space sun-march offsets & step lengths (metres) for §12.4 volumetric self-shadowing. */
+export const VOLUMETRIC_SELF_SHADOW_STEPS = [
+  [0.35, 0.50],
+  [0.95, 0.75],
+  [1.95, 1.25],
+  [3.45, 1.80],
+  [5.55, 2.50],
+] as const;
+
+/**
+ * §12.4 Pure float64 CPU oracle for heterogeneous volumetric self-shadowing
+ * along `+sunDirWorld`: integrates global height-fog + additive local volumes
+ * (`box` / `sphere` / `noise_box`) over `VOLUMETRIC_SELF_SHADOW_STEPS` and
+ * returns RGB Beer-Lambert transmittance `exp(-tau_sun)` in `[0, 1]^3`.
+ */
+export function evalVolumetricSelfShadowCpu(
+  worldPos: readonly [number, number, number],
+  sunDirWorld: readonly [number, number, number],
+  globalParams: GlobalFogMediumParams,
+  volumes: readonly LocalFogVolumeSpec[],
+  rgbTransmittance = false,
+): readonly [number, number, number] {
+  const sLen = Math.hypot(sunDirWorld[0], sunDirWorld[1], sunDirWorld[2]) || 1;
+  const sx = sunDirWorld[0] / sLen;
+  const sy = sunDirWorld[1] / sLen;
+  const sz = sunDirWorld[2] / sLen;
+
+  let tauR = 0;
+  let tauG = 0;
+  let tauB = 0;
+
+  for (const [offset, ds] of VOLUMETRIC_SELF_SHADOW_STEPS) {
+    const px = worldPos[0] + sx * offset;
+    const py = worldPos[1] + sy * offset;
+    const pz = worldPos[2] + sz * offset;
+
+    // 1. Global exponential height medium extinction
+    const dy = clampNum(py - globalParams.baseHeight, -25, 25);
+    const heightGain = 0.35 + 0.65 * clampNum(Math.exp(-dy * globalParams.heightFalloff), 0.15, 1.45);
+    const gDens = Math.max(0, globalParams.density) * heightGain;
+    let stR = (globalParams.albedo[0] + (1 - globalParams.albedo[0]) * globalParams.absorptionWeights[0]) * gDens;
+    let stG = (globalParams.albedo[1] + (1 - globalParams.albedo[1]) * globalParams.absorptionWeights[1]) * gDens;
+    let stB = (globalParams.albedo[2] + (1 - globalParams.albedo[2]) * globalParams.absorptionWeights[2]) * gDens;
+
+    // 2. Additive local fog volumes
+    for (const v of volumes) {
+      if (v.enabled === false || (v.densityScale ?? 1) <= 0) continue;
+      const rx = px - v.center[0];
+      const ry = py - v.center[1];
+      const rz = pz - v.center[2];
+      const hx = Math.max(0.01, v.halfExtents[0]);
+      const hy = Math.max(0.01, v.halfExtents[1]);
+      const hz = Math.max(0.01, v.halfExtents[2]);
+      const metric = v.kind === 'sphere'
+        ? Math.hypot(rx, ry, rz) / hx
+        : Math.max(Math.abs(rx) / hx, Math.abs(ry) / hy, Math.abs(rz) / hz);
+      if (metric >= 1) continue;
+      const falloff = clampNum(v.falloff ?? 0.2, 0.001, 1);
+      const edgeT = clampNum((1 - metric) / falloff, 0, 1);
+      const smoothW = edgeT * edgeT * (3 - 2 * edgeT);
+      const wVol = smoothW * (v.densityScale ?? 1);
+      stR += (v.sigmaA[0] + v.sigmaS[0]) * wVol;
+      stG += (v.sigmaA[1] + v.sigmaS[1]) * wVol;
+      stB += (v.sigmaA[2] + v.sigmaS[2]) * wVol;
+    }
+
+    tauR += stR * ds;
+    tauG += stG * ds;
+    tauB += stB * ds;
+  }
+
+  if (rgbTransmittance) {
+    return [Math.exp(-tauR), Math.exp(-tauG), Math.exp(-tauB)];
+  }
+  const tauL = Math.max(0, lumaRgb([tauR, tauG, tauB]));
+  const tL = Math.exp(-tauL);
+  return [tL, tL, tL];
+}
+
+/**
+ * §12.4 Pure float64 CPU oracle for reflection-path fog integration along the
+ * `"reflective surface -> hit surface"` ray segment of length `hitDistance`.
+ */
+export function applyReflectionPathFogCpu(
+  hitRadiance: readonly [number, number, number],
+  hitDistance: number,
+  surfaceWorldY: number,
+  reflRayWorld: readonly [number, number, number],
+  sunDirWorld: readonly [number, number, number],
+  globalParams: GlobalFogMediumParams,
+  rgbTransmittance = false,
+): {
+  readonly radiance: readonly [number, number, number];
+  readonly transmittance: readonly [number, number, number];
+  readonly inscatter: readonly [number, number, number];
+} {
+  const dist = Math.max(0, hitDistance);
+  if (dist <= 1e-4 || globalParams.density <= 0) {
+    return {
+      radiance: [hitRadiance[0], hitRadiance[1], hitRadiance[2]],
+      transmittance: [1, 1, 1],
+      inscatter: [0, 0, 0],
+    };
+  }
+  const rLen = Math.hypot(reflRayWorld[0], reflRayWorld[1], reflRayWorld[2]) || 1;
+  const rx = reflRayWorld[0] / rLen;
+  const ry = reflRayWorld[1] / rLen;
+  const rz = reflRayWorld[2] / rLen;
+  const sLen = Math.hypot(sunDirWorld[0], sunDirWorld[1], sunDirWorld[2]) || 1;
+  const cosSun = clampNum((rx * sunDirWorld[0] + ry * sunDirWorld[1] + rz * sunDirWorld[2]) / sLen, -1, 1);
+
+  const kh = Math.max(1e-4, globalParams.heightFalloff);
+  const dy0 = clampNum(surfaceWorldY - globalParams.baseHeight, -25, 25);
+  const surfH = clampNum(Math.exp(-dy0 * kh), 0.15, 1.45);
+  const a = clampNum(ry * dist * kh, -8, 8);
+  const expInt = Math.abs(a) < 0.002 ? 1 - 0.5 * a : (1 - Math.exp(-a)) / a;
+  const baseOd = Math.max(0, globalParams.density * dist * (0.35 + 0.65 * surfH * expInt));
+
+  const tauSR = globalParams.albedo[0] * baseOd;
+  const tauSG = globalParams.albedo[1] * baseOd;
+  const tauSB = globalParams.albedo[2] * baseOd;
+  const rawTauTR = (1 - globalParams.albedo[0]) * globalParams.absorptionWeights[0] * baseOd + tauSR;
+  const rawTauTG = (1 - globalParams.albedo[1]) * globalParams.absorptionWeights[1] * baseOd + tauSG;
+  const rawTauTB = (1 - globalParams.albedo[2]) * globalParams.absorptionWeights[2] * baseOd + tauSB;
+
+  const tauTL = Math.max(0, lumaRgb([rawTauTR, rawTauTG, rawTauTB]));
+  const tr = Math.exp(-(rgbTransmittance ? rawTauTR : tauTL));
+  const tg = Math.exp(-(rgbTransmittance ? rawTauTG : tauTL));
+  const tb = Math.exp(-(rgbTransmittance ? rawTauTB : tauTL));
+
+  const phaseGain = 1 + clampNum(cosSun, -0.5, 1) * 0.22;
+  const sr = globalParams.ambientColor[0] * phaseGain * globalParams.albedo[0] * (1 - tr);
+  const sg = globalParams.ambientColor[1] * phaseGain * globalParams.albedo[1] * (1 - tg);
+  const sb = globalParams.ambientColor[2] * phaseGain * globalParams.albedo[2] * (1 - tb);
+
+  return {
+    radiance: [
+      Math.max(0, hitRadiance[0] * tr + sr),
+      Math.max(0, hitRadiance[1] * tg + sg),
+      Math.max(0, hitRadiance[2] * tb + sb),
+    ],
+    transmittance: [tr, tg, tb],
+    inscatter: [sr, sg, sb],
+  };
 }

@@ -3,10 +3,10 @@
  *
  * Keeps the baseline 4-MRT GBuffer at exactly 24 B/sample while supporting
  * Clearcoat, Sheen, Anisotropy, Iridescence, SkinDiffusion profiles and
- * Hair Cards via a compact 5-bit `materialId` (`0..31`) packed in `G1.a`.
+ * Hair Cards via a compact 6-bit `materialId` (`0..63`) packed in `G1.a`.
  *
  * Slot 0 is always the standard metallic-roughness PBR record (all extensions 0).
- * Slots 1..31 hold per-material extended parameters (`4 x vec4` per slot = 2 KiB).
+ * Slots 1..63 hold per-material extended parameters (`4 x vec4` per slot = 4 KiB).
  */
 import type { WebGPURenderer } from 'three/webgpu';
 import {
@@ -21,7 +21,7 @@ import {
 } from '../../platform/three/tsl.js';
 import type { PbrSurfaceDesc } from '../../platform/three/createPlatform.js';
 
-export const MAX_MATERIAL_RECORDS = 32;
+export const MAX_MATERIAL_RECORDS = 64;
 export const MATERIAL_RECORD_STRIDE = 4; // 4 x vec4 = 16 floats per record
 
 export interface MaterialRecordParams {

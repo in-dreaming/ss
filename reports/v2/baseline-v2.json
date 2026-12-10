@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "capturedAtUTC": "2026-11-24T02:25:55.998Z",
+  "capturedAtUTC": "2026-12-02T09:20:24.967Z",
   "v1GoSignal": true,
   "v1ChaptersCompleted": "Ch.1-9 (M0-M5 100% PASS)",
   "v1BenchSource": "reports/p2/chapter9-verification.json",
@@ -8,7 +8,7 @@
     {
       "armId": "A",
       "pipelineId": "three_independent_baseline",
-      "passCount": 18,
+      "passCount": 17,
       "gpuP50Ms": 1.065984,
       "gpuP95Ms": 1.253376,
       "cpuP50Ms": 11.700000047683716,
@@ -17,7 +17,7 @@
     {
       "armId": "B",
       "pipelineId": "deferred_screen_space",
-      "passCount": 36,
+      "passCount": 39,
       "gpuP50Ms": 1.2707839999999997,
       "gpuP95Ms": 1.4059519999999994,
       "cpuP50Ms": 14.099999904632568,
@@ -26,7 +26,7 @@
     {
       "armId": "C",
       "pipelineId": "deferred_screen_space",
-      "passCount": 36,
+      "passCount": 39,
       "gpuP50Ms": 1.1704319999999995,
       "gpuP95Ms": 1.21344,
       "cpuP50Ms": 13.299999952316284,
@@ -35,7 +35,7 @@
     {
       "armId": "D",
       "pipelineId": "deferred_screen_space",
-      "passCount": 36,
+      "passCount": 39,
       "gpuP50Ms": 1.2001279999999999,
       "gpuP95Ms": 1.2328959999999995,
       "cpuP50Ms": 13.200000047683716,
@@ -85,7 +85,7 @@
       "id": "reference_and_per_pass_gpu_timing",
       "severity": "medium",
       "summary": "Offline Cycles 4096-SPP covers only T01 variants; lacking Screen Oracle and native WebGPU per-pass GPU timestamps (currently null under Three r187 aggregate timing).",
-      "targetChapter": "Chapter 10 (§10.5) & Chapter 14 (§14.4)"
+      "targetChapter": "Chapter 10 (§10.5) & Chapter 14 (§14.5)"
     }
   ],
   "guardrailsVerified": {
@@ -120,12 +120,12 @@
     {
       "name": "0.2.4 Negative-list architecture audit (no WOIT/MBOIT, static SDF AO/GI, neural full-screen denoisers)",
       "ok": true,
-      "detail": "checked=73 features, violations=0"
+      "detail": "checked=103 features, violations=0"
     },
     {
       "name": "0.2.1 Pipeline deferred_screen_space passes RenderGraph v2 redlines (single Domain B, no SceneColor, 0 graph issues)",
       "ok": true,
-      "detail": "passes=36 outputTransforms=[P17_Present] graphErrors=0"
+      "detail": "passes=39 outputTransforms=[P17_Present] graphErrors=0"
     },
     {
       "name": "0.2.1 Pipeline forward_pbr_baseline passes RenderGraph v2 redlines (single Domain B, no SceneColor, 0 graph issues)",
@@ -135,12 +135,12 @@
     {
       "name": "0.2.1 Pipeline three_independent_baseline passes RenderGraph v2 redlines (single Domain B, no SceneColor, 0 graph issues)",
       "ok": true,
-      "detail": "passes=18 outputTransforms=[P17_Present] graphErrors=0"
+      "detail": "passes=17 outputTransforms=[P17_Present] graphErrors=0"
     },
     {
       "name": "0.2.2 Domain A (P16a-d scene_linear) orders strictly before single Domain B (P17_Present output_transform)",
       "ok": true,
-      "detail": "postPasses=[P16a_AutoExposure,P16b_MotionBlur,P16c_DepthOfField,P16d_PostCompose] maxPostOrder=37 < presentOrder=38"
+      "detail": "postPasses=[P16a_AutoExposure,P16b_MotionBlur,P16c_DepthOfField,P16d_PostCompose] maxPostOrder=39 < presentOrder=40"
     },
     {
       "name": "0.2.2 One-click applyScientificNeutralPost() prunes all P16a-d passes at zero cost and aliases post:PostHDR -> FinalHDR",
@@ -165,7 +165,7 @@
   ],
   "pipelineAudit": {
     "deferred_screen_space": {
-      "passCount": 36,
+      "passCount": 39,
       "outputTransformPassIds": [
         "P17_Present"
       ],
@@ -181,7 +181,7 @@
       "graphErrors": []
     },
     "three_independent_baseline": {
-      "passCount": 18,
+      "passCount": 17,
       "outputTransformPassIds": [
         "P17_Present"
       ],

@@ -30,11 +30,22 @@ const graph = () => new RenderGraph('deferred_screen_space', DEFERRED_PASSES, {
  * the same 8 ids in every assertion.
  */
 const BASELINE_OFF = [
+  'P00d_Atmosphere',
+  'P01b_ShadowBlockerHiZ',
+  'P03b_Wetness',
   'P04g_XeGtaoPrefilter', 'P04h_XeGtaoMain', 'P04i_XeGtaoDenoise',
   'P04j_DepthPeel',
+  'P05r_RestirDI_Candidates', 'P05r_RestirDI_Reuse',
+  'P05s_SigmaShadow',
   'P07f_RC_Cascade0', 'P07g_RC_Cascade1', 'P07h_RC_Cascade2', 'P07i_RC_Merge',
+  'P07j_ReSTIR_Candidates', 'P07k_ReSTIR_Temporal', 'P07l_ReSTIR_Spatial',
+  'P07m_SharcUpdate',
   'P14e_FsssTransparent',
+  'P14g_Caustics',
   'P16a_AutoExposure', 'P16b_MotionBlur', 'P16c_DepthOfField', 'P16d_PostCompose',
+  'P16e_LensFlare', 'P16f_Halation', 'P16g_LocalToneMap', 'P16h_ColorLutBake',
+  'P17a_Sharpen', 'P17b_Smaa', 'P17c_LensOptics', 'P17d_Stylized', 'P17e_DisplayFinish',
+  'P18b_ColorScopes',
 ] as const;
 const disabledIds = (compiled: ReturnType<ReturnType<typeof graph>['compile']>): string[] =>
   compiled.disabled.map((d) => d.id).filter((id) => !BASELINE_OFF.includes(id as never)).sort();
@@ -145,8 +156,9 @@ describe('declarative RenderGraph (P2)', () => {
       ...DEFAULT_RENDERER_CONFIG,
       lighting: { ...DEFAULT_RENDERER_CONFIG.lighting, shadowMaps: false },
     }, { matrix: FEATURE_MATRIX_P1 });
-    expect(disabledIds(noShadow)).toEqual(['P01_Shadow']);
+    expect(disabledIds(noShadow)).toEqual(['P01_Shadow', 'P04m_BendSSS']);
     expect(noShadow.fallbacks).toContainEqual({ signal: 'ShadowDepth', policy: 'white' });
+    expect(noShadow.fallbacks).toContainEqual({ signal: 'shadow:BendSSS', policy: 'white' });
     expect(noShadow.passes.some((p) => p.id === 'P05a_DirectDiffuse')).toBe(true);
     expect(noShadow.passes.some((p) => p.id === 'P17_Present')).toBe(true);
 

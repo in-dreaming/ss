@@ -16,11 +16,19 @@ import {
 } from 'three/webgpu';
 import {
   StorageBufferAttribute,
+  abs,
   assignMaterialNodes,
+  clamp,
+  disposeStorageAttributes,
   float,
+  modelViewProjection,
+  select,
+  step,
   storage,
+  uint,
   uniform,
   vec4,
+  type TslNode,
   type TslStorageAttribute,
   type TslStorageNode,
   type TslUniform,
@@ -30,6 +38,15 @@ import { matrixRows, SHADOW_MAP_SIZE } from '../../platform/three/frameMatrices.
 import type { FrameContext, LocalSignal } from '../graph/types.js';
 import type { RenderSession } from '../session/RenderSession.js';
 import { type LightSpec } from './lightTypes.js';
+import {
+  POINT_SHADOW_MODE_CUBE6,
+  POINT_SHADOW_MODE_TSM_PACKED,
+  POINT_SHADOW_MODE_TSM_RECT,
+  TSM_FACES,
+  configureTsmCamera,
+  type PointShadowBackendMode,
+  type TsmPackingMode,
+} from './tetrahedralShadow.js';
 
 /**
  * §0.1 red line 2: the 1024^2 spot/point atlas is a declared pipeline-local
@@ -52,11 +69,31 @@ export const LOCAL_SHADOW_ATLAS_SIGNAL: LocalSignal = 'light:LocalShadowAtlas';
  * tile, a point owns six consecutive cube-face tiles. Local slots are
  * refreshed by importance + round-robin under `lighting.localShadowBudget`.
  */
-export const MAX_SHADOW_SLOTS = 16;
+/**
+ * §14.3: Raised from 16 to 64 storage matrix slots (4 CSM + up to 60 local
+ * face matrices) sharing the 12 physical 256² tiles of the 1024² local atlas:
+ *  - cubemap_6face:        6 tiles/point light -> 2 point lights
+ *  - tsm rect_4tile:       4 tiles/point light -> 3 point lights (-33% passes)
+ *  - tsm packed_square_1tile: 1 tile/point light (4 diagonal triangles) -> up to 12 point lights!
+ */
+export const MAX_SHADOW_SLOTS = 64;
+export const SHADOW_SLOT_STRIDE_VEC4 = 7;
 export const CSM_SLOTS = 4;
 export const LOCAL_ATLAS_SIZE = 1024;
 export const LOCAL_TILE_SIZE = 256;
 export const LOCAL_TILES = LOCAL_ATLAS_SIZE / LOCAL_TILE_SIZE;
+export const MAX_LOCAL_PHYSICAL_TILES = 12;
+
+export interface TsmAtlasStats {
+  readonly pointShadowBackend: PointShadowBackendMode;
+  readonly tsmPacking: TsmPackingMode;
+  readonly pointLightsAllocated: number;
+  readonly tsmPointLights: number;
+  readonly cubePointLights: number;
+  readonly physicalTilesUsed: number;
+  readonly totalLocalShadowJobs: number;
+  readonly matrixSlotsUsed: number;
+}
 
 export interface ShadowAtlasUniforms {
   readonly cascadeCount: TslUniform<number>;
@@ -92,6 +129,35 @@ export interface ShadowAtlasUniforms {
   readonly shadowFilterRadius: TslUniform<number>;
   readonly localAtlasTexel: TslUniform<Vector2>;
   readonly resolution: TslUniform<Vector2>;
+  /** §14.3: 0 = full rect, 1..4 = packed square-tile 45° diagonal triangle clip. */
+  readonly tsmClipCode: TslUniform<number>;
+}
+
+/**
+ * §14.3 Reusable TSL node returning `1` inside the active 45° diagonal triangle
+ * for `packed_square_1tile` TSM (`cCode ∈ {1,2,3,4}`) and `0` outside, or always
+ * `1` when `cCode == 0` (CSM / cubemap / `rect_4tile`). Wire into every shadow
+ * material's `opacityNode` so per-material `alphaTest` foliage cutouts,
+ * `DoubleSide`, skinning, morphs, and instancing are 100% preserved!
+ */
+export function buildTsmClipKeepNode(cCode: TslUniform<number>): TslNode {
+  const mvpNdc = modelViewProjection.xyz.div(modelViewProjection.w);
+  const nx = mvpNdc.x;
+  const ny = mvpNdc.y;
+  const eps = float(0.004);
+  const keep1 = step(abs(nx), ny.add(eps));
+  const keep2 = step(abs(nx), ny.negate().add(eps));
+  const keep3 = step(abs(ny), nx.add(eps));
+  const keep4 = step(abs(ny), nx.negate().add(eps));
+  return select(
+    cCode.lessThan(0.5),
+    float(1),
+    select(
+      cCode.lessThan(1.5),
+      keep1,
+      select(cCode.lessThan(2.5), keep2, select(cCode.lessThan(3.5), keep3, keep4)),
+    ),
+  );
 }
 
 interface ShadowJob {
@@ -100,13 +166,20 @@ interface ShadowJob {
   readonly target: 'csm' | 'local';
   /** Top-left-origin viewport rect in target pixels. */
   readonly rect: readonly [number, number, number, number];
+  /** §14.3: 0 = full rect, 1..4 = packed square-tile 45° diagonal triangle clip. */
+  readonly tsmClipCode?: 0 | 1 | 2 | 3 | 4;
+  /** §14.3: clear local tile before drawing (false for faces 1..3 sharing a packed square tile). */
+  readonly clearBefore?: boolean;
 }
 
 interface LocalLightEntry {
   readonly spec: LightSpec;
   readonly slot: number;
+  readonly tileStart: number;
+  readonly physicalTiles: number;
   readonly score: number;
   readonly faces: number;
+  readonly pointMode: number;
 }
 
 interface RendererShadowApi {
@@ -121,20 +194,20 @@ interface RendererShadowApi {
 
 export class ShadowAtlasController {
   readonly localTarget: RenderTarget;
-  readonly matrices: TslStorageNode;
-  readonly tileRects: TslStorageNode;
-  readonly slotParams: TslStorageNode;
-  /** §1.7 M4: (axisX, axisY, shapeCode, 0) per slot for anisotropic PCSS. */
-  readonly slotShapes: TslStorageNode;
+  /**
+   * Unified per-slot GPU storage buffer (`7 vec4` per slot:
+   * `[row0, row1, row2, row3, tileRect, slotParams, slotShapes]`).
+   * Packing all 4 arrays into 1 storage binding frees 3 fragment storage-buffer
+   * slots so P05a stays strictly <= 8 storage buffers (WebGPU baseline).
+   */
+  readonly slotData: TslStorageNode;
   readonly uniforms: ShadowAtlasUniforms;
 
-  /** Public so the runtime can GPU-readback slot matrices for evidence. */
-  readonly matrixAttr: TslStorageAttribute;
-  readonly rectAttr: TslStorageAttribute;
-  readonly paramAttr: TslStorageAttribute;
-  readonly shapeAttr: TslStorageAttribute;
+  /** Public so the runtime can GPU-readback slot data for evidence. */
+  readonly slotDataAttr: TslStorageAttribute;
 
   private readonly matrixData = new Float32Array(MAX_SHADOW_SLOTS * 4 * 4);
+  private readonly packedSlotData = new Float32Array(MAX_SHADOW_SLOTS * SHADOW_SLOT_STRIDE_VEC4 * 4);
   /**
    * LIGHT-SPACE view-projection (world -> light clip), WITHOUT the main camera
    * world matrix baked in. `refreshMatrices()` re-applies the CURRENT camera
@@ -159,6 +232,18 @@ export class ShadowAtlasController {
   private faceCursor = 0;
   private activeLocalCount = 0;
   private refreshedLocalCount = 0;
+  /** Clear the entire 1024² local atlas to 1.0 once so unused row-3 tiles never report 0.0 depth. */
+  private localAtlasInitialized = false;
+  private lastTsmStats: TsmAtlasStats = {
+    pointShadowBackend: 'cubemap_6face',
+    tsmPacking: 'rect_4tile',
+    pointLightsAllocated: 0,
+    tsmPointLights: 0,
+    cubePointLights: 0,
+    physicalTilesUsed: 0,
+    totalLocalShadowJobs: 0,
+    matrixSlotsUsed: 0,
+  };
   /** Diagnostic overrides must survive `update()` re-applying config each frame. */
   private diagnostics: {
     depthOrigin?: number;
@@ -193,14 +278,15 @@ export class ShadowAtlasController {
       depthNode: float(1),
     });
 
-    this.matrixAttr = new StorageBufferAttribute(MAX_SHADOW_SLOTS * 4, 4) as TslStorageAttribute;
-    this.rectAttr = new StorageBufferAttribute(MAX_SHADOW_SLOTS, 4) as TslStorageAttribute;
-    this.paramAttr = new StorageBufferAttribute(MAX_SHADOW_SLOTS, 4) as TslStorageAttribute;
-    this.shapeAttr = new StorageBufferAttribute(MAX_SHADOW_SLOTS, 4) as TslStorageAttribute;
-    this.matrices = storage(this.matrixAttr, 'vec4', MAX_SHADOW_SLOTS * 4).toReadOnly();
-    this.tileRects = storage(this.rectAttr, 'vec4', MAX_SHADOW_SLOTS).toReadOnly();
-    this.slotParams = storage(this.paramAttr, 'vec4', MAX_SHADOW_SLOTS).toReadOnly();
-    this.slotShapes = storage(this.shapeAttr, 'vec4', MAX_SHADOW_SLOTS).toReadOnly();
+    this.slotDataAttr = new StorageBufferAttribute(
+      MAX_SHADOW_SLOTS * SHADOW_SLOT_STRIDE_VEC4,
+      4,
+    ) as TslStorageAttribute;
+    this.slotData = storage(
+      this.slotDataAttr,
+      'vec4',
+      MAX_SHADOW_SLOTS * SHADOW_SLOT_STRIDE_VEC4,
+    ).toReadOnly();
     for (let s = 0; s < MAX_SHADOW_SLOTS; s += 1) {
       this.shapeData[s * 4] = 1;
       this.shapeData[s * 4 + 1] = 1;
@@ -243,6 +329,7 @@ export class ShadowAtlasController {
       shadowFilterRadius: uniform(2),
       localAtlasTexel: uniform(new Vector2(1 / LOCAL_ATLAS_SIZE, 1 / LOCAL_ATLAS_SIZE)),
       resolution: uniform(new Vector2(this.session.platform.width, this.session.platform.height)),
+      tsmClipCode: this.session.tsmClipCode,
     };
 
     // Prefixed names avoid stealing the legacy `shadowFeature` uniform handles.
@@ -289,6 +376,10 @@ export class ShadowAtlasController {
 
   get refreshedLocalLights(): number {
     return this.refreshedLocalCount;
+  }
+
+  readTsmStats(): TsmAtlasStats {
+    return this.lastTsmStats;
   }
 
   /**
@@ -364,6 +455,8 @@ export class ShadowAtlasController {
     const camPos = new Vector3().setFromMatrixPosition(camera.matrixWorld);
     const isArea = (kind: string): boolean =>
       kind === 'rect' || kind === 'disk' || kind === 'tube' || kind === 'projector';
+    const pointBackend = cfg.pointShadowBackend;
+    const tsmPacking = cfg.tsmPacking;
     const candidates = specs
       .filter((spec) => {
         if (spec.kind === 'spot' || spec.kind === 'point') return spec.castShadow !== false;
@@ -377,30 +470,63 @@ export class ShadowAtlasController {
         const distance = p.distanceTo(camPos);
         const authored = spec.castShadow === true ? 8 : 0;
         const spotBonus = spec.kind === 'spot' ? 1.5 : 0;
-        // Area slots are representative (one wide-angle camera), so they are
-        // cheaper than a 6-face point light but must not outrank an authored
-        // spot/point caster with the same importance.
         const areaPenalty = isArea(spec.kind) ? 2 : 0;
         return {
           spec,
           score: authored + spotBonus - areaPenalty + spec.intensity / (1 + distance * 0.1),
-          faces: spec.kind === 'point' ? 6 : 1,
         };
       })
       .sort((a, b) => b.score - a.score || a.spec.id.localeCompare(b.spec.id));
 
     const locals: LocalLightEntry[] = [];
     let slot = CSM_SLOTS;
+    let tileCursor = 0;
+    let pointIndex = 0;
+    let tsmPointLights = 0;
+    let cubePointLights = 0;
+
     for (const candidate of candidates) {
-      if (slot + candidate.faces > MAX_SHADOW_SLOTS) continue;
+      let faces = 1;
+      let physicalTiles = 1;
+      let pointMode = POINT_SHADOW_MODE_CUBE6;
+      if (candidate.spec.kind === 'point') {
+        const useTsm = pointBackend === 'tetrahedral_4face'
+          || (pointBackend === 'auto_tiered' && pointIndex >= 1);
+        if (useTsm) {
+          faces = 4;
+          if (tsmPacking === 'packed_square_1tile') {
+            physicalTiles = 1;
+            pointMode = POINT_SHADOW_MODE_TSM_PACKED;
+          } else {
+            physicalTiles = 4;
+            pointMode = POINT_SHADOW_MODE_TSM_RECT;
+          }
+        } else {
+          faces = 6;
+          physicalTiles = 6;
+          pointMode = POINT_SHADOW_MODE_CUBE6;
+        }
+      }
+      if (slot + faces > MAX_SHADOW_SLOTS || tileCursor + physicalTiles > MAX_LOCAL_PHYSICAL_TILES) {
+        continue;
+      }
       locals.push({
         spec: candidate.spec,
         slot,
+        tileStart: tileCursor,
+        physicalTiles,
         score: candidate.score,
-        faces: candidate.faces,
+        faces,
+        pointMode,
       });
+      if (candidate.spec.kind === 'point') {
+        pointIndex += 1;
+        if (pointMode === POINT_SHADOW_MODE_CUBE6) cubePointLights += 1;
+        else tsmPointLights += 1;
+      }
       this.session.shadowSlots.set(candidate.spec.id, slot);
-      slot += candidate.faces;
+      slot += faces;
+      tileCursor += physicalTiles;
     }
     for (const id of [...this.session.shadowSlots.keys()]) {
       if (!locals.some((entry) => entry.spec.id === id)) this.session.shadowSlots.delete(id);
@@ -408,24 +534,21 @@ export class ShadowAtlasController {
     this.activeLocalCount = locals.length;
     const lightSig = (entry: LocalLightEntry): string => {
       const s = entry.spec;
-      return `${entry.slot}|${s.kind}|${s.position.join(',')}|${(s.direction ?? []).join(',')}|${s.range ?? ''}|${s.outerConeDegrees ?? ''}|${s.width ?? ''}|${s.height ?? ''}|${s.sourceRadius ?? ''}`;
+      return `${entry.slot}|${entry.tileStart}|${entry.pointMode}|${s.kind}|${s.position.join(',')}|${(s.direction ?? []).join(',')}|${s.range ?? ''}|${s.outerConeDegrees ?? ''}|${s.width ?? ''}|${s.height ?? ''}|${s.sourceRadius ?? ''}`;
     };
 
-    // Track per-face refresh jobs:
-    //  1) Newly allocated or moved/edited lights MUST render ALL their faces
-    //     immediately so cached atlas tiles are never blank or stale.
-    //  2) Already-cached unchanged local lights amortise per-FACE updates under
-    //     `localShadowBudget` (e.g. 2 faces/frame instead of 12 cube-faces/frame
-    //     for Bistro's static point lights), keeping steady-state job counts
-    //     strictly deterministic across cascade-count/config changes.
     const immediateEntries = new Set<LocalLightEntry>();
-    const cachedFaces: Array<{ entry: LocalLightEntry; face: number }> = [];
+    const cachedFaces: Array<{ entry: LocalLightEntry; face: number | undefined }> = [];
     for (const entry of locals) {
       const sig = lightSig(entry);
       const isNewOrMoved = this.previousSlots.get(entry.spec.id) !== entry.slot
         || this.previousLightSigs.get(entry.spec.id) !== sig;
       if (isNewOrMoved) {
         immediateEntries.add(entry);
+      } else if (entry.pointMode === POINT_SHADOW_MODE_TSM_PACKED) {
+        // Packed square tiles share 1 physical 256² tile across all 4 diagonal faces,
+        // so refresh all 4 faces atomically as one tile job whenever budgeted!
+        cachedFaces.push({ entry, face: undefined });
       } else {
         for (let f = 0; f < entry.faces; f += 1) {
           cachedFaces.push({ entry, face: f });
@@ -452,6 +575,16 @@ export class ShadowAtlasController {
     this.refreshedLocalCount = refreshedLightIds.size;
     this.previousSlots = new Map(locals.map((entry) => [entry.spec.id, entry.slot]));
     this.previousLightSigs = new Map(locals.map((entry) => [entry.spec.id, lightSig(entry)]));
+    this.lastTsmStats = {
+      pointShadowBackend: pointBackend,
+      tsmPacking,
+      pointLightsAllocated: tsmPointLights + cubePointLights,
+      tsmPointLights,
+      cubePointLights,
+      physicalTilesUsed: tileCursor,
+      totalLocalShadowJobs: this.jobs.filter((j) => j.target === 'local').length,
+      matrixSlotsUsed: slot,
+    };
 
     // Retire slots whose light disappeared so no stale VP can ever be sampled.
     const activeSlots = new Set<number>();
@@ -517,6 +650,15 @@ export class ShadowAtlasController {
       renderer.setRenderTarget(csmTarget);
       renderer.clear();
 
+      if (!this.localAtlasInitialized) {
+        this.localTarget.viewport.set(0, 0, this.localTarget.width, this.localTarget.height);
+        this.localTarget.scissor.set(0, 0, this.localTarget.width, this.localTarget.height);
+        this.localTarget.scissorTest = false;
+        renderer.setRenderTarget(this.localTarget);
+        renderer.clear();
+        this.localAtlasInitialized = true;
+      }
+
       renderer.autoClear = false;
       for (const job of this.jobs) {
         const target = job.target === 'csm' ? csmTarget : this.localTarget;
@@ -524,19 +666,20 @@ export class ShadowAtlasController {
         target.scissor.set(job.rect[0], job.rect[1], job.rect[2], job.rect[3]);
         target.scissorTest = true;
         renderer.setRenderTarget(target);
-        if (job.target === 'local') {
+        if (job.target === 'local' && job.clearBefore !== false) {
           // WebGPU render-pass loadOp=clear ignores the scissor rect, so a
           // scissored renderer.clear() is impossible. A white fullscreen quad
           // with forced depth=1 clears exactly the scissored tile instead.
           quad.material = this.clearMaterial;
-          // QuadMesh.render() is declared against the concrete Renderer class;
-          // `renderer` here is deliberately narrowed to a local shadow API so
-          // the controller stays independent of the full renderer surface.
           quad.render(renderer as unknown as Renderer);
         }
+        // §14.3 packed_square_1tile: drive the shared per-material diagonal clip uniform
+        // so every mesh keeps its own adapted.shadow (preserving alphaTest cutouts, side, skinning, morphs).
+        this.uniforms.tsmClipCode.value = job.tsmClipCode ?? 0;
         renderer.render(this.session.platform.scene, job.camera);
       }
     } finally {
+      this.uniforms.tsmClipCode.value = 0;
       quad.material = savedQuadMaterial;
       renderer.autoClear = saved[0]?.autoClear ?? true;
       renderer.setClearColor(oldColor, oldAlpha);
@@ -555,8 +698,9 @@ export class ShadowAtlasController {
 
   dispose(): void {
     // `localTarget` is now owned by the ResourcePool (declared local signal);
-    // pool.disposeAll() releases it. Only the private clear material is ours.
+    // pool.disposeAll() releases it. Dispose private materials and storage buffers here.
     this.clearMaterial.dispose();
+    disposeStorageAttributes(this.session.platform.renderer, [this.slotDataAttr]);
   }
 
   private cascadeSplits(ctx: FrameContext<RenderSession>): [number, number, number, number] {
@@ -574,15 +718,17 @@ export class ShadowAtlasController {
     const n = ctx.config.lighting.shadowCascades;
     const splits = [far, far, far, far];
     if (n <= 1) return splits as [number, number, number, number];
-    // Practical split (`lambda = 0.65`) concentrating Cascade 0/1 tightly on
-    // foreground receivers while reaching full `far` on the final cascade.
+    // Practical split (`lambda = 0.68`) with `splitNear >= 0.35 m` so Cascade 0/1
+    // stay substantially denser than single-cascade 4096² while still keeping
+    // mid-range elevated oblique views inside tight inner cascades.
+    const splitNear = Math.min(far * 0.2, Math.max(0.35, near));
     for (let i = 0; i < n; i += 1) {
       const t = (i + 1) / n;
-      const uniformPart = near + (far - near) * t;
-      const logPart = near * (far / near) ** t;
+      const uniformPart = splitNear + (far - splitNear) * t;
+      const logPart = splitNear * (far / splitNear) ** t;
       splits[i] = i === n - 1
         ? far
-        : uniformPart * 0.35 + logPart * 0.65;
+        : uniformPart * 0.32 + logPart * 0.68;
     }
     return splits as [number, number, number, number];
   }
@@ -596,14 +742,17 @@ export class ShadowAtlasController {
     const lightDir = new Vector3(...sun.position).normalize();
     const tanHalf = Math.tan((cam.fov * Math.PI) / 360);
     const aspect = cam.aspect;
+    const k2 = tanHalf * tanHalf * (1 + aspect * aspect);
     const tilePixels = count === 1 ? SHADOW_MAP_SIZE : SHADOW_MAP_SIZE / 2;
     for (let i = 0; i < count; i += 1) {
       const z0 = i === 0 ? Math.max(0.05, cam.near) : splits[i - 1]!;
       const z1 = splits[i]!;
-      const halfW = tanHalf * aspect * z1;
-      const halfH = tanHalf * z1;
-      const rawRadius = Math.max(0.5, Math.hypot(halfW, halfH, (z1 - z0) * 0.5));
-      const centre = new Vector3(0, 0, -(z0 + z1) * 0.5).applyMatrix4(cam.matrixWorld);
+      // Exact minimal rotation-invariant bounding sphere for perspective slice [z0, z1]:
+      // shrinks cascade ortho radius by ~20–35% vs naive midpoint sphere without shimmer.
+      const sliceSpan = Math.max(z1 - z0, 1e-4);
+      const d = Math.min(z1, Math.max(z0, 0.5 * (z0 + z1) + (k2 * (z1 * z1 - z0 * z0)) / (2 * sliceSpan)));
+      const rawRadius = Math.max(0.5, Math.hypot(z1 - d, Math.sqrt(k2) * z1));
+      const centre = new Vector3(0, 0, -d).applyMatrix4(cam.matrixWorld);
 
       // Single-map mode (`count === 1`) covers the whole scene radius so far
       // corridors keep shadows; multi-cascade mode clamps near cascades to the
@@ -710,35 +859,48 @@ export class ShadowAtlasController {
       const s = slot + face;
       const camera = this.localCameras[s]!;
       const cone = Math.min(85, Math.max(5, spec.outerConeDegrees ?? 45));
-      // A single representative camera must cover the emitter's whole
-      // forward hemisphere; 140 deg is the widest practical perspective cone
-      // before texel density collapses at the tile edges.
-      camera.fov = area ? 140 : spec.kind === 'point' ? 90 : cone * 2;
-      camera.aspect = 1;
+      camera.matrixAutoUpdate = true;
       camera.near = 0.05;
       camera.far = range;
-      camera.position.copy(position);
-      if (spec.kind === 'point') {
-        const dirs: [number, number, number][] = [
-          [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1],
-        ];
-        const d = dirs[face]!;
-        camera.up.set(0, face < 4 ? (face < 2 ? 1 : 0) : 1, face >= 2 && face < 4 ? 1 : 0)
-          .normalize();
-        camera.lookAt(position.clone().add(new Vector3(...d)));
-      } else {
-        // A perfectly vertical spot (direction [0,-1,0] is used by
-        // lab_spot_pcss and the harness SHADOW_SPOT) is collinear with
-        // (0,1,0) and triggers Matrix4.lookAt's degenerate +0.0001 branch,
-        // skewing the light axis and flipping the atlas by 180deg when the
-        // axis crosses vertical. Match LightDatabase's stable frame instead.
-        camera.up.copy(frameUp);
-        camera.lookAt(position.clone().add(axis));
-      }
-      camera.updateMatrixWorld(true);
-      camera.updateProjectionMatrix();
 
-      const tile = s - CSM_SLOTS;
+      const isTsm = spec.kind === 'point' && entry.pointMode !== POINT_SHADOW_MODE_CUBE6;
+      const isPackedTsm = entry.pointMode === POINT_SHADOW_MODE_TSM_PACKED;
+
+      let worldPerUnit: number;
+      if (isTsm) {
+        const tsmFace = (face & 3) as 0 | 1 | 2 | 3;
+        configureTsmCamera(
+          camera,
+          position,
+          tsmFace,
+          0.05,
+          range,
+          isPackedTsm ? 'packed_square_1tile' : 'rect_4tile',
+        );
+        // Effective projection width at unit distance: 2 * sqrt(6) ≈ 4.899
+        worldPerUnit = 2 * Math.sqrt(6);
+      } else {
+        camera.fov = area ? 140 : spec.kind === 'point' ? 90 : cone * 2;
+        camera.aspect = 1;
+        camera.position.copy(position);
+        if (spec.kind === 'point') {
+          const dirs: [number, number, number][] = [
+            [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1],
+          ];
+          const d = dirs[face]!;
+          camera.up.set(0, face < 4 ? (face < 2 ? 1 : 0) : 1, face >= 2 && face < 4 ? 1 : 0)
+            .normalize();
+          camera.lookAt(position.clone().add(new Vector3(...d)));
+        } else {
+          camera.up.copy(frameUp);
+          camera.lookAt(position.clone().add(axis));
+        }
+        camera.updateMatrixWorld(true);
+        camera.updateProjectionMatrix();
+        worldPerUnit = 2 * Math.tan((camera.fov * Math.PI) / 360);
+      }
+
+      const tile = isPackedTsm ? entry.tileStart : (entry.tileStart + face);
       const col = tile % LOCAL_TILES;
       const row = Math.floor(tile / LOCAL_TILES);
       const rect: readonly [number, number, number, number] = [
@@ -751,14 +913,22 @@ export class ShadowAtlasController {
         col / LOCAL_TILES, row / LOCAL_TILES,
         1 / LOCAL_TILES, 1 / LOCAL_TILES,
       ];
-      const worldPerUnit = 2 * Math.tan((camera.fov * Math.PI) / 360);
+      // Pack TSM metadata into slotShapes.z (10 + face for packed_square_1tile) and slotShapes.w (pointMode)
+      const encodedShapeZ = isPackedTsm ? (10 + (face & 3)) : shapeCode;
       this.writeSlot(s, camera, uvRect, [
         camera.near,
         camera.far,
         worldPerUnit,
         area ? sourceRadius : (spec.sourceRadius ?? 0.25),
-      ], [axisX, axisY, shapeCode, 0]);
-      this.jobs.push({ slot: s, camera, target: 'local', rect });
+      ], [axisX, axisY, encodedShapeZ, entry.pointMode]);
+      this.jobs.push({
+        slot: s,
+        camera,
+        target: 'local',
+        rect,
+        tsmClipCode: isPackedTsm ? TSM_FACES[face & 3]!.clipCode : 0,
+        clearBefore: isPackedTsm ? face === startFace : true,
+      });
     }
   }
 
@@ -842,14 +1012,37 @@ export class ShadowAtlasController {
     }
   }
 
+  /** TSL accessors into the unified 7-vec4/slot shadow storage buffer. */
+  matrixRowTsl(slotU: TslNode, row: 0 | 1 | 2 | 3): TslNode {
+    const base = slotU.mul(uint(SHADOW_SLOT_STRIDE_VEC4));
+    return row === 0 ? this.slotData.element(base) : this.slotData.element(base.add(uint(row)));
+  }
+
+  tileRectTsl(slotU: TslNode): TslNode {
+    return this.slotData.element(slotU.mul(uint(SHADOW_SLOT_STRIDE_VEC4)).add(uint(4)));
+  }
+
+  slotParamsTsl(slotU: TslNode): TslNode {
+    return this.slotData.element(slotU.mul(uint(SHADOW_SLOT_STRIDE_VEC4)).add(uint(5)));
+  }
+
+  slotShapesTsl(slotU: TslNode): TslNode {
+    return this.slotData.element(slotU.mul(uint(SHADOW_SLOT_STRIDE_VEC4)).add(uint(6)));
+  }
+
   private flushBuffers(): void {
-    (this.matrixAttr.array as Float32Array).set(this.matrixData);
-    (this.rectAttr.array as Float32Array).set(this.rectData);
-    (this.paramAttr.array as Float32Array).set(this.paramData);
-    (this.shapeAttr.array as Float32Array).set(this.shapeData);
-    this.matrixAttr.needsUpdate = true;
-    this.rectAttr.needsUpdate = true;
-    this.paramAttr.needsUpdate = true;
-    this.shapeAttr.needsUpdate = true;
+    for (let s = 0; s < MAX_SHADOW_SLOTS; s += 1) {
+      const dst = s * SHADOW_SLOT_STRIDE_VEC4 * 4;
+      const mSrc = s * 16;
+      const qSrc = s * 4;
+      for (let k = 0; k < 16; k += 1) this.packedSlotData[dst + k] = this.matrixData[mSrc + k]!;
+      for (let k = 0; k < 4; k += 1) {
+        this.packedSlotData[dst + 16 + k] = this.rectData[qSrc + k]!;
+        this.packedSlotData[dst + 20 + k] = this.paramData[qSrc + k]!;
+        this.packedSlotData[dst + 24 + k] = this.shapeData[qSrc + k]!;
+      }
+    }
+    (this.slotDataAttr.array as Float32Array).set(this.packedSlotData);
+    this.slotDataAttr.needsUpdate = true;
   }
 }

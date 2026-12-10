@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 4,
+  "sceneId": "khronos_fox",
+  "status": "cooked",
+  "kind": "downloaded",
+  "tier": "light",
+  "featureTags": [
+    "T07",
+    "skinned_mesh",
+    "animation",
+    "khronos_sample"
+  ],
+  "source": {
+    "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Fox/glTF-Binary/Fox.glb",
+    "assetVersionOrCommit": "KhronosGroup/glTF-Sample-Assets@main",
+    "archiveSha256": "d97044e701822bac5a62696459b27d7b375aada5de8574ed4362edbba94771f7",
+    "archiveBytes": 162852,
+    "archiveFilename": "Fox.glb",
+    "retrievedAtUTC": "2026-12-02T02:29:29.784Z",
+    "authors": [
+      "Tomáš Míka (pixelmannen)",
+      "Khronos Group"
+    ]
+  },
+  "license": {
+    "spdxExpression": "CC0-1.0 AND CC-BY-4.0",
+    "licenseUrl": "https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/README.md",
+    "localNoticePath": "assets/notices/khronos-samples.txt",
+    "modifications": "Verbatim Khronos binary glTF 2.0 (.glb) sample asset.",
+    "citation": "Tomáš Míka (pixelmannen), Khronos Group, Khronos glTF-Sample-Assets (Fox.glb)"
+  },
+  "cooked": {
+    "uri": "assets/cooked/khronos/Fox.glb",
+    "sha256": "d97044e701822bac5a62696459b27d7b375aada5de8574ed4362edbba94771f7",
+    "converterVersion": "{\"node\":\"v22.22.2\",\"mode\":\"glb-direct\"}",
+    "optionsHash": "d97044e701822bac5a62696459b27d7b375aada5de8574ed4362edbba94771f7",
+    "unitScale": 1,
+    "upAxis": "Y",
+    "triangleCount": 576,
+    "materialCount": 1,
+    "textureBytes": 97711,
+    "geometryBytes": 65141,
+    "transferBytes": 162852
+  },
+  "variants": [
+    {
+      "id": "web",
+      "uri": "assets/cooked/khronos/Fox.glb",
+      "sha256": "d97044e701822bac5a62696459b27d7b375aada5de8574ed4362edbba94771f7",
+      "transferSetSha256": "d97044e701822bac5a62696459b27d7b375aada5de8574ed4362edbba94771f7",
+      "transferSetFileCount": 1,
+      "maxTextureSize": 1024,
+      "triangleTarget": 576,
+      "transferBytes": 162852,
+      "encoderVersions": {
+        "geometry": "khronos-glb-verbatim",
+        "texture": "glb-embedded"
+      },
+      "notes": "meshes=1, animations=3"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "base",
+      "description": "Khronos Fox（骨骼蒙皮动画标准资产）",
+      "cameraReplayId": "khronos_fox_fixed_60",
+      "status": "available",
+      "reason": null
+    }
+  ],
+  "replay": {
+    "uri": "scenes/khronos/khronos_fox.replay.json",
+    "sha256": "432d6d1ddbb21eac32607c730547fabe781683db4ae5789bccf070c486a9e4aa",
+    "tickRateHz": 60,
+    "seed": 36449,
+    "historyStart": "cold"
+  },
+  "reference": {
+    "rendererVersion": null,
+    "sceneHash": null,
+    "cameraHash": null,
+    "convergenceCriterion": null
+  },
+  "readiness": "ready"
+}

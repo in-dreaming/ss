@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 4,
+  "sceneId": "blender_classroom",
+  "status": "cooked",
+  "kind": "downloaded",
+  "tier": "heavy",
+  "featureTags": [
+    "T01",
+    "T02",
+    "T05",
+    "heavy_scene",
+    "indoor_gi",
+    "blender_demo"
+  ],
+  "source": {
+    "url": "https://download.blender.org/demo/test/classroom.zip",
+    "assetVersionOrCommit": "Blender Classroom Demo (CC0)",
+    "archiveSha256": "0f0ecc58d45f12b2f4272a53e2d8e69135518e16e956b118f10c20d8dcfdf5e6",
+    "archiveBytes": 70279690,
+    "archiveFilename": "classroom.zip",
+    "retrievedAtUTC": "2026-12-02T02:29:39.555Z",
+    "authors": [
+      "Christophe Seux",
+      "Blender Foundation"
+    ]
+  },
+  "license": {
+    "spdxExpression": "CC0-1.0",
+    "licenseUrl": "https://www.blender.org/download/demo-files/",
+    "localNoticePath": "assets/notices/classroom.txt",
+    "modifications": "Converted from classroom.blend to binary glTF 2.0 (.glb) using Blender 5.2.3 LTS with 1024px capped textures.",
+    "citation": "Christophe Seux, Blender Foundation Demo Files (Classroom, CC0)"
+  },
+  "cooked": {
+    "uri": "assets/cooked/classroom/classroom.glb",
+    "sha256": "8dde671f82575634f51175e447774aef6a4afef61e7b6de981f9b97d1976f780",
+    "converterVersion": "{\"blender\":\"5.2.3-LTS\",\"format\":\"GLB\",\"maxTex\":1024}",
+    "optionsHash": "8dde671f82575634f51175e447774aef6a4afef61e7b6de981f9b97d1976f780",
+    "unitScale": 1,
+    "upAxis": "Y",
+    "triangleCount": 1068648,
+    "materialCount": 79,
+    "textureBytes": 21012169,
+    "geometryBytes": 17191775,
+    "transferBytes": 38203944
+  },
+  "variants": [
+    {
+      "id": "web",
+      "uri": "assets/cooked/classroom/classroom.glb",
+      "sha256": "8dde671f82575634f51175e447774aef6a4afef61e7b6de981f9b97d1976f780",
+      "transferSetSha256": "8dde671f82575634f51175e447774aef6a4afef61e7b6de981f9b97d1976f780",
+      "transferSetFileCount": 1,
+      "maxTextureSize": 1024,
+      "triangleTarget": 1068648,
+      "transferBytes": 38203944,
+      "encoderVersions": {
+        "geometry": "blender-5.2.3-gltf",
+        "texture": "jpeg-q85-1024"
+      },
+      "notes": "meshes=755"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "base",
+      "description": "Blender Classroom CC0 Indoor GI Showcase",
+      "cameraReplayId": "blender_classroom_fixed_60",
+      "status": "available",
+      "reason": null
+    }
+  ],
+  "replay": {
+    "uri": "scenes/classroom/blender_classroom.replay.json",
+    "sha256": "cae02ea695c4ea6fffa3c3b85b92331d3366704cef55fdf5532be2f1837b5d6f",
+    "tickRateHz": 60,
+    "seed": 36449,
+    "historyStart": "cold"
+  },
+  "reference": {
+    "rendererVersion": null,
+    "sceneHash": null,
+    "cameraHash": null,
+    "convergenceCriterion": null
+  },
+  "readiness": "ready"
+}

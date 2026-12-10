@@ -68,10 +68,12 @@ import {
   shiftLeft,
   shiftRight,
   sin,
+  sqrt,
   step,
   storage,
   struct,
   texture,
+  textureLevel,
   uint,
   uniform,
   varying,
@@ -189,6 +191,26 @@ function bitXorU(a: TslNode, b: TslNode): TslNode {
  */
 export const AVBOIT_SPLAT_SUPERSAMPLE = 4;
 export const AVBOIT_SPLAT_INV_SAMPLES = 1 / (AVBOIT_SPLAT_SUPERSAMPLE * AVBOIT_SPLAT_SUPERSAMPLE);
+
+/**
+ * Pure CPU oracle for AVBOIT WebGPU perspective NDC depth projection coefficients
+ * (`ndcZ = (projA * z + projB) / z`):
+ *  - Forward-Z `[0, 1]`: `near -> 0`, `far -> 1`
+ *  - Reversed-Z `[1, 0]`: `near -> 1`, `far -> 0`
+ */
+export function computeAvboitDepthProjectionCpu(
+  near: number,
+  far: number,
+  reversedZ: boolean,
+): { readonly projA: number; readonly projB: number } {
+  const n = Math.max(near, 0.01);
+  const f = Math.max(far, n * 2);
+  const span = f - n;
+  if (reversedZ) {
+    return { projA: -n / span, projB: (n * f) / span };
+  }
+  return { projA: f / span, projB: (-n * f) / span };
+}
 
 export class AvboitState {
   readonly uniforms: AvboitUniforms;
@@ -449,19 +471,56 @@ export class AvboitState {
         signedAlpha.assign(fade.mul(-0.92));
       });
 
-      // 3 = rain_snow
+      // 3 = rain_snow (legacy snowbox when weather is off; camera-anchored,
+      // RainDepthMap-occluded outdoor rain streaks when §12.3 weather is enabled)
       If(preset.greaterThan(2.5).and(preset.lessThan(3.5)), () => {
-        const life = fract(t.mul(float(0.35).add(r0.mul(0.25))).add(r1));
-        const sx = select(u.particleSceneMode.greaterThan(0.5), float(2.9), float(1.7));
-        const cx = select(u.particleSceneMode.greaterThan(0.5), float(0.4), float(0.0));
-        const px = cx.add(r2.mul(2).sub(1).mul(sx)).add(sin(t.mul(1.4).add(r3.mul(6.2831853))).mul(0.12));
-        const py = float(2.85).sub(life.mul(2.75));
-        const pz = r3.mul(2).sub(1).mul(1.55);
-        const fade = min(float(1), life.mul(6)).mul(min(float(1), float(1).sub(life).mul(6)));
-        pos.assign(vec3(px, py, pz));
-        size.assign(float(0.055).add(r0.mul(0.03)));
-        col.assign(vec3(0.9, 0.95, 1.0));
-        signedAlpha.assign(fade.mul(0.48));
+        const wu = this.session.weather.uniforms;
+        If(wu.enabled.greaterThan(0.5), () => {
+          const cam = this.session.frameUniforms.camWorldPos;
+          const life = fract(t.mul(float(1.15).add(r0.mul(0.65))).add(r1));
+          const offX = r2.mul(2).sub(1).mul(11.0);
+          const offZ = r3.mul(2).sub(1).mul(11.0);
+          const px = cam.x.add(offX).add(life.mul(0.85));
+          const py = cam.y.add(8.5).sub(life.mul(10.5));
+          const pz = cam.z.add(offZ).add(life.mul(0.22));
+
+          // Keep drops out of the immediate 1.25 m near-lens cylinder
+          const dx = px.sub(cam.x);
+          const dz = pz.sub(cam.z);
+          const nearGate = step(float(1.25), sqrt(dx.mul(dx).add(dz.mul(dz))));
+
+          // Top-down RainDepthMap shelter occlusion: zero raindrops indoors or beneath awnings/colonnades!
+          const rU = px.sub(wu.rainCenterXZ.x).div(max(wu.rainHalfExtent.mul(2), float(1))).add(0.5);
+          const rV = pz.sub(wu.rainCenterXZ.z).div(max(wu.rainHalfExtent.mul(2), float(1))).add(0.5);
+          const inMap = step(float(0.005), rU).mul(step(rU, float(0.995)))
+            .mul(step(float(0.005), rV)).mul(step(rV, float(0.995)));
+          const rainSample = textureLevel(
+            this.session.weather.rainOcclusionRT.texture,
+            clamp(vec2(rU, rV), vec2(0.005), vec2(0.995)),
+            0,
+          );
+          const hasRoof = step(float(0.5), rainSample.a).mul(inMap).mul(wu.rainOcclusionOn);
+          const belowRoof = hasRoof.mul(step(py, rainSample.r.sub(0.08)));
+          const rainVisible = float(1).sub(belowRoof).mul(nearGate);
+
+          const fade = min(float(1), life.mul(7)).mul(min(float(1), float(1).sub(life).mul(7)));
+          pos.assign(vec3(px, py, pz));
+          size.assign(float(0.055).add(r0.mul(0.03)).mul(rainVisible));
+          col.assign(vec3(0.76, 0.86, 1.0));
+          signedAlpha.assign(fade.mul(0.32).mul(rainVisible));
+        }).Else(() => {
+          const life = fract(t.mul(float(0.35).add(r0.mul(0.25))).add(r1));
+          const sx = select(u.particleSceneMode.greaterThan(0.5), float(2.9), float(1.7));
+          const cx = select(u.particleSceneMode.greaterThan(0.5), float(0.4), float(0.0));
+          const px = cx.add(r2.mul(2).sub(1).mul(sx)).add(sin(t.mul(1.4).add(r3.mul(6.2831853))).mul(0.12));
+          const py = float(2.85).sub(life.mul(2.75));
+          const pz = r3.mul(2).sub(1).mul(1.55);
+          const fade = min(float(1), life.mul(6)).mul(min(float(1), float(1).sub(life).mul(6)));
+          pos.assign(vec3(px, py, pz));
+          size.assign(float(0.055).add(r0.mul(0.03)));
+          col.assign(vec3(0.9, 0.95, 1.0));
+          signedAlpha.assign(fade.mul(0.48));
+        });
       });
 
       // 4 = t09_showcase (Zone 3 white smoke behind red glass + Zone 4 dense wall + sparks + snow)
@@ -1141,9 +1200,17 @@ export class AvboitState {
       const pColMeta = partColRead.element(instanceIndex);
       const centerView = cameraViewMatrix.mul(vec4(pPosSize.xyz, 1.0));
       const radius = pPosSize.w;
+      const isWeatherRain = u.particlePresetCode.greaterThan(2.5)
+        .and(u.particlePresetCode.lessThan(3.5))
+        .and(this.session.weather.uniforms.enabled.greaterThan(0.5));
+      // §12.3 Weather rain: thin velocity-elongated streaks (~1.5 cm wide, ~55 cm tall)
+      // with subtle wind tilt instead of round snowballs.
+      const halfW = select(isWeatherRain, radius.mul(0.14), radius);
+      const halfH = select(isWeatherRain, radius.mul(4.8), radius);
+      const windTiltX = select(isWeatherRain, positionLocal.y.mul(radius).mul(-0.40), float(0));
       const billboardView = vec4(
-        centerView.x.add(positionLocal.x.mul(radius)),
-        centerView.y.add(positionLocal.y.mul(radius)),
+        centerView.x.add(positionLocal.x.mul(halfW)).add(windTiltX),
+        centerView.y.add(positionLocal.y.mul(halfH)),
         centerView.z,
         1.0,
       );
@@ -1290,15 +1357,16 @@ export class AvboitState {
    * `P14a_OITBoundsWarp` compute kernels (particle sim -> virtual occupancy ->
    * GPU auto-halving prefix sum -> 1D Depth Warp LUT).
    */
-  runBoundsAndWarp(camera: PerspectiveCamera, frameIndex: number): void {
+  runBoundsAndWarp(camera: PerspectiveCamera, frameIndex: number, reversedZ = false): void {
     const compute = asComputeRenderer(this.session.platform.renderer);
     const near = Math.max(camera.near, 0.01);
     const far = Math.max(camera.far, near * 2);
     this.uniforms.nearPlane.value = near;
     this.uniforms.farPlane.value = far;
-    // WebGPU [0, 1] perspective projection depth: ndcZ = (projA * z + projB) / z
-    this.uniforms.projA.value = far / (far - near);
-    this.uniforms.projB.value = (-near * far) / (far - near);
+    // WebGPU [0, 1] Forward-Z or [1, 0] Reversed-Z perspective projection depth: ndcZ = (projA * z + projB) / z
+    const proj = computeAvboitDepthProjectionCpu(near, far, reversedZ);
+    this.uniforms.projA.value = proj.projA;
+    this.uniforms.projB.value = proj.projB;
 
     const presetCode = this.particlesEnabled ? presetToCode(this.particlePreset) : 0;
     this.uniforms.particlePresetCode.value = presetCode;
@@ -1356,18 +1424,26 @@ export class AvboitState {
     });
 
     if (presetCode > 0) {
-      for (const eb of particleEmitterBounds(this.particlePreset, this.sceneId)) {
-        this.tmpBox.min.set(
-          eb.center[0] - eb.halfExtents[0],
-          eb.center[1] - eb.halfExtents[1],
-          eb.center[2] - eb.halfExtents[2],
-        );
-        this.tmpBox.max.set(
-          eb.center[0] + eb.halfExtents[0],
-          eb.center[1] + eb.halfExtents[1],
-          eb.center[2] + eb.halfExtents[2],
-        );
+      if (presetCode === 3 && this.session.weather.uniforms.enabled.value > 0.5) {
+        // Camera-anchored outdoor rain volume matching `particleSimKernel`
+        const cp = camera.position;
+        this.tmpBox.min.set(cp.x - 12.0, cp.y - 2.5, cp.z - 12.0);
+        this.tmpBox.max.set(cp.x + 12.0, cp.y + 9.0, cp.z + 12.0);
         pushBox(this.tmpBox);
+      } else {
+        for (const eb of particleEmitterBounds(this.particlePreset, this.sceneId)) {
+          this.tmpBox.min.set(
+            eb.center[0] - eb.halfExtents[0],
+            eb.center[1] - eb.halfExtents[1],
+            eb.center[2] - eb.halfExtents[2],
+          );
+          this.tmpBox.max.set(
+            eb.center[0] + eb.halfExtents[0],
+            eb.center[1] + eb.halfExtents[1],
+            eb.center[2] + eb.halfExtents[2],
+          );
+          pushBox(this.tmpBox);
+        }
       }
     }
 

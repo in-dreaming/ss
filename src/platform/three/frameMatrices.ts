@@ -8,7 +8,7 @@ import {
   type PerspectiveCamera,
 } from 'three/webgpu';
 
-export const SHADOW_MAP_SIZE = 2048;
+export const SHADOW_MAP_SIZE = 4096;
 
 /** Row-major extraction of a three Matrix4 into 4 pre-allocated Vector4s (zero GC). */
 export function matrixRowsInto(
@@ -133,11 +133,84 @@ export class ShadowFrustumController {
   }
 }
 
+/**
+ * §14.5 WebGPU Reversed-Z projection modifier (`[1, 0]` clip depth: `near -> 1`, `far -> 0`).
+ *
+ * Replaces only the Z row of a standard WebGPU `[0, 1]` perspective projection:
+ *   Standard:  P[10] = -far / (far - near),  P[14] = -(far * near) / (far - near)
+ *   Reversed:  P[10] = +near / (far - near), P[14] = +(far * near) / (far - near)
+ * Leaves X/Y FOV, aspect, and guard-band scaling untouched so IEEE-754 float32
+ * depth precision near `far` improves by >100x.
+ */
+export function applyReversedZProjection(
+  projectionMatrix: Matrix4,
+  near: number,
+  far: number,
+): Matrix4 {
+  const n = Math.max(1e-4, near);
+  const f = Math.max(n + 1e-3, far);
+  const invSpan = 1 / (f - n);
+  const e = projectionMatrix.elements;
+  e[10] = n * invSpan;
+  e[14] = f * n * invSpan;
+  return projectionMatrix;
+}
+
+/**
+ * Pure CPU oracle comparing IEEE-754 float32 reconstructed depth error (metres)
+ * under Standard-Z `[0, 1]` vs Reversed-Z `[1, 0]` across test view distances.
+ */
+export function compareDepthPrecisionCpu(
+  near: number,
+  far: number,
+  testDistances: readonly number[],
+): {
+  readonly standardMaxErrorMeters: number;
+  readonly reversedMaxErrorMeters: number;
+  readonly farFieldPrecisionGain: number;
+  readonly perDistance: readonly {
+    readonly z: number;
+    readonly stdError: number;
+    readonly revError: number;
+  }[];
+} {
+  const span = far - near;
+  const f32 = new Float32Array(1);
+  let stdMax = 0;
+  let revMax = 0;
+  const perDistance: { z: number; stdError: number; revError: number }[] = [];
+
+  for (const z of testDistances) {
+    // Standard WebGPU [0,1]: d = (far*(z - near)) / (z*(far - near))
+    f32[0] = (far * (z - near)) / (z * span);
+    const dStd = f32[0]!;
+    const zStd = (near * far) / Math.max(far - dStd * span, 1e-12);
+    const stdErr = Math.abs(zStd - z);
+
+    // Reversed WebGPU [1,0]: d = (near*(far - z)) / (z*(far - near))
+    f32[0] = (near * (far - z)) / (z * span);
+    const dRev = f32[0]!;
+    const zRev = (near * far) / Math.max(near + dRev * span, 1e-12);
+    const revErr = Math.abs(zRev - z);
+
+    if (stdErr > stdMax) stdMax = stdErr;
+    if (revErr > revMax) revMax = revErr;
+    perDistance.push({ z, stdError: stdErr, revError: revErr });
+  }
+  return {
+    standardMaxErrorMeters: stdMax,
+    reversedMaxErrorMeters: revMax,
+    farFieldPrecisionGain: stdMax / Math.max(revMax, 1e-12),
+    perDistance,
+  };
+}
+
 /** Extract the 6 normalized inward-pointing world-space frustum planes into pre-allocated Vector4s (zero GC). */
 export function extractWebGpuFrustumPlanesInto(
   vp: Matrix4,
   out: [Vector4, Vector4, Vector4, Vector4, Vector4, Vector4],
   rowScratch?: [Vector4, Vector4, Vector4, Vector4],
+  reversedZ = false,
 ): [Vector4, Vector4, Vector4, Vector4, Vector4, Vector4] {
   const rows = rowScratch
     ? matrixRowsInto(vp, rowScratch)
@@ -155,10 +228,15 @@ export function extractWebGpuFrustumPlanesInto(
   setNorm(out[2], r3.x + r1.x, r3.y + r1.y, r3.z + r1.z, r3.w + r1.w);
   // Top:    w - y >= 0
   setNorm(out[3], r3.x - r1.x, r3.y - r1.y, r3.z - r1.z, r3.w - r1.w);
-  // Near (WebGPU z >= 0): row2
-  setNorm(out[4], r2.x, r2.y, r2.z, r2.w);
-  // Far  (WebGPU w - z >= 0): row3 - row2
-  setNorm(out[5], r3.x - r2.x, r3.y - r2.y, r3.z - r2.z, r3.w - r2.w);
+  if (reversedZ) {
+    // Reversed-Z WebGPU [1, 0]: Near is w - z >= 0, Far is z >= 0
+    setNorm(out[4], r3.x - r2.x, r3.y - r2.y, r3.z - r2.z, r3.w - r2.w);
+    setNorm(out[5], r2.x, r2.y, r2.z, r2.w);
+  } else {
+    // Standard WebGPU [0, 1]: Near is z >= 0, Far is w - z >= 0
+    setNorm(out[4], r2.x, r2.y, r2.z, r2.w);
+    setNorm(out[5], r3.x - r2.x, r3.y - r2.y, r3.z - r2.z, r3.w - r2.w);
+  }
   return out;
 }
 
@@ -196,6 +274,8 @@ export interface FrameMatrixResult {
   readonly lightDirectionView: Vector3;
   readonly camTanHalfFov: number;
   readonly camAspect: number;
+  /** §14.5: true when main camera projection uses WebGPU Reversed-Z [1, 0]. */
+  readonly reversedZ: boolean;
 }
 
 /**
@@ -225,6 +305,7 @@ export class FrameMatrixTracker {
   private readonly curPosBuf = new Vector3();
   private readonly prevPosBuf = new Vector3();
   private readonly deltaWorldBuf = new Vector3();
+  private readonly anchorClipBuf = new Vector4();
   private readonly lightDirViewBuf = new Vector3();
   private readonly cameraMotionUVBuf: [number, number] = [0, 0];
 
@@ -254,9 +335,14 @@ export class FrameMatrixTracker {
     worldLightDirection: Vector3,
     guardScale: readonly [number, number] = [1, 1],
     jitterUV: readonly [number, number] = [0, 0],
+    reversedZ = false,
   ): FrameMatrixResult {
     camera.coordinateSystem = WebGPUCoordinateSystem;
     camera.updateProjectionMatrix();
+    if (reversedZ) {
+      applyReversedZProjection(camera.projectionMatrix, camera.near, camera.far);
+      camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    }
     const sx = Math.max(0.5, Math.min(1, guardScale[0]));
     const sy = Math.max(0.5, Math.min(1, guardScale[1]));
     if (sx < 0.999999 || sy < 0.999999) {
@@ -291,17 +377,38 @@ export class FrameMatrixTracker {
       currWorldToClip,
       this.frustumPlanesBuf,
       this.frustumRowScratch,
+      reversedZ,
     );
 
     const curPos = this.curPosBuf.setFromMatrixPosition(camera.matrixWorld);
     const prevPos = this.prevPosBuf.setFromMatrixPosition(this.previousCameraWorld);
     const prevTanHalfFov = this.previousTanHalfFov;
     const prevAspect = this.previousAspect;
-    const deltaWorld = this.deltaWorldBuf.copy(curPos).sub(prevPos);
-    const viewRotInv = this.scratchC.extractRotation(camera.matrixWorld).invert();
-    deltaWorld.applyMatrix4(viewRotInv);
-    this.cameraMotionUVBuf[0] = -deltaWorld.x;
-    this.cameraMotionUVBuf[1] = deltaWorld.y;
+
+    // §11.4 True perspective screen-UV displacement of a world anchor at reference
+    // depth `refZ` along the previous camera forward axis (projected via unjittered
+    // `currWorldToClip`): captures BOTH translation and small rotation in exact
+    // WebGPU UV units (`+U` right, `+V` down). Camera moving right yields `dU < 0`
+    // (scene moves left); camera moving up yields `dV > 0` (scene moves down).
+    const refZ = Math.max(2.5, Math.min(curPos.length(), 10.0));
+    const pe = this.previousCameraWorld.elements;
+    const ax = prevPos.x - (pe[8] ?? 0) * refZ;
+    const ay = prevPos.y - (pe[9] ?? 0) * refZ;
+    const az = prevPos.z - (pe[10] ?? -1) * refZ;
+    this.anchorClipBuf.set(ax, ay, az, 1).applyMatrix4(currWorldToClip);
+    if (this.anchorClipBuf.w > 1e-4) {
+      const invW = 1 / this.anchorClipBuf.w;
+      this.cameraMotionUVBuf[0] = 0.5 * (this.anchorClipBuf.x * invW);
+      this.cameraMotionUVBuf[1] = -0.5 * (this.anchorClipBuf.y * invW);
+    } else {
+      const deltaWorld = this.deltaWorldBuf.copy(curPos).sub(prevPos);
+      const viewRotInv = this.scratchC.extractRotation(camera.matrixWorld).invert();
+      deltaWorld.applyMatrix4(viewRotInv);
+      const baseTan = Math.max(Math.tan((camera.fov * Math.PI) / 360), 1e-4);
+      const asp = Math.max(camera.aspect, 1e-4);
+      this.cameraMotionUVBuf[0] = -deltaWorld.x / (2 * refZ * baseTan * asp);
+      this.cameraMotionUVBuf[1] = deltaWorld.y / (2 * refZ * baseTan);
+    }
 
     const baseTanHalfFov = Math.tan((camera.fov * Math.PI) / 360);
     const camTanHalfFov = baseTanHalfFov / sy;
@@ -344,6 +451,7 @@ export class FrameMatrixTracker {
       lightDirectionView,
       camTanHalfFov,
       camAspect,
+      reversedZ,
     };
   }
 }

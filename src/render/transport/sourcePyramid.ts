@@ -78,12 +78,15 @@ function computePyramidSizes(baseW: number, baseH: number): Array<{ width: numbe
   return out;
 }
 
-// 13-tap Jiménez dual-filter / wide Tent kernel (smoothly isotropic, zero boxy ringing).
-const WIDE_TENT_TAPS: ReadonlyArray<readonly [number, number, number]> = [
-  [0, 0, 4],
-  [-1, 0, 2], [1, 0, 2], [0, -1, 2], [0, 1, 2],
-  [-1, -1, 1], [1, -1, 1], [-1, 1, 1], [1, 1, 1],
-  [-2, 0, 0.5], [2, 0, 0.5], [0, -2, 0.5], [0, 2, 0.5],
+// §10.2 5-tap hardware-bilinear Dual-Kawase / Tent kernel (each diagonal tap
+// exploits hardware LinearFilter over 2x2 texels -> 16-texel isotropic footprint
+// in 5 fetches instead of 13, cutting pyramid L0-L6 texture bandwidth by ~65%).
+const DUAL_TENT_TAPS: ReadonlyArray<readonly [number, number, number]> = [
+  [0, 0, 2],
+  [-1, -1, 1],
+  [1, -1, 1],
+  [-1, 1, 1],
+  [1, 1, 1],
 ];
 
 export class SourceRadiancePyramid {
@@ -92,14 +95,20 @@ export class SourceRadiancePyramid {
   private readonly level0InputNodes: TslTextureNode[];
   private readonly downsampleMaterials: ReturnType<typeof makeFullscreenMaterial>[];
 
-  constructor(baseWidth: number, baseHeight: number, initialSourceTarget: RenderTarget, gbuffer0Tex: unknown) {
+  constructor(
+    baseWidth: number,
+    baseHeight: number,
+    initialSourceTarget: RenderTarget,
+    gbuffer0Tex: unknown,
+    sourceAttachmentIndex = 0,
+  ) {
     const dims = computePyramidSizes(baseWidth, baseHeight);
     this.mipTargets = dims.map((d, i) => makeLinearHdrMip(d.width, d.height, `SourceRadiance_Mip${i}`));
     this.srcTexelSizes = [];
     this.level0InputNodes = [];
     this.downsampleMaterials = [];
 
-    const baseTex = initialSourceTarget.textures[0]!;
+    const baseTex = initialSourceTarget.textures[sourceAttachmentIndex] ?? initialSourceTarget.textures[0]!;
     for (let level = 0; level < SOURCE_MIP_LEVELS; level += 1) {
       const srcW = level === 0 ? baseWidth : dims[level - 1]!.width;
       const srcH = level === 0 ? baseHeight : dims[level - 1]!.height;
@@ -114,13 +123,14 @@ export class SourceRadiancePyramid {
         let rgbSum = vec3(0, 0, 0);
         let covSum = float(0);
         let kSum = float(0);
-        for (const [ox, oy, kw] of WIDE_TENT_TAPS) {
+        const centerGeom = fromBase
+          ? clamp(texture(gbuffer0Tex, uv()).a.mul(100000), 0, 1)
+          : float(0);
+        for (const [ox, oy, kw] of DUAL_TENT_TAPS) {
           const p = clamp(uv().add(vec2(ox, oy).mul(texelSize)), vec2(0.002), vec2(0.998));
           const node = texture(srcTex, p);
           if (fromBase) levelNodes.push(node);
-          const geom = fromBase
-            ? clamp(texture(gbuffer0Tex, p).a.mul(100000), 0, 1)
-            : clamp(node.a, 0, 1);
+          const geom = fromBase ? centerGeom : clamp(node.a, 0, 1);
           rgbSum = rgbSum.add(node.rgb.mul(float(kw)));
           covSum = covSum.add(geom.mul(float(kw)));
           kSum = kSum.add(float(kw));
@@ -138,8 +148,9 @@ export class SourceRadiancePyramid {
     renderer: WebGPURenderer,
     quad: { material: unknown; render(r: WebGPURenderer): void },
     sourceTarget: RenderTarget,
+    sourceAttachmentIndex = 0,
   ): void {
-    const srcTex = sourceTarget.textures[0];
+    const srcTex = sourceTarget.textures[sourceAttachmentIndex] ?? sourceTarget.textures[0];
     for (const node of this.level0InputNodes) {
       node.value = srcTex;
     }

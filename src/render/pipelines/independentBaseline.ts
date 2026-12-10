@@ -55,6 +55,7 @@ export function createIndependentBaselinePipeline(
     'froxel',
     40,
     'ClearOpaqueHDR',
+    false,
   );
   const transparencyFeature = createTransparencyFeature(session);
   // Let presentFeature use its default guard-band-aware `displayUV` 1x sceneDepth mask.
@@ -66,7 +67,7 @@ export function createIndependentBaselinePipeline(
     id: 'independent_light_sync',
     passes: [] as const,
     update(ctx: FrameContext<RenderSession>): void {
-      directLightingFeature.update(ctx);
+      directLightingFeature.update(ctx, false);
     },
     createExecutors: () => new Map(),
   };
@@ -105,6 +106,7 @@ export function createIndependentBaselinePipeline(
       [FOG_TRANSMITTANCE_TAUS_SIGNAL]: 'white',
     },
     onActivate() {
+      session.bendSss.uniforms.enabled.value = 0;
       // Three.js TRAANode explicitly requires MSAA disabled.
       session.setMsaaSamples(0);
     },

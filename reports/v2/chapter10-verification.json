@@ -1,0 +1,1287 @@
+{
+  "generatedAt": "2026-12-02T09:18:29.176Z",
+  "chapter": "10 · Zero-Cost Shading Wins, Pass Fusion, VRRT & 1080p Heavy-Scene Pareto",
+  "summary": {
+    "passed": 11,
+    "total": 11,
+    "goSignal": true
+  },
+  "checks": [
+    {
+      "name": "10.1 Jimenez Multi-Bounce AO produces signed chromatic diffuse lift (meanB > meanA, finite)",
+      "ok": true,
+      "detail": "maxAbs=301.5 meanA=0.517258 meanB=0.529854"
+    },
+    {
+      "name": "10.1 Cone-Cone Bent-Normal Specular Occlusion produces signed indirect-specular change (finite)",
+      "ok": true,
+      "detail": "maxAbs=1.253906 meanAbs=0.000117"
+    },
+    {
+      "name": "10.2 P05a_DirectDiffuse fused 3-MRT (DirectDiffuse + DirectSpecular + SourceRadiance, no P06)",
+      "ok": true,
+      "detail": "writes=[DirectDiffuseIrradiance,DirectSpecularRadiance,SourceRadiance] srcMean=[0.160,0.109,0.099,1.000]"
+    },
+    {
+      "name": "10.2 P11_Medium fused 3-MRT (OpaqueFogHDR + FogPrefix + TransmittanceTauS, no P12) & fog=off passthrough",
+      "ok": true,
+      "detail": "writes=[OpaqueFogHDR,FogPrefix,fog:TransmittanceTauS] fogOffOpaqueMean=0.627"
+    },
+    {
+      "name": "10.2 Shared 2-MRT L0 depth reduction (XeGTAO + Hi-Z isolated) & on-demand FroxelGrid mirror valid",
+      "ok": true,
+      "detail": "xegtaoAO=0.956 hizMaxD=0.175 froxelT=0.596"
+    },
+    {
+      "name": "10.2 WebGPU device capabilities probed cleanly",
+      "ok": true,
+      "detail": "timestamp=true shaderF16=true subgroups=true maxAttB=32"
+    },
+    {
+      "name": "10.3 VRRT 8x8 tile classifier atomic counts + Indirect Dispatch args + stable-tile savings",
+      "ok": true,
+      "detail": "tiles=8160 stable=94.6% normal=2.6% unstable=2.8% rayCost=0.402 indirectWG=[121,4,4]"
+    },
+    {
+      "name": "10.3 VRRT debug visualization (gi:VrrtTileClass) renders non-zero color-coded tiles & steady-state quality parity",
+      "ok": true,
+      "detail": "visMean=[0.111,0.320,0.667] tmRmse=0.003137 hdrRmse=0.008819 transportP50=2.748->2.204ms (-19.8%)"
+    },
+    {
+      "name": "10.4 Per-logic-group real WebGPU hardware GPU timestamps active on all 8 groups across 1080p heavy scenes",
+      "ok": true,
+      "detail": "bistro_web: ArmA=7.975ms ArmC=7.223ms (-9.43%) | sponza_intel_web: ArmA=11.882ms ArmC=5.841ms (-50.84%) | san_miguel_web: ArmA=6.513ms ArmC=6.216ms (-4.56%)"
+    },
+    {
+      "name": "10.4 §0.1 Heavy-scene 1080p performance targets (suite mean GPU P95 <= -15% & CPU <= 0%, >=2/3 scenes faster)",
+      "ok": true,
+      "detail": "suiteMean GPU P95=-21.61% (P50=-20.05%) CPU=-10.59% | per-scene GPU P95=[-9.43%, -50.84%, -4.56%] CPU=[4.03%, -22.72%, -13.09%]"
+    },
+    {
+      "name": "10.4 Zero runtime console/page WebGPU errors throughout full Chapter 10 suite",
+      "ok": true,
+      "detail": "0 errors"
+    }
+  ],
+  "evidence": {
+    "capabilities": {
+      "backendName": "webgpu",
+      "hasTimestampQuery": true,
+      "hasShaderF16": true,
+      "hasSubgroups": true,
+      "maxColorAttachmentBytesPerSample": 32,
+      "maxStorageBufferBindingSize": 134217728
+    },
+    "section10_1": {
+      "multiBounceAoVsScalar": {
+        "maxAbsDiff": 301.5,
+        "meanAbsDiff": 0.015326,
+        "rmse": 0.408237,
+        "tonemappedRmse": 0.016409,
+        "meanA": 0.517258,
+        "meanB": 0.529854,
+        "nonFinite": 0
+      },
+      "coneSpecOccVsScalar": {
+        "maxAbsDiff": 1.253906,
+        "meanAbsDiff": 0.000117,
+        "rmse": 0.004341,
+        "tonemappedRmse": 0.000917,
+        "meanA": 0.529854,
+        "meanB": 0.529855,
+        "nonFinite": 0
+      },
+      "combinedVsLegacy": {
+        "maxAbsDiff": 301.5,
+        "meanAbsDiff": 0.015341,
+        "rmse": 0.408234,
+        "tonemappedRmse": 0.016423,
+        "meanA": 0.517258,
+        "meanB": 0.529855,
+        "nonFinite": 0
+      }
+    },
+    "section10_2": {
+      "fusionInfo": {
+        "passCount": 38,
+        "hasP06": false,
+        "hasP12": false,
+        "p05aWrites": [
+          "DirectDiffuseIrradiance",
+          "DirectSpecularRadiance",
+          "SourceRadiance"
+        ],
+        "p11Writes": [
+          "OpaqueFogHDR",
+          "FogPrefix",
+          "fog:TransmittanceTauS"
+        ],
+        "srcMean": [
+          0.16047,
+          0.10881,
+          0.09936,
+          1
+        ],
+        "fogPrefixMean": [
+          0.05269,
+          0.05867,
+          0.06612,
+          0.86616
+        ],
+        "opaqueFogMean": [
+          0.58797,
+          0.51592,
+          0.42591,
+          0.86616
+        ],
+        "froxelMean": [
+          0.15922,
+          0.17708,
+          0.19893,
+          0.59552
+        ]
+      },
+      "fogOffInfo": {
+        "hasP11": false,
+        "hasP11a": false,
+        "opaqueFogMean": [
+          0.62712,
+          0.53715,
+          0.42532,
+          1
+        ]
+      },
+      "xegtaoL0Stats": {
+        "aoMean": [
+          0.17202,
+          0.00267,
+          0.06288,
+          0.95587
+        ],
+        "hizMean": [
+          0.17504,
+          321.25502,
+          3.45681,
+          1
+        ]
+      }
+    },
+    "section10_3": {
+      "vrrtOnStats": {
+        "enabled": true,
+        "tilesX": 120,
+        "tilesY": 68,
+        "totalTiles": 8160,
+        "stableCount": 7719,
+        "normalCount": 210,
+        "unstableCount": 231,
+        "stableRatio": 0.9459558823529411,
+        "normalRatio": 0.025735294117647058,
+        "unstableRatio": 0.028308823529411765,
+        "estimatedRayCostRatio": 0.40234375,
+        "targetRayCostRatio": 0.72,
+        "stableThreshold": 0.08,
+        "unstableThreshold": 0.22000000000000003,
+        "indirectWorkgroups": [
+          121,
+          4,
+          4
+        ]
+      },
+      "vrrtOffStats": {
+        "enabled": false,
+        "tilesX": 120,
+        "tilesY": 68,
+        "totalTiles": 8160,
+        "stableCount": 0,
+        "normalCount": 8160,
+        "unstableCount": 0,
+        "stableRatio": 0,
+        "normalRatio": 1,
+        "unstableRatio": 0,
+        "estimatedRayCostRatio": 1,
+        "targetRayCostRatio": 0.72,
+        "stableThreshold": 0.18,
+        "unstableThreshold": 0.48,
+        "indirectWorkgroups": [
+          0,
+          128,
+          0
+        ]
+      },
+      "vrrtVisMean": [
+        0.11134,
+        0.32041,
+        0.66658,
+        1
+      ],
+      "vrrtQualityDiff": {
+        "maxAbsDiff": 0.103516,
+        "meanAbsDiff": 0.004812,
+        "rmse": 0.008819,
+        "tonemappedRmse": 0.003137,
+        "meanA": 0.531328,
+        "meanB": 0.531298,
+        "nonFinite": 0
+      },
+      "transportGpuP50Ms": {
+        "vrrtOff": 2.748,
+        "vrrtOn": 2.204,
+        "deltaPct": -19.8
+      },
+      "totalGpuP50Ms": {
+        "vrrtOff": 14.83,
+        "vrrtOn": 15.214
+      }
+    },
+    "section10_4": {
+      "resolution": "1920x1080",
+      "scenes": {
+        "bistro_web": {
+          "arms": {
+            "A": {
+              "label": "Arm A · Independent (Three.js SSGINode + SSRNode + TRAANode)",
+              "pipelineId": "three_independent_baseline",
+              "gpuTotalMsP50": 6.932,
+              "gpuTotalMsP95": 7.975,
+              "gpuTotalMsP99": 8.419,
+              "cpuFrameMsMean": 17.8,
+              "perPassGpuAvailable": true,
+              "byLogicGroup": {
+                "Shadow": {
+                  "group": "Shadow",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 2.162,
+                  "gpuMsMean": 0.191,
+                  "gpuMsP50": 0.193,
+                  "gpuMsP95": 0.195,
+                  "gpuMsP99": 0.197
+                },
+                "GBuffer": {
+                  "group": "GBuffer",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 2.383,
+                  "gpuMsMean": 1.81,
+                  "gpuMsP50": 1.561,
+                  "gpuMsP95": 2.576,
+                  "gpuMsP99": 2.617
+                },
+                "Direct": {
+                  "group": "Direct",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.242,
+                  "gpuMsMean": 0.045,
+                  "gpuMsP50": 0.045,
+                  "gpuMsP95": 0.047,
+                  "gpuMsP99": 0.058
+                },
+                "Transport": {
+                  "group": "Transport",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.121,
+                  "gpuMsMean": 1.864,
+                  "gpuMsP50": 1.725,
+                  "gpuMsP95": 2.444,
+                  "gpuMsP99": 2.54
+                },
+                "SSR": {
+                  "group": "SSR",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.142,
+                  "gpuMsMean": 2.605,
+                  "gpuMsP50": 2.719,
+                  "gpuMsP95": 3.117,
+                  "gpuMsP99": 3.756
+                },
+                "Fog+FSSS": {
+                  "group": "Fog+FSSS",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.042,
+                  "gpuMsMean": 0.02,
+                  "gpuMsP50": 0.02,
+                  "gpuMsP95": 0.022,
+                  "gpuMsP99": 0.022
+                },
+                "AVBOIT": {
+                  "group": "AVBOIT",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.138,
+                  "gpuMsMean": 0,
+                  "gpuMsP50": 0,
+                  "gpuMsP95": 0,
+                  "gpuMsP99": 0.001
+                },
+                "TAA+Post": {
+                  "group": "TAA+Post",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.354,
+                  "gpuMsMean": 0.282,
+                  "gpuMsP50": 0.141,
+                  "gpuMsP95": 0.663,
+                  "gpuMsP99": 0.717
+                }
+              },
+              "vrrtRayCostRatio": null
+            },
+            "B": {
+              "label": "Arm B · Shared infrastructure (Deferred GBuffer + XeGTAO)",
+              "pipelineId": "deferred_screen_space",
+              "gpuTotalMsP50": 6.899,
+              "gpuTotalMsP95": 8.008,
+              "gpuTotalMsP99": 8.725,
+              "cpuFrameMsMean": 19.233,
+              "perPassGpuAvailable": true,
+              "byLogicGroup": {
+                "Shadow": {
+                  "group": "Shadow",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 2.375,
+                  "gpuMsMean": 0.192,
+                  "gpuMsP50": 0.194,
+                  "gpuMsP95": 0.198,
+                  "gpuMsP99": 0.202
+                },
+                "GBuffer": {
+                  "group": "GBuffer",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 1.633,
+                  "gpuMsMean": 0.223,
+                  "gpuMsP50": 0.223,
+                  "gpuMsP95": 0.227,
+                  "gpuMsP99": 0.227
+                },
+                "Direct": {
+                  "group": "Direct",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.442,
+                  "gpuMsMean": 1.909,
+                  "gpuMsP50": 2.026,
+                  "gpuMsP95": 2.361,
+                  "gpuMsP99": 2.384
+                },
+                "Transport": {
+                  "group": "Transport",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.392,
+                  "gpuMsMean": 2.375,
+                  "gpuMsP50": 2.286,
+                  "gpuMsP95": 3.285,
+                  "gpuMsP99": 3.363
+                },
+                "SSR": {
+                  "group": "SSR",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.121,
+                  "gpuMsMean": 1.873,
+                  "gpuMsP50": 1.806,
+                  "gpuMsP95": 2.564,
+                  "gpuMsP99": 2.629
+                },
+                "Fog+FSSS": {
+                  "group": "Fog+FSSS",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0,
+                  "gpuMsMean": 0,
+                  "gpuMsP50": 0,
+                  "gpuMsP95": 0,
+                  "gpuMsP99": 0
+                },
+                "AVBOIT": {
+                  "group": "AVBOIT",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.017,
+                  "gpuMsMean": 0,
+                  "gpuMsP50": 0,
+                  "gpuMsP95": 0,
+                  "gpuMsP99": 0
+                },
+                "TAA+Post": {
+                  "group": "TAA+Post",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.675,
+                  "gpuMsMean": 0.357,
+                  "gpuMsP50": 0.283,
+                  "gpuMsP95": 0.58,
+                  "gpuMsP99": 0.583
+                }
+              },
+              "vrrtRayCostRatio": 0.5470741421568628
+            },
+            "C": {
+              "label": "Arm C · Shared representation (Unified u32 SSILVB + Hi-Z SSR)",
+              "pipelineId": "deferred_screen_space",
+              "gpuTotalMsP50": 6.658,
+              "gpuTotalMsP95": 7.223,
+              "gpuTotalMsP99": 7.235,
+              "cpuFrameMsMean": 18.517,
+              "perPassGpuAvailable": true,
+              "byLogicGroup": {
+                "Shadow": {
+                  "group": "Shadow",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 2.325,
+                  "gpuMsMean": 0.191,
+                  "gpuMsP50": 0.193,
+                  "gpuMsP95": 0.197,
+                  "gpuMsP99": 0.197
+                },
+                "GBuffer": {
+                  "group": "GBuffer",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 1.546,
+                  "gpuMsMean": 0.222,
+                  "gpuMsP50": 0.222,
+                  "gpuMsP95": 0.23,
+                  "gpuMsP99": 0.231
+                },
+                "Direct": {
+                  "group": "Direct",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.417,
+                  "gpuMsMean": 1.862,
+                  "gpuMsP50": 1.744,
+                  "gpuMsP95": 2.496,
+                  "gpuMsP99": 2.591
+                },
+                "Transport": {
+                  "group": "Transport",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.275,
+                  "gpuMsMean": 1.988,
+                  "gpuMsP50": 1.882,
+                  "gpuMsP95": 2.431,
+                  "gpuMsP99": 2.437
+                },
+                "SSR": {
+                  "group": "SSR",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.121,
+                  "gpuMsMean": 1.853,
+                  "gpuMsP50": 1.763,
+                  "gpuMsP95": 2.297,
+                  "gpuMsP99": 2.323
+                },
+                "Fog+FSSS": {
+                  "group": "Fog+FSSS",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0,
+                  "gpuMsMean": 0,
+                  "gpuMsP50": 0,
+                  "gpuMsP95": 0,
+                  "gpuMsP99": 0
+                },
+                "AVBOIT": {
+                  "group": "AVBOIT",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.017,
+                  "gpuMsMean": 0,
+                  "gpuMsP50": 0,
+                  "gpuMsP95": 0,
+                  "gpuMsP99": 0
+                },
+                "TAA+Post": {
+                  "group": "TAA+Post",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.592,
+                  "gpuMsMean": 0.379,
+                  "gpuMsP50": 0.283,
+                  "gpuMsP95": 0.802,
+                  "gpuMsP99": 1.12
+                }
+              },
+              "vrrtRayCostRatio": 0.591360294117647
+            },
+            "D": {
+              "label": "Arm D · Expanded inputs (Guard Band 16px + Second Depth Layer)",
+              "pipelineId": "deferred_screen_space",
+              "gpuTotalMsP50": 7.146,
+              "gpuTotalMsP95": 8.008,
+              "gpuTotalMsP99": 8.207,
+              "cpuFrameMsMean": 20.208,
+              "perPassGpuAvailable": true,
+              "byLogicGroup": {
+                "Shadow": {
+                  "group": "Shadow",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 2.467,
+                  "gpuMsMean": 0.192,
+                  "gpuMsP50": 0.193,
+                  "gpuMsP95": 0.2,
+                  "gpuMsP99": 0.203
+                },
+                "GBuffer": {
+                  "group": "GBuffer",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 1.638,
+                  "gpuMsMean": 0.214,
+                  "gpuMsP50": 0.22,
+                  "gpuMsP95": 0.223,
+                  "gpuMsP99": 0.239
+                },
+                "Direct": {
+                  "group": "Direct",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.375,
+                  "gpuMsMean": 1.947,
+                  "gpuMsP50": 2.077,
+                  "gpuMsP95": 2.563,
+                  "gpuMsP99": 2.603
+                },
+                "Transport": {
+                  "group": "Transport",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 1.558,
+                  "gpuMsMean": 2.564,
+                  "gpuMsP50": 2.513,
+                  "gpuMsP95": 2.942,
+                  "gpuMsP99": 3.163
+                },
+                "SSR": {
+                  "group": "SSR",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.113,
+                  "gpuMsMean": 1.785,
+                  "gpuMsP50": 1.729,
+                  "gpuMsP95": 2.206,
+                  "gpuMsP99": 2.233
+                },
+                "Fog+FSSS": {
+                  "group": "Fog+FSSS",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0,
+                  "gpuMsMean": 0,
+                  "gpuMsP50": 0,
+                  "gpuMsP95": 0,
+                  "gpuMsP99": 0
+                },
+                "AVBOIT": {
+                  "group": "AVBOIT",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.013,
+                  "gpuMsMean": 0,
+                  "gpuMsP50": 0,
+                  "gpuMsP95": 0,
+                  "gpuMsP99": 0
+                },
+                "TAA+Post": {
+                  "group": "TAA+Post",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.646,
+                  "gpuMsMean": 0.407,
+                  "gpuMsP50": 0.287,
+                  "gpuMsP95": 0.642,
+                  "gpuMsP99": 1.107
+                }
+              },
+              "vrrtRayCostRatio": 0.5294424019607843
+            }
+          },
+          "armCvsArmA": {
+            "gpuP50DeltaPct": -3.95,
+            "gpuP95DeltaPct": -9.43,
+            "cpuMeanDeltaPct": 4.03
+          },
+          "armBTotalGpuP50Ms": 6.899
+        },
+        "sponza_intel_web": {
+          "arms": {
+            "A": {
+              "label": "Arm A · Independent (Three.js SSGINode + SSRNode + TRAANode)",
+              "pipelineId": "three_independent_baseline",
+              "gpuTotalMsP50": 10.624,
+              "gpuTotalMsP95": 11.882,
+              "gpuTotalMsP99": 11.998,
+              "cpuFrameMsMean": 23.846,
+              "perPassGpuAvailable": true,
+              "byLogicGroup": {
+                "Shadow": {
+                  "group": "Shadow",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 1.825,
+                  "gpuMsMean": 0.212,
+                  "gpuMsP50": 0.212,
+                  "gpuMsP95": 0.214,
+                  "gpuMsP99": 0.214
+                },
+                "GBuffer": {
+                  "group": "GBuffer",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 3.696,
+                  "gpuMsMean": 1.047,
+                  "gpuMsP50": 0.869,
+                  "gpuMsP95": 1.306,
+                  "gpuMsP99": 1.485
+                },
+                "Direct": {
+                  "group": "Direct",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.238,
+                  "gpuMsMean": 0.039,
+                  "gpuMsP50": 0.039,
+                  "gpuMsP95": 0.041,
+                  "gpuMsP99": 0.041
+                },
+                "Transport": {
+                  "group": "Transport",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.113,
+                  "gpuMsMean": 1.849,
+                  "gpuMsP50": 1.664,
+                  "gpuMsP95": 2.204,
+                  "gpuMsP99": 2.542
+                },
+                "SSR": {
+                  "group": "SSR",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.133,
+                  "gpuMsMean": 7.307,
+                  "gpuMsP50": 7.334,
+                  "gpuMsP95": 8.354,
+                  "gpuMsP99": 8.463
+                },
+                "Fog+FSSS": {
+                  "group": "Fog+FSSS",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.025,
+                  "gpuMsMean": 0.02,
+                  "gpuMsP50": 0.02,
+                  "gpuMsP95": 0.022,
+                  "gpuMsP99": 0.022
+                },
+                "AVBOIT": {
+                  "group": "AVBOIT",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.171,
+                  "gpuMsMean": 0.168,
+                  "gpuMsP50": 0.015,
+                  "gpuMsP95": 0.691,
+                  "gpuMsP99": 1.053
+                },
+                "TAA+Post": {
+                  "group": "TAA+Post",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.321,
+                  "gpuMsMean": 0.138,
+                  "gpuMsP50": 0.135,
+                  "gpuMsP95": 0.151,
+                  "gpuMsP99": 0.152
+                }
+              },
+              "vrrtRayCostRatio": null
+            },
+            "B": {
+              "label": "Arm B · Shared infrastructure (Deferred GBuffer + XeGTAO)",
+              "pipelineId": "deferred_screen_space",
+              "gpuTotalMsP50": 5.599,
+              "gpuTotalMsP95": 6.926,
+              "gpuTotalMsP99": 7.117,
+              "cpuFrameMsMean": 17.688,
+              "perPassGpuAvailable": true,
+              "byLogicGroup": {
+                "Shadow": {
+                  "group": "Shadow",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 2.217,
+                  "gpuMsMean": 0.213,
+                  "gpuMsP50": 0.213,
+                  "gpuMsP95": 0.215,
+                  "gpuMsP99": 0.215
+                },
+                "GBuffer": {
+                  "group": "GBuffer",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 2.633,
+                  "gpuMsMean": 0.331,
+                  "gpuMsP50": 0.332,
+                  "gpuMsP95": 0.336,
+                  "gpuMsP99": 0.337
+                },
+                "Direct": {
+                  "group": "Direct",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.371,
+                  "gpuMsMean": 0.729,
+                  "gpuMsP50": 0.534,
+                  "gpuMsP95": 1.216,
+                  "gpuMsP99": 1.257
+                },
+                "Transport": {
+                  "group": "Transport",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.408,
+                  "gpuMsMean": 2.347,
+                  "gpuMsP50": 2.312,
+                  "gpuMsP95": 3.059,
+                  "gpuMsP99": 3.126
+                },
+                "SSR": {
+                  "group": "SSR",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.121,
+                  "gpuMsMean": 1.624,
+                  "gpuMsP50": 1.658,
+                  "gpuMsP95": 2,
+                  "gpuMsP99": 2.067
+                },
+                "Fog+FSSS": {
+                  "group": "Fog+FSSS",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0,
+                  "gpuMsMean": 0,
+                  "gpuMsP50": 0,
+                  "gpuMsP95": 0,
+                  "gpuMsP99": 0
+                },
+                "AVBOIT": {
+                  "group": "AVBOIT",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.263,
+                  "gpuMsMean": 0.032,
+                  "gpuMsP50": 0.032,
+                  "gpuMsP95": 0.035,
+                  "gpuMsP99": 0.036
+                },
+                "TAA+Post": {
+                  "group": "TAA+Post",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.621,
+                  "gpuMsMean": 0.345,
+                  "gpuMsP50": 0.291,
+                  "gpuMsP95": 0.537,
+                  "gpuMsP99": 0.919
+                }
+              },
+              "vrrtRayCostRatio": 0.45666360294117647
+            },
+            "C": {
+              "label": "Arm C · Shared representation (Unified u32 SSILVB + Hi-Z SSR)",
+              "pipelineId": "deferred_screen_space",
+              "gpuTotalMsP50": 5.198,
+              "gpuTotalMsP95": 5.841,
+              "gpuTotalMsP99": 5.987,
+              "cpuFrameMsMean": 18.429,
+              "perPassGpuAvailable": true,
+              "byLogicGroup": {
+                "Shadow": {
+                  "group": "Shadow",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 2.192,
+                  "gpuMsMean": 0.214,
+                  "gpuMsP50": 0.214,
+                  "gpuMsP95": 0.215,
+                  "gpuMsP99": 0.216
+                },
+                "GBuffer": {
+                  "group": "GBuffer",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 2.546,
+                  "gpuMsMean": 0.331,
+                  "gpuMsP50": 0.331,
+                  "gpuMsP95": 0.336,
+                  "gpuMsP99": 0.338
+                },
+                "Direct": {
+                  "group": "Direct",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.438,
+                  "gpuMsMean": 0.577,
+                  "gpuMsP50": 0.527,
+                  "gpuMsP95": 0.857,
+                  "gpuMsP99": 0.87
+                },
+                "Transport": {
+                  "group": "Transport",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.267,
+                  "gpuMsMean": 2.068,
+                  "gpuMsP50": 2.06,
+                  "gpuMsP95": 2.253,
+                  "gpuMsP99": 2.348
+                },
+                "SSR": {
+                  "group": "SSR",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.121,
+                  "gpuMsMean": 1.612,
+                  "gpuMsP50": 1.667,
+                  "gpuMsP95": 2.069,
+                  "gpuMsP99": 2.077
+                },
+                "Fog+FSSS": {
+                  "group": "Fog+FSSS",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0,
+                  "gpuMsMean": 0,
+                  "gpuMsP50": 0,
+                  "gpuMsP95": 0,
+                  "gpuMsP99": 0
+                },
+                "AVBOIT": {
+                  "group": "AVBOIT",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.258,
+                  "gpuMsMean": 0.032,
+                  "gpuMsP50": 0.033,
+                  "gpuMsP95": 0.035,
+                  "gpuMsP99": 0.035
+                },
+                "TAA+Post": {
+                  "group": "TAA+Post",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.592,
+                  "gpuMsMean": 0.404,
+                  "gpuMsP50": 0.293,
+                  "gpuMsP95": 0.789,
+                  "gpuMsP99": 0.892
+                }
+              },
+              "vrrtRayCostRatio": 0.48308823529411765
+            },
+            "D": {
+              "label": "Arm D · Expanded inputs (Guard Band 16px + Second Depth Layer)",
+              "pipelineId": "deferred_screen_space",
+              "gpuTotalMsP50": 5.441,
+              "gpuTotalMsP95": 6.211,
+              "gpuTotalMsP99": 6.427,
+              "cpuFrameMsMean": 20.742,
+              "perPassGpuAvailable": true,
+              "byLogicGroup": {
+                "Shadow": {
+                  "group": "Shadow",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 2.162,
+                  "gpuMsMean": 0.213,
+                  "gpuMsP50": 0.213,
+                  "gpuMsP95": 0.215,
+                  "gpuMsP99": 0.223
+                },
+                "GBuffer": {
+                  "group": "GBuffer",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 2.583,
+                  "gpuMsMean": 0.331,
+                  "gpuMsP50": 0.331,
+                  "gpuMsP95": 0.338,
+                  "gpuMsP99": 0.341
+                },
+                "Direct": {
+                  "group": "Direct",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.421,
+                  "gpuMsMean": 0.524,
+                  "gpuMsP50": 0.523,
+                  "gpuMsP95": 0.533,
+                  "gpuMsP99": 0.534
+                },
+                "Transport": {
+                  "group": "Transport",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 2.883,
+                  "gpuMsMean": 2.46,
+                  "gpuMsP50": 2.461,
+                  "gpuMsP95": 2.872,
+                  "gpuMsP99": 3.043
+                },
+                "SSR": {
+                  "group": "SSR",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.088,
+                  "gpuMsMean": 1.596,
+                  "gpuMsP50": 1.409,
+                  "gpuMsP95": 1.999,
+                  "gpuMsP99": 2.518
+                },
+                "Fog+FSSS": {
+                  "group": "Fog+FSSS",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0,
+                  "gpuMsMean": 0,
+                  "gpuMsP50": 0,
+                  "gpuMsP95": 0,
+                  "gpuMsP99": 0
+                },
+                "AVBOIT": {
+                  "group": "AVBOIT",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.288,
+                  "gpuMsMean": 0.055,
+                  "gpuMsP50": 0.032,
+                  "gpuMsP95": 0.045,
+                  "gpuMsP99": 0.561
+                },
+                "TAA+Post": {
+                  "group": "TAA+Post",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.579,
+                  "gpuMsMean": 0.374,
+                  "gpuMsP50": 0.309,
+                  "gpuMsP95": 0.617,
+                  "gpuMsP99": 0.678
+                }
+              },
+              "vrrtRayCostRatio": 0.4586856617647059
+            }
+          },
+          "armCvsArmA": {
+            "gpuP50DeltaPct": -51.07,
+            "gpuP95DeltaPct": -50.84,
+            "cpuMeanDeltaPct": -22.72
+          },
+          "armBTotalGpuP50Ms": 5.599
+        },
+        "san_miguel_web": {
+          "arms": {
+            "A": {
+              "label": "Arm A · Independent (Three.js SSGINode + SSRNode + TRAANode)",
+              "pipelineId": "three_independent_baseline",
+              "gpuTotalMsP50": 5.326,
+              "gpuTotalMsP95": 6.513,
+              "gpuTotalMsP99": 6.627,
+              "cpuFrameMsMean": 38.542,
+              "perPassGpuAvailable": true,
+              "byLogicGroup": {
+                "Shadow": {
+                  "group": "Shadow",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 8.779,
+                  "gpuMsMean": 0.322,
+                  "gpuMsP50": 0.323,
+                  "gpuMsP95": 0.337,
+                  "gpuMsP99": 0.347
+                },
+                "GBuffer": {
+                  "group": "GBuffer",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 16.4,
+                  "gpuMsMean": 1.412,
+                  "gpuMsP50": 1.26,
+                  "gpuMsP95": 1.854,
+                  "gpuMsP99": 1.881
+                },
+                "Direct": {
+                  "group": "Direct",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.263,
+                  "gpuMsMean": 0.042,
+                  "gpuMsP50": 0.042,
+                  "gpuMsP95": 0.045,
+                  "gpuMsP99": 0.046
+                },
+                "Transport": {
+                  "group": "Transport",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.121,
+                  "gpuMsMean": 2.169,
+                  "gpuMsP50": 2.156,
+                  "gpuMsP95": 2.607,
+                  "gpuMsP99": 2.915
+                },
+                "SSR": {
+                  "group": "SSR",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.158,
+                  "gpuMsMean": 0.907,
+                  "gpuMsP50": 0.781,
+                  "gpuMsP95": 1.646,
+                  "gpuMsP99": 1.814
+                },
+                "Fog+FSSS": {
+                  "group": "Fog+FSSS",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.046,
+                  "gpuMsMean": 0.021,
+                  "gpuMsP50": 0.02,
+                  "gpuMsP95": 0.023,
+                  "gpuMsP99": 0.023
+                },
+                "AVBOIT": {
+                  "group": "AVBOIT",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 2.342,
+                  "gpuMsMean": 0.328,
+                  "gpuMsP50": 0.201,
+                  "gpuMsP95": 0.779,
+                  "gpuMsP99": 1.079
+                },
+                "TAA+Post": {
+                  "group": "TAA+Post",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.438,
+                  "gpuMsMean": 0.192,
+                  "gpuMsP50": 0.14,
+                  "gpuMsP95": 0.422,
+                  "gpuMsP99": 0.537
+                }
+              },
+              "vrrtRayCostRatio": null
+            },
+            "B": {
+              "label": "Arm B · Shared infrastructure (Deferred GBuffer + XeGTAO)",
+              "pipelineId": "deferred_screen_space",
+              "gpuTotalMsP50": 5.333,
+              "gpuTotalMsP95": 6.365,
+              "gpuTotalMsP99": 6.952,
+              "cpuFrameMsMean": 34.733,
+              "perPassGpuAvailable": true,
+              "byLogicGroup": {
+                "Shadow": {
+                  "group": "Shadow",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 8.138,
+                  "gpuMsMean": 0.308,
+                  "gpuMsP50": 0.307,
+                  "gpuMsP95": 0.313,
+                  "gpuMsP99": 0.341
+                },
+                "GBuffer": {
+                  "group": "GBuffer",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 11.587,
+                  "gpuMsMean": 0.655,
+                  "gpuMsP50": 0.531,
+                  "gpuMsP95": 1.06,
+                  "gpuMsP99": 1.205
+                },
+                "Direct": {
+                  "group": "Direct",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.4,
+                  "gpuMsMean": 0.667,
+                  "gpuMsP50": 0.525,
+                  "gpuMsP95": 0.887,
+                  "gpuMsP99": 1.271
+                },
+                "Transport": {
+                  "group": "Transport",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.446,
+                  "gpuMsMean": 2.413,
+                  "gpuMsP50": 2.338,
+                  "gpuMsP95": 2.898,
+                  "gpuMsP99": 3.787
+                },
+                "SSR": {
+                  "group": "SSR",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.104,
+                  "gpuMsMean": 0.775,
+                  "gpuMsP50": 0.736,
+                  "gpuMsP95": 1.076,
+                  "gpuMsP99": 1.102
+                },
+                "Fog+FSSS": {
+                  "group": "Fog+FSSS",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0,
+                  "gpuMsMean": 0,
+                  "gpuMsP50": 0,
+                  "gpuMsP95": 0,
+                  "gpuMsP99": 0
+                },
+                "AVBOIT": {
+                  "group": "AVBOIT",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 2.575,
+                  "gpuMsMean": 0.253,
+                  "gpuMsP50": 0.19,
+                  "gpuMsP95": 0.471,
+                  "gpuMsP99": 0.486
+                },
+                "TAA+Post": {
+                  "group": "TAA+Post",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.658,
+                  "gpuMsMean": 0.365,
+                  "gpuMsP50": 0.311,
+                  "gpuMsP95": 0.817,
+                  "gpuMsP99": 0.854
+                }
+              },
+              "vrrtRayCostRatio": 0.5835018382352941
+            },
+            "C": {
+              "label": "Arm C · Shared representation (Unified u32 SSILVB + Hi-Z SSR)",
+              "pipelineId": "deferred_screen_space",
+              "gpuTotalMsP50": 5.053,
+              "gpuTotalMsP95": 6.216,
+              "gpuTotalMsP99": 6.547,
+              "cpuFrameMsMean": 33.496,
+              "perPassGpuAvailable": true,
+              "byLogicGroup": {
+                "Shadow": {
+                  "group": "Shadow",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 8.725,
+                  "gpuMsMean": 0.308,
+                  "gpuMsP50": 0.306,
+                  "gpuMsP95": 0.323,
+                  "gpuMsP99": 0.324
+                },
+                "GBuffer": {
+                  "group": "GBuffer",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 10.625,
+                  "gpuMsMean": 0.661,
+                  "gpuMsP50": 0.534,
+                  "gpuMsP95": 0.925,
+                  "gpuMsP99": 0.942
+                },
+                "Direct": {
+                  "group": "Direct",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.45,
+                  "gpuMsMean": 0.615,
+                  "gpuMsP50": 0.525,
+                  "gpuMsP95": 1.101,
+                  "gpuMsP99": 1.127
+                },
+                "Transport": {
+                  "group": "Transport",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.288,
+                  "gpuMsMean": 2.199,
+                  "gpuMsP50": 2.145,
+                  "gpuMsP95": 2.795,
+                  "gpuMsP99": 2.95
+                },
+                "SSR": {
+                  "group": "SSR",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.129,
+                  "gpuMsMean": 0.749,
+                  "gpuMsP50": 0.727,
+                  "gpuMsP95": 0.917,
+                  "gpuMsP99": 1.069
+                },
+                "Fog+FSSS": {
+                  "group": "Fog+FSSS",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0,
+                  "gpuMsMean": 0,
+                  "gpuMsP50": 0,
+                  "gpuMsP95": 0,
+                  "gpuMsP99": 0
+                },
+                "AVBOIT": {
+                  "group": "AVBOIT",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 2.762,
+                  "gpuMsMean": 0.294,
+                  "gpuMsP50": 0.223,
+                  "gpuMsP95": 0.434,
+                  "gpuMsP99": 0.524
+                },
+                "TAA+Post": {
+                  "group": "TAA+Post",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.654,
+                  "gpuMsMean": 0.389,
+                  "gpuMsP50": 0.312,
+                  "gpuMsP95": 0.654,
+                  "gpuMsP99": 0.826
+                }
+              },
+              "vrrtRayCostRatio": 0.6630514705882353
+            },
+            "D": {
+              "label": "Arm D · Expanded inputs (Guard Band 16px + Second Depth Layer)",
+              "pipelineId": "deferred_screen_space",
+              "gpuTotalMsP50": 6.571,
+              "gpuTotalMsP95": 7.573,
+              "gpuTotalMsP99": 8.026,
+              "cpuFrameMsMean": 50.138,
+              "perPassGpuAvailable": true,
+              "byLogicGroup": {
+                "Shadow": {
+                  "group": "Shadow",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 8.417,
+                  "gpuMsMean": 0.331,
+                  "gpuMsP50": 0.33,
+                  "gpuMsP95": 0.341,
+                  "gpuMsP99": 0.342
+                },
+                "GBuffer": {
+                  "group": "GBuffer",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 11.667,
+                  "gpuMsMean": 0.729,
+                  "gpuMsP50": 0.576,
+                  "gpuMsP95": 1.149,
+                  "gpuMsP99": 1.174
+                },
+                "Direct": {
+                  "group": "Direct",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.454,
+                  "gpuMsMean": 0.68,
+                  "gpuMsP50": 0.579,
+                  "gpuMsP95": 1.274,
+                  "gpuMsP99": 1.276
+                },
+                "Transport": {
+                  "group": "Transport",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 11.475,
+                  "gpuMsMean": 3.363,
+                  "gpuMsP50": 3.323,
+                  "gpuMsP95": 4.001,
+                  "gpuMsP99": 4.11
+                },
+                "SSR": {
+                  "group": "SSR",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.125,
+                  "gpuMsMean": 0.968,
+                  "gpuMsP50": 0.797,
+                  "gpuMsP95": 1.515,
+                  "gpuMsP99": 1.612
+                },
+                "Fog+FSSS": {
+                  "group": "Fog+FSSS",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0,
+                  "gpuMsMean": 0,
+                  "gpuMsP50": 0,
+                  "gpuMsP95": 0,
+                  "gpuMsP99": 0
+                },
+                "AVBOIT": {
+                  "group": "AVBOIT",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 2.642,
+                  "gpuMsMean": 0.193,
+                  "gpuMsP50": 0.186,
+                  "gpuMsP95": 0.223,
+                  "gpuMsP99": 0.255
+                },
+                "TAA+Post": {
+                  "group": "TAA+Post",
+                  "sampleFrames": 24,
+                  "cpuSubmitMsMean": 0.617,
+                  "gpuMsMean": 0.395,
+                  "gpuMsP50": 0.344,
+                  "gpuMsP95": 0.923,
+                  "gpuMsP99": 0.925
+                }
+              },
+              "vrrtRayCostRatio": 0.5821691176470588
+            }
+          },
+          "armCvsArmA": {
+            "gpuP50DeltaPct": -5.13,
+            "gpuP95DeltaPct": -4.56,
+            "cpuMeanDeltaPct": -13.09
+          },
+          "armBTotalGpuP50Ms": 5.333
+        }
+      },
+      "suiteMean": {
+        "gpuP50DeltaPct": -20.05,
+        "gpuP95DeltaPct": -21.61,
+        "cpuMeanDeltaPct": -10.59
+      }
+    }
+  },
+  "errors": []
+}

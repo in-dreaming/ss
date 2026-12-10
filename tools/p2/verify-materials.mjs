@@ -108,15 +108,17 @@ try {
     undefined,
     { timeout: 60_000 },
   );
-  // Switch to presentation mode so environment/reflection fallback is full fidelity
+  // Pin deterministic lab config (isolated from interactive HUD bloom/sky-flood defaults)
   await page.evaluate(() => {
     const api = window.__P2_RUNTIME;
     const cfg = api.getConfig();
     api.setConfig({
       ...cfg,
       inputMode: 'presentation',
+      lighting: { ...cfg.lighting, environmentDiffuse: false, environmentSpecular: false },
+      transport: { ...cfg.transport, missPolicy: 'zero_with_confidence' },
       fog: { ...cfg.fog, mode: 'off' },
-      post: { ...cfg.post, taa: false },
+      post: { ...cfg.post, taa: false, bloom: false, autoExposure: false },
     });
   });
   await waitFrames(page, 14);

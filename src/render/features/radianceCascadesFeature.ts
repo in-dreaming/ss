@@ -41,6 +41,7 @@ import type { RenderSession } from '../session/RenderSession.js';
 import { viewPositionFromSample } from '../transport/sharedVisibility.js';
 import {
   RC_CASCADES,
+  advanceProbeAnchorPhaseCpu,
   cascadeAtlasLayout,
   type CascadeAtlasLayout,
   type CascadeLevel,
@@ -64,6 +65,25 @@ const RC_CONDITION: RenderPassSpec['condition'] = {
   equals: 'radiance_cascades',
 };
 
+/**
+ * §11.4: Cascade 0 runs for full Radiance Cascades AND (when `transport.rcGuiding`
+ * is enabled) as a lightweight 16-bin angular importance prior for `ss_restir`.
+ * Pruned at ZERO GPU cost otherwise.
+ */
+const RC_CASCADE0_CONDITION: RenderPassSpec['condition'] = {
+  kind: 'anyOf',
+  conditions: [
+    RC_CONDITION,
+    {
+      kind: 'allOf',
+      conditions: [
+        { kind: 'flag', path: 'transport.backend', equals: 'ss_restir' },
+        { kind: 'flag', path: 'transport.rcGuiding', equals: true },
+      ],
+    },
+  ],
+};
+
 const RC_CASCADE_PASS_IDS = ['P07f_RC_Cascade0', 'P07g_RC_Cascade1', 'P07h_RC_Cascade2'] as const;
 
 export const RADIANCE_CASCADES_PASS_SPECS: readonly RenderPassSpec[] = [
@@ -75,14 +95,14 @@ export const RADIANCE_CASCADES_PASS_SPECS: readonly RenderPassSpec[] = [
     ['SourceRadiance', 'GBufferDepth'],
     [RC_CASCADE_SIGNALS[i]!],
     'radiance_cascades',
-    { extent: 'render', condition: RC_CONDITION },
+    { extent: 'render', condition: i === 0 ? RC_CASCADE0_CONDITION : RC_CONDITION },
   )),
   makePassSpec(
     'P07i_RC_Merge',
-    'P07i RadianceCascades Merge · 2x2 bilinear depth/normal probe ownership + ordered L/T merge',
+    'P07i RadianceCascades Merge · §11.4 Bilinear Fix + depth/normal probe ownership + ordered L/T merge',
     'transport',
     'M5',
-    [...RC_CASCADE_SIGNALS, 'GBufferDepth'],
+    [...RC_CASCADE_SIGNALS, 'SourceRadiance', 'GBufferDepth'],
     [RC_MERGED_SIGNAL],
     'radiance_cascades',
     { extent: 'render', condition: RC_CONDITION },
@@ -95,18 +115,21 @@ const MERGE_DIRECTIONS = 8;
 interface CascadeLayoutUniforms {
   readonly atlasSize: TslUniform<Vector2>;
   readonly probeGrid: TslUniform<Vector2>;
+  /** §11.4: camera-motion sub-probe anchor phase in `[-0.5, 0.5)` cell units. */
+  readonly anchorPhase: TslUniform<Vector2>;
   layout: CascadeAtlasLayout;
 }
 
 export function createRadianceCascadesFeature(session: RenderSession): RenderFeature {
   const f = session.frameUniforms;
-  const { width, height } = session.platform;
+  const [width, height] = session.resolutionTiers.renderSize;
 
   const layoutStates: CascadeLayoutUniforms[] = RC_CASCADES.map((level) => {
     const layout = cascadeAtlasLayout(width, height, level);
     return {
       atlasSize: uniform(new Vector2(layout.atlasWidth, layout.atlasHeight)),
       probeGrid: uniform(new Vector2(layout.probeWidth, layout.probeHeight)),
+      anchorPhase: uniform(new Vector2(0, 0)),
       layout,
     };
   });
@@ -123,9 +146,16 @@ export function createRadianceCascadesFeature(session: RenderSession): RenderFea
   session.ensureLocalSignalTarget(RC_MERGED_SIGNAL, 'render', { hdr: true });
 
   const depthTex = session.sceneDepth.textures[0]!;
-  const g1Tex = session.gbuffer.textures[1]!;
   const rotation = uniform(0);
-  session.registerUniforms({ rcRotation: rotation });
+  const bilinearFixOn = uniform(1);
+  session.registerUniforms({
+    rcRotation: rotation,
+    rcBilinearFixOn: bilinearFixOn,
+  });
+
+  session.onResetHistory(() => {
+    for (const st of layoutStates) st.anchorPhase.value.set(0, 0);
+  });
 
   session.onResize((w, h) => {
     for (let i = 0; i < RC_CASCADES.length; i += 1) {
@@ -134,6 +164,7 @@ export function createRadianceCascadesFeature(session: RenderSession): RenderFea
       state.layout = next;
       state.atlasSize.value.set(next.atlasWidth, next.atlasHeight);
       state.probeGrid.value.set(next.probeWidth, next.probeHeight);
+      state.anchorPhase.value.set(0, 0);
       session.pool.current(RC_CASCADE_SIGNALS[i]!).setSize(next.atlasWidth, next.atlasHeight);
     }
   });
@@ -148,12 +179,35 @@ export function createRadianceCascadesFeature(session: RenderSession): RenderFea
     mergeMaterial.dispose();
   });
 
+  const anchorPhaseXDiag = uniform(0);
+  const anchorPhaseYDiag = uniform(0);
+  session.registerUniforms({
+    rcC0AnchorPhaseX: anchorPhaseXDiag,
+    rcC0AnchorPhaseY: anchorPhaseYDiag,
+  });
+
   return {
     id: 'radiance_cascades_backend',
     passes: RADIANCE_CASCADES_PASS_SPECS,
-    update(_ctx: FrameContext<RenderSession>): void {
+    update(ctx: FrameContext<RenderSession>): void {
       // Frame-invariant angular basis so single-frame A/A' captures are deterministic.
       rotation.value = 0;
+      const fixEnabled = ctx.config.transport.rcBilinearFix;
+      bilinearFixOn.value = fixEnabled ? 1 : 0;
+      const resetPhase = !fixEnabled || session.deterministicCapture || ctx.history.resetReason !== null;
+      const camMotion = f.cameraMotionUV.value;
+      for (const st of layoutStates) {
+        const [nx, ny] = advanceProbeAnchorPhaseCpu(
+          [st.anchorPhase.value.x, st.anchorPhase.value.y],
+          [camMotion.x, camMotion.y],
+          st.layout.probeWidth,
+          st.layout.probeHeight,
+          resetPhase,
+        );
+        st.anchorPhase.value.set(nx, ny);
+      }
+      anchorPhaseXDiag.value = layoutStates[0]!.anchorPhase.value.x;
+      anchorPhaseYDiag.value = layoutStates[0]!.anchorPhase.value.y;
     },
     createExecutors(): ReadonlyMap<string, PassExecutor<RenderSession>> {
       const executors = new Map<string, PassExecutor<RenderSession>>();
@@ -193,6 +247,26 @@ export function createRadianceCascadesFeature(session: RenderSession): RenderFea
     );
   }
 
+  /**
+   * §11.4 Shared 4-tap trimmed-mean stabilized probe depth helper used identically
+   * in BOTH `P07f-h` (probe ray origins) and `P07i_RC_Merge` (corner ownership weights)
+   * so sub-probe camera translation never creates trace-vs-merge depth disagreement.
+   */
+  function sampleStableProbeDepthTsl(probeUV: TslNode, probeGrid: TslNode): TslNode {
+    const sdCenter = textureLevel(depthTex, probeUV, 0);
+    const subOff = vec2(0.25, 0.25).div(max(probeGrid, vec2(1, 1)));
+    const sd0 = textureLevel(depthTex, clamp(probeUV.add(vec2(subOff.x.negate(), subOff.y.negate())), vec2(0.002), vec2(0.998)), 0);
+    const sd1 = textureLevel(depthTex, clamp(probeUV.add(vec2(subOff.x, subOff.y.negate())), vec2(0.002), vec2(0.998)), 0);
+    const sd2 = textureLevel(depthTex, clamp(probeUV.add(vec2(subOff.x.negate(), subOff.y)), vec2(0.002), vec2(0.998)), 0);
+    const sd3 = textureLevel(depthTex, clamp(probeUV.add(vec2(subOff.x, subOff.y)), vec2(0.002), vec2(0.998)), 0);
+    const zMin4 = min(min(sd0.g, sd1.g), min(sd2.g, sd3.g));
+    const zMax4 = max(max(sd0.g, sd1.g), max(sd2.g, sd3.g));
+    const zMed4 = sd0.g.add(sd1.g).add(sd2.g).add(sd3.g).sub(zMin4).sub(zMax4).mul(0.5);
+    const all4Geom = step(0.5, min(min(sd0.a, sd1.a), min(sd2.a, sd3.a)));
+    const stableZ = mix(sdCenter.g, zMed4, all4Geom.mul(bilinearFixOn));
+    return vec4(sdCenter.r, stableZ, sdCenter.b, sdCenter.a);
+  }
+
   function buildCascadeMaterial(level: CascadeLevel, state: CascadeLayoutUniforms) {
     const tileCols = float(state.layout.tileCols);
     const tileRows = float(state.layout.tileRows);
@@ -206,8 +280,12 @@ export function createRadianceCascadesFeature(session: RenderSession): RenderFea
       .mul(step(probeX, state.probeGrid.x.sub(0.5)))
       .mul(step(probeY, state.probeGrid.y.sub(0.5)));
 
-    const probeUV = vec2(probeX.add(0.5), probeY.add(0.5)).div(state.probeGrid);
-    const sd = textureLevel(depthTex, probeUV, 0);
+    const probeUV = clamp(
+      vec2(probeX.add(0.5), probeY.add(0.5)).add(state.anchorPhase).div(state.probeGrid),
+      vec2(0.002),
+      vec2(0.998),
+    );
+    const sd = sampleStableProbeDepthTsl(probeUV, state.probeGrid);
     const probeZ = max(sd.g, float(0.05));
     const geom = step(0.5, sd.a);
     const probePos = viewPositionFromSample(probeUV, sd, f.camTanHalfFov, f.camAspect);
@@ -296,8 +374,8 @@ export function createRadianceCascadesFeature(session: RenderSession): RenderFea
       const directions = state.layout.directions;
       const ownershipRadius = 0.22 + i * 0.08;
 
-      // Continuous probe-grid coordinate for 2x2 bilinear interpolation.
-      const gridCoord = uv().mul(state.probeGrid).sub(vec2(0.5));
+      // Continuous probe-grid coordinate shifted by the sub-probe camera anchor phase.
+      const gridCoord = uv().mul(state.probeGrid).sub(vec2(0.5)).sub(state.anchorPhase);
       const baseP = floor(gridCoord);
       const fracP = clamp(gridCoord.sub(baseP), vec2(0), vec2(1));
       const maxProbe = max(state.probeGrid.sub(vec2(1)), vec2(0));
@@ -311,9 +389,13 @@ export function createRadianceCascadesFeature(session: RenderSession): RenderFea
         const by = oy === 1 ? fracP.y : float(1).sub(fracP.y);
         const biW = bx.mul(by);
         const pXY = clamp(baseP.add(vec2(ox, oy)), vec2(0), maxProbe);
-        const probeUV = pXY.add(vec2(0.5)).div(state.probeGrid);
+        const probeUV = clamp(
+          pXY.add(vec2(0.5)).add(state.anchorPhase).div(state.probeGrid),
+          vec2(0.002),
+          vec2(0.998),
+        );
 
-        const probeSd = textureLevel(depthTex, probeUV, 0);
+        const probeSd = sampleStableProbeDepthTsl(probeUV, state.probeGrid);
         const probeZ = max(probeSd.g, float(0.05));
         const probeGeom = step(0.5, probeSd.a);
         const probeN = session.decodeGBufferNormalLevel(probeUV, 0);
@@ -324,6 +406,34 @@ export function createRadianceCascadesFeature(session: RenderSession): RenderFea
         const depthOwn = clamp(float(1).sub(rel.div(ownershipRadius)), 0, 1);
         const normalOwn = clamp(dot(surfaceN, probeN).add(0.25), 0, 1);
         const own = biW.mul(depthOwn).mul(normalOwn).mul(probeGeom);
+
+        // §11.4 Radiance Cascades Bilinear Fix:
+        // Before accepting corner probe `pXY`'s coarse radiance, trace a 3-step
+        // connecting segment from `uv()` -> `probeUV` over `1x sceneDepth`. Any
+        // foreground thin wall / occluder intersecting the connecting chord drops
+        // `connT -> 0` (eliminating cross-wall light leaks!) and contributes its
+        // own front-facing `SourceRadiance` `connL` BEFORE bilinear blending.
+        let connL = vec3(0, 0, 0);
+        let connT = float(1);
+        const invSurfZ = float(1).div(surfaceZ);
+        const invProbeZ = float(1).div(probeZ);
+        for (const tFrac of [0.25, 0.5, 0.75] as const) {
+          const midUV = clamp(mix(uv(), probeUV, float(tFrac)), vec2(0.002), vec2(0.998));
+          const midSd = textureLevel(depthTex, midUV, 0);
+          const midGeom = step(float(0.5), midSd.a);
+          const zChord = float(1).div(max(mix(invSurfZ, invProbeZ, float(tFrac)), float(1e-4)));
+          const midTol = max(float(0.03), zChord.mul(0.018));
+          // Wall lies strictly in front of the connecting chord (`midZ < zChord - midTol`)
+          const wallDelta = zChord.sub(midSd.g).sub(midTol);
+          const wallBlock = clamp(wallDelta.div(max(midTol.mul(2.5), float(0.04))), float(0), float(1))
+            .mul(midGeom)
+            .mul(bilinearFixOn);
+          const wallSrc = session.sampleSignalLevel('SourceRadiance', midUV, 0).rgb;
+          const midN = session.decodeGBufferNormalLevel(midUV, 0);
+          const facingWall = clamp(dot(midN, surfaceN).add(0.35), float(0), float(1));
+          connL = connL.add(wallSrc.mul(connT).mul(wallBlock).mul(facingWall).mul(0.35));
+          connT = connT.mul(float(1).sub(wallBlock.mul(0.92)));
+        }
 
         let pL = vec3(0, 0, 0);
         let pT = float(0);
@@ -344,8 +454,12 @@ export function createRadianceCascadesFeature(session: RenderSession): RenderFea
         pL = pL.div(MERGE_DIRECTIONS);
         pT = pT.div(MERGE_DIRECTIONS);
 
-        sumL = sumL.add(pL.mul(own));
-        sumT = sumT.add(pT.mul(own));
+        // Pre-merge connecting segment with corner probe BEFORE bilinear averaging!
+        const cornerL = connL.add(pL.mul(connT));
+        const cornerT = connT.mul(pT);
+
+        sumL = sumL.add(cornerL.mul(own));
+        sumT = sumT.add(cornerT.mul(own));
         ownSum = ownSum.add(own);
       }
 

@@ -54,6 +54,7 @@ export const HIERARCHY_PASS_SPECS: readonly RenderPassSpec[] = [
         kind: 'anyOf',
         conditions: [
           { kind: 'flag', path: 'reflection.enabled', equals: true },
+          { kind: 'flag', path: 'transport.backend', equals: 'ss_restir' },
           {
             kind: 'allOf',
             conditions: [
@@ -102,15 +103,31 @@ export function createHierarchyFeature(
         const f = session.frameUniforms;
         const centerVp = session.viewPosition();
         const centerDepth = centerVp.normDepth;
-        const centerZ = max(centerVp.z, float(0.05));
-        const centerPos = centerVp.position.xyz;
-        const centerN = session.decodeGBufferNormal();
+        const field2Center = field.readField2(uv());
+        const guideValid = step(0.5, field2Center.a);
+        // Align bilateral center strictly with P04f's exact 2×2 nearest-depth guide
+        // representative so silhouette pixels never disagree with `(0, 0)` and drop
+        // back to raw unfiltered 1-spp IGN AO noise.
+        const centerZ = max(select(guideValid.greaterThan(0.5), field2Center.g, centerVp.z), float(0.05));
+        const centerPos = select(
+          guideValid.greaterThan(0.5),
+          viewPositionFromLinearZ(uv().sub(f.jitter), centerZ, f.camTanHalfFov, f.camAspect),
+          centerVp.position.xyz,
+        );
+        const centerN = select(
+          guideValid.greaterThan(0.5),
+          field.readGuideNormal(uv()),
+          session.decodeGBufferNormal(),
+        );
         const halfTexel = vec2(2, 2).div(f.resolution);
-        const planeSigma = max(centerZ.mul(0.045), float(0.02));
+        const planeSigma = max(centerZ.mul(0.04), float(0.02));
+        // 13-tap tangent-plane cross-bilateral kernel (3×3 core + 4 stride-2 cardinal taps)
+        // cleanly integrates half-res IGN AO noise while strictly blocking silhouette bleed.
         const aoTaps = [
           [0, 0, 4.0],
-          [1, 0, 2.0], [-1, 0, 2.0], [0, 1, 2.0], [0, -1, 2.0],
-          [1, 1, 1.0], [-1, -1, 1.0], [1, -1, 1.0], [-1, 1, 1.0],
+          [1, 0, 2.5], [-1, 0, 2.5], [0, 1, 2.5], [0, -1, 2.5],
+          [1, 1, 1.5], [-1, -1, 1.5], [1, -1, 1.5], [-1, 1, 1.5],
+          [2, 0, 1.0], [-2, 0, 1.0], [0, 2, 1.0], [0, -2, 1.0],
         ] as const;
         let aoAccum = float(0);
         let aoW = float(0);
@@ -161,9 +178,7 @@ export function createHierarchyFeature(
         // in `.r` AND its co-located octahedral normal in `.gb` (with AO in `.a`)
         // so full-res JBU in P05a/P05b/P06/P10/P07b/P07e fetches (z, normal, ao)
         // in ONE texture read with ZERO extra storage-buffer bindings!
-        const field2 = field.readField2(uv());
-        const guideNormDepth = clamp(field2.g.div(max(f.depthScale, float(1))), 0, 1);
-        const guideValid = step(0.5, field2.a);
+        const guideNormDepth = clamp(field2Center.g.div(max(f.depthScale, float(1))), 0, 1);
         const filtered = select(guideValid.greaterThan(0.5), guideNormDepth, centerDepth.mul(geometryMask));
         const guideOct = select(
           guideValid.greaterThan(0.5),
@@ -195,15 +210,16 @@ export function createHierarchyFeature(
         session.pool.swap('AOFilteredDepth');
       });
 
-      // §5.1 / §7.2: true 6-level (`1/2 .. 1/64`) Min/Max conservative depth pyramid,
-      // exporting `(maxNormDepth, minZ, maxZ, 1.0)` into `ConservativeHiZ`.
-      executors.set('P04b_HiZ', () => {
+      // §5.1 / §7.2 / §10.2: true 6-level (`1/2 .. 1/64`) Min/Max conservative depth pyramid,
+      // skipping L0 if P04g_XeGtaoPrefilter already populated shared 2-MRT depth L0 this frame.
+      executors.set('P04b_HiZ', (ctx) => {
         session.clearSignalOverride('ConservativeHiZ');
         const target = session.pool.current('ConservativeHiZ');
         session.hizPyramid.build(
           session.platform.renderer,
           session.platform.quad,
           target,
+          session.hizL0BuiltFrame === ctx.frameIndex,
         );
         session.pool.swap('ConservativeHiZ');
         session.gpuCulling.markHiZValid();

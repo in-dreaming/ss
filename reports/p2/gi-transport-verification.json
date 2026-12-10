@@ -1,35 +1,35 @@
 {
-  "checkedAtUTC": "2026-11-22T17:47:02.551Z",
+  "checkedAtUTC": "2026-12-02T09:55:19.768Z",
   "chapter": "2",
-  "ok": true,
-  "passed": 26,
-  "failed": 0,
+  "ok": false,
+  "passed": 24,
+  "failed": 2,
   "total": 26,
   "checks": [
     {
       "name": "shared_visibility_bitmask: real array<u32> storage GPU readback (nonZeroMasks, popcount, AO agreement)",
-      "ok": true,
-      "detail": "cells=129600 nonZeroMasks=45375 maskMean=6478.13297 openSectorFraction=0.90425 aoMean=0.90426 confidenceMean=0.85699"
+      "ok": false,
+      "detail": "cells=129600 nonZeroMasks=25608 maskMean=3497.64824 openSectorFraction=0.94884 aoMean=0.96929 confidenceMean=0.85574"
     },
     {
       "name": "shared_visibility_bitmask: ONE compute trace writes 16 DISTINCT per-sector horizon hit UVs (u32 GPU readback)",
       "ok": true,
-      "detail": "distinctSectorHits=1 over 129600 cells (16 packed u16x2 UVs per cell)"
+      "detail": "distinctSectorHits=0.55581 over 129600 cells (16 packed u16x2 UVs per cell)"
     },
     {
       "name": "shared_representation: ONE u32 visibility mask GPU readback drives AOFilteredDepth + DirectionalRadiance SIGNED A/B",
       "ok": true,
-      "detail": "DirectionalRadiance.r ssilvb=0.07825 none=0; AOFilteredDepth.a=0.90388; raw-canvas meanSigned(GI on - off)=11.012"
+      "detail": "DirectionalRadiance.r ssilvb=0.07879 none=0; AOFilteredDepth.a=0.96925; raw-canvas meanSigned(GI on - off)=3.8804"
     },
     {
       "name": "shared_representation: raw-canvas SIGNED A/B (GI on vs none)",
       "ok": true,
-      "detail": "brighter=0.46328 darker=0.00043 meanSigned=11.012 A/A' noise=0.13"
+      "detail": "brighter=0.25577 darker=0.00056 meanSigned=3.8804 A/A' noise=0.09"
     },
     {
       "name": "rough_specular_gi: SIGNED transport:RoughSpecular GPU readback A/B (backend none / ssilvb / RC)",
       "ok": true,
-      "detail": "RoughSpecular.r none=0 ssilvb=0.00422 rc=0.00129; DirectionalRadiance.r ssilvb=0.07825 rc=0.03132; signs must agree"
+      "detail": "RoughSpecular.r none=0 ssilvb=0.00429 rc=0.00149; DirectionalRadiance.r ssilvb=0.07879 rc=0.03435; signs must agree"
     },
     {
       "name": "rough_specular_gi: roughness->SSR continuous monotone blend + bounded SH2 lobe gain",
@@ -39,42 +39,42 @@
     {
       "name": "radiance_cascades: SIGNED rc:Merged GPU readback A/B drives DirectionalRadiance",
       "ok": true,
-      "detail": "rc:Merged.r ssilvb=0 rc=0.03132; DirectionalRadiance.r ssilvb=0.07825 rc=0.03132; rcOn=1"
+      "detail": "rc:Merged.r ssilvb=0 rc=0.03435; DirectionalRadiance.r ssilvb=0.07879 rc=0.03435; rcOn=1"
     },
     {
       "name": "radiance_cascades: ordered 3-cascade interval merge GPU readback is bounded",
       "ok": true,
-      "detail": "cascade luma C0/C1/C2=0.00439/0.01517/0.01079 merged.r=0.03132 (ordered L/T merge, no runaway)"
+      "detail": "cascade luma C0/C1/C2=0.00499/0.01656/0.01159 merged.r=0.03435 (ordered L/T merge, no runaway)"
     },
     {
       "name": "radiance_cascades: raw-canvas SIGNED A/B vs ssilvb matches GPU readback direction",
       "ok": true,
-      "detail": "gpuDelta=-0.04693 expectedCanvasSign=-1 meanSigned=-7.181 brighter=0.07699 darker=0.41301 noise=0.13"
+      "detail": "gpuDelta=-0.04444 expectedCanvasSign=-1 meanSigned=-3.5782 brighter=0.02972 darker=0.2877 noise=0.09"
     },
     {
       "name": "xegtao: SIGNED AOFilteredDepth GPU readback A/B vs shared_ssilvb",
       "ok": true,
-      "detail": "AOFilteredDepth.a shared=0.90388 xegtao=0.94861 (non-trivial [0.70,0.965] occlusion); SourceRadiance.r shared=0.14951 xegtao=0.15776; gi:XegtaoAO.r=0.94889"
+      "detail": "AOFilteredDepth.a shared=0.96925 xegtao=0.95346 (non-trivial [0.70,0.965] occlusion); SourceRadiance.r shared=0.16042 xegtao=0.15792; gi:XegtaoAO.r=0.95363"
     },
     {
       "name": "xegtao: independent weighted depth MIP GPU readback differs from SSR ConservativeHiZ",
       "ok": true,
-      "detail": "gi:XegtaoDepth.mean=[3.4478,0.17238,0.90541,0.98914] vs ConservativeHiZ.mean=[0.17804,304.81209,3.46974,1] (5 weighted, NOT Min/Max)"
+      "detail": "gi:XegtaoDepth.mean=[3.44703,0.17235,0.90578,0.98914] vs ConservativeHiZ.mean=[0.17803,304.81195,3.46935,1] (5 weighted, NOT Min/Max)"
     },
     {
       "name": "xegtao: raw-canvas SIGNED A/B matches GPU AO direction",
       "ok": true,
-      "detail": "expectedSign=1 meanSigned=0.2423 brighter=0.00041 darker=0.00109 noise=0.13"
+      "detail": "expectedSign=-1 meanSigned=-0.264 brighter=0.00185 darker=0.0318 noise=0.09"
     },
     {
       "name": "multi_bounce_gi: SIGNED SourceRadiance GPU readback A/B (bounded gain < 1)",
       "ok": true,
-      "detail": "SourceRadiance.r off=0.14951 on=0.1656 delta=0.01609; IDI off=0.07848 on=0.0922"
+      "detail": "SourceRadiance.r off=0.16042 on=0.17602 delta=0.0156; IDI off=0.0791 on=0.09078"
     },
     {
       "name": "multi_bounce_gi: constant field stays bounded over 12 GPU frames",
       "ok": true,
-      "detail": "min=0.16488 max=0.16558 ratio=1.00425 series=0.16533,0.16501,0.16534,0.16545,0.16516,0.16497,0.16519,0.16514,0.16558,0.16522,0.16488,0.16519"
+      "detail": "min=0.17557 max=0.17625 ratio=1.00387 series=0.17569,0.17602,0.17614,0.17584,0.17565,0.17588,0.17582,0.17625,0.17591,0.17557,0.17587,0.17566"
     },
     {
       "name": "multi_bounce_gi: T15 black field never self-illuminates on GPU readback (live ssilvb + multiBounce)",
@@ -84,37 +84,37 @@
     {
       "name": "multi_bounce_gi: light-off step decays monotonically on GPU readback",
       "ok": true,
-      "detail": "IDI lit=0.08818 -> [0.02791,0.0166,0.00927,0.00551,0.0035,0.00248,0.00186,0.00144,0.00115,0.00093,0.00076,0.00063] (monotone=true); Source lit=0.16444 -> [0.01477,0.00476,0.00285,0.00158,0.00093,0.00059,0.00041,0.00031,0.00024,0.00019,0.00015,0.00013]"
+      "detail": "IDI lit=0.09164 -> [0.02714,0.01133,0.00521,0.00278,0.00169,0.00117,0.00089,0.0007,0.00057,0.00047,0.00038,0.00032] (monotone=true); Source lit=0.17587 -> [0.01562,0.00469,0.00197,0.00091,0.00048,0.00029,0.0002,0.00015,0.00012,0.0001,0.00008,0.00006]"
     },
     {
       "name": "guard_band_inputs: SIGNED guard-band AO/confidence GPU readback A/B (0 vs 32 px)",
       "ok": true,
-      "detail": "AOFilteredDepth.a 0px=0.90388 32px=0.91254; openSectorFraction 0.90425 -> 0.91289; confidence 0.85699 -> 0.80061 (ring-attenuated, never fake 1.0)"
+      "detail": "AOFilteredDepth.a 0px=0.96925 32px=0.97189; openSectorFraction 0.94884 -> 0.95322; confidence 0.85574 -> 0.79869 (ring-attenuated, never fake 1.0)"
     },
     {
       "name": "second_depth_layer: SIGNED u32 high-bit GPU readback A/B (gi:DeepLayer content)",
-      "ok": true,
-      "detail": "deepLayerFraction off/on/off=0/0.14785/0; maskMean on=67706348.17742 off=6473.35549; gi:DeepLayer.a=3.44439"
+      "ok": false,
+      "detail": "deepLayerFraction off/on/off=0/0.25323/0; maskMean on=204629067.78215 off=3510.5864; gi:DeepLayer.a=3.4448"
     },
     {
       "name": "shared_visibility_bitmask: SIGNED u32 high-bit GPU readback A/B clears when the peeled layer is pruned",
       "ok": true,
-      "detail": "high-16-bit cell fraction 0.14785 -> 0 after pruning P04j (u32 recomputed from scratch each dispatch)"
+      "detail": "high-16-bit cell fraction 0.25323 -> 0 after pruning P04j (u32 recomputed from scratch each dispatch)"
     },
     {
       "name": "registered_probe_miss: SIGNED DirectionalRadiance GPU readback A/B across 3 miss policies",
       "ok": true,
-      "detail": "zero=0.07825 registered_probe=0.16437 environment_fallback=0.19348; visMissPolicy codes=0/2/1"
+      "detail": "zero=0.07879 registered_probe=0.25147 environment_fallback=0.1985; visMissPolicy codes=0/2/1"
     },
     {
       "name": "registered_probe_miss: raw-canvas SIGNED A/B (probe fallback brightens open sectors)",
       "ok": true,
-      "detail": "meanSigned=14.6332 brighter=0.60619 darker=0.00041 noise=0.13"
+      "detail": "meanSigned=14.1962 brighter=0.86181 darker=0.00085 noise=0.09"
     },
     {
       "name": "dynamic_gi_history: SIGNED giHistoryAlpha uniform + GPU signal step-response (0 vs 64 frames)",
       "ok": true,
-      "detail": "giHistoryAlpha(0)=0 giHistoryAlpha(64)=0.95; one-frame IDI ratio after doubling strength: h0=2.42379 h64=1.68069 (short history jumps, long history lags)"
+      "detail": "giHistoryAlpha(0)=0 giHistoryAlpha(64)=0.95; one-frame IDI ratio after doubling strength: h0=2.50493 h64=1.70291 (short history jumps, long history lags)"
     },
     {
       "name": "chapter-2 expanded-input strict_screen rejections are enforced",
@@ -124,7 +124,7 @@
     {
       "name": "A/A-prime raw-canvas noise floor below every SIGNED A/B delta",
       "ok": true,
-      "detail": "A/A' meanAbsDiff=0.13 changedFraction=0.001; A/B meanSigned GI=11.012, RC=-7.181, XeGTAO=0.2423, probe=14.6332"
+      "detail": "A/A' meanAbsDiff=0.09 changedFraction=0; A/B meanSigned GI=3.8804, RC=-3.5782, XeGTAO=-0.264, probe=14.1962"
     },
     {
       "name": "chapter-2 GPU readback contains no NaN / Inf across every measured signal",
@@ -148,7 +148,10 @@
         "multiBounce": false,
         "historyMaxFrames": 0,
         "deepLayer": false,
-        "guardBandPixels": 0
+        "guardBandPixels": 0,
+        "rcBilinearFix": true,
+        "rcGuiding": false,
+        "sharcCache": false
       },
       "aoBackend": "shared_ssilvb"
     },
@@ -156,2050 +159,10 @@
       "signals": {
         "AOFilteredDepth": {
           "mean": [
-            0.17189,
-            0.00265,
-            0.06146,
-            0.90388
-          ],
-          "max": [
-            0.30396,
-            1,
-            0.93018,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "SourceRadiance": {
-          "mean": [
-            0.14951,
-            0.10077,
-            0.09182,
-            1
-          ],
-          "max": [
-            3.39258,
-            3.18555,
-            2.87305,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "DirectionalRadiance": {
-          "mean": [
-            0.07825,
-            0.06033,
-            0.05544,
-            0.85699
-          ],
-          "max": [
-            0.64355,
-            0.60449,
-            0.54785,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "IndirectDiffuseIrradiance": {
-          "mean": [
-            0.07848,
-            0.06049,
-            0.05559,
-            0.97604
-          ],
-          "max": [
-            0.54395,
-            0.50928,
-            0.46216,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "transport:RoughSpecular": {
-          "mean": [
-            0.00422,
-            0.00347,
-            0.00322,
-            0.85756
-          ],
-          "max": [
-            0.22375,
-            0.19482,
-            0.17908,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:XegtaoAO": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:XegtaoRaw": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:XegtaoDepth": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Cascade0": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Cascade1": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Cascade2": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Merged": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:DeepLayer": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "ConservativeHiZ": {
-          "mean": [
-            0.17804,
-            304.81209,
-            3.46974,
-            1
-          ],
-          "max": [
-            0.3042,
-            16384,
-            6.08203,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        }
-      },
-      "mask": {
-        "cells": 129600,
-        "maskMean": 6478.132970679012,
-        "openSectorFraction": 0.9042515432098766,
-        "deepLayerFraction": 0,
-        "aoMean": 0.9042567262091432,
-        "confidenceMean": 0.8569921875,
-        "nonZeroMasks": 45375,
-        "distinctSectorHits": 1
-      },
-      "uniforms": {
-        "rcOn": 0,
-        "giHistoryAlpha": 0,
-        "multiBounceOn": 0,
-        "visMissPolicy": 0,
-        "visDeepLayerOn": 0,
-        "lightIntensity": 2
-      }
-    },
-    "backend_none": {
-      "signals": {
-        "AOFilteredDepth": {
-          "mean": [
-            0.17187,
-            0.00265,
-            0.06206,
-            0.90395
-          ],
-          "max": [
-            0.30396,
-            1,
-            0.90869,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "SourceRadiance": {
-          "mean": [
-            0.14988,
-            0.10111,
-            0.09215,
-            1
-          ],
-          "max": [
-            3.39258,
-            3.18555,
-            2.87305,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "DirectionalRadiance": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "IndirectDiffuseIrradiance": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "transport:RoughSpecular": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:XegtaoAO": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:XegtaoRaw": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:XegtaoDepth": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Cascade0": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Cascade1": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Cascade2": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Merged": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:DeepLayer": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "ConservativeHiZ": {
-          "mean": [
-            0.17798,
-            305.31746,
-            3.46932,
-            1
-          ],
-          "max": [
-            0.3042,
-            16384,
-            6.08203,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        }
-      },
-      "mask": {
-        "cells": 129600,
-        "maskMean": 6469.593333333333,
-        "openSectorFraction": 0.9042505787037037,
-        "deepLayerFraction": 0,
-        "aoMean": 0.9042457739205134,
-        "confidenceMean": 0.8569757908950617,
-        "nonZeroMasks": 45372,
-        "distinctSectorHits": 0.9999126484975541
-      },
-      "uniforms": {
-        "rcOn": 0,
-        "giHistoryAlpha": 0,
-        "multiBounceOn": 0,
-        "visMissPolicy": 0,
-        "visDeepLayerOn": 0,
-        "lightIntensity": 2
-      }
-    },
-    "radiance_cascades": {
-      "signals": {
-        "AOFilteredDepth": {
-          "mean": [
-            0.1719,
-            0.00272,
-            0.06116,
-            0.90382
-          ],
-          "max": [
-            0.30396,
-            1,
-            0.98438,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "SourceRadiance": {
-          "mean": [
-            0.14957,
-            0.10075,
-            0.09183,
-            1
-          ],
-          "max": [
-            3.39258,
-            3.18555,
-            2.87305,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "DirectionalRadiance": {
-          "mean": [
-            0.03132,
-            0.02385,
-            0.02207,
-            0.85701
-          ],
-          "max": [
-            0.08691,
-            0.0733,
-            0.06689,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "IndirectDiffuseIrradiance": {
-          "mean": [
-            0.03128,
-            0.02381,
-            0.02204,
-            0.64168
-          ],
-          "max": [
-            0.07593,
-            0.06281,
-            0.05743,
-            0.89893
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "transport:RoughSpecular": {
-          "mean": [
-            0.00129,
-            0.00096,
-            0.00089,
-            0.85757
-          ],
-          "max": [
-            0.04111,
-            0.02307,
-            0.02199,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:XegtaoAO": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:XegtaoRaw": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:XegtaoDepth": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Cascade0": {
-          "mean": [
-            0.00536,
-            0.00406,
-            0.00374,
-            0.91239
-          ],
-          "max": [
-            0.2915,
-            0.27319,
-            0.24731,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Cascade1": {
-          "mean": [
-            0.01873,
-            0.01392,
-            0.01286,
-            0.73722
-          ],
-          "max": [
-            0.22998,
-            0.21936,
-            0.20544,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Cascade2": {
-          "mean": [
-            0.01288,
-            0.0101,
-            0.00939,
-            0.79693
-          ],
-          "max": [
-            0.2179,
-            0.20862,
-            0.19556,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Merged": {
-          "mean": [
-            0.03132,
-            0.02384,
-            0.02207,
-            0.53295
-          ],
-          "max": [
-            0.08881,
-            0.07581,
-            0.06915,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:DeepLayer": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "ConservativeHiZ": {
-          "mean": [
-            0.17801,
-            303.80087,
-            3.4696,
-            1
-          ],
-          "max": [
-            0.3042,
-            16384,
-            6.08203,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        }
-      },
-      "mask": {
-        "cells": 129600,
-        "maskMean": 6494.381018518518,
-        "openSectorFraction": 0.9042004243827161,
-        "deepLayerFraction": 0,
-        "aoMean": 0.9042040093268418,
-        "confidenceMean": 0.8570105131172839,
-        "nonZeroMasks": 45398,
-        "distinctSectorHits": 0.9999588934106136
-      },
-      "uniforms": {
-        "rcOn": 1,
-        "giHistoryAlpha": 0,
-        "multiBounceOn": 0,
-        "visMissPolicy": 0,
-        "visDeepLayerOn": 0,
-        "lightIntensity": 2
-      }
-    },
-    "xegtao": {
-      "signals": {
-        "AOFilteredDepth": {
-          "mean": [
-            0.17189,
-            0.00265,
-            0.06146,
-            0.94861
-          ],
-          "max": [
-            0.30396,
-            1,
-            0.93018,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "SourceRadiance": {
-          "mean": [
-            0.15776,
-            0.10661,
-            0.0973,
-            1
-          ],
-          "max": [
-            3.39258,
-            3.18555,
-            2.87305,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "DirectionalRadiance": {
-          "mean": [
-            0.08579,
-            0.06574,
-            0.06051,
-            0.85699
-          ],
-          "max": [
-            0.65527,
-            0.61621,
-            0.55859,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "IndirectDiffuseIrradiance": {
-          "mean": [
-            0.08605,
-            0.06592,
-            0.06067,
-            0.81859
-          ],
-          "max": [
-            0.55371,
-            0.51904,
-            0.47095,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "transport:RoughSpecular": {
-          "mean": [
-            0.00456,
-            0.00373,
-            0.00347,
-            0.85756
-          ],
-          "max": [
-            0.23682,
-            0.20447,
-            0.18811,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:XegtaoAO": {
-          "mean": [
-            0.94889,
-            -0.00171,
-            0.01627,
-            0.9754
-          ],
-          "max": [
-            1,
-            0.61377,
-            0.63818,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:XegtaoRaw": {
-          "mean": [
-            -0.00163,
-            0.01626,
-            0.97407,
-            0.94908
-          ],
-          "max": [
-            0.65527,
-            0.68652,
-            1,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:XegtaoDepth": {
-          "mean": [
-            3.4478,
-            0.17238,
-            0.90541,
-            0.98914
-          ],
-          "max": [
-            6.05859,
-            0.30298,
-            0.99707,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Cascade0": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Cascade1": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Cascade2": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Merged": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:DeepLayer": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "ConservativeHiZ": {
-          "mean": [
-            0.17804,
-            304.81209,
-            3.46974,
-            1
-          ],
-          "max": [
-            0.3042,
-            16384,
-            6.08203,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        }
-      },
-      "mask": {
-        "cells": 129600,
-        "maskMean": 6478.132970679012,
-        "openSectorFraction": 0.9042515432098766,
-        "deepLayerFraction": 0,
-        "aoMean": 0.9042567262091432,
-        "confidenceMean": 0.8569921875,
-        "nonZeroMasks": 45375,
-        "distinctSectorHits": 1
-      },
-      "uniforms": {
-        "rcOn": 0,
-        "giHistoryAlpha": 0,
-        "multiBounceOn": 0,
-        "visMissPolicy": 0,
-        "visDeepLayerOn": 0,
-        "lightIntensity": 2
-      }
-    },
-    "multi_bounce": {
-      "signals": {
-        "AOFilteredDepth": {
-          "mean": [
-            0.17191,
-            0.00287,
-            0.06104,
-            0.90372
-          ],
-          "max": [
-            0.30396,
-            1,
-            0.99512,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "SourceRadiance": {
-          "mean": [
-            0.1656,
-            0.11127,
-            0.10033,
-            1
-          ],
-          "max": [
-            3.43359,
-            3.22266,
-            2.90625,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "DirectionalRadiance": {
-          "mean": [
-            0.09185,
-            0.06943,
-            0.06288,
-            0.85702
-          ],
-          "max": [
-            0.64209,
-            0.60254,
-            0.54492,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "IndirectDiffuseIrradiance": {
-          "mean": [
-            0.0922,
-            0.06969,
-            0.0631,
-            0.97599
-          ],
-          "max": [
-            0.54248,
-            0.50195,
-            0.45435,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "transport:RoughSpecular": {
-          "mean": [
-            0.00483,
-            0.00389,
-            0.00358,
-            0.85758
-          ],
-          "max": [
-            0.26758,
-            0.22888,
-            0.20764,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:XegtaoAO": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:XegtaoRaw": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:XegtaoDepth": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Cascade0": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Cascade1": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Cascade2": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Merged": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:DeepLayer": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "ConservativeHiZ": {
-          "mean": [
-            0.17805,
-            303.80141,
-            3.46955,
-            1
-          ],
-          "max": [
-            0.3042,
-            16384,
-            6.08203,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        }
-      },
-      "mask": {
-        "cells": 129600,
-        "maskMean": 6508.472484567901,
-        "openSectorFraction": 0.9041020447530864,
-        "deepLayerFraction": 0,
-        "aoMean": 0.9040952423923178,
-        "confidenceMean": 0.857018711419753,
-        "nonZeroMasks": 45415,
-        "distinctSectorHits": 0.9999588934106136
-      },
-      "uniforms": {
-        "rcOn": 0,
-        "giHistoryAlpha": 0,
-        "multiBounceOn": 1,
-        "visMissPolicy": 0,
-        "visDeepLayerOn": 0,
-        "lightIntensity": 2
-      }
-    },
-    "multiBounceSeries": [
-      0.16533,
-      0.16501,
-      0.16534,
-      0.16545,
-      0.16516,
-      0.16497,
-      0.16519,
-      0.16514,
-      0.16558,
-      0.16522,
-      0.16488,
-      0.16519
-    ],
-    "blackFieldSeries": [
-      {
-        "idi": 0,
-        "src": 0
-      },
-      {
-        "idi": 0,
-        "src": 0
-      },
-      {
-        "idi": 0,
-        "src": 0
-      },
-      {
-        "idi": 0,
-        "src": 0
-      },
-      {
-        "idi": 0,
-        "src": 0
-      },
-      {
-        "idi": 0,
-        "src": 0
-      }
-    ],
-    "lightOffStep": {
-      "lit": 0.16444,
-      "litIdi": 0.08818,
-      "series": [
-        0.01477,
-        0.00476,
-        0.00285,
-        0.00158,
-        0.00093,
-        0.00059,
-        0.00041,
-        0.00031,
-        0.00024,
-        0.00019,
-        0.00015,
-        0.00013
-      ],
-      "idiSeries": [
-        0.02791,
-        0.0166,
-        0.00927,
-        0.00551,
-        0.0035,
-        0.00248,
-        0.00186,
-        0.00144,
-        0.00115,
-        0.00093,
-        0.00076,
-        0.00063
-      ]
-    },
-    "guard_band": {
-      "signals": {
-        "AOFilteredDepth": {
-          "mean": [
-            0.15507,
-            0.00592,
-            0.03812,
-            0.91254
-          ],
-          "max": [
-            0.30371,
-            1,
-            0.98438,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "SourceRadiance": {
-          "mean": [
-            0.14063,
-            0.09871,
-            0.08981,
-            1
-          ],
-          "max": [
-            3.39258,
-            3.18555,
-            2.87305,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "DirectionalRadiance": {
-          "mean": [
-            0.0687,
-            0.05266,
-            0.04838,
-            0.80053
-          ],
-          "max": [
-            0.61816,
-            0.58105,
-            0.52588,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "IndirectDiffuseIrradiance": {
-          "mean": [
-            0.06899,
-            0.05287,
-            0.04857,
-            0.82181
-          ],
-          "max": [
-            0.47485,
-            0.44287,
-            0.40186,
-            0.89893
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "transport:RoughSpecular": {
-          "mean": [
-            0.0035,
-            0.00286,
-            0.00265,
-            0.80165
-          ],
-          "max": [
-            0.19751,
-            0.1665,
-            0.15125,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:XegtaoAO": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:XegtaoRaw": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:XegtaoDepth": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Cascade0": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Cascade1": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Cascade2": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Merged": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:DeepLayer": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "ConservativeHiZ": {
-          "mean": [
-            0.16175,
-            1209.64355,
-            3.13401,
-            1
-          ],
-          "max": [
-            0.3042,
-            16384,
-            6.08203,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        }
-      },
-      "mask": {
-        "cells": 129600,
-        "maskMean": 5875.8763811728395,
-        "openSectorFraction": 0.912887249228395,
-        "deepLayerFraction": 0,
-        "aoMean": 0.9128682624779779,
-        "confidenceMean": 0.8006131317372215,
-        "nonZeroMasks": 40905,
-        "distinctSectorHits": 0.9999493311714633
-      },
-      "uniforms": {
-        "rcOn": 0,
-        "giHistoryAlpha": 0,
-        "multiBounceOn": 0,
-        "visMissPolicy": 0,
-        "visDeepLayerOn": 0,
-        "lightIntensity": 2
-      }
-    },
-    "depth_peel": {
-      "signals": {
-        "AOFilteredDepth": {
-          "mean": [
-            0.17189,
-            0.00292,
-            0.06144,
-            0.90382
-          ],
-          "max": [
-            0.30396,
-            1,
-            0.91748,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "SourceRadiance": {
-          "mean": [
-            0.14961,
-            0.10079,
-            0.09186,
-            1
-          ],
-          "max": [
-            3.39258,
-            3.18555,
-            2.87305,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "DirectionalRadiance": {
-          "mean": [
-            0.08351,
-            0.06577,
-            0.06029,
-            0.85699
-          ],
-          "max": [
-            1.71387,
-            1.61035,
-            1.45605,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "IndirectDiffuseIrradiance": {
-          "mean": [
-            0.08386,
-            0.06604,
-            0.06053,
-            0.87135
-          ],
-          "max": [
-            0.99609,
-            0.93555,
-            0.84668,
-            0.89893
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "transport:RoughSpecular": {
-          "mean": [
-            0.0042,
-            0.00347,
-            0.00321,
-            0.85756
-          ],
-          "max": [
-            0.21777,
-            0.19897,
-            0.18201,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:XegtaoAO": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:XegtaoRaw": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:XegtaoDepth": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Cascade0": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Cascade1": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Cascade2": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Merged": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:DeepLayer": {
-          "mean": [
-            0.48677,
-            0.52929,
-            0.57548,
-            3.44439
-          ],
-          "max": [
-            1,
-            0.99854,
-            0.99951,
-            6.08203
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "ConservativeHiZ": {
-          "mean": [
-            0.178,
-            305.31765,
-            3.46943,
-            1
-          ],
-          "max": [
-            0.3042,
-            16384,
-            6.08203,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        }
-      },
-      "mask": {
-        "cells": 129600,
-        "maskMean": 67706348.17741512,
-        "openSectorFraction": 0.9042081404320987,
-        "deepLayerFraction": 0.1478472222222222,
-        "aoMean": 0.9042105268438657,
-        "confidenceMean": 0.8569921875,
-        "nonZeroMasks": 51967,
-        "distinctSectorHits": 0.9983641307891491
-      },
-      "uniforms": {
-        "rcOn": 0,
-        "giHistoryAlpha": 0,
-        "multiBounceOn": 0,
-        "visMissPolicy": 0,
-        "visDeepLayerOn": 1,
-        "lightIntensity": 2
-      }
-    },
-    "depth_peel_off": {
-      "signals": {
-        "AOFilteredDepth": {
-          "mean": [
-            0.17187,
-            0.00263,
-            0.06277,
-            0.90394
-          ],
-          "max": [
-            0.30371,
-            1,
-            0.90869,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "SourceRadiance": {
-          "mean": [
-            0.14982,
-            0.10108,
-            0.09211,
-            1
-          ],
-          "max": [
-            3.39258,
-            3.18555,
-            2.87305,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "DirectionalRadiance": {
-          "mean": [
-            0.07828,
-            0.06039,
-            0.05549,
-            0.85697
-          ],
-          "max": [
-            0.64404,
-            0.60498,
-            0.54785,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "IndirectDiffuseIrradiance": {
-          "mean": [
-            0.07855,
-            0.06058,
-            0.05566,
-            0.96802
-          ],
-          "max": [
-            0.53809,
-            0.50439,
-            0.45728,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "transport:RoughSpecular": {
-          "mean": [
-            0.00422,
-            0.00347,
-            0.00322,
-            0.85752
-          ],
-          "max": [
-            0.22705,
-            0.20691,
-            0.18823,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:XegtaoAO": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:XegtaoRaw": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:XegtaoDepth": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Cascade0": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Cascade1": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Cascade2": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "rc:Merged": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "gi:DeepLayer": {
-          "mean": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "nan": 0,
-          "inf": 0
-        },
-        "ConservativeHiZ": {
-          "mean": [
-            0.17802,
-            305.31742,
-            3.46932,
-            1
-          ],
-          "max": [
-            0.3042,
-            16384,
-            6.08203,
-            1
-          ],
-          "nan": 0,
-          "inf": 0
-        }
-      },
-      "mask": {
-        "cells": 129600,
-        "maskMean": 6473.3554861111115,
-        "openSectorFraction": 0.904320987654321,
-        "deepLayerFraction": 0,
-        "aoMean": 0.9043137858003194,
-        "confidenceMean": 0.856971450617284,
-        "nonZeroMasks": 45379,
-        "distinctSectorHits": 0.9999125514403291
-      },
-      "uniforms": {
-        "rcOn": 0,
-        "giHistoryAlpha": 0,
-        "multiBounceOn": 0,
-        "visMissPolicy": 0,
-        "visDeepLayerOn": 0,
-        "lightIntensity": 2
-      }
-    },
-    "registered_probe": {
-      "signals": {
-        "AOFilteredDepth": {
-          "mean": [
             0.17188,
-            0.00275,
+            0.00274,
             0.06184,
-            0.90385
+            0.96925
           ],
           "max": [
             0.30396,
@@ -2212,9 +175,9 @@
         },
         "SourceRadiance": {
           "mean": [
-            0.14981,
-            0.10103,
-            0.09207,
+            0.16042,
+            0.10875,
+            0.09931,
             1
           ],
           "max": [
@@ -2228,15 +191,15 @@
         },
         "DirectionalRadiance": {
           "mean": [
-            0.16437,
-            0.12324,
-            0.11568,
-            0.85699
+            0.07879,
+            0.06082,
+            0.05592,
+            0.85574
           ],
           "max": [
-            0.80469,
-            0.72607,
-            0.66895,
+            0.64941,
+            0.61133,
+            0.55371,
             1
           ],
           "nan": 0,
@@ -2244,15 +207,15 @@
         },
         "IndirectDiffuseIrradiance": {
           "mean": [
-            0.16451,
-            0.12335,
-            0.11577,
-            0.92835
+            0.0791,
+            0.06105,
+            0.05613,
+            0.70981
           ],
           "max": [
-            0.68604,
-            0.64648,
-            0.5957,
+            0.4812,
+            0.44702,
+            0.40527,
             1
           ],
           "nan": 0,
@@ -2260,15 +223,15 @@
         },
         "transport:RoughSpecular": {
           "mean": [
-            0.0075,
-            0.00599,
-            0.00565,
-            0.85754
+            0.00429,
+            0.00354,
+            0.00328,
+            0.85629
           ],
           "max": [
-            0.24524,
-            0.21838,
-            0.20361,
+            0.271,
+            0.24976,
+            0.22876,
             1
           ],
           "nan": 0,
@@ -2405,8 +368,8 @@
         "ConservativeHiZ": {
           "mean": [
             0.17803,
-            304.81199,
-            3.46936,
+            304.81195,
+            3.46935,
             1
           ],
           "max": [
@@ -2421,36 +384,36 @@
       },
       "mask": {
         "cells": 129600,
-        "maskMean": 6477.329737654321,
-        "openSectorFraction": 0.9042240547839506,
+        "maskMean": 3497.6482407407407,
+        "openSectorFraction": 0.9488445216049383,
         "deepLayerFraction": 0,
-        "aoMean": 0.904226640968664,
-        "confidenceMean": 0.8569859182098766,
-        "nonZeroMasks": 45363,
-        "distinctSectorHits": 0.9999589086127547
+        "aoMean": 0.9692861522888235,
+        "confidenceMean": 0.8557402584876543,
+        "nonZeroMasks": 25608,
+        "distinctSectorHits": 0.555808185200496
       },
       "uniforms": {
         "rcOn": 0,
         "giHistoryAlpha": 0,
         "multiBounceOn": 0,
-        "visMissPolicy": 2,
+        "visMissPolicy": 0,
         "visDeepLayerOn": 0,
         "lightIntensity": 2
       }
     },
-    "environment_fallback": {
+    "backend_none": {
       "signals": {
         "AOFilteredDepth": {
           "mean": [
-            0.17187,
-            0.00265,
-            0.06206,
-            0.90395
+            0.17189,
+            0.00292,
+            0.06144,
+            0.96924
           ],
           "max": [
             0.30396,
             1,
-            0.90869,
+            0.91748,
             1
           ],
           "nan": 0,
@@ -2458,9 +421,9 @@
         },
         "SourceRadiance": {
           "mean": [
-            0.14988,
-            0.10111,
-            0.09215,
+            0.16021,
+            0.1085,
+            0.0991,
             1
           ],
           "max": [
@@ -2474,15 +437,261 @@
         },
         "DirectionalRadiance": {
           "mean": [
-            0.19348,
-            0.17294,
-            0.16607,
-            0.85698
+            0,
+            0,
+            0,
+            0
           ],
           "max": [
-            3.61523,
-            3.61719,
-            3.63281,
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "IndirectDiffuseIrradiance": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "transport:RoughSpecular": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:XegtaoAO": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:XegtaoRaw": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:XegtaoDepth": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Cascade0": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Cascade1": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Cascade2": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Merged": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:DeepLayer": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "ConservativeHiZ": {
+          "mean": [
+            0.178,
+            305.31764,
+            3.46941,
+            1
+          ],
+          "max": [
+            0.3042,
+            16384,
+            6.08203,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "mask": {
+        "cells": 129600,
+        "maskMean": 3509.4055092592594,
+        "openSectorFraction": 0.9488450038580247,
+        "deepLayerFraction": 0,
+        "aoMean": 0.9692697598240165,
+        "confidenceMean": 0.8557065007716049,
+        "nonZeroMasks": 25573,
+        "distinctSectorHits": 0.5503715937241949
+      },
+      "uniforms": {
+        "rcOn": 0,
+        "giHistoryAlpha": 0,
+        "multiBounceOn": 0,
+        "visMissPolicy": 0,
+        "visDeepLayerOn": 0,
+        "lightIntensity": 2
+      }
+    },
+    "radiance_cascades": {
+      "signals": {
+        "AOFilteredDepth": {
+          "mean": [
+            0.17187,
+            0.00264,
+            0.06277,
+            0.96929
+          ],
+          "max": [
+            0.30371,
+            1,
+            0.90869,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "SourceRadiance": {
+          "mean": [
+            0.16043,
+            0.1088,
+            0.09935,
+            1
+          ],
+          "max": [
+            3.39258,
+            3.18555,
+            2.87305,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "DirectionalRadiance": {
+          "mean": [
+            0.03435,
+            0.02604,
+            0.02411,
+            0.85569
+          ],
+          "max": [
+            0.11011,
+            0.09406,
+            0.08557,
             1
           ],
           "nan": 0,
@@ -2490,15 +699,261 @@
         },
         "IndirectDiffuseIrradiance": {
           "mean": [
-            0.1938,
-            0.17317,
-            0.16629,
-            0.94949
+            0.03431,
+            0.026,
+            0.02408,
+            0.66045
           ],
           "max": [
-            3.12891,
-            3.13281,
-            3.14844,
+            0.08331,
+            0.0694,
+            0.06342,
+            0.89893
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "transport:RoughSpecular": {
+          "mean": [
+            0.00149,
+            0.00112,
+            0.00105,
+            0.85624
+          ],
+          "max": [
+            0.04361,
+            0.03308,
+            0.03174,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:XegtaoAO": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:XegtaoRaw": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:XegtaoDepth": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Cascade0": {
+          "mean": [
+            0.00608,
+            0.00463,
+            0.00426,
+            0.9123
+          ],
+          "max": [
+            0.29077,
+            0.27295,
+            0.24707,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Cascade1": {
+          "mean": [
+            0.02045,
+            0.01519,
+            0.01404,
+            0.73705
+          ],
+          "max": [
+            0.2467,
+            0.23096,
+            0.21643,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Cascade2": {
+          "mean": [
+            0.01393,
+            0.0108,
+            0.01005,
+            0.79763
+          ],
+          "max": [
+            0.22644,
+            0.21643,
+            0.203,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Merged": {
+          "mean": [
+            0.03435,
+            0.02604,
+            0.02411,
+            0.52641
+          ],
+          "max": [
+            0.12659,
+            0.10956,
+            0.09955,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:DeepLayer": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "ConservativeHiZ": {
+          "mean": [
+            0.17802,
+            305.3174,
+            3.4693,
+            1
+          ],
+          "max": [
+            0.3042,
+            16384,
+            6.08203,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "mask": {
+        "cells": 129600,
+        "maskMean": 3505.080648148148,
+        "openSectorFraction": 0.9489130015432099,
+        "deepLayerFraction": 0,
+        "aoMean": 0.969308532120913,
+        "confidenceMean": 0.8556944444444444,
+        "nonZeroMasks": 25586,
+        "distinctSectorHits": 0.553099173553719
+      },
+      "uniforms": {
+        "rcOn": 1,
+        "giHistoryAlpha": 0,
+        "multiBounceOn": 0,
+        "visMissPolicy": 0,
+        "visDeepLayerOn": 0,
+        "lightIntensity": 2
+      }
+    },
+    "xegtao": {
+      "signals": {
+        "AOFilteredDepth": {
+          "mean": [
+            0.17188,
+            0.00274,
+            0.06184,
+            0.95346
+          ],
+          "max": [
+            0.30396,
+            1,
+            0.90869,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "SourceRadiance": {
+          "mean": [
+            0.15792,
+            0.10675,
+            0.09744,
+            1
+          ],
+          "max": [
+            3.39258,
+            3.18555,
+            2.87305,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "DirectionalRadiance": {
+          "mean": [
+            0.07709,
+            0.0594,
+            0.05462,
+            0.85574
+          ],
+          "max": [
+            0.64307,
+            0.60547,
+            0.54883,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "IndirectDiffuseIrradiance": {
+          "mean": [
+            0.07734,
+            0.05956,
+            0.05477,
+            0.78368
+          ],
+          "max": [
+            0.47412,
+            0.43994,
+            0.39941,
             1
           ],
           "nan": 0,
@@ -2506,15 +961,261 @@
         },
         "transport:RoughSpecular": {
           "mean": [
-            0.0089,
-            0.00808,
-            0.0078,
-            0.85754
+            0.0042,
+            0.00347,
+            0.00321,
+            0.85629
           ],
           "max": [
-            1.00586,
-            1.00586,
-            1.03418,
+            0.26782,
+            0.24731,
+            0.22656,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:XegtaoAO": {
+          "mean": [
+            0.95363,
+            -0.00116,
+            0.01438,
+            0.97496
+          ],
+          "max": [
+            1,
+            0.61377,
+            0.63525,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:XegtaoRaw": {
+          "mean": [
+            -0.0011,
+            0.01437,
+            0.97375,
+            0.95382
+          ],
+          "max": [
+            0.66113,
+            0.68359,
+            1,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:XegtaoDepth": {
+          "mean": [
+            3.44703,
+            0.17235,
+            0.90578,
+            0.98914
+          ],
+          "max": [
+            6.05859,
+            0.30298,
+            0.99707,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Cascade0": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Cascade1": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Cascade2": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Merged": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:DeepLayer": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "ConservativeHiZ": {
+          "mean": [
+            0.17803,
+            304.81195,
+            3.46935,
+            1
+          ],
+          "max": [
+            0.3042,
+            16384,
+            6.08203,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "mask": {
+        "cells": 129600,
+        "maskMean": 3508.341165123457,
+        "openSectorFraction": 0.9487456597222222,
+        "deepLayerFraction": 0,
+        "aoMean": 0.9692294635832953,
+        "confidenceMean": 0.8557383294753086,
+        "nonZeroMasks": 25681,
+        "distinctSectorHits": 0.5955821635012386
+      },
+      "uniforms": {
+        "rcOn": 0,
+        "giHistoryAlpha": 0,
+        "multiBounceOn": 0,
+        "visMissPolicy": 0,
+        "visDeepLayerOn": 0,
+        "lightIntensity": 2
+      }
+    },
+    "multi_bounce": {
+      "signals": {
+        "AOFilteredDepth": {
+          "mean": [
+            0.17187,
+            0.00267,
+            0.06206,
+            0.96917
+          ],
+          "max": [
+            0.30396,
+            1,
+            0.90869,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "SourceRadiance": {
+          "mean": [
+            0.17602,
+            0.11875,
+            0.10741,
+            1
+          ],
+          "max": [
+            3.4375,
+            3.22656,
+            2.91016,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "DirectionalRadiance": {
+          "mean": [
+            0.09032,
+            0.06834,
+            0.06209,
+            0.85572
+          ],
+          "max": [
+            0.67773,
+            0.63525,
+            0.57568,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "IndirectDiffuseIrradiance": {
+          "mean": [
+            0.09078,
+            0.06866,
+            0.06239,
+            0.97123
+          ],
+          "max": [
+            0.51904,
+            0.47583,
+            0.43115,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "transport:RoughSpecular": {
+          "mean": [
+            0.00482,
+            0.0039,
+            0.00359,
+            0.85628
+          ],
+          "max": [
+            0.30103,
+            0.27222,
+            0.24756,
             1
           ],
           "nan": 0,
@@ -2651,7 +1352,7 @@
         "ConservativeHiZ": {
           "mean": [
             0.17798,
-            305.31746,
+            305.31742,
             3.46932,
             1
           ],
@@ -2667,36 +1368,108 @@
       },
       "mask": {
         "cells": 129600,
-        "maskMean": 6469.593333333333,
-        "openSectorFraction": 0.9042505787037037,
+        "maskMean": 3486.079891975309,
+        "openSectorFraction": 0.9487374614197531,
         "deepLayerFraction": 0,
-        "aoMean": 0.9042457739205134,
-        "confidenceMean": 0.8569757908950617,
-        "nonZeroMasks": 45372,
-        "distinctSectorHits": 0.9999126484975541
+        "aoMean": 0.9692009340978607,
+        "confidenceMean": 0.8557238618827161,
+        "nonZeroMasks": 25662,
+        "distinctSectorHits": 0.6040033016921172
       },
       "uniforms": {
         "rcOn": 0,
         "giHistoryAlpha": 0,
-        "multiBounceOn": 0,
-        "visMissPolicy": 1,
+        "multiBounceOn": 1,
+        "visMissPolicy": 0,
         "visDeepLayerOn": 0,
         "lightIntensity": 2
       }
     },
-    "history_0": {
+    "multiBounceSeries": [
+      0.17569,
+      0.17602,
+      0.17614,
+      0.17584,
+      0.17565,
+      0.17588,
+      0.17582,
+      0.17625,
+      0.17591,
+      0.17557,
+      0.17587,
+      0.17566
+    ],
+    "blackFieldSeries": [
+      {
+        "idi": 0,
+        "src": 0
+      },
+      {
+        "idi": 0,
+        "src": 0
+      },
+      {
+        "idi": 0,
+        "src": 0
+      },
+      {
+        "idi": 0,
+        "src": 0
+      },
+      {
+        "idi": 0,
+        "src": 0
+      },
+      {
+        "idi": 0,
+        "src": 0
+      }
+    ],
+    "lightOffStep": {
+      "lit": 0.17587,
+      "litIdi": 0.09164,
+      "series": [
+        0.01562,
+        0.00469,
+        0.00197,
+        0.00091,
+        0.00048,
+        0.00029,
+        0.0002,
+        0.00015,
+        0.00012,
+        0.0001,
+        0.00008,
+        0.00006
+      ],
+      "idiSeries": [
+        0.02714,
+        0.01133,
+        0.00521,
+        0.00278,
+        0.00169,
+        0.00117,
+        0.00089,
+        0.0007,
+        0.00057,
+        0.00047,
+        0.00038,
+        0.00032
+      ]
+    },
+    "guard_band": {
       "signals": {
         "AOFilteredDepth": {
           "mean": [
-            0.1719,
-            0.00272,
-            0.06116,
-            0.90382
+            0.15504,
+            0.00584,
+            0.0392,
+            0.97189
           ],
           "max": [
             0.30396,
             1,
-            0.98438,
+            0.90869,
             1
           ],
           "nan": 0,
@@ -2704,9 +1477,9 @@
         },
         "SourceRadiance": {
           "mean": [
-            0.14957,
-            0.10075,
-            0.09183,
+            0.15059,
+            0.10589,
+            0.09653,
             1
           ],
           "max": [
@@ -2720,15 +1493,15 @@
         },
         "DirectionalRadiance": {
           "mean": [
-            0.07826,
-            0.06036,
-            0.05546,
-            0.85701
+            0.06977,
+            0.05358,
+            0.04925,
+            0.79861
           ],
           "max": [
-            0.61377,
-            0.57617,
-            0.52197,
+            0.6167,
+            0.58057,
+            0.52637,
             1
           ],
           "nan": 0,
@@ -2736,31 +1509,31 @@
         },
         "IndirectDiffuseIrradiance": {
           "mean": [
-            0.07852,
-            0.06055,
-            0.05564,
-            0.72213
+            0.07008,
+            0.0538,
+            0.04946,
+            0.68945
           ],
           "max": [
-            0.50391,
-            0.46997,
-            0.42578,
-            1
+            0.45996,
+            0.42773,
+            0.38892,
+            0.80029
           ],
           "nan": 0,
           "inf": 0
         },
         "transport:RoughSpecular": {
           "mean": [
-            0.00422,
-            0.00347,
-            0.00322,
-            0.85757
+            0.0036,
+            0.00296,
+            0.00274,
+            0.79973
           ],
           "max": [
-            0.22949,
-            0.20825,
-            0.1897,
+            0.2334,
+            0.21863,
+            0.20056,
             1
           ],
           "nan": 0,
@@ -2896,9 +1669,9 @@
         },
         "ConservativeHiZ": {
           "mean": [
-            0.17801,
-            303.80087,
-            3.4696,
+            0.16175,
+            1211.66582,
+            3.13335,
             1
           ],
           "max": [
@@ -2913,13 +1686,13 @@
       },
       "mask": {
         "cells": 129600,
-        "maskMean": 6494.381018518518,
-        "openSectorFraction": 0.9042004243827161,
+        "maskMean": 3198.214737654321,
+        "openSectorFraction": 0.9532243441358025,
         "deepLayerFraction": 0,
-        "aoMean": 0.9042040093268418,
-        "confidenceMean": 0.8570105131172839,
-        "nonZeroMasks": 45398,
-        "distinctSectorHits": 0.9999588934106136
+        "aoMean": 0.9718882594531241,
+        "confidenceMean": 0.7986938882565103,
+        "nonZeroMasks": 23218,
+        "distinctSectorHits": 0.5643702836325787
       },
       "uniforms": {
         "rcOn": 0,
@@ -2930,19 +1703,19 @@
         "lightIntensity": 2
       }
     },
-    "history_64": {
+    "depth_peel": {
       "signals": {
         "AOFilteredDepth": {
           "mean": [
-            0.17189,
-            0.00265,
-            0.06146,
-            0.90388
+            0.17191,
+            0.00277,
+            0.06082,
+            0.96917
           ],
           "max": [
             0.30396,
             1,
-            0.93018,
+            0.90869,
             1
           ],
           "nan": 0,
@@ -2950,9 +1723,9 @@
         },
         "SourceRadiance": {
           "mean": [
-            0.14951,
-            0.10077,
-            0.09182,
+            0.16057,
+            0.10891,
+            0.09943,
             1
           ],
           "max": [
@@ -2966,15 +1739,15 @@
         },
         "DirectionalRadiance": {
           "mean": [
-            0.07825,
-            0.06033,
-            0.05544,
-            0.85699
+            0.07711,
+            0.06156,
+            0.05632,
+            0.85579
           ],
           "max": [
-            0.64355,
-            0.60449,
-            0.54785,
+            1.87891,
+            1.76172,
+            1.59375,
             1
           ],
           "nan": 0,
@@ -2982,15 +1755,261 @@
         },
         "IndirectDiffuseIrradiance": {
           "mean": [
-            0.0784,
-            0.06045,
-            0.05555,
-            0.95581
+            0.07747,
+            0.06183,
+            0.05657,
+            0.7367
           ],
           "max": [
-            0.50244,
-            0.46924,
-            0.4248,
+            0.99658,
+            0.93652,
+            0.84814,
+            0.81006
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "transport:RoughSpecular": {
+          "mean": [
+            0.00394,
+            0.00329,
+            0.00305,
+            0.85635
+          ],
+          "max": [
+            0.2605,
+            0.24109,
+            0.22021,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:XegtaoAO": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:XegtaoRaw": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:XegtaoDepth": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Cascade0": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Cascade1": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Cascade2": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Merged": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:DeepLayer": {
+          "mean": [
+            0.48675,
+            0.52903,
+            0.57553,
+            3.4448
+          ],
+          "max": [
+            1,
+            0.99707,
+            0.99951,
+            6.08203
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "ConservativeHiZ": {
+          "mean": [
+            0.17803,
+            304.30717,
+            3.46989,
+            1
+          ],
+          "max": [
+            0.3042,
+            16384,
+            6.08203,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "mask": {
+        "cells": 129600,
+        "maskMean": 204629067.78214505,
+        "openSectorFraction": 0.9486781442901234,
+        "deepLayerFraction": 0.2532253086419753,
+        "aoMean": 0.9692013988519709,
+        "confidenceMean": 0.8557860725308643,
+        "nonZeroMasks": 45078,
+        "distinctSectorHits": 0.5518790849673203
+      },
+      "uniforms": {
+        "rcOn": 0,
+        "giHistoryAlpha": 0,
+        "multiBounceOn": 0,
+        "visMissPolicy": 0,
+        "visDeepLayerOn": 1,
+        "lightIntensity": 2
+      }
+    },
+    "depth_peel_off": {
+      "signals": {
+        "AOFilteredDepth": {
+          "mean": [
+            0.17189,
+            0.00269,
+            0.06159,
+            0.96924
+          ],
+          "max": [
+            0.30396,
+            1,
+            0.90869,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "SourceRadiance": {
+          "mean": [
+            0.16035,
+            0.10866,
+            0.09923,
+            1
+          ],
+          "max": [
+            3.39258,
+            3.18555,
+            2.87305,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "DirectionalRadiance": {
+          "mean": [
+            0.07878,
+            0.06081,
+            0.05591,
+            0.85574
+          ],
+          "max": [
+            0.64844,
+            0.61035,
+            0.55322,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "IndirectDiffuseIrradiance": {
+          "mean": [
+            0.0791,
+            0.06103,
+            0.05611,
+            0.96024
+          ],
+          "max": [
+            0.48145,
+            0.44824,
+            0.40649,
             1
           ],
           "nan": 0,
@@ -2998,15 +2017,261 @@
         },
         "transport:RoughSpecular": {
           "mean": [
-            0.00422,
-            0.00347,
-            0.00322,
-            0.85756
+            0.00429,
+            0.00354,
+            0.00328,
+            0.85631
           ],
           "max": [
-            0.22375,
-            0.19482,
-            0.17908,
+            0.27563,
+            0.25464,
+            0.23303,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:XegtaoAO": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:XegtaoRaw": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:XegtaoDepth": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Cascade0": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Cascade1": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Cascade2": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Merged": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:DeepLayer": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "ConservativeHiZ": {
+          "mean": [
+            0.17799,
+            304.30648,
+            3.46951,
+            1
+          ],
+          "max": [
+            0.3042,
+            16384,
+            6.08203,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "mask": {
+        "cells": 129600,
+        "maskMean": 3510.5864043209876,
+        "openSectorFraction": 0.9488300540123457,
+        "deepLayerFraction": 0,
+        "aoMean": 0.9692650879827547,
+        "confidenceMean": 0.8557412229938272,
+        "nonZeroMasks": 25587,
+        "distinctSectorHits": 0.555739058629232
+      },
+      "uniforms": {
+        "rcOn": 0,
+        "giHistoryAlpha": 0,
+        "multiBounceOn": 0,
+        "visMissPolicy": 0,
+        "visDeepLayerOn": 0,
+        "lightIntensity": 2
+      }
+    },
+    "registered_probe": {
+      "signals": {
+        "AOFilteredDepth": {
+          "mean": [
+            0.17189,
+            0.00267,
+            0.0612,
+            0.96926
+          ],
+          "max": [
+            0.30396,
+            1,
+            0.96826,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "SourceRadiance": {
+          "mean": [
+            0.1602,
+            0.10855,
+            0.09912,
+            1
+          ],
+          "max": [
+            3.39258,
+            3.18555,
+            2.87305,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "DirectionalRadiance": {
+          "mean": [
+            0.25147,
+            0.20685,
+            0.19819,
+            0.85576
+          ],
+          "max": [
+            0.979,
+            0.89307,
+            0.84277,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "IndirectDiffuseIrradiance": {
+          "mean": [
+            0.25152,
+            0.20685,
+            0.1982,
+            0.89899
+          ],
+          "max": [
+            0.82666,
+            0.77002,
+            0.72852,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "transport:RoughSpecular": {
+          "mean": [
+            0.01054,
+            0.00888,
+            0.00855,
+            0.85632
+          ],
+          "max": [
+            0.35254,
+            0.30835,
+            0.2937,
             1
           ],
           "nan": 0,
@@ -3143,8 +2408,8 @@
         "ConservativeHiZ": {
           "mean": [
             0.17804,
-            304.81209,
-            3.46974,
+            303.8009,
+            3.46977,
             1
           ],
           "max": [
@@ -3159,13 +2424,751 @@
       },
       "mask": {
         "cells": 129600,
-        "maskMean": 6478.132970679012,
-        "openSectorFraction": 0.9042515432098766,
+        "maskMean": 3510.273533950617,
+        "openSectorFraction": 0.948813175154321,
         "deepLayerFraction": 0,
-        "aoMean": 0.9042567262091432,
-        "confidenceMean": 0.8569921875,
-        "nonZeroMasks": 45375,
-        "distinctSectorHits": 1
+        "aoMean": 0.9692875634435059,
+        "confidenceMean": 0.8557585841049383,
+        "nonZeroMasks": 25591,
+        "distinctSectorHits": 0.5518380834365965
+      },
+      "uniforms": {
+        "rcOn": 0,
+        "giHistoryAlpha": 0,
+        "multiBounceOn": 0,
+        "visMissPolicy": 2,
+        "visDeepLayerOn": 0,
+        "lightIntensity": 2
+      }
+    },
+    "environment_fallback": {
+      "signals": {
+        "AOFilteredDepth": {
+          "mean": [
+            0.17189,
+            0.00292,
+            0.06144,
+            0.96916
+          ],
+          "max": [
+            0.30396,
+            1,
+            0.91748,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "SourceRadiance": {
+          "mean": [
+            0.16021,
+            0.1085,
+            0.0991,
+            1
+          ],
+          "max": [
+            3.39258,
+            3.18555,
+            2.87305,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "DirectionalRadiance": {
+          "mean": [
+            0.1985,
+            0.17778,
+            0.17084,
+            0.85575
+          ],
+          "max": [
+            3.63867,
+            3.63086,
+            3.64453,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "IndirectDiffuseIrradiance": {
+          "mean": [
+            0.19882,
+            0.17801,
+            0.17106,
+            0.79919
+          ],
+          "max": [
+            3.16797,
+            3.17188,
+            3.18945,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "transport:RoughSpecular": {
+          "mean": [
+            0.00921,
+            0.00837,
+            0.00809,
+            0.85631
+          ],
+          "max": [
+            1.03125,
+            1.03027,
+            1.06152,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:XegtaoAO": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:XegtaoRaw": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:XegtaoDepth": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Cascade0": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Cascade1": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Cascade2": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Merged": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:DeepLayer": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "ConservativeHiZ": {
+          "mean": [
+            0.178,
+            305.31764,
+            3.46941,
+            1
+          ],
+          "max": [
+            0.3042,
+            16384,
+            6.08203,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "mask": {
+        "cells": 129600,
+        "maskMean": 3510.628063271605,
+        "openSectorFraction": 0.9488030478395062,
+        "deepLayerFraction": 0,
+        "aoMean": 0.9691916128158293,
+        "confidenceMean": 0.8557474922839506,
+        "nonZeroMasks": 25592,
+        "distinctSectorHits": 0.5583986793231531
+      },
+      "uniforms": {
+        "rcOn": 0,
+        "giHistoryAlpha": 0,
+        "multiBounceOn": 0,
+        "visMissPolicy": 1,
+        "visDeepLayerOn": 0,
+        "lightIntensity": 2
+      }
+    },
+    "history_0": {
+      "signals": {
+        "AOFilteredDepth": {
+          "mean": [
+            0.17187,
+            0.00264,
+            0.06277,
+            0.96927
+          ],
+          "max": [
+            0.30371,
+            1,
+            0.90869,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "SourceRadiance": {
+          "mean": [
+            0.16043,
+            0.1088,
+            0.09935,
+            1
+          ],
+          "max": [
+            3.39258,
+            3.18555,
+            2.87305,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "DirectionalRadiance": {
+          "mean": [
+            0.07874,
+            0.06078,
+            0.0559,
+            0.85569
+          ],
+          "max": [
+            0.64795,
+            0.61035,
+            0.55322,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "IndirectDiffuseIrradiance": {
+          "mean": [
+            0.07905,
+            0.061,
+            0.05609,
+            0.68742
+          ],
+          "max": [
+            0.49268,
+            0.46021,
+            0.41821,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "transport:RoughSpecular": {
+          "mean": [
+            0.00428,
+            0.00354,
+            0.00328,
+            0.85624
+          ],
+          "max": [
+            0.2771,
+            0.25464,
+            0.23181,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:XegtaoAO": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:XegtaoRaw": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:XegtaoDepth": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Cascade0": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Cascade1": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Cascade2": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Merged": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:DeepLayer": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "ConservativeHiZ": {
+          "mean": [
+            0.17802,
+            305.3174,
+            3.4693,
+            1
+          ],
+          "max": [
+            0.3042,
+            16384,
+            6.08203,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "mask": {
+        "cells": 129600,
+        "maskMean": 3507.958564814815,
+        "openSectorFraction": 0.9488932291666666,
+        "deepLayerFraction": 0,
+        "aoMean": 0.969288868729807,
+        "confidenceMean": 0.8556944444444444,
+        "nonZeroMasks": 25615,
+        "distinctSectorHits": 0.5631970260223048
+      },
+      "uniforms": {
+        "rcOn": 0,
+        "giHistoryAlpha": 0,
+        "multiBounceOn": 0,
+        "visMissPolicy": 0,
+        "visDeepLayerOn": 0,
+        "lightIntensity": 2
+      }
+    },
+    "history_64": {
+      "signals": {
+        "AOFilteredDepth": {
+          "mean": [
+            0.17188,
+            0.00274,
+            0.06184,
+            0.96921
+          ],
+          "max": [
+            0.30396,
+            1,
+            0.90869,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "SourceRadiance": {
+          "mean": [
+            0.16041,
+            0.10875,
+            0.09931,
+            1
+          ],
+          "max": [
+            3.39258,
+            3.18555,
+            2.87305,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "DirectionalRadiance": {
+          "mean": [
+            0.07884,
+            0.06086,
+            0.05596,
+            0.85574
+          ],
+          "max": [
+            0.64941,
+            0.61133,
+            0.55371,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "IndirectDiffuseIrradiance": {
+          "mean": [
+            0.079,
+            0.06097,
+            0.05606,
+            0.9473
+          ],
+          "max": [
+            0.48071,
+            0.44678,
+            0.40503,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "transport:RoughSpecular": {
+          "mean": [
+            0.00429,
+            0.00355,
+            0.00329,
+            0.85629
+          ],
+          "max": [
+            0.271,
+            0.24976,
+            0.22876,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:XegtaoAO": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:XegtaoRaw": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:XegtaoDepth": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Cascade0": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Cascade1": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Cascade2": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "rc:Merged": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "gi:DeepLayer": {
+          "mean": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nan": 0,
+          "inf": 0
+        },
+        "ConservativeHiZ": {
+          "mean": [
+            0.17803,
+            304.81195,
+            3.46935,
+            1
+          ],
+          "max": [
+            0.3042,
+            16384,
+            6.08203,
+            1
+          ],
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "mask": {
+        "cells": 129600,
+        "maskMean": 3506.990038580247,
+        "openSectorFraction": 0.9487987075617283,
+        "deepLayerFraction": 0,
+        "aoMean": 0.9692471772459922,
+        "confidenceMean": 0.8557407407407407,
+        "nonZeroMasks": 25642,
+        "distinctSectorHits": 0.5731404958677686
       },
       "uniforms": {
         "rcOn": 0,
@@ -3177,14 +3180,14 @@
       }
     },
     "stepResponse_h0": {
-      "before": 0.0786,
-      "after": 0.19051,
-      "ratio": 2.42379
+      "before": 0.07906,
+      "after": 0.19804,
+      "ratio": 2.50493
     },
     "stepResponse_h64": {
-      "before": 0.08891,
-      "after": 0.14943,
-      "ratio": 1.68069
+      "before": 0.08957,
+      "after": 0.15253,
+      "ratio": 1.70291
     }
   },
   "errors": [],

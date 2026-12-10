@@ -9,10 +9,13 @@ import {
   float,
   floor,
   fract,
+  length,
   max,
   min,
   mix,
+  mod,
   normalize,
+  select,
   sin,
   sqrt,
   step,
@@ -26,6 +29,11 @@ import {
 import { SHADOW_MAP_SIZE } from '../../platform/three/frameMatrices.js';
 import type { RenderSession } from '../session/RenderSession.js';
 import type { ShadowAtlasUniforms } from './shadowAtlas.js';
+import { blendBendSssWithPcssTsl } from './bendSss.js';
+import {
+  clampUvToTsmQuadrantTsl,
+  selectTsmFaceTsl,
+} from './tetrahedralShadow.js';
 
 /**
  * M1 §1.5 shader core.
@@ -59,52 +67,62 @@ interface SlotProjection {
   readonly inside: TslNode;
 }
 
-/** Dynamic storage-buffer indexing: slot -> 4 matrix rows + rect + params. */
+/** Dynamic storage-buffer indexing: slot -> 4 matrix rows + rect + params + shape. */
 function projectIntoSlot(
   session: RenderSession,
   slot: TslNode,
   viewPosition: TslNode,
 ): SlotProjection {
   const atlas = session.shadowAtlas;
-  const base = uint(slot).mul(uint(4));
-  const row0 = atlas.matrices.element(base);
-  const row1 = atlas.matrices.element(base.add(uint(1)));
-  const row2 = atlas.matrices.element(base.add(uint(2)));
-  const row3 = atlas.matrices.element(base.add(uint(3)));
+  const slotU = uint(slot).toVar();
+  const vp = viewPosition.toVar();
+  const row0 = atlas.matrixRowTsl(slotU, 0);
+  const row1 = atlas.matrixRowTsl(slotU, 1);
+  const row2 = atlas.matrixRowTsl(slotU, 2);
+  const row3 = atlas.matrixRowTsl(slotU, 3);
   const clip = vec4(
-    dot(row0, viewPosition),
-    dot(row1, viewPosition),
-    dot(row2, viewPosition),
-    dot(row3, viewPosition),
-  );
-  const rect = atlas.tileRects.element(uint(slot));
-  const params = atlas.slotParams.element(uint(slot));
-  const shape = atlas.slotShapes.element(uint(slot));
+    dot(row0, vp),
+    dot(row1, vp),
+    dot(row2, vp),
+    dot(row3, vp),
+  ).toVar();
+  const rect = atlas.tileRectTsl(slotU).toVar();
+  const params = atlas.slotParamsTsl(slotU).toVar();
+  const shape = atlas.slotShapesTsl(slotU).toVar();
   const safeW = mix(float(0.0001), clip.w, step(float(0.0001), abs(clip.w)));
-  const ndc = clip.xyz.div(safeW);
+  const ndc = clip.xyz.div(safeW).toVar();
   // three r187 WebGPU framebuffer origin is top-left, so flip Y once here.
-  const baseUV = vec2(ndc.x.mul(0.5).add(0.5), float(0.5).sub(ndc.y.mul(0.5)));
-  const tileUV = rect.xy.add(clamp(baseUV, 0, 1).mul(rect.zw));
+  const baseUV = vec2(ndc.x.mul(0.5).add(0.5), float(0.5).sub(ndc.y.mul(0.5))).toVar();
+  const tileUV = rect.xy.add(clamp(baseUV, 0, 1).mul(rect.zw)).toVar();
   const inside = step(0, baseUV.x).mul(step(baseUV.x, 1))
     .mul(step(0, baseUV.y)).mul(step(baseUV.y, 1))
-    .mul(step(0, ndc.z)).mul(step(ndc.z, 1));
-  return { clip, rect, params, shape, tileUV, receiver: ndc.z, inside };
+    .mul(step(0, ndc.z)).mul(step(ndc.z, 1)).toVar();
+  return { clip, rect, params, shape, tileUV, receiver: ndc.z.toVar(), inside };
 }
 
-/** Clamp a tap to the slot's atlas tile so adjacent tiles never bleed in. */
+/** Clamp a tap to the slot's atlas tile (or 45° diagonal quadrant for packed TSM) so adjacent faces never bleed. */
 function depthAt(
   shadowTexture: unknown,
   tapUV: TslNode,
   rect: TslNode,
   halfTexel: TslNode,
+  slotShape?: TslNode,
 ): TslNode {
   const lo = rect.xy.add(halfTexel);
   const hi = rect.xy.add(rect.zw).sub(halfTexel);
+  const rectClamped = clamp(tapUV, lo, hi).toVar();
+  const finalUV = slotShape
+    ? select(
+      slotShape.w.greaterThan(1.5),
+      clampUvToTsmQuadrantTsl(rectClamped, rect, halfTexel, clamp(slotShape.z.sub(10), float(0), float(3))),
+      rectClamped,
+    )
+    : rectClamped;
   // Explicit level 0: this runs inside the per-light loop whose trip count is
   // a per-pixel cluster count, i.e. NON-UNIFORM control flow. `texture()` would
   // lower to textureSample and fail WGSL uniformity analysis on standard
   // WebGPU. Neither atlas has a mip chain.
-  return textureLevel(shadowTexture, clamp(tapUV, lo, hi), 0).r;
+  return textureLevel(shadowTexture, finalUV, 0).r;
 }
 
 /**
@@ -120,16 +138,17 @@ function bilinearCompare(
   rect: TslNode,
   halfTexel: TslNode,
   receiver: TslNode,
+  slotShape?: TslNode,
 ): TslNode {
   const atlasSize = float(1).div(max(atlasTexel, vec2(1e-6)));
-  const texelCoord = tapUV.mul(atlasSize).sub(vec2(0.5));
+  const texelCoord = tapUV.mul(atlasSize).sub(vec2(0.5)).toVar();
   const baseTexel = floor(texelCoord);
-  const f = fract(texelCoord);
-  const uv00 = baseTexel.add(vec2(0.5, 0.5)).mul(atlasTexel);
-  const c00 = step(receiver, depthAt(shadowTexture, uv00, rect, halfTexel));
-  const c10 = step(receiver, depthAt(shadowTexture, uv00.add(vec2(atlasTexel.x, 0)), rect, halfTexel));
-  const c01 = step(receiver, depthAt(shadowTexture, uv00.add(vec2(0, atlasTexel.y)), rect, halfTexel));
-  const c11 = step(receiver, depthAt(shadowTexture, uv00.add(atlasTexel), rect, halfTexel));
+  const f = fract(texelCoord).toVar();
+  const uv00 = baseTexel.add(vec2(0.5, 0.5)).mul(atlasTexel).toVar();
+  const c00 = step(receiver, depthAt(shadowTexture, uv00, rect, halfTexel, slotShape));
+  const c10 = step(receiver, depthAt(shadowTexture, uv00.add(vec2(atlasTexel.x, 0)), rect, halfTexel, slotShape));
+  const c01 = step(receiver, depthAt(shadowTexture, uv00.add(vec2(0, atlasTexel.y)), rect, halfTexel, slotShape));
+  const c11 = step(receiver, depthAt(shadowTexture, uv00.add(atlasTexel), rect, halfTexel, slotShape));
   return mix(mix(c00, c10, f.x), mix(c01, c11, f.x), f.y);
 }
 
@@ -142,6 +161,8 @@ interface SampleArgs {
   readonly rotation: TslNode;
   readonly halfTexel: TslNode;
   readonly isDirectional: TslNode;
+  /** True only for local atlas slots (which may host packed TSM diagonal tiles); false for directional CSM. */
+  readonly allowTsmQuadrant?: boolean;
 }
 
 /**
@@ -152,120 +173,156 @@ interface SampleArgs {
 function sampleSlotVisibility(args: SampleArgs): TslNode {
   const { session, shadowTexture, slot, viewPosition, bias, rotation, halfTexel } = args;
   const u: ShadowAtlasUniforms = session.shadowAtlas.uniforms;
-  const outVis = float(1).toVar('slotVis');
+  const outVis = float(1).toVar();
 
   // Uniform-gated fast path: skip projection and all texture fetches when shadows are off.
   If(u.shadowOn.greaterThan(0.5), () => {
     const p = projectIntoSlot(session, slot, viewPosition);
-    const receiver = p.receiver.sub(bias);
-    const atlasTexel = halfTexel.mul(2);
+    const receiver = p.receiver.sub(bias).toVar();
+    const atlasTexel = halfTexel.mul(2).toVar();
+    const tsmShape = args.allowTsmQuadrant ? p.shape : undefined;
     // §1.7 M4: a rectangular / elliptical / tubular emitter produces a longer
     // penumbra along its LONG half-axis. axisX*axisY == 1 keeps the Vogel-disk
     // AREA (and therefore total shadow energy) unchanged; only its shape is
     // stretched. Gated on a uniform so hard/pcf and the legacy spot path are
     // bit-identical when areaLightShadows is off.
     const shapeXY = mix(p.shape.xy, u.areaAnisoOverride, u.areaAnisoOverrideOn);
-    const aniso = mix(vec2(1, 1), shapeXY, u.areaPcssOn);
+    const aniso = mix(vec2(1, 1), shapeXY, u.areaPcssOn).toVar();
 
-    const filtered = float(1).toVar('slotFiltered');
+    const filtered = float(1).toVar();
 
     // Uniform-gated rungs: Hard (1 tap) vs 3x3 binomial Tent PCF (36 taps) vs
     // PCSS (blocker search + variable filter). Because `u.pcssOn` and
     // `u.shadowPcf` are frame-uniform, there is zero warp divergence and
     // PCSS/Hard never pay for the 36-tap PCF kernel!
     If(u.pcssOn.greaterThan(0.5), () => {
-      const blockerSum = float(0).toVar();
-      const blockerCount = float(0).toVar();
-      Loop(
-        { start: uint(0), end: u.blockerSamples, type: 'uint', condition: '<', name: 's' },
-        ({ s }) => {
-          const i = float(s);
-          const theta = i.mul(GOLDEN_ANGLE).add(rotation);
-          // BLOCKER_SEARCH_RADIUS is a fraction of ONE TILE, not of the whole
-          // atlas. Scale by rect.zw or a 256px local tile searches 14% of the
-          // 1024px atlas instead of 3.5%.
-          const r = sqrt(i.add(0.5).div(max(u.blockerSamples, float(1))))
-            .mul(BLOCKER_SEARCH_RADIUS)
-            .mul(p.rect.zw);
-          const offset = vec2(cos(theta), sin(theta)).mul(r).mul(aniso);
-          const d = depthAt(shadowTexture, p.tileUV.add(offset), p.rect, halfTexel);
-          const blocker = step(d, receiver);
-          blockerSum.addAssign(d.mul(blocker));
-          blockerCount.addAssign(blocker);
-        },
-      );
+      // §14.2 Light-Space Min/Max Blocker Hierarchy Early-Out: skip the entire
+      // blocker search + variable PCF loop when receiver is strictly in front of
+      // minD (100% lit) or strictly behind maxD (100% shadowed) inside the 2x2 cell block.
+      const didEarlyOut = float(0).toVar();
+      const bhzGate = session.shadowBlockerHiZ.uniforms.enabled.greaterThan(0.5)
+        .and(p.shape.w.lessThan(1.5))
+        .and(args.isDirectional.greaterThan(0.5).or(u.areaPcssOn.lessThan(0.5)));
+      If(bhzGate, () => {
+        const bounds = session.shadowBlockerHiZ.sampleConservativeBoundsTsl(
+          p.tileUV,
+          p.rect,
+          args.isDirectional,
+        );
+        const margin = float(0.003);
+        If(receiver.lessThan(bounds.minD.sub(margin)), () => {
+          filtered.assign(float(1));
+          didEarlyOut.assign(float(1));
+        }).Else(() => {
+          If(receiver.greaterThan(bounds.maxD.add(margin)), () => {
+            filtered.assign(float(0));
+            didEarlyOut.assign(float(1));
+          });
+        });
+      });
 
-      const avgBlocker = blockerSum.div(max(blockerCount, float(1e-4)));
-      const hasBlocker = step(float(0.5), blockerCount);
+      If(didEarlyOut.lessThan(0.5), () => {
+        const blockerSum = float(0).toVar();
+        const blockerCount = float(0).toVar();
+        Loop(
+          { start: uint(0), end: u.blockerSamples, type: 'uint', condition: '<', name: 's' },
+          ({ s }) => {
+            const i = float(s);
+            const theta = i.mul(GOLDEN_ANGLE).add(rotation);
+            // BLOCKER_SEARCH_RADIUS is a fraction of ONE TILE, not of the whole
+            // atlas. Scale by rect.zw or a 256px local tile searches 14% of the
+            // 1024px atlas instead of 3.5%.
+            const r = sqrt(i.add(0.5).div(max(u.blockerSamples, float(1))))
+              .mul(BLOCKER_SEARCH_RADIUS)
+              .mul(p.rect.zw);
+            const offset = vec2(cos(theta), sin(theta)).mul(r).mul(aniso);
+            const d = depthAt(shadowTexture, p.tileUV.add(offset), p.rect, halfTexel, tsmShape);
+            const blocker = step(d, receiver);
+            blockerSum.addAssign(d.mul(blocker));
+            blockerCount.addAssign(blocker);
+          },
+        );
 
-      // PCSS needs LINEAR light-view distance, not the raw NDC depth stored in
-      // the atlas. Decode both projections:
-      //   ortho:       z = near + ndc*(far-near)
-      //   perspective: z = near*far / (far - ndc*(far-near))
-      const near = p.params.x;
-      const far = p.params.y;
-      const span = max(far.sub(near), float(0.001));
-      const linearDepth = (ndc: TslNode): TslNode => mix(
-        near.mul(far).div(max(far.sub(ndc.mul(span)), float(0.001))),
-        near.add(ndc.mul(span)),
-        args.isDirectional,
-      );
-      const zReceiver = u.depthOrigin.add(linearDepth(p.receiver));
-      const zBlocker = u.depthOrigin.add(linearDepth(avgBlocker));
-      const dz = max(zReceiver.sub(zBlocker), float(0));
-      const tanTheta = sin(u.angularRadius).div(max(cos(u.angularRadius), float(1e-3)));
+        const avgBlocker = blockerSum.div(max(blockerCount, float(1e-4)));
+        const hasBlocker = step(float(0.5), blockerCount);
 
-      // Finite source: R_p = R_L (z_r - z_b)/z_b.
-      // Directional:   R_p = (z_r - z_b) tan(theta), origin-invariant.
-      const penumbra = mix(
-        p.params.w.mul(dz).div(max(zBlocker, float(0.01))),
-        dz.mul(tanTheta),
-        args.isDirectional,
-      );
-      const worldToUV = mix(
-        zReceiver.mul(max(p.params.z, float(0.001))),
-        max(p.params.z, float(0.001)),
-        args.isDirectional,
-      );
-      const radiusTile = clamp(penumbra.div(max(worldToUV, float(0.001))), 0, 0.12)
-        .mul(hasBlocker);
-      const radiusUV = radiusTile.mul(p.rect.zw);
+        // PCSS needs LINEAR light-view distance, not the raw NDC depth stored in
+        // the atlas. Decode both projections:
+        //   ortho:       z = near + ndc*(far-near)
+        //   perspective: z = near*far / (far - ndc*(far-near))
+        const near = p.params.x;
+        const far = p.params.y;
+        const span = max(far.sub(near), float(0.001));
+        const linearDepth = (ndc: TslNode): TslNode => mix(
+          near.mul(far).div(max(far.sub(ndc.mul(span)), float(0.001))),
+          near.add(ndc.mul(span)),
+          args.isDirectional,
+        );
+        const zReceiver = u.depthOrigin.add(linearDepth(p.receiver));
+        const zBlocker = u.depthOrigin.add(linearDepth(avgBlocker));
+        const dz = max(zReceiver.sub(zBlocker), float(0));
+        const tanTheta = sin(u.angularRadius).div(max(cos(u.angularRadius), float(1e-3)));
 
-      const filterLit = float(0).toVar();
-      Loop(
-        { start: uint(0), end: u.filterSamples, type: 'uint', condition: '<', name: 's' },
-        ({ s }) => {
-          const i = float(s);
-          const theta = i.mul(GOLDEN_ANGLE).add(rotation).add(1.7);
-          const r = sqrt(i.add(0.5).div(max(u.filterSamples, float(1))))
-            .mul(max(radiusUV, halfTexel.x));
-          const offset = vec2(cos(theta), sin(theta)).mul(r).mul(aniso);
-          filterLit.addAssign(
-            bilinearCompare(shadowTexture, p.tileUV.add(offset), atlasTexel, p.rect, halfTexel, receiver),
-          );
-        },
-      );
-      filtered.assign(clamp(filterLit.div(max(u.filterSamples, float(1))), 0, 1));
+        // Finite source: R_p = R_L (z_r - z_b)/z_b.
+        // Directional:   R_p = (z_r - z_b) tan(theta), origin-invariant.
+        const penumbra = mix(
+          p.params.w.mul(dz).div(max(zBlocker, float(0.01))),
+          dz.mul(tanTheta),
+          args.isDirectional,
+        );
+        const worldToUV = mix(
+          zReceiver.mul(max(p.params.z, float(0.001))),
+          max(p.params.z, float(0.001)),
+          args.isDirectional,
+        );
+        const radiusTile = clamp(penumbra.div(max(worldToUV, float(0.001))), 0, 0.12)
+          .mul(hasBlocker);
+        const radiusUV = radiusTile.mul(p.rect.zw).toVar();
+
+        const filterLit = float(0).toVar();
+        // Smooth anti-aliasing floor (1.65 shadow texels) prevents small physical sun
+        // penumbras (< 1 texel) from collapsing all Vogel taps onto a single stair-stepped
+        // texel while still letting true wider physical penumbras expand seamlessly.
+        const minFilterUV = atlasTexel.mul(1.65);
+        const filterRad = max(radiusUV, minFilterUV).toVar();
+        Loop(
+          { start: uint(0), end: u.filterSamples, type: 'uint', condition: '<', name: 's' },
+          ({ s }) => {
+            const i = float(s);
+            const theta = i.mul(GOLDEN_ANGLE).add(rotation).add(1.7);
+            const r = sqrt(i.add(0.5).div(max(u.filterSamples, float(1))))
+              .mul(filterRad);
+            const offset = vec2(cos(theta), sin(theta)).mul(r).mul(aniso);
+            filterLit.addAssign(
+              bilinearCompare(shadowTexture, p.tileUV.add(offset), atlasTexel, p.rect, halfTexel, receiver, tsmShape),
+            );
+          },
+        );
+        filtered.assign(clamp(filterLit.div(max(u.filterSamples, float(1))), 0, 1));
+      });
     }).Else(() => {
       If(u.shadowPcf.greaterThan(0.5), () => {
         // --- Rung 1: contiguous 3x3 binomial Tent over sub-texel bilinear PCF ---
-        let pcfLit = float(0);
-        const pcfStep = atlasTexel.mul(clamp(u.shadowFilterRadius, 0.85, 1.35));
-        const tentOffsets = [
-          [-1, -1, 1], [0, -1, 2], [1, -1, 1],
-          [-1, 0, 2], [0, 0, 4], [1, 0, 2],
-          [-1, 1, 1], [0, 1, 2], [1, 1, 1],
-        ] as const;
-        for (const [ox, oy, kw] of tentOffsets) {
-          const tap = p.tileUV.add(vec2(ox, oy).mul(pcfStep));
-          pcfLit = pcfLit.add(
-            bilinearCompare(shadowTexture, tap, atlasTexel, p.rect, halfTexel, receiver).mul(kw),
-          );
-        }
+        // Rolled 2D loop (`ox, oy in {-1, 0, 1}`, weight `(2 - |ox|)*(2 - |oy|) / 16`)
+        // gives exact bit-identical 3x3 binomial Tent without 9x WGSL code bloat.
+        const pcfLit = float(0).toVar();
+        const pcfStep = atlasTexel.mul(clamp(u.shadowFilterRadius, 0.85, 1.35)).toVar();
+        Loop({ start: uint(0), end: uint(3), type: 'uint', condition: '<', name: 'oy' }, ({ oy }) => {
+          const dy = float(oy).sub(1);
+          const wy = float(2).sub(abs(dy));
+          Loop({ start: uint(0), end: uint(3), type: 'uint', condition: '<', name: 'ox' }, ({ ox }) => {
+            const dx = float(ox).sub(1);
+            const kw = float(2).sub(abs(dx)).mul(wy);
+            const tap = p.tileUV.add(vec2(dx, dy).mul(pcfStep));
+            pcfLit.addAssign(
+              bilinearCompare(shadowTexture, tap, atlasTexel, p.rect, halfTexel, receiver, tsmShape).mul(kw),
+            );
+          });
+        });
         filtered.assign(clamp(pcfLit.div(16), 0, 1));
       }).Else(() => {
         // --- Rung 0: hard compare at the centre tap ---
-        const centre = depthAt(shadowTexture, p.tileUV, p.rect, halfTexel);
+        const centre = depthAt(shadowTexture, p.tileUV, p.rect, halfTexel, tsmShape);
         filtered.assign(step(receiver, centre));
       });
     });
@@ -276,10 +333,19 @@ function sampleSlotVisibility(args: SampleArgs): TslNode {
   return outVis;
 }
 
-/** Stable per-pixel rotation for the Poisson/Vogel disks. */
-function diskRotation(screenUV: TslNode, resolution: TslNode): TslNode {
-  const pixel = screenUV.mul(resolution);
-  return fract(sin(dot(pixel, vec2(12.9898, 78.233))).mul(43758.5453)).mul(6.2831853);
+/**
+ * Interleaved Gradient Noise (Jimenez) per-pixel rotation for Poisson/Vogel disks.
+ * Adds golden-ratio temporal phase strictly when live TAA jitter is active (so TAA
+ * supersamples soft penumbras across 16 phases while deterministicCapture / taa=false
+ * remain 100% static).
+ */
+function diskRotation(session: RenderSession, screenUV: TslNode, resolution: TslNode): TslNode {
+  const f = session.frameUniforms;
+  const hasTaaJitter = step(float(1e-7), length(f.jitter));
+  const framePhase = mod(f.frame, float(64)).mul(5.588238).mul(hasTaaJitter);
+  const pixel = floor(screenUV.mul(resolution)).add(vec2(framePhase, framePhase.mul(0.75487766)));
+  const ign = fract(float(52.9829189).mul(fract(dot(pixel, vec2(0.06711056, 0.00583715)))));
+  return ign.mul(6.2831853);
 }
 
 /** Pick two candidate cascades and a smooth cross-cascade blend weight. */
@@ -349,10 +415,84 @@ export function buildSunShadowVisibility(
   normalView: TslNode,
   lightDirectionView: TslNode,
   screenUV: TslNode,
-  options?: { readonly includeContactShadow?: boolean },
+  options?: {
+    readonly includeContactShadow?: boolean;
+    /** Optional multiplexed TextureNode (serves SIGMA_SHADOW_SIGNAL when SIGMA is on, BendSSS when off) to stay <= 16 sampled textures. */
+    readonly sunAuxTexNode?: TslNode;
+    readonly sigmaShadowEnabled?: TslNode;
+  },
 ): TslNode {
   const includeContactShadow = options?.includeContactShadow ?? true;
   return Fn(() => {
+    const outSunVis = float(1).toVar('sunVisResult');
+    const auxTex = options?.sunAuxTexNode;
+    const sigmaGate = options?.sigmaShadowEnabled;
+    if (auxTex && sigmaGate) {
+      If(sigmaGate.greaterThan(0.5), () => {
+        // §14.2 SIGMA-lite resolved sun visibility (already includes 4+4 PCSS + Blocker Early-Out + BendSSS + À-Trous)
+        outSunVis.assign(clamp(auxTex.r, float(0), float(1)));
+      }).Else(() => {
+        const u = session.shadowAtlas.uniforms;
+        const lView = normalize(lightDirectionView);
+        const cosTheta = clamp(dot(normalView, lView), 0, 1);
+        const sinTheta = sqrt(max(float(1).sub(cosTheta.mul(cosTheta)), float(0)));
+        const selection = cascadeSelection(session, viewPosition.z.mul(-1));
+        const primarySlotU = uint(selection.primary);
+        const primaryParams = session.shadowAtlas.slotParamsTsl(primarySlotU);
+        const primaryRect = session.shadowAtlas.tileRectTsl(primarySlotU);
+        const tileTexels = max(primaryRect.z.div(max(u.shadowTexel.x, float(1e-6))), float(512));
+        const worldTexel = primaryParams.z.div(tileTexels);
+        const adaptiveNormalBias = max(worldTexel.mul(2.2), u.shadowNormalBias.mul(0.65));
+        const biased = vec4(
+          viewPosition.xyz.add(
+            normalView.mul(adaptiveNormalBias.mul(float(0.30).add(sinTheta.mul(0.70)))),
+          ),
+          1,
+        );
+        const slopeBias = u.shadowBias.mul(0.85).mul(float(1).add(sinTheta.mul(2.2)));
+        const rotation = diskRotation(session, screenUV, u.resolution);
+        const halfTexel = u.shadowTexel.mul(0.5);
+        const csmTexture = session.pool.current('ShadowDepth').textures[0]!;
+        const directional = float(1);
+
+        const visA = sampleSlotVisibility({
+          session,
+          shadowTexture: csmTexture,
+          slot: selection.primary,
+          viewPosition: biased,
+          bias: slopeBias,
+          rotation,
+          halfTexel,
+          isDirectional: directional,
+        });
+        const visB = float(1).toVar('cascadeSecondaryVisibility');
+        If(u.cascadeCount.greaterThan(1.5), () => {
+          visB.assign(sampleSlotVisibility({
+            session,
+            shadowTexture: csmTexture,
+            slot: selection.secondary,
+            viewPosition: biased,
+            bias: slopeBias,
+            rotation,
+            halfTexel,
+            isDirectional: directional,
+          }));
+        });
+        const shadowVis = clamp(mix(visA, visB, selection.blend), 0, 1);
+        if (!includeContactShadow) {
+          outSunVis.assign(shadowVis);
+        } else {
+          If(session.bendSss.uniforms.enabled.greaterThan(0.5), () => {
+            outSunVis.assign(blendBendSssWithPcssTsl(shadowVis, options.sunAuxTexNode!));
+          }).Else(() => {
+            const contact = buildContactShadow(session, lView, viewPosition, normalView);
+            outSunVis.assign(shadowVis.mul(contact));
+          });
+        }
+      });
+      return outSunVis;
+    }
+
     const u = session.shadowAtlas.uniforms;
     const lView = normalize(lightDirectionView);
     const cosTheta = clamp(dot(normalView, lView), 0, 1);
@@ -360,8 +500,9 @@ export function buildSunShadowVisibility(
     const selection = cascadeSelection(session, viewPosition.z.mul(-1));
     // Scale normal offset to the ACTUAL cascade world-texel size so tight near
     // cascades stay razor-grounded with zero Peter-Panning or fp32 acne.
-    const primaryParams = session.shadowAtlas.slotParams.element(uint(selection.primary));
-    const primaryRect = session.shadowAtlas.tileRects.element(uint(selection.primary));
+    const primarySlotU = uint(selection.primary);
+    const primaryParams = session.shadowAtlas.slotParamsTsl(primarySlotU);
+    const primaryRect = session.shadowAtlas.tileRectTsl(primarySlotU);
     const tileTexels = max(primaryRect.z.div(max(u.shadowTexel.x, float(1e-6))), float(512));
     const worldTexel = primaryParams.z.div(tileTexels);
     const adaptiveNormalBias = max(worldTexel.mul(2.2), u.shadowNormalBias.mul(0.65));
@@ -373,7 +514,7 @@ export function buildSunShadowVisibility(
     );
     // Absorbs 8-bit G1 normal quantization on grazing lit walls without Peter-Panning.
     const slopeBias = u.shadowBias.mul(0.85).mul(float(1).add(sinTheta.mul(2.2)));
-    const rotation = diskRotation(screenUV, u.resolution);
+    const rotation = diskRotation(session, screenUV, u.resolution);
     const halfTexel = u.shadowTexel.mul(0.5);
     const csmTexture = session.pool.current('ShadowDepth').textures[0]!;
     const directional = float(1);
@@ -405,16 +546,18 @@ export function buildSunShadowVisibility(
       }));
     });
     const shadowVis = clamp(mix(visA, visB, selection.blend), 0, 1);
-    // §1.5: screen-space contact shadow belongs to the SUN's visibility, not
-    // to P06_Source. Folding it in here makes it affect deferred P05a/P05b,
-    // the GI source (through DirectDiffuseIrradiance) AND forward F02, while
-    // leaving emissive surfaces and local lights untouched. Transparent
-    // surfaces opt out since they do not populate opaque 1x sceneDepth.
     if (!includeContactShadow) {
       return shadowVis;
     }
-    const contact = buildContactShadow(session, lView, viewPosition, normalView);
-    return shadowVis.mul(contact);
+    const combinedVis = shadowVis.toVar('sunCombinedVis');
+    If(session.bendSss.uniforms.enabled.greaterThan(0.5), () => {
+      const bendSample = textureLevel(session.bendSss.outputTexture, screenUV, 0);
+      combinedVis.assign(blendBendSssWithPcssTsl(shadowVis, bendSample));
+    }).Else(() => {
+      const contact = buildContactShadow(session, lView, viewPosition, normalView);
+      combinedVis.assign(shadowVis.mul(contact));
+    });
+    return combinedVis;
   })();
 }
 
@@ -438,21 +581,22 @@ export function buildLocalShadowVisibility(
     // no storage lookup, no blocker search, no variable-kernel PCF.
     const visibility = float(1).toVar();
     If(shadowSlot.greaterThanEqual(0), () => {
-      // The six point-light cameras are oriented along WORLD +-X/+-Y/+-Z
-      // (see ShadowAtlasController.buildLocal), but `surfaceToLight` is a
-      // VIEW-space vector. Selecting the cube face in view space makes point
-      // shadows slide or vanish as soon as the camera rotates. Rotate the
-      // light->receiver direction back into world space first.
+      // Rotate light->receiver direction into world space, then pick either
+      // 6-face cubemap (`pointMode === 0`) or branchless 4-dot Liao 2010 TSM
+      // (`pointMode >= 1`: `rect_4tile` or `packed_square_1tile`).
       const d = session.envState.viewToWorldDir(surfaceToLight.mul(-1));
+      const basePointMode = session.shadowAtlas.slotShapesTsl(uint(shadowSlot)).w;
       const ax = abs(d.x);
       const ay = abs(d.y);
       const az = abs(d.z);
       const isX = step(ay, ax).mul(step(az, ax));
       const isY = float(1).sub(isX).mul(step(az, ay));
       const isZ = clamp(float(1).sub(isX).sub(isY), 0, 1);
-      const face = isX.mul(mix(float(0), float(1), step(d.x, 0)))
+      const cubeFace = isX.mul(mix(float(0), float(1), step(d.x, 0)))
         .add(isY.mul(mix(float(2), float(3), step(d.y, 0))))
         .add(isZ.mul(mix(float(4), float(5), step(d.z, 0))));
+      const tsmFace = selectTsmFaceTsl(d);
+      const face = select(basePointMode.greaterThan(0.5), tsmFace, cubeFace);
       const slot = shadowSlot.add(face.mul(isPoint));
       const cosTheta = clamp(dot(normalView, surfaceToLight), 0, 1);
       const sinTheta = sqrt(max(float(1).sub(cosTheta.mul(cosTheta)), float(0)));
@@ -468,9 +612,10 @@ export function buildLocalShadowVisibility(
         slot,
         viewPosition: biased,
         bias: u.shadowBias.mul(float(1).add(sinTheta.mul(1.5))),
-        rotation: diskRotation(screenUV, u.resolution),
+        rotation: diskRotation(session, screenUV, u.resolution),
         halfTexel: u.localAtlasTexel.mul(0.5),
         isDirectional: float(0),
+        allowTsmQuadrant: true,
       }));
     });
     return visibility;
@@ -509,6 +654,8 @@ export function buildContactShadow(
     // transmittance (`trans *= 1 - stepOcc`) eliminates BOTH the 8 hard contour
     // stripes AND any dither grain!
     const trans = float(1).toVar('contactTransmittance');
+    // Uniform-branch skip when contactShadows is disabled + early-out on backfacing/sky pixels.
+    If(u.contactOn.greaterThan(0.5).and(facing.greaterThan(0.5)).and(geom.greaterThan(0.5)), () => {
     Loop(
       { start: uint(0), end: uint(CONTACT_STEPS), type: 'uint', condition: '<', name: 'k' },
       ({ k }) => {
@@ -548,6 +695,7 @@ export function buildContactShadow(
         trans.assign(trans.mul(float(1).sub(stepOcc)));
       },
     );
+    });
     const occlusion = clamp(float(1).sub(trans), 0, 1);
     const visibility = float(1).sub(occlusion.mul(0.92).mul(facing).mul(geom));
     return mix(float(1), visibility, u.contactOn.mul(u.shadowOn));
@@ -616,15 +764,18 @@ export function sampleVolumetricLocalShadow(
     const vis = float(1).toVar('volLocalVis');
     If(shadowSlot.greaterThanEqual(0).and(u.shadowOn.greaterThan(0.5)), () => {
       const d = session.envState.viewToWorldDir(voxelToLightView.mul(-1));
+      const basePointMode = session.shadowAtlas.slotShapesTsl(uint(shadowSlot)).w;
       const ax = abs(d.x);
       const ay = abs(d.y);
       const az = abs(d.z);
       const isX = step(ay, ax).mul(step(az, ax));
       const isY = float(1).sub(isX).mul(step(az, ay));
       const isZ = clamp(float(1).sub(isX).sub(isY), 0, 1);
-      const face = isX.mul(mix(float(0), float(1), step(d.x, 0)))
+      const cubeFace = isX.mul(mix(float(0), float(1), step(d.x, 0)))
         .add(isY.mul(mix(float(2), float(3), step(d.y, 0))))
         .add(isZ.mul(mix(float(4), float(5), step(d.z, 0))));
+      const tsmFace = selectTsmFaceTsl(d);
+      const face = select(basePointMode.greaterThan(0.5), tsmFace, cubeFace);
       const slot = shadowSlot.add(face.mul(isPoint));
       const p = projectIntoSlot(session, slot, vec4(viewPosition.xyz, 1));
       const halfTexel = u.localAtlasTexel.mul(0.5);
@@ -636,6 +787,7 @@ export function sampleVolumetricLocalShadow(
         p.rect,
         halfTexel,
         p.receiver.sub(bias),
+        p.shape,
       );
       vis.assign(mix(float(1), lit, p.inside));
     });

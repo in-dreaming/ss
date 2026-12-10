@@ -35,7 +35,10 @@ import type { PbrSurfaceDesc } from '../platform/three/createPlatform.js';
 import { asComputeRenderer } from '../platform/three/tsl.js';
 import { readRenderTargetStats } from '../platform/three/readback.js';
 import { LIGHT_STRIDE, type LightSpec } from '../render/lighting/lightTypes.js';
+import { generateStressLightRig } from '../render/lighting/restirDi.js';
+import { MAX_SHADOW_SLOTS, SHADOW_SLOT_STRIDE_VEC4 } from '../render/lighting/shadowAtlas.js';
 import type { DecalSpec } from '../render/materials/decals.js';
+import { runGpuScreenOracle } from '../benchmark/screenOracle.js';
 import {
   defaultSceneReflectionProbes,
   type ReflectionProbeSpec,
@@ -43,11 +46,20 @@ import {
 import { PipelineRegistry } from '../render/graph/PipelineRegistry.js';
 import { RenderGraph, fnv1a32, validateCompiledPlan } from '../render/graph/RenderGraph.js';
 import { FrameTimingRecorder } from '../render/graph/timing.js';
-import type { CompiledGraph, FrameContext, FrameTiming } from '../render/graph/types.js';
+import {
+  WebGpuPassTimestampProfiler,
+  aggregateLogicGroupTimings,
+} from '../render/graph/gpuTimestamps.js';
+import type { CompiledGraph, FrameContext, FrameTiming, LocalSignal } from '../render/graph/types.js';
 import { createDeferredPipeline } from '../render/pipelines/deferredScreenSpace.js';
 import { createForwardBaselinePipeline } from '../render/pipelines/forwardBaseline.js';
 import { createIndependentBaselinePipeline } from '../render/pipelines/independentBaseline.js';
+import {
+  createVisibilityBufferPipeline,
+  type VisibilityBufferPipelineHandle,
+} from '../render/pipelines/visibilityBufferPipeline.js';
 import { createThreeBundle, type ThreeBundle } from '../render/three/ThreeBundle.js';
+import { applyPostPreset, type PostPresetId } from '../render/post/postPresets.js';
 import { EnvironmentManager } from '../scene/EnvironmentManager.js';
 import { ReplayAnimator } from '../scene/ReplayAnimator.js';
 import type {
@@ -130,6 +142,7 @@ function cloneCamera(camera: CameraSample): CameraSample {
 export function createRuntime(options: RuntimeOptions): RuntimeApi {
   let config: RendererConfig = parseConfig(options.initialConfig ?? DEFAULT_RENDERER_CONFIG);
   let bundle: ThreeBundle | null = null;
+  let visibilityPipelineHandle: VisibilityBufferPipelineHandle | null = null;
   let graph: RenderGraph | null = null;
   let compiled: CompiledGraph | null = null;
   let executors: Map<string, (ctx: FrameContext<ThreeBundle>) => void | Promise<void>> = new Map();
@@ -142,7 +155,7 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
   let frameIndex = 0;
   let paused = false;
   let stepOnce = false;
-  let debugSignal: FrameSignal | null = null;
+  let debugSignal: FrameSignal | LocalSignal | null = null;
   let inputMode: InputSourceMode = 'live';
   let sceneId = 't01_color_bounce_box';
   let pipelineId = config.pipelineId || 'deferred_screen_space';
@@ -192,6 +205,7 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
   let benchmarkProgress: string | null = null;
   let lastBenchmarkSuite: BenchmarkSuiteResult | null = null;
   const timingRecorder = new FrameTimingRecorder();
+  const gpuProfiler = new WebGpuPassTimestampProfiler();
   const input = new InputSource([960, 540]);
   const registry = new PipelineRegistry();
   const envManager = new EnvironmentManager();
@@ -229,6 +243,7 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
     if (splitRightMode === 'ablation_no_gi') return `${pipelineId} (No GI)`;
     if (splitRightMode === 'ablation_no_fog') return `${pipelineId} (No Fog)`;
     if (splitRightMode === 'ablation_no_ssr') return `${pipelineId} (No SSR)`;
+    if (splitRightMode === 'ablation_deterministic_ssr') return `${pipelineId} (Deterministic SSR)`;
     return splitRightPipelineId;
   }
 
@@ -398,16 +413,15 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
       throw new Error(`PIPELINE_INVALID: ${issues.map((i) => `${i.code}:${i.passId}`).join(', ')}`);
     }
 
-    if (rebindScene && definition.materialAdapter) {
-      bundle.session.materials.reset();
-      rebindSceneMaterials(bundle.platform, definition.materialAdapter);
-    }
-
     graph = nextGraph;
     executors = definition.executors();
     pipelineId = id;
     config = { ...config, pipelineId: id };
     definition.activate?.();
+    if (rebindScene && definition.materialAdapter) {
+      bundle.session.materials.reset();
+      rebindSceneMaterials(bundle.platform, definition.materialAdapter);
+    }
     bundle.resetHistory();
     applyConfigUniforms();
     compile();
@@ -426,8 +440,13 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
     try {
       const definition = registry.get<ThreeBundle, PbrSurfaceDesc>(pipelineId);
       const adapter = definition.materialAdapter ?? bundle.deferredMaterialAdapter;
+      if (pipelineId === 'visibility_buffer_deferred') {
+        definition.activate?.();
+      }
       bundle.session.materials.reset();
       bundle.session.decals.clear();
+      bundle.session.caustics.clear();
+      bundle.session.weather.invalidateRainMap();
       bundle.session.dynamicMotion.clear();
       bundle.session.gpuCulling.clear();
       activeDynamicLab = null;
@@ -641,6 +660,8 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
     const ctx = frameContext(index);
     if (!ctx) return;
     const start = performance.now();
+    const shouldResolveGpu = opts?.resolveGpuTimestamp === true || index % 30 === 0;
+    const profilingActive = await gpuProfiler.prepareFrame(bundle.renderer, shouldResolveGpu);
     for (const pass of compiled.passes) {
       const executor = executors.get(pass.id);
       if (!executor) {
@@ -650,14 +671,28 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
       const end = timingRecorder.begin(pass.id, pass.timingGroup);
       await executor(ctx);
       end();
+      if (profilingActive) {
+        gpuProfiler.recordPassAfter(bundle.renderer, pass.id, pass.timingGroup);
+      }
     }
-    const shouldResolveGpu = opts?.resolveGpuTimestamp === true || index % 30 === 0;
     let frameGpuMs: number | null = opts?.resolveGpuTimestamp ? null : gpuFrameMs;
     if (shouldResolveGpu) {
       try {
-        const resolved = (await bundle.renderer.resolveTimestampsAsync('render')) ?? null;
-        gpuFrameMs = resolved;
-        frameGpuMs = resolved;
+        if (profilingActive) {
+          const resolved = await gpuProfiler.resolveFrame(bundle.renderer);
+          if (resolved.available && resolved.totalGpuMs !== null) {
+            timingRecorder.applyPassGpuTimings(resolved.passGpuMs);
+            gpuFrameMs = resolved.totalGpuMs;
+            frameGpuMs = resolved.totalGpuMs;
+          } else {
+            gpuFrameMs = null;
+            frameGpuMs = null;
+          }
+        } else {
+          const resolved = (await bundle.renderer.resolveTimestampsAsync('render')) ?? null;
+          gpuFrameMs = resolved;
+          frameGpuMs = resolved;
+        }
       } catch (error) {
         gpuFrameMs = null;
         frameGpuMs = null;
@@ -802,6 +837,8 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
       registry.register(createDeferredPipeline(bundle));
       registry.register(createForwardBaselinePipeline(bundle));
       registry.register(createIndependentBaselinePipeline(bundle));
+      visibilityPipelineHandle = createVisibilityBufferPipeline(bundle);
+      registry.register(visibilityPipelineHandle.definition);
 
       const initialPipelineId = registry.has(config.pipelineId)
         ? config.pipelineId
@@ -1013,6 +1050,15 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
           ...savedConfig,
           reflection: { ...savedConfig.reflection, enabled: false },
         });
+      } else if (splitRightMode === 'ablation_deterministic_ssr') {
+        targetConfig = parseConfig({
+          ...savedConfig,
+          reflection: {
+            ...savedConfig.reflection,
+            enabled: true,
+            tracingMode: 'deterministic',
+          },
+        });
       }
 
       if (targetPipelineId !== pipelineId || targetConfig !== config) {
@@ -1139,8 +1185,9 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
     },
     getConfig: () => config,
     applyScientificNeutralPost(neutralOptions) {
+      bundle?.setExternalCubeLut(null);
       api.setConfig(applyScientificNeutralPost(config, neutralOptions));
-      log('scientific neutral post applied (artistic/optical post disabled, outputTransformCount=1)');
+      log('scientific neutral post applied (artistic/optical post & external LUT disabled, outputTransformCount=1)');
     },
     setScene: async (id) => {
       await loadScene(id);
@@ -1681,14 +1728,22 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
       if (!bundle) throw new Error('runtime not started');
       const atlas = bundle.session.shadowAtlas;
       const gpu = asComputeRenderer(bundle.renderer);
-      const [matrices, rects, params, shapes, localDepth, csmDepth] = await Promise.all([
-        gpu.getArrayBufferAsync(atlas.matrixAttr).then((b) => Array.from(new Float32Array(b))),
-        gpu.getArrayBufferAsync(atlas.rectAttr).then((b) => Array.from(new Float32Array(b))),
-        gpu.getArrayBufferAsync(atlas.paramAttr).then((b) => Array.from(new Float32Array(b))),
-        gpu.getArrayBufferAsync(atlas.shapeAttr).then((b) => Array.from(new Float32Array(b))),
+      const [packedSlots, localDepth, csmDepth] = await Promise.all([
+        gpu.getArrayBufferAsync(atlas.slotDataAttr).then((b) => new Float32Array(b)),
         readRenderTargetStats(bundle.renderer, atlas.localTarget, 'LocalShadowAtlas'),
         bundle.readSignalStats('ShadowDepth'),
       ]);
+      const matrices: number[] = [];
+      const rects: number[] = [];
+      const params: number[] = [];
+      const shapes: number[] = [];
+      for (let s = 0; s < MAX_SHADOW_SLOTS; s += 1) {
+        const base = s * SHADOW_SLOT_STRIDE_VEC4 * 4;
+        for (let k = 0; k < 16; k += 1) matrices.push(packedSlots[base + k] ?? 0);
+        for (let k = 0; k < 4; k += 1) rects.push(packedSlots[base + 16 + k] ?? 0);
+        for (let k = 0; k < 4; k += 1) params.push(packedSlots[base + 20 + k] ?? 0);
+        for (let k = 0; k < 4; k += 1) shapes.push(packedSlots[base + 24 + k] ?? 0);
+      }
       return {
         matrices,
         rects,
@@ -1823,6 +1878,295 @@ export function createRuntime(options: RuntimeOptions): RuntimeApi {
       const changed = bundle.setDynamicScaleOverride(scale);
       if (changed) emit();
       return changed;
+    },
+    setChapter10Shading(opts) {
+      if (!bundle) throw new Error('runtime not started');
+      const u = bundle.session.allUniforms;
+      if (opts.specularOcclusion !== undefined && u.specularOcclusionOn) {
+        u.specularOcclusionOn.value = opts.specularOcclusion ? 1 : 0;
+      }
+      if (opts.multiBounceAo !== undefined && u.multiBounceAoOn) {
+        u.multiBounceAoOn.value = opts.multiBounceAo ? 1 : 0;
+      }
+      emit();
+    },
+    getGpuCapabilities() {
+      if (!bundle) {
+        return {
+          backendName: 'uninitialized',
+          hasTimestampQuery: false,
+          hasShaderF16: false,
+          hasSubgroups: false,
+          maxColorAttachmentBytesPerSample: 32,
+          maxStorageBufferBindingSize: 134_217_728,
+        };
+      }
+      return bundle.platform.queryCapabilities();
+    },
+    setVrrtEnabled(enabled: boolean) {
+      if (!bundle) throw new Error('runtime not started');
+      bundle.setVrrtEnabled(enabled);
+      log(`VRRT ${enabled ? 'enabled' : 'disabled'}`);
+      emit();
+    },
+    async readVrrtStats() {
+      if (!bundle) throw new Error('runtime not started');
+      return bundle.readVrrtStats();
+    },
+    readBendSssStats() {
+      if (!bundle) throw new Error('runtime not started');
+      return bundle.readBendSssStats();
+    },
+    async readRestirStats() {
+      if (!bundle) throw new Error('runtime not started');
+      return bundle.readRestirStats();
+    },
+    readCausticsStats() {
+      if (!bundle) throw new Error('runtime not started');
+      return bundle.readCausticsStats();
+    },
+    setCausticsWaveScaleOverride(scale: number | null) {
+      if (!bundle) throw new Error('runtime not started');
+      bundle.setCausticsWaveScaleOverride(scale);
+    },
+    async readAtmosphereStats() {
+      if (!bundle) throw new Error('runtime not started');
+      await waitForIdleRender();
+      return bundle.readAtmosphereStats();
+    },
+    readWeatherStats() {
+      if (!bundle) throw new Error('runtime not started');
+      return bundle.readWeatherStats();
+    },
+    applyRainyNightPreset() {
+      api.setConfig({
+        ...config,
+        inputMode: 'presentation',
+        comparisonMode: 'expanded_inputs',
+        reflection: {
+          ...config.reflection,
+          enabled: true,
+          tracingMode: 'stochastic_vndf',
+          coneFiltering: true,
+          localRayReuse: true,
+        },
+        fog: {
+          ...config.fog,
+          mode: 'froxel',
+          selfShadowing: true,
+          reflectionFog: true,
+        },
+        transparency: {
+          ...config.transparency,
+          mode: 'avboit',
+          particles: true,
+          particlePreset: 'rain_snow',
+        },
+        atmosphere: {
+          ...config.atmosphere,
+          enabled: true,
+          sunElevationDeg: -1.5,
+          sunAzimuthDeg: 210,
+          aerialPerspective: true,
+          dynamicSkyIbl: true,
+        },
+        weather: {
+          ...config.weather,
+          enabled: true,
+          wetness: 0.9,
+          puddleStrength: 0.78,
+          rippleIntensity: 0.85,
+          rainOcclusion: true,
+        },
+      });
+      log('applied §12.3 Rainy Night showcase preset (Weather + SSSR + AVBOIT rain + Froxel fog + Blue-Hour TOD)');
+    },
+    applyPostPreset(presetId: PostPresetId) {
+      const next = applyPostPreset(config, presetId);
+      if (presetId === 'scientific_neutral' && bundle) {
+        bundle.setExternalCubeLut(null);
+      }
+      api.setConfig(next);
+      log(`applied §13.5.2 post preset: ${presetId}`);
+    },
+    setExternalCubeLut(cubeText: string | null) {
+      if (!bundle) throw new Error('runtime not started');
+      const res = bundle.setExternalCubeLut(cubeText);
+      log(res ? `loaded .cube 3D LUT "${res.title}" (${res.size}^3)` : 'cleared external .cube 3D LUT');
+      emit();
+      return res;
+    },
+    async readColorLutStats() {
+      if (!bundle) throw new Error('runtime not started');
+      await waitForIdleRender();
+      return bundle.readColorLutStats();
+    },
+    async readColorScopesStats() {
+      if (!bundle) throw new Error('runtime not started');
+      await waitForIdleRender();
+      return bundle.readColorScopesStats();
+    },
+    async readChapter14Stats() {
+      if (!bundle) throw new Error('runtime not started');
+      await waitForIdleRender();
+      return bundle.readChapter14Stats();
+    },
+    async readVisibilityBufferStats() {
+      if (!bundle || !visibilityPipelineHandle) return null;
+      await waitForIdleRender();
+      return visibilityPipelineHandle.feature.readStats();
+    },
+    setChapter14LightRig(preset) {
+      if (!bundle) throw new Error('runtime not started');
+      if (preset === 'default') {
+        bundle.session.lights.setSceneLights(sceneLightRig);
+        log(`restored default scene light rig (${sceneLightRig.length} lights)`);
+        emit();
+        return sceneLightRig.length;
+      }
+      if (preset === 'tsm_12_points') {
+        // 12 calibrated colored shadow-casting point lights woven closely around
+        // the T05 lighting lab stepped occluder boxes (left), pillars, and BRDF
+        // spheres (right) at low-to-mid height so every box casts bold geometric
+        // shadows across the floor & walls with crisp contrast and zero clipping.
+        const anchors: readonly [number, number, number][] = [
+          [-5.1, 0.85, -2.0],
+          [-2.1, 0.95, -2.3],
+          [-4.7, 1.05, -4.7],
+          [-1.5, 1.15, -4.9],
+          [-4.3, 1.10, -7.4],
+          [-0.9, 1.25, -7.5],
+          [-3.8, 1.15, -10.1],
+          [-0.4, 1.25, -10.3],
+          [1.6, 0.90, -4.4],
+          [4.2, 0.95, -5.2],
+          [2.2, 1.05, -7.2],
+          [4.6, 1.10, -8.2],
+        ];
+        const pts: LightSpec[] = anchors.map((pos, i) => {
+          const angle = (i / 12) * Math.PI * 2;
+          return {
+            id: `tsm_pt_${i}`,
+            kind: 'point',
+            enabled: true,
+            position: pos,
+            color: [
+              0.55 + 0.45 * Math.cos(angle),
+              0.55 + 0.45 * Math.cos(angle + 2.09),
+              0.55 + 0.45 * Math.cos(angle + 4.18),
+            ],
+            intensity: 4.5,
+            range: 11.0,
+            castShadow: true,
+            sourceRadius: 0.2,
+          };
+        });
+        bundle.session.lights.setSceneLights(pts);
+        api.setConfig({
+          ...config,
+          lighting: {
+            ...config.lighting,
+            maxLights: 64,
+            directMode: 'clustered',
+            shadowMaps: true,
+            shadowFilter: 'pcf',
+            pointShadowBackend: 'tetrahedral_4face',
+            tsmPacking: 'packed_square_1tile',
+            localShadowBudget: 16,
+          },
+        });
+        log(`applied TSM 12-point shadow light rig (12 calibrated shadow-casting point lights + packed_square_1tile config)`);
+        emit();
+        return pts.length;
+      }
+      const is4096 = preset === 'stress_4096_lights';
+      const count = is4096 ? 4096 : 1024;
+      const rig = generateStressLightRig(count);
+      bundle.session.lights.setSceneLights(rig);
+      api.setConfig({
+        ...config,
+        lighting: {
+          ...config.lighting,
+          maxLights: is4096 ? 4096 : 1024,
+          directMode: 'restir_di',
+          restirDiCandidates: 8,
+          restirDiSpatialNeighbors: 2,
+          restirDiTemporalReuse: true,
+        },
+      });
+      log(`applied ReSTIR DI stress light rig (${rig.length} dynamic lights + restir_di config)`);
+      emit();
+      return rig.length;
+    },
+    async runScreenOracle(oracleOpts) {
+      return withOperationLock(async () => {
+        if (!bundle) throw new Error('runtime not started');
+        const wasRunning = running;
+        const savedConfig = config;
+        const savedDetEnabled = input.isDeterministicCapture;
+        const savedDetSeed = input.deterministicSeedFrame;
+        running = false;
+        try {
+          return await runGpuScreenOracle({
+            session: bundle.session,
+            config,
+            stepFrame: async () => {
+              await renderFrame(frameIndex);
+              frameIndex += 1;
+            },
+            setHistoryMaxFrames: (frames: number) => {
+              config = {
+                ...config,
+                transport: {
+                  ...config.transport,
+                  historyMaxFrames: frames,
+                },
+              };
+            },
+            setBatchSeed: (_b: number, seed: number) => {
+              // Pin jitter to [0, 0] on identical GBuffer pixels while advancing `history.frameId` cleanly!
+              input.setDeterministicCapture(true, seed);
+            },
+            ...(oracleOpts?.samplesPerPixel === undefined ? {} : { samplesPerPixel: oracleOpts.samplesPerPixel }),
+            ...(oracleOpts?.cyclesReferenceRgba === undefined ? {} : { cyclesReferenceRgba: oracleOpts.cyclesReferenceRgba }),
+            ...(oracleOpts?.cyclesWidth === undefined ? {} : { cyclesWidth: oracleOpts.cyclesWidth }),
+            ...(oracleOpts?.cyclesHeight === undefined ? {} : { cyclesHeight: oracleOpts.cyclesHeight }),
+          });
+        } finally {
+          input.setDeterministicCapture(savedDetEnabled, savedDetSeed);
+          config = savedConfig;
+          if (wasRunning) {
+            running = true;
+            raf = requestAnimationFrame(loop);
+          }
+        }
+      });
+    },
+    readLogicGroupTimings() {
+      return aggregateLogicGroupTimings(frames);
+    },
+    async profileGpuLogicGroups(count = 20) {
+      return withOperationLock(async () => {
+        if (!bundle) throw new Error('runtime not started');
+        const wasRunning = running;
+        running = false;
+        const sampled: FrameTiming[] = [];
+        try {
+          const n = Math.max(1, Math.min(120, Math.floor(count)));
+          for (let i = 0; i < n; i += 1) {
+            await renderFrameGuarded(frameIndex, { resolveGpuTimestamp: true });
+            frameIndex += 1;
+            if (lastTiming) sampled.push(lastTiming);
+          }
+          emit();
+          return aggregateLogicGroupTimings(sampled);
+        } finally {
+          if (wasRunning) {
+            running = true;
+            raf = requestAnimationFrame(loop);
+          }
+        }
+      });
     },
     setDynamicDemoState(patch: DynamicDemoStatePatch) {
       if (!bundle) throw new Error('runtime not started');

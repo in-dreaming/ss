@@ -1,0 +1,5 @@
+Blender Demo Scene — Classroom
+Author: Christophe Seux (Blender Foundation Demo Files)
+Source: https://download.blender.org/demo/test/classroom.zip
+License: CC0-1.0 (Public Domain Dedication)
+Modifications: Exported from classroom.blend to binary glTF 2.0 (.glb) via Blender 5.2.3 LTS with web-capped 1024px textures.

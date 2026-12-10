@@ -15,6 +15,17 @@ import type {
   BenchmarkSuiteResult,
 } from '../benchmark/runner.js';
 import type { CompiledGraph, FrameTiming, LocalSignal } from '../render/graph/types.js';
+import type { AggregatedGpuTimingReport } from '../render/graph/gpuTimestamps.js';
+import type { WebGpuCapabilities } from '../platform/three/createPlatform.js';
+import type { VrrtStats } from '../render/transport/vrrtTileClassifier.js';
+import type { SsRestirStats } from '../render/transport/ssRestir.js';
+import type { BendSssStats } from '../render/lighting/bendSss.js';
+import type { AtmosphereStats } from '../render/atmosphere/hillaireAtmosphere.js';
+import type { CausticsStats } from '../render/materials/causticsNewton.js';
+import type { WeatherStats } from '../render/materials/weatherWetness.js';
+import type { ColorLutBakeStats } from '../render/post/colorLutBake.js';
+import type { ColorScopesGpuStats } from '../render/post/colorScopes.js';
+import type { PostPresetId } from '../render/post/postPresets.js';
 import type { LightSpec } from '../render/lighting/lightTypes.js';
 import type { CameraSample, InputSourceMode } from '../core/InputSource.js';
 
@@ -22,7 +33,8 @@ export type SplitScreenRightMode =
   | 'pipeline'
   | 'ablation_no_gi'
   | 'ablation_no_fog'
-  | 'ablation_no_ssr';
+  | 'ablation_no_ssr'
+  | 'ablation_deterministic_ssr';
 
 /** §9.2 Real-time draggable GPU Split-Screen Wipe state. */
 export interface SplitScreenState {
@@ -108,7 +120,7 @@ export interface RuntimeStatus {
   configInputMode: InputMode;
   /** Honest note about registered pipelines and active pipeline status. */
   pipelineNote: string;
-  debugSignal: FrameSignal | null;
+  debugSignal: FrameSignal | LocalSignal | null;
   configHash: string;
   graph: CompiledGraph | null;
   lastTiming: FrameTiming | null;
@@ -180,6 +192,26 @@ import type { GpuCullingStats } from '../render/geometry/gpuCulling.js';
 import type { DynamicDemoStatePatch } from '../scene/dynamicGeometryLabScene.js';
 import type { AutoExposureGpuStats } from '../render/features/postProcessFeature.js';
 import type { DynamicResolutionStats } from '../render/reconstruction/jointBilateralUpsample.js';
+import type { RestirDiStats } from '../render/lighting/restirDi.js';
+import type { ShadowBlockerHiZStats } from '../render/lighting/shadowBlockerHierarchy.js';
+import type { SigmaShadowStats } from '../render/lighting/sigmaShadow.js';
+import type { TsmAtlasStats } from '../render/lighting/shadowAtlas.js';
+import type { SharcCacheStats } from '../render/transport/sharcCache.js';
+import type { VisibilityBufferStats } from '../render/features/visibilityBufferFeature.js';
+import type { ScreenOracleRunResult } from '../benchmark/screenOracle.js';
+
+/** §14 GPU readback of ReSTIR DI, Blocker Hi-Z, SIGMA-lite, TSM, SHaRC & capacity expansions. */
+export interface Chapter14Stats {
+  readonly restirDi: RestirDiStats;
+  readonly blockerHierarchy: ShadowBlockerHiZStats;
+  readonly sigmaShadow: SigmaShadowStats;
+  readonly tsm: TsmAtlasStats;
+  readonly sharc: SharcCacheStats;
+  readonly reversedZ: boolean;
+  readonly materialRecordCapacity: number;
+  readonly decalCapacity: number;
+  readonly localFogVolumeCapacity: number;
+}
 
 /** §8 GPU readback of Auto Exposure Compute histogram, 3-tier resolution, TAA jitter, and P07a 2-MRT. */
 export interface Chapter8Stats {
@@ -234,7 +266,7 @@ export interface RuntimeApi {
   setScene(sceneId: string): Promise<void>;
   setInputMode(mode: InputSourceMode): void;
   setPipeline(pipelineId: string): void;
-  setDebugSignal(signal: FrameSignal | null): void;
+  setDebugSignal(signal: FrameSignal | LocalSignal | null): void;
   setEnvironmentPreset(presetId: string): Promise<void>;
   setPaused(paused: boolean): void;
   stepFrame(): void;
@@ -428,6 +460,53 @@ export interface RuntimeApi {
   readChapter8Stats(): Promise<Chapter8Stats>;
   /** §8.3: Deterministic dynamic resolution scale override (`null` resumes closed-loop feedback). */
   setDynamicScaleOverride(scale: number | null): boolean;
+  /** §10.1: Toggle Cone-Cone Bent-Normal Specular Occlusion & Jimenez Multi-Bounce AO for A/B. */
+  setChapter10Shading(opts: { specularOcclusion?: boolean; multiBounceAo?: boolean }): void;
+  /** §10.2: Query probed WebGPU device capabilities (`timestamp-query`, `shader-f16`, `subgroups`). */
+  getGpuCapabilities(): WebGpuCapabilities;
+  /** §10.3: Enable/disable Variable-Rate Ray Tracing (VRRT) for signed A/B. */
+  setVrrtEnabled(enabled: boolean): void;
+  /** §10.3: Async GPU readback of VRRT 8x8 tile class counts, indirect workgroups & Load Balancer. */
+  readVrrtStats(): Promise<VrrtStats>;
+  /** §11.2: Snapshot of Bend Studio wave-based Compute 1D scanline SSS dispatch stats. */
+  readBendSssStats(): BendSssStats;
+  /** §11.3: Async GPU readback of Screen-Space ReSTIR GI reservoir & GI radiance stats. */
+  readRestirStats(): Promise<SsRestirStats>;
+  /** §12.1: Snapshot of real-time light-space dispersive caustics state. */
+  readCausticsStats(): CausticsStats;
+  /** §12.1: Diagnostic wave-scale override (`0` = calm flat water for energy conservation check; `null` = live waves). */
+  setCausticsWaveScaleOverride(scale: number | null): void;
+  /** §12.2: Async GPU readback of all 4 Hillaire 2020 atmosphere Compute LUTs & Dynamic Sky IBL. */
+  readAtmosphereStats(): Promise<AtmosphereStats>;
+  /** §12.3: Snapshot of Screen-Space Weather wetness / top-down rain-occlusion map state. */
+  readWeatherStats(): WeatherStats;
+  /** §12.3: One-click Bistro Rainy Night showcase preset (Weather + SSSR + AVBOIT rain + Froxel fog + Blue-Hour TOD). */
+  applyRainyNightPreset(): void;
+  /** §13.5.2: Apply one of the 5 curated PostProcess presets (`scientific_neutral` / `cinematic_filmic` / `anamorphic_neon` / `clean_hdr_showcase` / `architectural_outline`). */
+  applyPostPreset(presetId: PostPresetId): void;
+  /** §13.3.2: Parse and bind an external Adobe/Resolve `.cube` 3D LUT (`null` clears). */
+  setExternalCubeLut(cubeText: string | null): { readonly title: string; readonly size: number } | null;
+  /** §13.3.2: Async GPU readback of baked 32^3 Color 3D LUT + dirty-cache counters. */
+  readColorLutStats(): Promise<ColorLutBakeStats>;
+  /** §13.5.1: Async GPU readback of Compute RGB Parade / Waveform / Dual-Domain Exposure Histogram. */
+  readColorScopesStats(): Promise<ColorScopesGpuStats>;
+  /** §14: Async GPU readback of ReSTIR DI, Blocker Hi-Z, SIGMA-lite, TSM, SHaRC, Reversed-Z & capacity ceilings. */
+  readChapter14Stats(): Promise<Chapter14Stats>;
+  /** §14.5: Async GPU readback of Experimental Pipeline #4 (`visibility_buffer_deferred`) 8 B/sample rg32uint target. */
+  readVisibilityBufferStats(): Promise<VisibilityBufferStats | null>;
+  /** §14.1: Switch active scene lights to deterministic 1024/4096-light stress rig, 12-point TSM rig, or restore scene defaults. */
+  setChapter14LightRig(preset: 'default' | 'stress_1024_lights' | 'stress_4096_lights' | 'tsm_12_points'): number;
+  /** §14.5: Run high-sample deterministic Screen Oracle (64–256 spp) decomposing Cycles SMAPE into screen deficit vs denoiser/estimator error. */
+  runScreenOracle(options?: {
+    readonly samplesPerPixel?: number;
+    readonly cyclesReferenceRgba?: Float32Array | null;
+    readonly cyclesWidth?: number;
+    readonly cyclesHeight?: number;
+  }): Promise<ScreenOracleRunResult>;
+  /** §10.4: Aggregate real hardware WebGPU timestamps across the 8 canonical logic groups. */
+  readLogicGroupTimings(): AggregatedGpuTimingReport;
+  /** §10.4: Render `count` timestamp-profiled frames and return the 8-logic-group GPU P50/P95/P99 report. */
+  profileGpuLogicGroups(frames?: number): Promise<AggregatedGpuTimingReport>;
   /**
    * Deterministic live-camera injection for scripted GPU verification.
    * §1.9 uses it to place the dynamic screen 100% outside the view frustum

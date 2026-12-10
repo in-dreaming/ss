@@ -32,7 +32,9 @@ import {
   dotMatrixRows,
   exp,
   float,
+  length,
   max,
+  min,
   mix,
   normalMap,
   normalView,
@@ -63,17 +65,53 @@ import {
   REFLECTION_PROBE_ATLAS_SIGNAL,
 } from '../reflection/reflectionProbes.js';
 import { DEFAULT_WATER_PARAMS, iorToF0 } from '../materials/refractionWater.js';
+import {
+  CAUSTICS_MAP_SIGNAL,
+  CAUSTICS_RESOLUTION,
+  WATER_WAVE_CAPILLARY_WEIGHT,
+  newtonRefractScreenTsl,
+} from '../materials/causticsNewton.js';
+import { ATMOSPHERE_LUTS_SIGNAL } from './atmosphereFeature.js';
 import type { RenderSession } from '../session/RenderSession.js';
 import { makePassSpec, type RenderFeature } from './types.js';
 
 /** Full-res RGBA16F resolved refractive glass & water surface output + coverage `.a`. */
 export const REFRACTION_HDR_SIGNAL: LocalSignal = 'mat:RefractionHDR';
-export const REFRACTION_WATER_LOCAL_SIGNALS: readonly LocalSignal[] = [REFRACTION_HDR_SIGNAL];
+export const REFRACTION_WATER_LOCAL_SIGNALS: readonly LocalSignal[] = [
+  REFRACTION_HDR_SIGNAL,
+  CAUSTICS_MAP_SIGNAL,
+];
+
+export const CAUSTICS_PASS_SPEC: RenderPassSpec = makePassSpec(
+  'P14g_Caustics',
+  'P14g Light-Space Dispersive Caustics · Newton sun-ray projection + dFdx/dFdy area ratio (JCGT 2026)',
+  'shadow',
+  'M5',
+  [],
+  [CAUSTICS_MAP_SIGNAL],
+  'caustics',
+  {
+    requiresFeatures: ['light_space_caustics'],
+    condition: {
+      kind: 'allOf',
+      conditions: [
+        { kind: 'flag', path: 'materials.caustics', equals: true },
+        {
+          kind: 'anyOf',
+          conditions: [
+            { kind: 'flag', path: 'materials.transmission', equals: true },
+            { kind: 'flag', path: 'materials.water', equals: true },
+          ],
+        },
+      ],
+    },
+  },
+);
 
 export const REFRACTION_WATER_PASS_SPECS: readonly RenderPassSpec[] = [
   makePassSpec(
     'P14f_TransmissionWater',
-    'P14f Transmission & Water · unfogged ClearOpaqueHDR screen refraction + Beer-Lambert water',
+    'P14f Transmission & Water · unfogged ClearOpaqueHDR Newton refraction + Beer-Lambert water',
     'transparency',
     'M4',
     ['ClearOpaqueHDR', 'GBufferDepth'],
@@ -87,6 +125,7 @@ export const REFRACTION_WATER_PASS_SPECS: readonly RenderPassSpec[] = [
         'IndirectSpecularRadiance',
         REFLECTION_PROBE_ATLAS_SIGNAL,
         PLANAR_REFLECTION_SIGNAL,
+        ATMOSPHERE_LUTS_SIGNAL,
       ],
       condition: {
         kind: 'anyOf',
@@ -102,6 +141,7 @@ export const REFRACTION_WATER_PASS_SPECS: readonly RenderPassSpec[] = [
 export interface RefractionWaterUniforms {
   readonly transmissionEnabled: TslUniform<number>;
   readonly waterEnabled: TslUniform<number>;
+  readonly newtonRefractionEnabled: TslUniform<number>;
 }
 
 /**
@@ -116,9 +156,9 @@ function sampleSingleSurfaceFogTsl(
 ): { readonly scatter: TslNode; readonly transmittance: TslNode } {
   const f = session.frameUniforms;
   const tc = session.transparencyContext;
-  const fogOn = session.allUniforms['fogOn'] ?? float(0);
-  const froxelOn = session.allUniforms['froxelOn'] ?? float(0);
-  const fogMaxDist = session.allUniforms['fogMaxDist'] ?? float(40);
+  const fogOn = session.allUniforms['fogModeOn'] ?? session.allUniforms['fogOn'] ?? float(0);
+  const froxelOn = session.allUniforms['fogFroxelOn'] ?? session.allUniforms['froxelOn'] ?? float(0);
+  const fogMaxDist = session.allUniforms['fogMaxDistance'] ?? session.allUniforms['fogMaxDist'] ?? float(40);
   const fogDensity = session.allUniforms['fogDensity'] ?? tc.fogDensity;
 
   // Analytic Beer-Lambert fog at surfaceZ
@@ -206,7 +246,15 @@ function evaluateSurfaceReflectionTsl(
       .mul(step(float(0.0), hitDelta))
       .mul(step(hitDelta, slabThickness))
       .mul(float(1).sub(ssrHit));
-    const hitRad = session.sampleSignalLevel('ClearOpaqueHDR', clampedUV, 0).rgb;
+    const rawHitRad = session.sampleSignalLevel('ClearOpaqueHDR', clampedUV, 0).rgb;
+    const reflFogGate = session.allUniforms['reflectionFogOn'] ?? float(0);
+    const rFog = session.froxelVolume.integrateRaySegmentFogTsl(
+      worldPos,
+      reflWorld,
+      float(dist),
+      reflFogGate,
+    );
+    const hitRad = rawHitRad.mul(rFog.transmittance).add(rFog.inscatter);
     ssrColor.assign(mix(ssrColor, hitRad, hitMask));
     ssrHit.assign(max(ssrHit, hitMask.mul(edgeFade)));
   }
@@ -228,12 +276,15 @@ function evaluateSurfaceReflectionTsl(
     planarCol.assign(pSample.rgb);
   });
 
-  // Smooth fallback reflection: studio sky gradient in strict_screen, or HDRI IBL when allowed
+  // Smooth fallback reflection: studio sky gradient in strict_screen, HDRI IBL, or §12.2 Dynamic Sky IBL
   const upGrad = clamp(reflWorld.y.mul(0.5).add(0.5), float(0), float(1));
   const fallbackSky = mix(vec3(0.14, 0.17, 0.21), vec3(0.42, 0.52, 0.64), upGrad);
   const envTex = session.createDynamicEnvTextureNode(env.equirectUV(reflWorld));
   const envRefl = max(envTex.rgb.mul(env.envIntensity), vec3(0)).mul(env.envSpecularOn).mul(envAllowed);
-  const envOrSky = mix(fallbackSky.mul(0.45), envRefl, env.envSpecularOn.mul(envAllowed));
+  const dynSkyOn = session.atmosphere.uniforms.dynamicIblOn.mul(envAllowed);
+  const dynSkyRefl = max(session.atmosphere.sampleSkyViewTsl(reflWorld), vec3(0));
+  const baseEnvOrSky = mix(fallbackSky.mul(0.45), envRefl, env.envSpecularOn.mul(envAllowed));
+  const envOrSky = mix(baseEnvOrSky, dynSkyRefl, dynSkyOn);
 
   const screenRefl = mix(ssrColor, planarCol, planarConf);
   const screenConf = max(ssrHit, planarConf);
@@ -288,28 +339,64 @@ export function createRefractiveWaterMaterial(
       const timeSec = f.frame.div(60);
       const wx = positionWorld.x;
       const wz = positionWorld.z;
+      const waveScale = session.caustics.uniforms.waveScale;
       const p1 = wx.mul(2.8).add(wz.mul(1.9)).add(timeSec.mul(1.45));
       const q1 = wx.mul(1.7).sub(wz.mul(3.1)).sub(timeSec.mul(1.15));
       const p2 = wx.mul(6.4).sub(wz.mul(5.2)).add(timeSec.mul(2.35));
       const q2 = wx.mul(4.9).add(wz.mul(7.1)).sub(timeSec.mul(1.95));
-      const slopeX = cos(p1).mul(0.6).add(cos(p2).mul(0.4)).mul(wStrength);
-      const slopeZ = cos(q1).mul(0.6).add(cos(q2).mul(0.4)).mul(wStrength);
+      const p3 = wx.mul(9.2).add(wz.mul(6.8)).sub(timeSec.mul(2.85));
+      const q3 = wx.mul(7.4).sub(wz.mul(10.6)).add(timeSec.mul(3.15));
+      const slopeX = cos(p1).mul(0.55).add(cos(p2).mul(0.45)).add(cos(p3).mul(WATER_WAVE_CAPILLARY_WEIGHT)).mul(wStrength).mul(waveScale);
+      const slopeZ = cos(q1).mul(0.55).add(cos(q2).mul(0.45)).add(cos(q3).mul(WATER_WAVE_CAPILLARY_WEIGHT)).mul(wStrength).mul(waveScale);
       const worldWaveN = normalize(vec3(slopeX.negate(), float(1), slopeZ.negate()));
       // Transform world wave normal to view space via TRUE transpose of camWorldRows!
       const nView = session.envState.worldToViewDir(worldWaveN);
 
-      // Refracted underwater UV with foreground depth rejection
+      // Legacy single-step UV shift (A/B control when materials.newtonRefraction=false)
       const refractShift = vec2(slopeX, slopeZ).mul(0.045);
-      const candUV = clamp(screenUV.add(refractShift), vec2(0.004), vec2(0.996));
-      const candSd = textureLevel(session.sceneDepth.textures[0]!, candUV, 0);
-      const candBehind = step(myZ.sub(0.01), candSd.g).mul(step(float(0.5), candSd.a));
-      const bgUV = mix(screenUV, candUV, candBehind);
-      const bgZ = mix(
+      const legacyCandUV = clamp(screenUV.add(refractShift), vec2(0.004), vec2(0.996));
+      const legacyCandSd = textureLevel(session.sceneDepth.textures[0]!, legacyCandUV, 0);
+      const legacyCandBehind = step(myZ.sub(0.01), legacyCandSd.g).mul(step(float(0.5), legacyCandSd.a));
+      const legacyBgUV = mix(screenUV, legacyCandUV, legacyCandBehind);
+      const legacyBgZ = mix(
         mix(myZ.add(3.0), opaqueZ, hasOpaque),
-        candSd.g,
-        candBehind,
+        legacyCandSd.g,
+        legacyCandBehind,
       );
-      const waterDepth = max(bgZ.sub(myZ), float(0));
+
+      // §12.1 JCGT 2026 Tangent-plane Newton's method underwater Snell refraction (3 iterations)
+      const etaWater = float(1 / ior);
+      const cosIWater = clamp(dot(nView, V), float(0), float(1));
+      const sin2TWater = etaWater.mul(etaWater).mul(max(float(1).sub(cosIWater.mul(cosIWater)), float(0)));
+      const cosTWater = sqrt(max(float(1).sub(sin2TWater), float(0.001)));
+      const waterRefractDir = normalize(I.mul(etaWater).add(nView.mul(etaWater.mul(cosIWater).sub(cosTWater))));
+      const initWaterT = clamp(
+        max(mix(float(1.2), opaqueZ.sub(myZ), hasOpaque), float(0.05)).mul(0.55),
+        float(0.03),
+        float(8.0),
+      );
+      const newtonWater = newtonRefractScreenTsl(
+        session,
+        viewPos,
+        waterRefractDir,
+        myZ,
+        initWaterT,
+        float(8.0),
+        3,
+      );
+      const newtonOn = session.allUniforms['newtonRefractionEnabled'] ?? float(1);
+      const bgUV = mix(legacyBgUV, newtonWater.uv, newtonOn);
+      const bgZ = mix(legacyBgZ, newtonWater.hitZ, newtonOn);
+      // True 3D underwater Euclidean optical path length `||hitViewPos - viewPos||`
+      // for Beer-Lambert absorption under Snell refraction (view-Z delta `bgZ - myZ`
+      // underestimates steep downward-refracted rays!).
+      const hitViewPos = vec3(
+        bgUV.x.mul(2).sub(1).mul(f.camTanHalfFov).mul(f.camAspect).mul(bgZ),
+        float(1).sub(bgUV.y.mul(2)).mul(f.camTanHalfFov).mul(bgZ),
+        bgZ.negate(),
+      );
+      const path3D = length(hitViewPos.sub(viewPos)).mul(step(myZ, bgZ));
+      const waterDepth = mix(max(bgZ.sub(myZ), float(0)), path3D, newtonOn);
 
       // Sample UNFOGGED ClearOpaqueHDR for underwater floor
       const bgClear = session.sampleSignalLevel('ClearOpaqueHDR', bgUV, 0).rgb;
@@ -369,7 +456,7 @@ export function createRefractiveWaterMaterial(
     const cosT = sqrt(max(float(1).sub(sin2T), float(0.001)));
     const T_ray = normalize(I.mul(eta).add(N.mul(eta.mul(cosI).sub(cosT))));
 
-    // Volumetric exit point displacement (or thin-wall angular deflection)
+    // Legacy single-step volumetric exit projection (A/B control when newtonRefraction=false)
     const effectiveThick = Math.max(thickness, 0.04);
     const exitPos = viewPos.add(T_ray.mul(effectiveThick));
     const exitZ = max(exitPos.z.negate(), float(0.05));
@@ -386,7 +473,42 @@ export function createRefractiveWaterMaterial(
     const refHasGeom = step(float(0.5), refSd.a);
     const refBehind = mix(float(1), step(myZ.sub(0.02), refSd.g), refHasGeom);
     const useRefracted = inFrame.mul(refBehind);
-    const sampleUV = mix(screenUV, clampedRefractUV, useRefracted);
+    const legacySampleUV = mix(screenUV, clampedRefractUV, useRefracted);
+
+    // §12.1 JCGT 2026 Tangent-plane Newton's method screen refraction (3 iterations):
+    // for thick curved glass spheres/volumes, apply second glass->air exit refraction
+    // before marching to the true background surface intersection via tangent planes!
+    const glassNewtonOn = session.allUniforms['newtonRefractionEnabled'] ?? float(1);
+    const chordLen = float(effectiveThick).mul(max(cosT, float(0.32)));
+    const sphereExitPos = viewPos.add(T_ray.mul(chordLen));
+    const estSphereCenter = viewPos.sub(N.mul(effectiveThick * 0.5));
+    const exitNOut = normalize(sphereExitPos.sub(estSphereCenter).add(vec3(0, 0, -1e-4)));
+    const exitNIn = exitNOut.negate();
+    const cosI2 = clamp(dot(exitNIn, T_ray.negate()), float(0.05), float(1));
+    const sin2T2 = float(ior * ior).mul(max(float(1).sub(cosI2.mul(cosI2)), float(0)));
+    const tirOk = step(sin2T2, float(0.96));
+    const cosT2 = sqrt(max(float(1).sub(min(sin2T2, float(0.96))), float(0.04)));
+    const exitRayCurved = normalize(T_ray.mul(ior).add(exitNIn.mul(float(ior).mul(cosI2).sub(cosT2))));
+    const isThickGlass = step(float(0.15), float(thickness));
+    const startNewtonPos = mix(exitPos, sphereExitPos, isThickGlass);
+    const newtonRayDir = normalize(mix(T_ray, mix(T_ray, exitRayCurved, tirOk), isThickGlass));
+    const startNewtonZ = max(startNewtonPos.z.negate(), myZ);
+    const initGlassT = clamp(
+      max(mix(float(2.0), opaqueZ.sub(startNewtonZ), hasOpaque), float(0.08))
+        .div(max(newtonRayDir.z.negate(), float(0.25))),
+      float(0.04),
+      float(12.0),
+    );
+    const newtonGlass = newtonRefractScreenTsl(
+      session,
+      startNewtonPos,
+      newtonRayDir,
+      myZ,
+      initGlassT,
+      float(12.0),
+      3,
+    );
+    const sampleUV = mix(legacySampleUV, newtonGlass.uv, glassNewtonOn);
     const sampleBgSd = textureLevel(session.sceneDepth.textures[0]!, sampleUV, 0);
     const sampleBgHasGeom = step(float(0.5), sampleBgSd.a);
     const sampleBgZ = max(mix(myZ.add(10.0), sampleBgSd.g, sampleBgHasGeom), myZ);
@@ -460,43 +582,83 @@ export function createRefractionWaterFeature(
   session: RenderSession,
 ): RenderFeature & { readonly uniforms: RefractionWaterUniforms } {
   session.ensureLocalSignalTarget(REFRACTION_HDR_SIGNAL, 'render', { hdr: true, depth: true });
+  session.ensureFixedLocalSignalTarget(CAUSTICS_MAP_SIGNAL, CAUSTICS_RESOLUTION, CAUSTICS_RESOLUTION, {
+    hdr: true,
+    depth: false,
+  });
 
   const uniforms: RefractionWaterUniforms = {
     transmissionEnabled: uniform(1),
     waterEnabled: uniform(1),
+    newtonRefractionEnabled: uniform(1),
   };
   session.registerUniforms({
     transmissionEnabled: uniforms.transmissionEnabled,
     waterEnabled: uniforms.waterEnabled,
+    newtonRefractionEnabled: uniforms.newtonRefractionEnabled,
   });
 
   const clearZero = new Color(0, 0, 0);
 
   return {
     id: 'refraction_water',
-    passes: REFRACTION_WATER_PASS_SPECS,
+    passes: [CAUSTICS_PASS_SPEC, ...REFRACTION_WATER_PASS_SPECS],
     uniforms,
     update(ctx: FrameContext<RenderSession>): void {
       uniforms.transmissionEnabled.value = ctx.config.materials.transmission ? 1 : 0;
       uniforms.waterEnabled.value = ctx.config.materials.water ? 1 : 0;
+      uniforms.newtonRefractionEnabled.value = ctx.config.materials.newtonRefraction ? 1 : 0;
+      const causticsActive = ctx.config.materials.caustics
+        && (ctx.config.materials.transmission || ctx.config.materials.water);
+      session.caustics.uniforms.enabled.value = causticsActive ? 1 : 0;
+      session.caustics.uniforms.dispersion.value = ctx.config.materials.causticsDispersion;
+      session.caustics.uniforms.intensity.value = ctx.config.materials.causticsIntensity;
     },
     createExecutors(): ReadonlyMap<string, PassExecutor<RenderSession>> {
       const executors = new Map<string, PassExecutor<RenderSession>>();
 
-      executors.set('P14f_TransmissionWater', () => {
+      executors.set('P14g_Caustics', () => {
+        if (session.platform.queues.refractive.length === 0) {
+          session.bindZeroFallback(CAUSTICS_MAP_SIGNAL);
+          return;
+        }
+        session.clearSignalOverride(CAUSTICS_MAP_SIGNAL);
+        const target = session.pool.current(CAUSTICS_MAP_SIGNAL);
+        const lightDir = session.allUniforms['lightDirection']?.value as
+          | import('three/webgpu').Vector3
+          | undefined;
+        const ok = session.caustics.render(
+          target,
+          lightDir ?? session.caustics.uniforms.lightDirWorld.value,
+        );
+        if (!ok) {
+          session.bindZeroFallback(CAUSTICS_MAP_SIGNAL);
+        }
+      });
+
+      executors.set('P14f_TransmissionWater', (ctx) => {
         if (session.platform.queues.refractive.length === 0) {
           session.bindZeroFallback(REFRACTION_HDR_SIGNAL);
           return;
         }
         session.clearSignalOverride(REFRACTION_HDR_SIGNAL);
         const renderer = session.platform.renderer;
+        const rendererApi = renderer as unknown as { setClearDepth?: (d: number) => void };
+        const reversedZ = ctx.config.coordinates.depth === 'reversed';
+        const depthFunc = reversedZ ? 6 : 3; // GreaterEqualDepth : LessEqualDepth
+        for (const item of session.platform.queues.refractive) {
+          const m = item.mesh.material as { depthFunc?: number };
+          if (m.depthFunc !== depthFunc) m.depthFunc = depthFunc;
+        }
         const target = session.pool.current(REFRACTION_HDR_SIGNAL);
 
         session.platform.camera.layers.set(2);
         renderer.setRenderTarget(target);
         renderer.setClearColor(clearZero, 0);
+        rendererApi.setClearDepth?.(reversedZ ? 0 : 1);
         renderer.clear();
         renderer.render(session.platform.scene, session.platform.camera);
+        rendererApi.setClearDepth?.(1);
         renderer.setRenderTarget(null);
         session.platform.camera.layers.set(0);
         session.pool.swap(REFRACTION_HDR_SIGNAL);

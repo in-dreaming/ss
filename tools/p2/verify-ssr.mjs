@@ -377,31 +377,29 @@ try {
         ...c,
         transport: { ...c.transport, backend: 'none' },
         post: { ...c.post, taa: false },
-        reflection: { ...c.reflection, enabled: true, scale: 0.72, historyMaxFrames: n },
+        reflection: { ...c.reflection, enabled: true, scale: 1.0, historyMaxFrames: n },
       });
       api.setInputMode('live');
       api.setCamera({ position: [2.9, 1.35, 2.2], target: [3.4, 0.35, -3.5], fovDegrees: 52, near: 0.05, far: 1000 });
+      api.setSunIntensity(0.6, { preserveHistory: false });
     }, maxFrames);
     await stepFrames(10);
     const base = await page.evaluate(() => window.__P2_RUNTIME.readSignalStats('IndirectSpecularRadiance'));
 
-    // Moderate upward step (within Weber + neighborhood box) on a locked camera without history reset.
-    await page.evaluate((n) => {
-      const api = window.__P2_RUNTIME;
-      const c = api.getConfig();
-      api.setConfig({
-        ...c,
-        transport: { ...c.transport, backend: 'none' },
-        post: { ...c.post, taa: false },
-        reflection: { ...c.reflection, enabled: true, scale: 1.0, historyMaxFrames: n },
-      });
-    }, maxFrames);
+    // Moderate upward lighting step (within Weber + neighborhood box) on a locked camera
+    // without history reset (reflection.scale is strictly a resolution tier, not reflectance gain).
+    await page.evaluate(() => {
+      window.__P2_RUNTIME.setSunIntensity(3.0, { preserveHistory: true });
+    });
     await stepFrames(1);
     const f1 = await page.evaluate(() => window.__P2_RUNTIME.readSignalStats('IndirectSpecularRadiance'));
     await stepFrames(3);
     const f4 = await page.evaluate(() => window.__P2_RUNTIME.readSignalStats('IndirectSpecularRadiance'));
     await stepFrames(8);
     const f12 = await page.evaluate(() => window.__P2_RUNTIME.readSignalStats('IndirectSpecularRadiance'));
+    await page.evaluate(() => {
+      window.__P2_RUNTIME.setSunIntensity(null);
+    });
     return {
       base: base.mean[0],
       f1: f1.mean[0],

@@ -155,18 +155,39 @@ export function validateFeatureMatrixV2Guardrails(
 }
 
 /**
- * §0.2.2 Scientific Neutral Post-Processing check:
- * Returns true iff all artistic/stylized post-processing switches are disabled
- * (zero optical/stylized distortion before numerical Cycles / Oracle error
- * comparison) and exactly one output transform is configured.
+ * §0.2.2 / §13.1 Scientific Neutral Post-Processing check:
+ * Returns true iff all artistic/optical/stylized post-processing switches
+ * across Domain A, Domain B grading, and Domain C (including Scopes) are
+ * disabled (zero optical/stylized distortion before numerical Cycles / Oracle
+ * error comparison), tone mapper is canonical `aces_fitted`, and exactly one
+ * output transform is configured.
  */
 export function isScientificNeutralPost(config: RendererConfig): boolean {
+  const p = config.post;
   return (
-    config.post.autoExposure === false
-    && config.post.bloom === false
-    && config.post.depthOfField === false
-    && config.post.motionBlur === false
-    && config.post.outputTransformCount === 1
+    p.autoExposure === false
+    && p.bloom === false
+    && p.depthOfField === false
+    && p.motionBlur === false
+    && p.lensFlare === false
+    && p.anamorphicStreak === false
+    && p.starburst === false
+    && p.halation === false
+    && p.localToneMap === false
+    && p.colorGrading === false
+    && p.toneMapper === 'aces_fitted'
+    && p.sharpen === false
+    && p.smaa === false
+    && p.lensDistortion === false
+    && p.chromaticAberration === false
+    && p.vignette === false
+    && p.filmGrain === false
+    && p.dithering === false
+    && p.outline === false
+    && p.kuwahara === false
+    && p.retro === false
+    && p.colorScopes === 'off'
+    && p.outputTransformCount === 1
   );
 }
 
@@ -176,9 +197,9 @@ export interface ScientificNeutralOptions {
 }
 
 /**
- * §0.2.2 One-click switch to scientific neutral post-processing for unbiased
- * numerical evaluation & ABBA benchmarking. Preserves `schemaVersion: 4` strict
- * contract shape with zero unknown keys.
+ * §0.2.2 / §13.1 One-click switch to scientific neutral post-processing for
+ * unbiased numerical evaluation & ABBA benchmarking. Preserves `schemaVersion: 4`
+ * strict contract shape with zero unknown keys.
  */
 export function applyScientificNeutralPost(
   config: RendererConfig,
@@ -194,6 +215,25 @@ export function applyScientificNeutralPost(
       bloom: false,
       depthOfField: false,
       motionBlur: false,
+      lensDirtIntensity: 0,
+      lensFlare: false,
+      anamorphicStreak: false,
+      starburst: false,
+      halation: false,
+      localToneMap: false,
+      toneMapper: 'aces_fitted',
+      colorGrading: false,
+      sharpen: false,
+      smaa: false,
+      lensDistortion: false,
+      chromaticAberration: false,
+      vignette: false,
+      filmGrain: false,
+      dithering: false,
+      outline: false,
+      kuwahara: false,
+      retro: false,
+      colorScopes: 'off',
       outputTransformCount: 1,
     },
   };

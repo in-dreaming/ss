@@ -15,7 +15,7 @@
  *   - Deterministic seamless 32³ `Data3DTexture` (`noiseTex3D`) for 3D density
  *     volumes (`noise_box`);
  *   - Creation-order-independent additive Local Fog Volumes storage buffer
- *     (`MAX_LOCAL_FOG_VOLUMES = 16`, supporting `box`, `sphere`, `noise_box`);
+ *     (`MAX_LOCAL_FOG_VOLUMES = 64`, supporting `box`, `sphere`, `noise_box`);
  *   - 3D world-space temporal reprojection with automatic history invalidation
  *     on `lightingRevision`, `mediumRevision`, grid resize, or camera cut;
  *   - On-demand GPU `statsKernel` + `getArrayBufferAsync` readback (`readStats`).
@@ -88,6 +88,7 @@ import {
   hashMediumRevision,
   MAX_LOCAL_FOG_VOLUMES,
   REC709_LUMA,
+  VOLUMETRIC_SELF_SHADOW_STEPS,
   type FroxelGridDimensions,
   type GlobalFogMediumParams,
   type LocalFogVolumeSpec,
@@ -139,6 +140,8 @@ export interface FroxelVolumeUniforms {
   readonly ambientScatterGain: TslUniform<number>;
   readonly lightInscatterOn: TslUniform<number>;
   readonly volumetricShadowsOn: TslUniform<number>;
+  /** §12.4: Heterogeneous sun-direction volumetric self-shadowing gate (`fog.selfShadowing`). */
+  readonly selfShadowingOn: TslUniform<number>;
   readonly rgbTransmittanceOn: TslUniform<number>;
   readonly localVolumeCount: TslUniform<number>;
   readonly historyAlpha: TslUniform<number>;
@@ -287,6 +290,7 @@ export class FroxelVolumeState {
   private mediumRev = 1;
   private lastLightingRev = -1;
   private lastMaxDistance = 40;
+  private lastSelfShadowing = true;
   private historyReadIndex: 0 | 1 = 0;
   private historyValidFlag = false;
   private lastReset: string | null = 'initial';
@@ -311,6 +315,7 @@ export class FroxelVolumeState {
       initialConfig.fog.depthSlices,
     );
     this.lastMaxDistance = initialConfig.fog.maxDistanceMeters;
+    this.lastSelfShadowing = initialConfig.fog.selfShadowing;
 
     const { gridX, gridY, gridZ } = this.dims;
     this.injectTex3D = makeStorage3D(gridX, gridY, gridZ, 'FroxelInject3D');
@@ -350,6 +355,7 @@ export class FroxelVolumeState {
       ambientScatterGain: uniform(DEFAULT_GLOBAL_FOG_MEDIUM.ambientScatterGain),
       lightInscatterOn: uniform(initialConfig.fog.lightInscatter ? 1 : 0),
       volumetricShadowsOn: uniform(initialConfig.lighting.shadowMaps ? 1 : 0),
+      selfShadowingOn: uniform(initialConfig.fog.selfShadowing ? 1 : 0),
       rgbTransmittanceOn: uniform(initialConfig.fog.transmittance === 'rgb' ? 1 : 0),
       localVolumeCount: uniform(0),
       historyAlpha: uniform(fogHistoryAlpha(initialConfig.fog.historyMaxFrames)),
@@ -490,6 +496,10 @@ export class FroxelVolumeState {
       this.lastMaxDistance = config.fog.maxDistanceMeters;
       this.invalidateHistory('max_distance_change');
     }
+    if (config.fog.selfShadowing !== this.lastSelfShadowing) {
+      this.lastSelfShadowing = config.fog.selfShadowing;
+      this.invalidateHistory('self_shadow_toggle');
+    }
 
     const lightRev = this.session.lights.currentRevision;
     if (this.lastLightingRev >= 0 && lightRev !== this.lastLightingRev && !this.suppressAutoReset) {
@@ -507,6 +517,7 @@ export class FroxelVolumeState {
     u.maxDistance.value = Math.max(0.1, config.fog.maxDistanceMeters);
     u.lightInscatterOn.value = config.fog.lightInscatter ? 1 : 0;
     u.volumetricShadowsOn.value = config.lighting.shadowMaps ? 1 : 0;
+    u.selfShadowingOn.value = config.fog.selfShadowing ? 1 : 0;
     u.rgbTransmittanceOn.value = config.fog.transmittance === 'rgb' ? 1 : 0;
     u.fogEnabled.value = config.fog.mode === 'off' ? 0 : 1;
     u.froxelActive.value = config.fog.mode === 'froxel' ? 1 : 0;
@@ -571,6 +582,59 @@ export class FroxelVolumeState {
     const transmittanceLuma = mix(float(1), clamp(rawS.a, 0, 1), firstSliceFrac);
     const tauS = max(rawT.a, float(0)).mul(firstSliceFrac);
     return { scatter, transmittanceRgb, transmittanceLuma, tauS };
+  }
+
+  /**
+   * §12.4 Reusable TSL reflection-path fog integrator over an arbitrary 3D ray
+   * segment `(originWorld, rayWorld, segmentDistMeters)` (matching
+   * `applyReflectionPathFogCpu` verbatim).
+   */
+  integrateRaySegmentFogTsl(
+    originWorld: TslNode,
+    rayWorld: TslNode,
+    segmentDistMeters: TslNode,
+    enabled: TslNode,
+  ): { readonly transmittance: TslNode; readonly inscatter: TslNode } {
+    const u = this.uniforms;
+    const lumaVec = vec3(REC709_LUMA[0], REC709_LUMA[1], REC709_LUMA[2]);
+    const dist = max(segmentDistMeters, float(0));
+    const kh = max(u.heightFalloff, float(0.0001));
+    const dy0 = clamp(originWorld.y.sub(u.baseHeight), float(-25), float(25));
+    const surfH = clamp(exp(dy0.mul(kh).mul(-1)), float(0.15), float(1.45));
+    const a = clamp(rayWorld.y.mul(dist).mul(kh), float(-8), float(8));
+    const absA = abs(a);
+    const safeA = mix(float(0.002), a, step(float(0.002), absA));
+    const expInt = mix(
+      float(1).sub(a.mul(0.5)),
+      float(1).sub(exp(a.mul(-1))).div(safeA),
+      step(float(0.002), absA),
+    );
+    const baseOd = max(u.globalDensity, float(0))
+      .mul(dist)
+      .mul(float(0.35).add(float(0.65).mul(surfH).mul(expInt)));
+
+    const gAlb = clamp(u.globalAlbedo, vec3(0), vec3(1));
+    const tauSRgb = gAlb.mul(baseOd);
+    const tauARgb = vec3(1, 1, 1).sub(gAlb).mul(max(u.globalAbsorptionWeights, vec3(0))).mul(baseOd);
+    const rawTauTRgb = tauARgb.add(tauSRgb);
+    const tauTLuma = max(dot(rawTauTRgb, lumaVec), float(0));
+    const tauTEff = mix(vec3(tauTLuma, tauTLuma, tauTLuma), rawTauTRgb, u.rgbTransmittanceOn);
+
+    const tRgb = vec3(
+      exp(tauTEff.r.mul(-1)),
+      exp(tauTEff.g.mul(-1)),
+      exp(tauTEff.b.mul(-1)),
+    );
+    const sunDirW = normalize(u.sunDirectionWorld);
+    const phaseGain = float(1).add(clamp(dot(rayWorld, sunDirW), float(-0.5), float(1)).mul(0.22));
+    const oneMinusT = max(vec3(1, 1, 1).sub(tRgb), vec3(0));
+    const rawInscatter = vec3(u.ambientColor).mul(phaseGain).mul(gAlb).mul(oneMinusT);
+
+    const active = enabled.mul(u.fogEnabled);
+    return {
+      transmittance: mix(vec3(1, 1, 1), clamp(tRgb, vec3(0), vec3(1)), active),
+      inscatter: max(rawInscatter, vec3(0)).mul(active),
+    };
   }
 
   /**
@@ -880,17 +944,86 @@ export class FroxelVolumeState {
           clamp(u.globalPhaseG, float(-0.92), float(0.92)),
         );
 
-        // --- 3. Directional Sun CSM Volumetric Shadow + HG Phase (§4.1) ----
+        // --- 3. Directional Sun CSM Volumetric Shadow + §12.4 Self-Shadowing + HG Phase
         const sunVisRaw = sampleVolumetricSunShadow(this.session, viewPos);
         const sunVis = mix(float(1), sunVisRaw, u.volumetricShadowsOn);
-        const sunCos = dot(rayWorld, normalize(u.sunDirectionWorld));
+        const sunDirW = normalize(u.sunDirectionWorld);
+
+        // §12.4 Heterogeneous volumetric self-shadowing: 5-step non-uniform sun-march
+        // integrating global height fog + active local fog volumes along `+sunDirW` so
+        // dense fog clouds/smoke show sun-lit fronts and self-shadowed backsides!
+        const tauSunRgb = vec3(0).toVar('froxelSelfShadowTau');
+        If(u.selfShadowingOn.mul(u.fogEnabled).greaterThan(0.5), () => {
+          for (const [stepOff, stepDs] of VOLUMETRIC_SELF_SHADOW_STEPS) {
+            const sp = worldPos.add(sunDirW.mul(stepOff));
+            const sDy = clamp(sp.y.sub(u.baseHeight), float(-25), float(25));
+            const sHeightGain = float(0.35).add(
+              float(0.65).mul(clamp(exp(sDy.mul(u.heightFalloff).mul(-1)), float(0.15), float(1.45))),
+            );
+            const sGDens = max(u.globalDensity, float(0)).mul(sHeightGain);
+            const sStepT = gAlb.add(vec3(1, 1, 1).sub(gAlb).mul(max(u.globalAbsorptionWeights, vec3(0))))
+              .mul(sGDens).toVar('froxelSsStepT');
+
+            Loop({ start: uint(0), end: volCount, type: 'uint', condition: '<', name: 'k' }, ({ k }) => {
+              const base = k.mul(uint(VOLUME_STRIDE_VEC4));
+              const v0 = this.localVolumesNode.element(base);
+              const v1 = this.localVolumesNode.element(base.add(uint(1)));
+              const v2 = this.localVolumesNode.element(base.add(uint(2)));
+              const v3 = this.localVolumesNode.element(base.add(uint(3)));
+              const v4 = this.localVolumesNode.element(base.add(uint(4)));
+              const v5 = this.localVolumesNode.element(base.add(uint(5)));
+
+              const center = v0.xyz;
+              const shapeCode = v0.w;
+              const halfExt = max(v1.xyz, vec3(0.01));
+              const falloff = clamp(v1.w, float(0.001), float(1));
+              const rel = sp.sub(center);
+
+              const isSphere = step(float(0.5), shapeCode).mul(step(shapeCode, float(1.5)));
+              const isNoiseBox = step(float(1.5), shapeCode);
+              const sphDist = length(rel).div(max(halfExt.x, float(0.01)));
+              const boxRel = abs(rel).div(halfExt);
+              const boxDist = max(boxRel.x, max(boxRel.y, boxRel.z));
+              const metric = mix(boxDist, sphDist, isSphere);
+
+              const inside = step(metric, float(1));
+              const edgeT = clamp(float(1).sub(metric).div(max(falloff, float(0.001))), float(0), float(1));
+              const smoothW = edgeT.mul(edgeT).mul(float(3).sub(edgeT.mul(2))).mul(inside);
+              const localUVW = rel.div(halfExt).mul(0.5).add(0.5).mul(v3.w).add(v5.xyz);
+              const noiseDensity = texture3DLevel(this.noiseTex3D, localUVW, 0).r;
+              const noiseMod = mix(
+                float(1),
+                float(1).sub(v4.w).add(v4.w.mul(noiseDensity)),
+                isNoiseBox,
+              );
+              const wVol = smoothW.mul(noiseMod).mul(v5.w);
+              sStepT.addAssign(v2.xyz.add(v3.xyz).mul(wVol));
+            });
+
+            tauSunRgb.addAssign(sStepT.mul(stepDs));
+          }
+        });
+        const tauSunLuma = max(dot(tauSunRgb, lumaVec), float(0));
+        const tauSunEff = mix(vec3(tauSunLuma, tauSunLuma, tauSunLuma), tauSunRgb, u.rgbTransmittanceOn);
+        const selfShadowTrans = mix(
+          vec3(1, 1, 1),
+          vec3(
+            exp(tauSunEff.r.mul(-1)),
+            exp(tauSunEff.g.mul(-1)),
+            exp(tauSunEff.b.mul(-1)),
+          ),
+          u.selfShadowingOn,
+        );
+
+        const sunCos = dot(rayWorld, sunDirW);
         // Normalised 4*pi*p_g gives 1.0 when isotropic and a forward Tyndall peak when g > 0.
         const sunPhaseGain = henyeyGreensteinPhaseNode(sunCos, gEff).mul(float(4 * Math.PI));
         const sunLit = u.sunColor
           .mul(u.sunIntensity)
           .mul(u.sunScatterGain)
           .mul(sunPhaseGain)
-          .mul(sunVis);
+          .mul(sunVis)
+          .mul(selfShadowTrans);
         const ambientLit = u.ambientColor.mul(u.ambientScatterGain);
 
         // --- 4. Clustered Air Lights + Local Shadow Atlas + HG Phase (§4.1) -

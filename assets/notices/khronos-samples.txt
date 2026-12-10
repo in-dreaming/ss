@@ -1,0 +1,7 @@
+Khronos Group glTF-Sample-Assets (Fox, TransmissionTest, ClearCoatTest, MorphStressTest, ABeautifulGame)
+Source: https://github.com/KhronosGroup/glTF-Sample-Assets
+Licenses:
+  - Fox: CC0-1.0 / CC-BY-4.0 (model by Tomáš Míka / pixelmannen, rigged & converted by Khronos contributors)
+  - TransmissionTest, ClearCoatTest, MorphStressTest: CC0-1.0 (Ed Mackey / Analytical Graphics, Inc.)
+  - ABeautifulGame: CC0-1.0 (Eric Chadwick / Wayfair)
+Stored verbatim as binary glTF 2.0 (.glb) with SHA-256 verification.

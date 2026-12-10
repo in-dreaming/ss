@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 4,
+  "sceneId": "khronos_morph_stress_test",
+  "status": "cooked",
+  "kind": "downloaded",
+  "tier": "light",
+  "featureTags": [
+    "T07",
+    "morph_targets",
+    "animation",
+    "khronos_sample"
+  ],
+  "source": {
+    "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/MorphStressTest/glTF-Binary/MorphStressTest.glb",
+    "assetVersionOrCommit": "KhronosGroup/glTF-Sample-Assets@main",
+    "archiveSha256": "005f1d9dd938c553a506d6bf3d21830fc3f2ec3a199d9332e9a625baf7342bef",
+    "archiveBytes": 575900,
+    "archiveFilename": "MorphStressTest.glb",
+    "retrievedAtUTC": "2026-12-02T02:29:29.794Z",
+    "authors": [
+      "Ed Mackey",
+      "Khronos Group"
+    ]
+  },
+  "license": {
+    "spdxExpression": "CC0-1.0",
+    "licenseUrl": "https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/README.md",
+    "localNoticePath": "assets/notices/khronos-samples.txt",
+    "modifications": "Verbatim Khronos binary glTF 2.0 (.glb) sample asset.",
+    "citation": "Ed Mackey, Khronos Group, Khronos glTF-Sample-Assets (MorphStressTest.glb)"
+  },
+  "cooked": {
+    "uri": "assets/cooked/khronos/MorphStressTest.glb",
+    "sha256": "005f1d9dd938c553a506d6bf3d21830fc3f2ec3a199d9332e9a625baf7342bef",
+    "converterVersion": "{\"node\":\"v22.22.2\",\"mode\":\"glb-direct\"}",
+    "optionsHash": "005f1d9dd938c553a506d6bf3d21830fc3f2ec3a199d9332e9a625baf7342bef",
+    "unitScale": 1,
+    "upAxis": "Y",
+    "triangleCount": 2412,
+    "materialCount": 2,
+    "textureBytes": 345540,
+    "geometryBytes": 230360,
+    "transferBytes": 575900
+  },
+  "variants": [
+    {
+      "id": "web",
+      "uri": "assets/cooked/khronos/MorphStressTest.glb",
+      "sha256": "005f1d9dd938c553a506d6bf3d21830fc3f2ec3a199d9332e9a625baf7342bef",
+      "transferSetSha256": "005f1d9dd938c553a506d6bf3d21830fc3f2ec3a199d9332e9a625baf7342bef",
+      "transferSetFileCount": 1,
+      "maxTextureSize": 1024,
+      "triangleTarget": 2412,
+      "transferBytes": 575900,
+      "encoderVersions": {
+        "geometry": "khronos-glb-verbatim",
+        "texture": "glb-embedded"
+      },
+      "notes": "meshes=1, animations=3"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "base",
+      "description": "Khronos MorphStressTest（多变形目标压力测试）",
+      "cameraReplayId": "khronos_morph_stress_test_fixed_60",
+      "status": "available",
+      "reason": null
+    }
+  ],
+  "replay": {
+    "uri": "scenes/khronos/khronos_morph_stress_test.replay.json",
+    "sha256": "6b85b306c6943bb89f0c815f58b8d496b174490082e5239a28a464834d75b11b",
+    "tickRateHz": 60,
+    "seed": 36449,
+    "historyStart": "cold"
+  },
+  "reference": {
+    "rendererVersion": null,
+    "sceneHash": null,
+    "cameraHash": null,
+    "convergenceCriterion": null
+  },
+  "readiness": "ready"
+}

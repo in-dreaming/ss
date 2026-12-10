@@ -313,7 +313,7 @@ describe('v2.0 Architecture Redlines & Guardrails (todo_features2.md §0)', () =
 
     it('enforces T14 isolation: rejects post radiance feedback into SourceRadiance while allowing whitelisted non-radiance metadata', () => {
       const poisonedPasses = DEFERRED_PASSES.map((pass) => (
-        pass.id === 'P06_Source'
+        pass.id === 'P05a_DirectDiffuse'
           ? { ...pass, historyReads: [...(pass.historyReads ?? []), POST_HDR_SIGNAL], usesHistory: true }
           : pass
       ));
@@ -322,7 +322,7 @@ describe('v2.0 Architecture Redlines & Guardrails (todo_features2.md §0)', () =
         signalFallbacks: DEFERRED_SIGNAL_FALLBACKS,
       });
       const issues = poisoned.validate();
-      expect(issues.some((i) => i.code === 'T14_POST_FEEDBACK_VIOLATION' && i.passId === 'P06_Source')).toBe(true);
+      expect(issues.some((i) => i.code === 'T14_POST_FEEDBACK_VIOLATION' && i.passId === 'P05a_DirectDiffuse')).toBe(true);
 
       // Whitelisted non-radiance scheduling metadata (`post:ImportanceFeedback`) via historyReads is permitted
       const allowedFeedbackPasses = DEFERRED_PASSES.map((pass) => (

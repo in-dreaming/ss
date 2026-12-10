@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAtUTC": "2026-11-22T17:41:07.966Z",
+  "generatedAtUTC": "2026-12-02T09:44:35.724Z",
   "method": "SIGNED WebGPU GPU readback + raw-canvas A/B verification (Chapter 8: TAA/TAAU, P16_Post, 3-Tier Resolution + JBU, P07a 2-MRT + REBLUR-lite)",
   "ok": true,
   "passed": 17,
@@ -16,22 +16,22 @@
     {
       "name": "§8.4 2-MRT attachment #0 (DirectionalRadiance) & #1 (signed transport:DirectionalSH) GPU readback both valid",
       "ok": true,
-      "detail": "radLuma=0.2043 shX=[-0.922, 0.924]"
+      "detail": "radLuma=0.4028 shX=[-0.506, 0.610]"
     },
     {
       "name": "§8.4 REBLUR-lite encodes converged temporal age in IndirectDiffuseIrradiance.a",
       "ok": true,
-      "detail": "ageMean=0.9813 ageMax=1.0000"
+      "detail": "ageMean=0.9892 ageMax=1.0000"
     },
     {
       "name": "§8.3 AOFilteredDepth upgraded from 1/4 to 1/2 resolution with valid normalized depth & AO",
       "ok": true,
-      "detail": "aoSize=640x360 renderSize=1280x720 aoMean=0.8273 aoDepth=0.2243 sdDepth=0.2246"
+      "detail": "aoSize=640x360 renderSize=1280x720 aoMean=0.9457 aoDepth=0.2242 sdDepth=0.2246"
     },
     {
       "name": "§8.3 signalSize (transport.scale=0.5) & reflectionSignalSize (reflection.scale=1.0) decouple cleanly and upsampled back to renderSize via tangent-plane JBU GPU readback",
       "ok": true,
-      "detail": "signal=640x360 reflHit=1280x720 idi=1280x720 idiLuma=0.0978"
+      "detail": "signal=640x360 reflHit=1280x720 idi=1280x720 idiLuma=0.2149"
     },
     {
       "name": "§8.3 reflection.scale=0.5 independently resizes refl:HitBuffer with nearest-texel P09 resolve & zero NaNs",
@@ -41,7 +41,7 @@
     {
       "name": "§8.3 Dynamic resolution GPU readback decouples renderSize (0.75x GBuffer) from displaySize (1.0x TAAU FinalHDR)",
       "ok": true,
-      "detail": "gbuf=960x540 finalHDR=1280x720 taauVsNativeMAD=4.110"
+      "detail": "gbuf=960x540 finalHDR=1280x720 taauVsNativeMAD=3.730"
     },
     {
       "name": "§8.1 Halton(2,3) projection jitter advances across frames with ZERO fake velocity on static geometry",
@@ -56,7 +56,7 @@
     {
       "name": "§8.1 TAA ON vs OFF produces measurable sub-pixel anti-aliasing raw-canvas A/B delta",
       "ok": true,
-      "detail": "changedFrac=0.80% MAD=0.330"
+      "detail": "changedFrac=0.50% MAD=0.220"
     },
     {
       "name": "§8.2 All four P16_Post passes are pruned at zero GPU cost when disabled",
@@ -66,27 +66,27 @@
     {
       "name": "§8.2 Bloom (Karis 13-tap + 3×3 Tent) GPU readback lifts post:PostHDR & raw canvas while keeping SourceRadiance strictly isolated (T14)",
       "ok": true,
-      "detail": "baseLuma=0.2805 bloomLuma=0.3390 canvasMAD=1.600 T14_srcDelta=0.00e+0"
+      "detail": "baseLuma=0.3904 bloomLuma=0.4990 canvasMAD=3.840 T14_srcDelta=0.00e+0"
     },
     {
       "name": "§8.2 Auto Exposure Compute 64-bin atomicAdd GPU readback histogram adapts in SIGNED opposite directions to real scene radiance (dark > bright)",
       "ok": true,
-      "detail": "samples=9216 bins(dark/bright)=37/40 targetExp(dark/bright)=1.600/0.231 adapted=1.600/0.231"
+      "detail": "samples=9216 bins(dark/bright)=39/44 targetExp(dark/bright)=0.792/0.204 adapted=0.792/0.204"
     },
     {
       "name": "§8.2 Auto Exposure preserves manual exposureEV (+2 EV) as true exposure compensation without cancelling it out",
       "ok": true,
-      "detail": "targetDriftRel=2.50% postLuma(EV0/EV+2)=0.2944/1.1784"
+      "detail": "targetDriftRel=2.66% postLuma(EV0/EV+2)=0.2800/1.1202"
     },
     {
       "name": "§8.2 Depth of Field (layered CoC) produces signed bokeh raw-canvas A/B delta & valid post:ImportanceFeedback [0.35, 1.0]",
       "ok": true,
-      "detail": "dofMAD=0.430 cocMean=0.148 importance=[0.813, 1.000]"
+      "detail": "dofMAD=0.680 cocMean=0.137 importance=[0.858, 1.000]"
     },
     {
       "name": "§8.2 Motion Blur (Jimenez Tile Dilate + depth-aware blur) blurs moving pixels & writes post:ImportanceFeedback even with DOF off",
       "ok": true,
-      "detail": "mbSpeedNormMax=1.000 mbMAD=14.160 impRange=[0.350, 1.000]"
+      "detail": "mbSpeedNormMax=1.000 mbMAD=12.860 impRange=[0.350, 1.000]"
     },
     {
       "name": "Zero console / WebGPU validation errors across entire Chapter 8 suite",
@@ -101,16 +101,19 @@
         "P01c_GpuCull",
         "P01_Shadow",
         "P02_GBuffer",
+        "P02c_DecalCluster",
         "P03_Decal",
         "P03_Velocity",
         "P04b_HiZ",
+        "P04m_BendSSS",
+        "P04k_TemporalGradients",
+        "P04l_TileClassify",
         "P04f_SharedVisibility",
         "P04a_AODepth",
         "P04d_AreaLightPrefilter",
         "P04e_ReflectionProbe",
         "P04c_LightCull",
         "P05a_DirectDiffuse",
-        "P06_Source",
         "P07a_Transport",
         "P07b_DiffuseResolve",
         "P07s_SkinDiffusion",
@@ -120,7 +123,6 @@
         "P07e_RoughSpecular",
         "P09_SpecularResolve",
         "P10_OpaqueCompose",
-        "P12_FogCompose",
         "P14a_OITBoundsWarp",
         "P14b_OITExtinctionSplat",
         "P14c_OITIntegrate",
@@ -134,6 +136,10 @@
       "ch8": {
         "autoExposure": {
           "enabled": false,
+          "centerWeighted": true,
+          "locked": false,
+          "lowPercent": 0.1,
+          "highPercent": 0.95,
           "bins": [
             0,
             0,
@@ -210,7 +216,7 @@
         "resolution": {
           "enabled": false,
           "currentScale": 1,
-          "emaFrameMs": 3.5478130526864975,
+          "emaFrameMs": 8.12092192422673,
           "targetFrameMs": 16.666666666666668,
           "scaleChanges": 0,
           "renderSize": [
@@ -227,8 +233,8 @@
           ]
         },
         "jitterUV": [
-          0.00009765625,
-          0.00038580246913580234
+          -0.000244140625,
+          -0.0004886831275720165
         ],
         "lightingRevision": 1,
         "p07aMrtAttachments": 2
@@ -238,21 +244,21 @@
         "width": 1280,
         "height": 720,
         "mean": [
-          0.24454,
-          0.19499,
-          0.17871,
-          0.78252
+          0.44876,
+          0.3922,
+          0.3729,
+          0.77794
         ],
         "min": [
-          0,
-          0,
-          0,
+          0.00349,
+          0.0039,
+          0.00422,
           0.25
         ],
         "max": [
-          1.61523,
-          1.36426,
-          1.23535,
+          7.48047,
+          7.46875,
+          7.48438,
           1
         ],
         "nanCount": 0,
@@ -264,21 +270,21 @@
         "width": 1280,
         "height": 720,
         "mean": [
-          -0.02643,
-          -0.02711,
-          -0.23219,
-          1.03719
+          -0.02917,
+          -0.01299,
+          -0.07838,
+          1.28686
         ],
         "min": [
-          -0.92187,
-          -0.92334,
-          -0.92383,
-          0.11957
+          -0.50586,
+          -0.45801,
+          -0.54639,
+          0.46362
         ],
         "max": [
-          0.92383,
-          0.92334,
-          0.92139,
+          0.60986,
+          0.42285,
+          0.40454,
           1.57031
         ],
         "nanCount": 0,
@@ -290,21 +296,21 @@
         "width": 1280,
         "height": 720,
         "mean": [
-          0.24315,
-          0.19372,
-          0.17758,
-          0.98134
+          0.4561,
+          0.39802,
+          0.37819,
+          0.98917
         ],
         "min": [
-          0,
-          0,
-          0,
+          0.01186,
+          0.01086,
+          0.01017,
           0.27661
         ],
         "max": [
-          1.25879,
-          1.18457,
-          1.07129,
+          6.41797,
+          6.41406,
+          6.44141,
           1
         ],
         "nanCount": 0,
@@ -319,16 +325,16 @@
           "width": 640,
           "height": 360,
           "mean": [
-            0.22426,
-            -0.00917,
-            0.03946,
-            0.82728
+            0.22422,
+            -0.00953,
+            0.04201,
+            0.94572
           ],
           "min": [
             0.13306,
             -1,
             -1,
-            0.2002
+            0.36206
           ],
           "max": [
             0.31836,
@@ -345,9 +351,9 @@
           "width": 1280,
           "height": 720,
           "mean": [
-            0.2246,
-            4.49202,
-            0.87684,
+            0.22458,
+            4.4916,
+            0.87774,
             1
           ],
           "min": [
@@ -369,7 +375,7 @@
         "res": {
           "enabled": false,
           "currentScale": 1,
-          "emaFrameMs": 3.5478130526864975,
+          "emaFrameMs": 8.12092192422673,
           "targetFrameMs": 16.666666666666668,
           "scaleChanges": 0,
           "renderSize": [
@@ -390,7 +396,7 @@
         "res": {
           "enabled": false,
           "currentScale": 1,
-          "emaFrameMs": 3.4109023863487637,
+          "emaFrameMs": 7.035875868556553,
           "targetFrameMs": 16.666666666666668,
           "scaleChanges": 0,
           "renderSize": [
@@ -411,21 +417,21 @@
           "width": 640,
           "height": 360,
           "mean": [
-            0.10293,
-            0.08141,
-            0.07476,
-            0.81897
+            0.20982,
+            0.18549,
+            0.17736,
+            0.81633
           ],
           "min": [
-            0,
-            0,
-            0,
+            0.0015,
+            0.00173,
+            0.00185,
             0.25
           ],
           "max": [
-            0.73145,
-            0.68848,
-            0.62305,
+            3.77539,
+            3.76953,
+            3.7793,
             1
           ],
           "nanCount": 0,
@@ -437,21 +443,21 @@
           "width": 1280,
           "height": 720,
           "mean": [
-            0.11739,
-            0.09318,
-            0.0856,
-            0.95923
+            0.23742,
+            0.20964,
+            0.20024,
+            0.98011
           ],
           "min": [
-            0,
-            0,
-            0,
+            0.00734,
+            0.00675,
+            0.00634,
             0.27686
           ],
           "max": [
-            0.65625,
-            0.61768,
-            0.55957,
+            3.72852,
+            3.72656,
+            3.74219,
             1
           ],
           "nanCount": 0,
@@ -463,10 +469,10 @@
           "width": 1280,
           "height": 720,
           "mean": [
-            0.36376,
-            0.3476,
-            1.29902,
-            0.17383
+            0.29511,
+            0.28843,
+            1.14558,
+            0.10042
           ],
           "min": [
             0,
@@ -475,21 +481,21 @@
             0
           ],
           "max": [
-            0.99707,
-            0.99854,
-            4.66797,
-            0.88574
+            0.99756,
+            0.99805,
+            5.68359,
+            0.99561
           ],
           "nanCount": 0,
           "infCount": 0,
-          "zeroAlphaFraction": 0.27729
+          "zeroAlphaFraction": 0.40573
         }
       },
       "taauState": {
         "res": {
           "enabled": true,
           "currentScale": 0.75,
-          "emaFrameMs": 2.2225625193278127,
+          "emaFrameMs": 5.880851862384459,
           "targetFrameMs": 16.666666666666668,
           "scaleChanges": 1,
           "renderSize": [
@@ -510,9 +516,9 @@
           "width": 960,
           "height": 540,
           "mean": [
-            0.64428,
-            0.62419,
-            0.4868,
+            0.6439,
+            0.62446,
+            0.48679,
             0.03534
           ],
           "min": [
@@ -536,21 +542,21 @@
           "width": 1280,
           "height": 720,
           "mean": [
-            0.36065,
-            0.26071,
-            0.23027,
+            0.49886,
+            0.34905,
+            0.31374,
             1
           ],
           "min": [
-            0,
-            0,
-            0,
+            0.00221,
+            0.00243,
+            0.00266,
             1
           ],
           "max": [
             206,
             197.75,
-            190.25,
+            190.375,
             1
           ],
           "nanCount": 0,
@@ -560,28 +566,28 @@
       },
       "taauVsNative": {
         "comparable": true,
-        "meanAbsDiff": 4.11,
-        "changedFraction": 0.219,
-        "strongFraction": 0.021
+        "meanAbsDiff": 3.73,
+        "changedFraction": 0.164,
+        "strongFraction": 0.013
       }
     },
     "section81": {
       "jitterSamples": [
         [
-          -0.000146484375,
-          -0.00018004115226337452
+          0,
+          -0.00023148148148148152
         ],
         [
-          0.000244140625,
-          0.0002829218106995885
+          -0.0001953125,
+          0.00023148148148148144
         ],
         [
-          -0.000244140625,
-          -0.0004886831275720165
+          0.0001953125,
+          -0.0005401234567901235
         ],
         [
-          0.000146484375,
-          -0.000025720164609053535
+          -0.00029296875,
+          -0.00007716049382716053
         ]
       ],
       "maxStaticVel": 0,
@@ -593,63 +599,63 @@
       },
       "taaAb": {
         "comparable": true,
-        "meanAbsDiff": 0.33,
-        "changedFraction": 0.008,
-        "strongFraction": 0.002
+        "meanAbsDiff": 0.22,
+        "changedFraction": 0.005,
+        "strongFraction": 0
       }
     },
     "section82": {
       "prunedAllPost": true,
       "bloom": {
-        "baseLuma": 0.2805373,
-        "bloomLuma": 0.33899614599999994,
+        "baseLuma": 0.390417248,
+        "bloomLuma": 0.49901546999999996,
         "bloomDiff": {
           "comparable": true,
-          "meanAbsDiff": 1.6,
-          "changedFraction": 0.036,
-          "strongFraction": 0.013
+          "meanAbsDiff": 3.84,
+          "changedFraction": 0.198,
+          "strongFraction": 0.019
         },
         "srcIsolationDelta": 0
       },
       "autoExposure": {
         "dark": {
           "totalSamples": 9216,
-          "nonZeroBins": 37,
-          "targetExposure": 1.6003034114837646,
-          "adaptedExposure": 1.6002627611160278
+          "nonZeroBins": 39,
+          "targetExposure": 0.7918136715888977,
+          "adaptedExposure": 0.7918136715888977
         },
         "bright": {
           "totalSamples": 9216,
-          "nonZeroBins": 40,
-          "targetExposure": 0.23068037629127502,
-          "adaptedExposure": 0.23096223175525665
+          "nonZeroBins": 44,
+          "targetExposure": 0.20354966819286346,
+          "adaptedExposure": 0.2038390338420868
         },
         "aeCanvasDiff": {
           "comparable": true,
-          "meanAbsDiff": 69.45,
-          "changedFraction": 0.975,
-          "strongFraction": 0.828
+          "meanAbsDiff": 60,
+          "changedFraction": 0.969,
+          "strongFraction": 0.794
         }
       },
       "dof": {
         "dofDiff": {
           "comparable": true,
-          "meanAbsDiff": 0.43,
-          "changedFraction": 0.008,
-          "strongFraction": 0.001
+          "meanAbsDiff": 0.68,
+          "changedFraction": 0.017,
+          "strongFraction": 0.003
         },
-        "cocMean": 0.1483,
+        "cocMean": 0.13705,
         "importanceRange": [
-          0.8125,
+          0.85791,
           1
         ]
       },
       "motionBlur": {
         "mbDiff": {
           "comparable": true,
-          "meanAbsDiff": 14.16,
-          "changedFraction": 0.467,
-          "strongFraction": 0.221
+          "meanAbsDiff": 12.86,
+          "changedFraction": 0.406,
+          "strongFraction": 0.198
         },
         "speedNormMax": 1
       }

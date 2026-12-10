@@ -47,7 +47,7 @@ import {
 import type { PbrSurfaceDesc } from '../../platform/three/createPlatform.js';
 import { factorRGBA } from '../../scene/materialHeuristics.js';
 import { accumulateDirectLights } from '../lighting/directLightLoop.js';
-import { LOCAL_SHADOW_ATLAS_SIGNAL } from '../lighting/shadowAtlas.js';
+import { LOCAL_SHADOW_ATLAS_SIGNAL, buildTsmClipKeepNode } from '../lighting/shadowAtlas.js';
 import type {
   AdaptedMeshMaterials,
   FrameContext,
@@ -301,9 +301,10 @@ export function createIndependentMaterialAdapter(
       if (cutoff > 0 && desc.map) {
         shadowMat = new MeshBasicNodeMaterial();
         shadowMat.side = desc.side !== undefined ? (desc.side as Side) : DoubleSide;
+        const shadowZ = clamp(modelViewProjection.z.div(modelViewProjection.w), 0, 1);
         assignMaterialNodes(shadowMat, {
-          colorNode: vec4(clamp(modelViewProjection.z.div(modelViewProjection.w), 0, 1)),
-          opacityNode: texture(desc.map, uv()).a.mul(fa),
+          colorNode: vec4(shadowZ, shadowZ, shadowZ, 1),
+          opacityNode: texture(desc.map, uv()).a.mul(fa).mul(buildTsmClipKeepNode(session.tsmClipCode)),
         });
         shadowMat.alphaTest = cutoff;
 

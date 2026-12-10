@@ -1,7 +1,8 @@
-import { Color, type Vector3 } from 'three/webgpu';
+import { Color, MeshBasicNodeMaterial, NoBlending, type Vector3 } from 'three/webgpu';
 import {
   Fn,
   abs,
+  assignMaterialNodes,
   clamp,
   dot,
   exp,
@@ -12,10 +13,12 @@ import {
   max,
   min,
   mix,
+  mrt,
   normalize,
   select,
   sqrt,
   step,
+  struct,
   texture3DLevel,
   uniform,
   uv,
@@ -34,6 +37,7 @@ import {
 } from '../session/RenderSession.js';
 import { REC709_LUMA } from '../fog/froxelMath.js';
 import { AREA_LIGHT_PREFILTER_SIGNAL } from './areaLightPrefilterFeature.js';
+import { ATMOSPHERE_LUTS_SIGNAL } from './atmosphereFeature.js';
 import { LIGHT_CULL_SIGNAL } from './lightClusterFeature.js';
 import { LOCAL_SHADOW_ATLAS_SIGNAL } from '../lighting/shadowAtlas.js';
 import { makePassSpec, type RenderFeature } from './types.js';
@@ -53,11 +57,43 @@ export const FOG_LOCAL_SIGNALS: readonly LocalSignal[] = [
   FOG_TRANSMITTANCE_TAUS_SIGNAL,
 ] as const;
 
-export function buildFogPassSpecs(opaqueInputSignal: GraphSignal = 'ClearOpaqueHDR'): readonly RenderPassSpec[] {
+export function buildFogPassSpecs(
+  opaqueInputSignal: GraphSignal = 'ClearOpaqueHDR',
+  emitDiagnosticSignals = true,
+  includeAtmosphere = false,
+): readonly RenderPassSpec[] {
+  const mediumWrites: readonly GraphSignal[] = emitDiagnosticSignals
+    ? ['OpaqueFogHDR', 'FogPrefix', FOG_TRANSMITTANCE_TAUS_SIGNAL]
+    : ['OpaqueFogHDR'];
+  const mediumOptionalReads: GraphSignal[] = includeAtmosphere
+    ? ['FroxelGrid', ATMOSPHERE_LUTS_SIGNAL]
+    : ['FroxelGrid'];
+  const mediumCondition = includeAtmosphere
+    ? {
+        kind: 'anyOf' as const,
+        conditions: [
+          { kind: 'flag' as const, path: 'fog.mode', equals: 'froxel' },
+          { kind: 'flag' as const, path: 'fog.mode', equals: 'analytic' },
+          {
+            kind: 'allOf' as const,
+            conditions: [
+              { kind: 'flag' as const, path: 'atmosphere.enabled', equals: true },
+              { kind: 'flag' as const, path: 'atmosphere.aerialPerspective', equals: true },
+            ],
+          },
+        ],
+      }
+    : {
+        kind: 'anyOf' as const,
+        conditions: [
+          { kind: 'flag' as const, path: 'fog.mode', equals: 'froxel' },
+          { kind: 'flag' as const, path: 'fog.mode', equals: 'analytic' },
+        ],
+      };
   return [
     makePassSpec(
       'P11a_Froxel',
-      'P11a Froxel 3D · inject (CSM/local shadow + HG + local volumes) -> temporal -> RGB prefix',
+      'P11a Froxel 3D · inject (CSM/local shadow + self-shadow + HG + local volumes) -> temporal -> RGB prefix',
       'medium',
       'M3',
       [],
@@ -76,39 +112,21 @@ export function buildFogPassSpecs(opaqueInputSignal: GraphSignal = 'ClearOpaqueH
     ),
     makePassSpec(
       'P11_Medium',
-      'P11 Medium / FogPrefix(S, T_lum) + fog:TransmittanceTauS(T_rgb, tau_s) from 3D Froxel',
-      'medium',
-      'M3',
-      ['GBufferDepth'],
-      ['FogPrefix', FOG_TRANSMITTANCE_TAUS_SIGNAL],
-      'medium',
-      {
-        optionalReads: ['FroxelGrid'],
-        condition: {
-          kind: 'anyOf',
-          conditions: [
-            { kind: 'flag', path: 'fog.mode', equals: 'froxel' },
-            { kind: 'flag', path: 'fog.mode', equals: 'analytic' },
-          ],
-        },
-      },
-    ),
-    makePassSpec(
-      'P12_FogCompose',
-      'P12 FogCompose · pure OpaqueFogHDR = T_rgb * Clear + S',
+      'P11+P12 Fused Medium & FogCompose (3-MRT OpaqueFogHDR + FogPrefix + TransmittanceTauS + Aerial Perspective)',
       'fog',
       'M3',
       [opaqueInputSignal, 'GBufferDepth'],
-      ['OpaqueFogHDR'],
+      mediumWrites,
       'fog',
       {
-        optionalReads: ['FogPrefix', FOG_TRANSMITTANCE_TAUS_SIGNAL],
+        optionalReads: mediumOptionalReads,
+        condition: mediumCondition,
       },
     ),
   ];
 }
 
-export const FROXEL_FOG_PASS_SPECS: readonly RenderPassSpec[] = buildFogPassSpecs('ClearOpaqueHDR');
+export const FROXEL_FOG_PASS_SPECS: readonly RenderPassSpec[] = buildFogPassSpecs('ClearOpaqueHDR', true, true);
 
 export interface FogFeatureUniforms {
   readonly fogDensity: TslUniform<number>;
@@ -128,6 +146,8 @@ export function createFroxelFogFeature(
   initialMode: string,
   initialMaxDist: number,
   opaqueInputSignal: GraphSignal = 'ClearOpaqueHDR',
+  emitDiagnosticSignals = true,
+  includeAtmosphere = false,
 ): RenderFeature & { readonly uniforms: FogFeatureUniforms } {
   const uniforms: FogFeatureUniforms = {
     fogDensity: uniform(initialMode === 'off' ? 0 : 0.035),
@@ -159,7 +179,7 @@ export function createFroxelFogFeature(
 
   return {
     id: 'froxel_fog',
-    passes: buildFogPassSpecs(opaqueInputSignal),
+    passes: buildFogPassSpecs(opaqueInputSignal, emitDiagnosticSignals, includeAtmosphere),
     uniforms,
     update(ctx: FrameContext<RenderSession>): void {
       const fv = session.froxelVolume;
@@ -174,7 +194,21 @@ export function createFroxelFogFeature(
 
       const gMed = fv.currentGlobalMedium;
       uniforms.fogDensity.value = ctx.config.fog.mode === 'off' ? 0 : gMed.density;
-      uniforms.fogColor.value.setRGB(gMed.ambientColor[0], gMed.ambientColor[1], gMed.ambientColor[2]);
+      if (includeAtmosphere && ctx.config.atmosphere.enabled) {
+        const tod = session.atmosphere.syncConfig(ctx.config);
+        fv.uniforms.ambientColor.value.setRGB(
+          tod.fogAmbientColor[0],
+          tod.fogAmbientColor[1],
+          tod.fogAmbientColor[2],
+        );
+        uniforms.fogColor.value.setRGB(
+          tod.fogAmbientColor[0],
+          tod.fogAmbientColor[1],
+          tod.fogAmbientColor[2],
+        );
+      } else {
+        uniforms.fogColor.value.setRGB(gMed.ambientColor[0], gMed.ambientColor[1], gMed.ambientColor[2]);
+      }
       uniforms.fogFroxelOn.value = ctx.config.fog.mode === 'froxel' ? 1 : 0;
       uniforms.fogModeOn.value = ctx.config.fog.mode === 'off' ? 0 : 1;
       uniforms.fogRgbTransmittanceOn.value = ctx.config.fog.transmittance === 'rgb' ? 1 : 0;
@@ -279,73 +313,97 @@ export function createFroxelFogFeature(
         return vec4(max(prefS.rgb, vec3(0)), clamp(prefS.a, 0, 1));
       })());
 
-      // --- P11_Medium outputs: FogPrefix(S, T_lum) + fog:TransmittanceTauS(T_rgb, tau_s)
-      const evalMedium = (): {
-        readonly fogPrefix: TslNode;
-        readonly transTauS: TslNode;
-      } => {
-        const cVp = session.viewPosition();
-        const pos = cVp.position.xyz;
-        const rayDistance = sqrt(max(dot(pos, pos), float(0))).mul(cVp.geom);
-        const screenViewRay = normalize(
-          vec3(
-            uv().x.mul(2).sub(1).mul(f.camTanHalfFov).mul(f.camAspect),
-            float(1).sub(uv().y.mul(2)).mul(f.camTanHalfFov),
-            float(-1),
-          ),
-        );
-        const rayWorld = toWorldDir(screenViewRay);
+      // §10.2 Fused 3-MRT P11_Medium + P12_FogCompose (24 B/sample):
+      // Evaluates 3D Froxel + analytic far continuation ONCE per fragment and
+      // simultaneously writes:
+      //   #0 `output`       -> OpaqueFogHDR  (T_rgb * Clear + S)
+      //   #1 `fogPrefix`    -> FogPrefix     (S, T_lum)
+      //   #2 `fogTransTauS` -> fog:TransmittanceTauS (T_rgb, tau_s)
+      const FogMrtStruct = struct(
+        { opaqueFog: 'vec4', fogPrefix: 'vec4', transTauS: 'vec4' },
+        'FogMediumComposeMrt',
+      );
+      const fusedFogMaterial = new MeshBasicNodeMaterial();
+      fusedFogMaterial.depthTest = false;
+      fusedFogMaterial.depthWrite = false;
+      fusedFogMaterial.blending = NoBlending;
+      {
+        const clearInputNode = session.sampleSignal(opaqueInputSignal);
+        const fogRes = Fn(() => {
+          const cVp = session.viewPosition();
+          const geom = cVp.geom;
+          const pos = cVp.position.xyz;
+          const rayDistance = sqrt(max(dot(pos, pos), float(0))).mul(geom);
+          const screenViewRay = normalize(
+            vec3(
+              uv().x.mul(2).sub(1).mul(f.camTanHalfFov).mul(f.camAspect),
+              float(1).sub(uv().y.mul(2)).mul(f.camTanHalfFov),
+              float(-1),
+            ),
+          );
+          const rayWorld = toWorldDir(screenViewRay);
 
-        // Analytic path (`fog.mode === 'analytic'`)
-        const ana = analyticFarMedium(rayWorld, float(0), rayDistance);
-        const anaTRgb = vec3(
-          exp(ana.tauTRgb.r.mul(-1)),
-          exp(ana.tauTRgb.g.mul(-1)),
-          exp(ana.tauTRgb.b.mul(-1)),
-        );
-        const anaTLuma = clamp(dot(anaTRgb, lumaVec), float(0), float(1));
+          // Analytic path (`fog.mode === 'analytic'`)
+          const ana = analyticFarMedium(rayWorld, float(0), rayDistance);
+          const anaTRgb = vec3(
+            exp(ana.tauTRgb.r.mul(-1)),
+            exp(ana.tauTRgb.g.mul(-1)),
+            exp(ana.tauTRgb.b.mul(-1)),
+          );
+          const anaTLuma = clamp(dot(anaTRgb, lumaVec), float(0), float(1));
 
-        // 3D StorageTexture Froxel path (`fog.mode === 'froxel'`) + analytic far continuation
-        const maxD = max(uniforms.fogMaxDistance, float(0.1));
-        const near = fv.samplePrefix3DNode(uv(), rayDistance);
-        const far = analyticFarMedium(rayWorld, maxD, max(rayDistance, maxD));
-        const farTRgb = vec3(
-          exp(far.tauTRgb.r.mul(-1)),
-          exp(far.tauTRgb.g.mul(-1)),
-          exp(far.tauTRgb.b.mul(-1)),
-        );
-        const froxelScatter = near.scatter.add(far.scatter.mul(near.transmittanceRgb));
-        const froxelTRgb = near.transmittanceRgb.mul(farTRgb);
-        const froxelTLuma = clamp(dot(froxelTRgb, lumaVec), float(0), float(1));
-        const froxelTauS = near.tauS.add(far.tauSLuma);
+          // 3D StorageTexture Froxel path (`fog.mode === 'froxel'`) + analytic far continuation
+          const maxD = max(uniforms.fogMaxDistance, float(0.1));
+          const near = fv.samplePrefix3DNode(uv(), rayDistance);
+          const far = analyticFarMedium(rayWorld, maxD, max(rayDistance, maxD));
+          const farTRgb = vec3(
+            exp(far.tauTRgb.r.mul(-1)),
+            exp(far.tauTRgb.g.mul(-1)),
+            exp(far.tauTRgb.b.mul(-1)),
+          );
+          const froxelScatter = near.scatter.add(far.scatter.mul(near.transmittanceRgb));
+          const froxelTRgb = near.transmittanceRgb.mul(farTRgb);
+          const froxelTLuma = clamp(dot(froxelTRgb, lumaVec), float(0), float(1));
+          const froxelTauS = near.tauS.add(far.tauSLuma);
 
-        const outScatter = mix(ana.scatter, froxelScatter, uniforms.fogFroxelOn);
-        const outTRgb = mix(anaTRgb, froxelTRgb, uniforms.fogFroxelOn);
-        const outTLuma = mix(anaTLuma, froxelTLuma, uniforms.fogFroxelOn);
-        const outTauS = mix(ana.tauSLuma, froxelTauS, uniforms.fogFroxelOn);
+          const outScatter = max(mix(ana.scatter, froxelScatter, uniforms.fogFroxelOn), vec3(0));
+          const outTRgb = clamp(mix(anaTRgb, froxelTRgb, uniforms.fogFroxelOn), vec3(0), vec3(1));
+          const outTLuma = clamp(mix(anaTLuma, froxelTLuma, uniforms.fogFroxelOn), float(0), float(1));
+          const outTauS = max(mix(ana.tauSLuma, froxelTauS, uniforms.fogFroxelOn), float(0));
 
-        return {
-          fogPrefix: vec4(max(outScatter, vec3(0)), clamp(outTLuma, 0, 1)),
-          transTauS: vec4(clamp(outTRgb, vec3(0), vec3(1)), max(outTauS, float(0))),
-        };
-      };
+          // Pure fog compose (identical semantics to legacy P12_FogCompose, zero extra pass!)
+          const scalarT = vec3(outTLuma, outTLuma, outTLuma);
+          const activeT = mix(scalarT, outTRgb, uniforms.fogRgbTransmittanceOn);
+          const localTrans = mix(vec3(1, 1, 1), activeT, geom.mul(uniforms.fogModeOn));
+          const localInscatter = outScatter.mul(geom).mul(uniforms.fogModeOn);
 
-      const mediumPrefixMaterial = makeFullscreenMaterial(() => Fn(() => evalMedium().fogPrefix)());
-      const mediumTransTauSMaterial = makeFullscreenMaterial(() => Fn(() => evalMedium().transTauS)());
+          // §12.2 Hillaire 2020 3D Aerial Perspective LUT integration (identity when atmosphere off)
+          const aerial = includeAtmosphere
+            ? session.atmosphere.sampleAerialPerspectiveTsl(uv(), rayDistance)
+            : { scatter: vec3(0), transmittance: float(1) };
+          const apT = mix(float(1), aerial.transmittance, geom);
+          const apS = aerial.scatter.mul(geom);
+          const trans = localTrans.mul(apT);
+          const inscatter = localInscatter.add(localTrans.mul(apS));
+          const fogged = clearInputNode.rgb.mul(trans).add(inscatter);
+          const tLuma = clamp(dot(trans, lumaVec), float(0), float(1));
 
-      session.onDispose(() => {
-        mirrorInjectMaterial.dispose();
-        mirrorGridMaterial.dispose();
-        mediumPrefixMaterial.dispose();
-        mediumTransTauSMaterial.dispose();
-      });
+          return FogMrtStruct(
+            max(vec4(fogged, tLuma), vec4(0)),
+            vec4(inscatter, tLuma),
+            vec4(outTRgb.mul(apT), outTauS),
+          );
+        })().toVar('fogComposeMrt');
+        assignMaterialNodes(fusedFogMaterial, {
+          mrtNode: mrt({
+            output: fogRes.get('opaqueFog'),
+            fogPrefix: fogRes.get('fogPrefix'),
+            fogTransTauS: fogRes.get('transTauS'),
+          }),
+        });
+      }
 
-      executors.set('P11a_Froxel', () => {
-        session.clearSignalOverride('FroxelGrid');
-        // 1. Dispatch the 3 real 3D WebGPU compute kernels (Inject -> Temporal -> Integrate)
-        fv.dispatch();
-
-        // 2. Refresh 2D diagnostic slice-atlas views for HUD / regression readback
+      const refreshFroxelDiagnosticMirrors = (): void => {
         session.platform.quad.material = mirrorInjectMaterial;
         session.platform.renderer.setRenderTarget(session.froxelInject);
         session.platform.quad.render(session.platform.renderer);
@@ -355,46 +413,40 @@ export function createFroxelFogFeature(
         session.platform.renderer.setRenderTarget(gridTarget);
         session.platform.quad.render(session.platform.renderer);
         session.platform.renderer.setRenderTarget(null);
-        session.pool.swap('FroxelGrid');
+      };
+      session.froxelDiagnosticRefresh = refreshFroxelDiagnosticMirrors;
+
+      session.onDispose(() => {
+        if (session.froxelDiagnosticRefresh === refreshFroxelDiagnosticMirrors) {
+          session.froxelDiagnosticRefresh = null;
+        }
+        mirrorInjectMaterial.dispose();
+        mirrorGridMaterial.dispose();
+        fusedFogMaterial.dispose();
+      });
+
+      executors.set('P11a_Froxel', () => {
+        session.clearSignalOverride('FroxelGrid');
+        // 1. Dispatch the 3 real 3D WebGPU compute kernels (Inject -> Temporal -> Integrate)
+        fv.dispatch();
+
+        // 2. §10.2 On-demand 2D diagnostic atlas mirror: only render in live loop when
+        // viewing `FroxelGrid` (GPU readbacks also trigger `froxelDiagnosticRefresh()`).
+        if (session.activeDebugSignal === 'FroxelGrid') {
+          refreshFroxelDiagnosticMirrors();
+        }
       });
 
       executors.set('P11_Medium', () => {
+        session.clearSignalOverride('OpaqueFogHDR');
         session.clearSignalOverride('FogPrefix');
         session.clearSignalOverride(FOG_TRANSMITTANCE_TAUS_SIGNAL);
         const renderer = session.platform.renderer;
-
-        session.platform.quad.material = mediumPrefixMaterial;
-        renderer.setRenderTarget(session.pool.current('FogPrefix'));
-        session.platform.quad.render(renderer);
-        session.pool.swap('FogPrefix');
-
-        session.platform.quad.material = mediumTransTauSMaterial;
-        renderer.setRenderTarget(session.pool.current(FOG_TRANSMITTANCE_TAUS_SIGNAL));
+        session.platform.quad.material = fusedFogMaterial;
+        renderer.setRenderTarget(session.pool.current('OpaqueFogHDR'));
         session.platform.quad.render(renderer);
         renderer.setRenderTarget(null);
-        session.pool.swap(FOG_TRANSMITTANCE_TAUS_SIGNAL);
       });
-
-      // Pure fog composition (no FSSS inside P12): supports both scalar & RGB transmittance!
-      executors.set(
-        'P12_FogCompose',
-        session.writeSignalPass('OpaqueFogHDR', () => {
-          const cVp = session.viewPosition();
-          const geom = cVp.geom;
-          const clear = session.sampleSignal(opaqueInputSignal).rgb;
-          const prefix = session.sampleSignal('FogPrefix');
-          const transTau = session.sampleSignal(FOG_TRANSMITTANCE_TAUS_SIGNAL);
-
-          const scalarT = vec3(prefix.a, prefix.a, prefix.a);
-          const rgbT = clamp(transTau.rgb, vec3(0), vec3(1));
-          const activeT = mix(scalarT, rgbT, uniforms.fogRgbTransmittanceOn);
-          const trans = mix(vec3(1, 1, 1), activeT, geom.mul(uniforms.fogModeOn));
-          const inscatter = prefix.rgb.mul(geom).mul(uniforms.fogModeOn);
-          const fogged = clear.mul(trans).add(inscatter);
-          const tLuma = clamp(dot(trans, lumaVec), float(0), float(1));
-          return max(vec4(fogged, tLuma), vec4(0));
-        }),
-      );
 
       return executors;
     },

@@ -173,7 +173,7 @@ function parseLightSpecs(entries: unknown): LightSpec[] {
  * which is required for the 1/16/64/256 GPU readback assertions.
  */
 function expandOrbitGenerator(generator: Record<string, unknown>): LightSpec[] {
-  const count = Math.max(1, Math.min(256, Math.round(asNumber(generator['count'], 16))));
+  const count = Math.max(1, Math.min(4095, Math.round(asNumber(generator['count'], 16))));
   const kind = generator['kind'] === 'spot' ? 'spot' : 'point';
   const intensity = asNumber(generator['intensity'], 0.8);
   const range = asNumber(generator['range'], 9);
@@ -250,6 +250,9 @@ export function listLightRigPresets(): readonly string[] {
     'cluster_stress_16',
     'cluster_stress_64',
     'cluster_stress_256',
+    'stress_1024_lights',
+    'stress_4096_lights',
+    'tsm_12_points',
   ];
 }
 
@@ -340,7 +343,7 @@ export async function loadSceneIntoPlatform(
         || sceneId === 't13_materials_lab'
         || sceneId === 't07_dynamic_geometry_lab'
         ? null
-        : `${entry.manifestPath.replace(/\/manifest\.json$/, '')}/${sceneId}.replay.json`;
+        : `${entry.manifestPath.replace(/\/[^/]+$/, '')}/${sceneId}.replay.json`;
   let loadedReplay: unknown = null;
   if (replayPath !== null) {
     try {
@@ -555,10 +558,17 @@ export async function loadSceneIntoPlatform(
     };
   }
 
-  const manifest = await fetchJson<{ cooked: { uri: string }; replay: { uri: string | null } }>(
+  const manifest = await fetchJson<{
+    cooked: { uri: string };
+    variants?: Array<{ id: string; uri: string }>;
+    replay: { uri: string | null };
+  }>(
     `/${entry.manifestPath}`,
   );
-  if (manifest.replay?.uri && manifest.replay.uri !== replayPath) {
+  const resolvedCookedUri = sceneId === 'bistro_exterior'
+    ? (manifest.variants?.find((v) => v.id === 'exterior_web')?.uri ?? manifest.cooked.uri)
+    : manifest.cooked.uri;
+  if (sceneId !== 'bistro_exterior' && manifest.replay?.uri && manifest.replay.uri !== replayPath) {
     try {
       loadedReplay = await fetchJson<unknown>(`/${manifest.replay.uri}`);
     } catch {
@@ -572,12 +582,31 @@ export async function loadSceneIntoPlatform(
     .detectSupport(platform.renderer);
   loader.setKTX2Loader(ktx2);
   loader.setMeshoptDecoder(MeshoptDecoder);
-  const gltf = await loader.loadAsync(`/${manifest.cooked.uri}`);
+  const gltf = await loader.loadAsync(`/${resolvedCookedUri}`);
 
   const items: MeshRenderItem[] = [];
   let meshes = 0;
   let transparentCount = 0;
   let implicitCutouts = 0;
+
+  // Detect defective FBX/obj2gltf exports where 100% of solid architectural
+  // materials were tagged `alphaMode: "BLEND"` with `opacity: 1.0` (e.g. Bistro Exterior).
+  const uniqueRawMats = new Set<Material>();
+  let rawBlendOpaqueAlpha = 0;
+  gltf.scene.traverse((object) => {
+    const maybeMesh = object as Mesh & { isMesh?: boolean };
+    if (!maybeMesh.isMesh) return;
+    const rawMat = Array.isArray(maybeMesh.material) ? maybeMesh.material[0] : maybeMesh.material;
+    if (rawMat && !uniqueRawMats.has(rawMat)) {
+      uniqueRawMats.add(rawMat);
+      const rm = rawMat as unknown as RawGltfMaterialLike;
+      if (rm.transparent === true && (rm.opacity ?? 1) >= 0.99) rawBlendOpaqueAlpha += 1;
+    }
+  });
+  const sanitizeAllBlendGltf = uniqueRawMats.size > 16 && rawBlendOpaqueAlpha === uniqueRawMats.size;
+  if (sanitizeAllBlendGltf) {
+    onLog(`scene ${sceneId}: detected all-BLEND glTF export (${uniqueRawMats.size} mats), restoring opaque architectural materials`);
+  }
 
   // Deduplicate adapted materials per (raw glTF Material, noShadowCast) so heavy
   // glTF scenes (e.g. Bistro: 2062 meshes sharing 70 materials) reuse 70 GPU
@@ -620,6 +649,7 @@ export async function loadSceneIntoPlatform(
       desc = extractGltfSurfaceDesc(
         rawMat as unknown as RawGltfMaterialLike,
         noShadowCast,
+        sanitizeAllBlendGltf,
       );
       const baseAdapted = adapter.adaptSurface(desc);
       if (cacheKey) {
@@ -826,7 +856,7 @@ export async function loadSceneIntoPlatform(
   const size = bounds.getSize(new Vector3());
   const radius = Math.max(size.x, size.y, size.z, 0.01);
 
-  const authored = (loadedReplay as {
+  const rawReplay = loadedReplay as {
     camera?: Array<{
       frame: number;
       position: [number, number, number];
@@ -835,10 +865,70 @@ export async function loadSceneIntoPlatform(
       near: number;
       far: number;
     }>;
-  } | null)?.camera?.[0];
+    frames?: Array<{
+      frame: number;
+      camera?: {
+        position: [number, number, number];
+        target: [number, number, number];
+        fovDegrees: number;
+        near: number;
+        far: number;
+      };
+    }>;
+  } | null;
+  const authored = rawReplay?.camera?.[0] ?? (
+    rawReplay?.frames?.[0]?.camera
+      ? { frame: rawReplay.frames[0].frame, ...rawReplay.frames[0].camera }
+      : undefined
+  );
+
+  // Curated interactive live-mode viewpoints for heavy downloaded scenes so
+  // users land inside the actual courtyard / cafe interior instead of the
+  // provisional AABB-derived replay frame 0 (replay mode still uses
+  // `loadedReplay.camera` directly and is completely unaffected).
+  const LIVE_HEAVY_CAMERAS: Record<string, CameraSample> = {
+    sponza_intel_web: {
+      position: [-9.5, 1.8, 0.2],
+      target: [3.5, 6.4, -0.2],
+      fovDegrees: 58,
+      near: 0.05,
+      far: 155,
+    },
+    bistro_web: {
+      position: [1.5, 1.8, 1.5],
+      target: [6.5, 1.6, -2.5],
+      fovDegrees: 55,
+      near: 0.05,
+      far: 90,
+    },
+    bistro_exterior: {
+      position: [-16.5, 2.3, -1.5],
+      target: [-1.5, 2.8, 0.8],
+      fovDegrees: 56,
+      near: 0.05,
+      far: 180,
+    },
+    san_miguel_web: {
+      position: [6.5, 2.0, 6.0],
+      target: [16.5, 4.6, 0.8],
+      fovDegrees: 56,
+      near: 0.05,
+      far: 285,
+    },
+  };
 
   let defaultCamera: CameraSample;
-  if (authored) {
+  if (LIVE_HEAVY_CAMERAS[sceneId]) {
+    const cam = LIVE_HEAVY_CAMERAS[sceneId]!;
+    defaultCamera = {
+      position: [...cam.position],
+      target: [...cam.target],
+      fovDegrees: cam.fovDegrees,
+      near: cam.near,
+      far: cam.far,
+    };
+    onLog(`scene ${sceneId}: using curated interactive viewpoint`);
+  } else if (authored) {
     defaultCamera = {
       position: [...authored.position],
       target: [...authored.target],
@@ -901,11 +991,26 @@ export async function loadSceneIntoPlatform(
     animatedItems: [],
     sceneLights,
     localFogVolumes: [],
-    // Indoor Bistro interior uses a realistic gentle indoor dust medium instead of
-    // thick 0.035/m outdoor mist so overhead pendant lamps don't white-out the room.
-    ...(sceneId === 'bistro_web' ? { globalFogOverrides: { density: 0.008 } } : {}),
+    // Large architectural / indoor scenes & cm-scale open assets use calibrated
+    // atmospheric extinction instead of thick 0.035 / m laboratory fog so shadows,
+    // fur albedo, and distant facades are never washed out.
+    ...(sceneId === 'bistro_web'
+      ? { globalFogOverrides: { density: 0.008 } }
+      : sceneId === 'bistro_exterior'
+        ? { globalFogOverrides: { density: 0.010 } }
+        : sceneId === 'sponza_intel_web'
+          ? { globalFogOverrides: { density: 0.010 } }
+          : sceneId === 'san_miguel_web'
+            ? { globalFogOverrides: { density: 0.008 } }
+            : sceneId === 'khronos_fox'
+              ? { globalFogOverrides: { density: 0.00025 } }
+              : sceneId === 'blender_classroom'
+                ? { globalFogOverrides: { density: 0.006 } }
+                : sceneId.startsWith('khronos_')
+                  ? { globalFogOverrides: { density: 0.004 } }
+                  : {}),
     decals: [],
     gltfMixer,
-    logMessage: `scene ${sceneId}: ${meshes} meshes (${transparentCount} transparent, ${implicitCutouts} alpha cutouts) from ${manifest.cooked.uri}, radius ${radius.toFixed(1)} m`,
+    logMessage: `scene ${sceneId}: ${meshes} meshes (${transparentCount} transparent, ${implicitCutouts} alpha cutouts) from ${resolvedCookedUri}, radius ${radius.toFixed(1)} m`,
   };
 }

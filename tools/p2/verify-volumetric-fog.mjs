@@ -118,11 +118,20 @@ try {
   // ------------------------------------------------------------------------
   await page.evaluate(() => window.__P2_RUNTIME.setScene('t12_volumetric_lab'));
   await patchConfig({
+    top: { inputMode: 'strict_screen' },
     lighting: {
+      environmentDiffuse: false,
+      environmentSpecular: false,
       shadowMaps: true,
       shadowCascades: 4,
       shadowFilter: 'pcf',
       localShadowBudget: 4,
+    },
+    transport: {
+      missPolicy: 'zero_with_confidence',
+    },
+    reflection: {
+      fallback: 'none',
     },
     fog: {
       mode: 'froxel',
@@ -148,6 +157,10 @@ try {
       mode: 'avboit',
       particles: false,
       particlePreset: 'off',
+    },
+    post: {
+      bloom: false,
+      autoExposure: false,
     },
   });
   await stepFrames(8);

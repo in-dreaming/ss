@@ -35,7 +35,8 @@ import type { ReplayFrame, ReplayFrameLight } from '../../contracts/index.js';
  * LIGHT_STRIDE stays 8: §1.7 needs NO storage-buffer expansion.
  */
 export const LIGHT_STRIDE = 8;
-export const MAX_LIGHTS = 256;
+/** §14.1: lifted from 256 to 4096 dynamic lights for Tile-Level ReSTIR DI (512 KiB storage). */
+export const MAX_LIGHTS = 4096;
 export const LIGHT_VEC4_COUNT = LIGHT_STRIDE * MAX_LIGHTS;
 /** Reserved id of the primary directional sun. */
 export const SUN_LIGHT_ID = '__sun__';
@@ -250,6 +251,8 @@ export class LightDatabase {
   readonly attribute: TslStorageAttribute;
   readonly gpuLights: TslStorageNode;
   readonly lightCount: TslUniform<number>;
+  /** Count of leading global lights (`directional` + `hemisphere`) packed at indices `0..globalLightCount-1`. */
+  readonly globalLightCount: TslUniform<number>;
   readonly lightingRevision: TslUniform<number>;
 
   private readonly data = new Float32Array(LIGHT_VEC4_COUNT * 4);
@@ -266,6 +269,7 @@ export class LightDatabase {
     this.attribute = new StorageBufferAttribute(LIGHT_VEC4_COUNT, 4) as TslStorageAttribute;
     this.gpuLights = storage(this.attribute, 'vec4', LIGHT_VEC4_COUNT).toReadOnly();
     this.lightCount = uniform(0);
+    this.globalLightCount = uniform(0);
     this.lightingRevision = uniform(0);
   }
 
@@ -480,6 +484,13 @@ export class LightDatabase {
     this.attribute.needsUpdate = true;
     this.activeLights = packed;
     this.lightCount.value = packed.length;
+    let globals = 0;
+    for (let i = 0; i < packed.length; i += 1) {
+      const k = packed[i]!.spec.kind;
+      if (k === 'directional' || k === 'hemisphere') globals += 1;
+      else break;
+    }
+    this.globalLightCount.value = globals;
     this.lightingRevision.value = this.revision;
 
     return { revision: this.revision, lightCount: packed.length, changed };

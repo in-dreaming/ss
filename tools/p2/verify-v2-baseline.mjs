@@ -423,7 +423,7 @@ const baselineSnapshot = {
       id: 'reference_and_per_pass_gpu_timing',
       severity: 'medium',
       summary: 'Offline Cycles 4096-SPP covers only T01 variants; lacking Screen Oracle and native WebGPU per-pass GPU timestamps (currently null under Three r187 aggregate timing).',
-      targetChapter: 'Chapter 10 (§10.5) & Chapter 14 (§14.4)',
+      targetChapter: 'Chapter 10 (§10.5) & Chapter 14 (§14.5)',
     },
   ],
   guardrailsVerified: {

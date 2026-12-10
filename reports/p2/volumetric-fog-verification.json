@@ -1,6 +1,6 @@
 {
   "chapter": "§4 Volumetric Fog, God Rays & FSSS-B (T10-T12)",
-  "timestamp": "2026-11-22T17:46:32.123Z",
+  "timestamp": "2026-12-02T09:48:03.472Z",
   "passed": 14,
   "failed": 0,
   "total": 14,
@@ -18,17 +18,17 @@
     {
       "name": "§4.1a Volumetric shadow sampling (CSM + local shadow atlas) carves God Ray shafts into 3D Froxel",
       "ok": true,
-      "detail": "qLuma on=0.1454 vs off=0.1928, contrast=0.9222 vs 0.8732, signed=-27.0547, mAD=27.05"
+      "detail": "qLuma on=0.1453 vs off=0.1928, contrast=0.9222 vs 0.8732, signed=-27.1138, mAD=27.14"
     },
     {
       "name": "§4.1b Off-screen spotlight injects volumetric God Ray beam even when emitter is outside frustum",
       "ok": true,
-      "detail": "qLuma on=0.1454 vs off=0.1364, signedCanvas=+15.4016"
+      "detail": "qLuma on=0.1453 vs off=0.1362, signedCanvas=+15.3831"
     },
     {
       "name": "§4.1c Henyey-Greenstein phase function boosts forward-scattered radiance when looking toward light",
       "ok": true,
-      "detail": "qLuma fwd=0.1326 vs back=0.0572, scatter fwd=1.2239 vs back=0.4803"
+      "detail": "qLuma fwd=0.1324 vs back=0.057, scatter fwd=1.2225 vs back=0.4795"
     },
     {
       "name": "§4.2 Local fog volumes (box/sphere/3D noise) voxelize additively & strictly order-independently",
@@ -53,22 +53,22 @@
     {
       "name": "§4.4b fog.transmittance=\"rgb\" separates per-channel Beer-Lambert attenuation (tints white cards cyan/blue vs achromatic scalar)",
       "ok": true,
-      "detail": "T_rgb=[0.5457,0.8265,0.9232] vs scalar=[0.74,0.74,0.74], card (B-R) rgb=14.9737 vs scalar=-1.9486, mAD=0.57"
+      "detail": "T_rgb=[0.5457,0.8265,0.9232] vs scalar=[0.74,0.74,0.74], card (B-R) rgb=14.5355 vs scalar=-2.0154, mAD=0.56"
     },
     {
       "name": "§4.4c Pure absorption (sigma_s=0) yields tau_s===0 and STRICTLY ZERO FSSS blur (vs non-zero blur when scatterOpticalDepth=false)",
       "ok": true,
-      "detail": "tauSMax=0/0, mAD(sep=true)=0 vs mAD(sep=false)=0.4"
+      "detail": "tauSMax=0/0, mAD(sep=true)=0 vs mAD(sep=false)=0.41"
     },
     {
       "name": "§4.5a Elek 2013 FSSS-B (paper_b) renders distinct physical neon halo AND reduces foreground black-pillar leakage vs FSSS-A",
       "ok": true,
-      "detail": "haloB=+4.4268, pillarLeak B=+0.0003 < A=+1.3234, mAD(B vs off)=0.54, mAD(B vs A)=2.33"
+      "detail": "haloB=+4.4104, pillarLeak B=+0.0003 < A=+1.3162, mAD(B vs off)=0.56, mAD(B vs A)=2.36"
     },
     {
       "name": "§4.5b fsss.transparentSources prunes P14e when OFF and emits multi-scale fog glow around transparent neon & additive sparks when ON",
       "ok": true,
-      "detail": "pass off=false on=true, sigMean off=0 on=0.1057, signedCanvas=+4.8977"
+      "detail": "pass off=false on=true, sigMean off=0 on=0.1057, signedCanvas=+5.0753"
     },
     {
       "name": "Zero runtime, console or WebGPU validation errors",
@@ -136,15 +136,15 @@
       "historyValid": true,
       "historyAlpha": 0.8888888888888888,
       "qMean": [
-        0.02199414372444153,
-        0.023344378918409348,
-        0.024866681545972824
+        0.021996766328811646,
+        0.02334729954600334,
+        0.024870654568076134
       ],
-      "qMaxLuma": 0.07415346801280975,
+      "qMaxLuma": 0.08227138966321945,
       "histMean": [
-        0.02199414372444153,
-        0.023344378918409348,
-        0.024866681545972824
+        0.021996766328811646,
+        0.02334729954600334,
+        0.024870654568076134
       ],
       "temporalReuseMean": 0.888671875,
       "transmittanceMean": [
@@ -160,15 +160,15 @@
       "tauSMean": 0.871795654296875,
       "tauSMax": 1.0224609375,
       "scatterMean": [
-        0.38441213965415955,
-        0.40722402930259705,
-        0.43311309814453125
+        0.384796142578125,
+        0.40760040283203125,
+        0.4334869384765625
       ],
       "scatterMax": 0.9541015625,
       "sigmaTMean": 0.03565200790762901,
       "sigmaSMean": 0.0308382511138916,
       "sigmaSMax": 0.07049560546875,
-      "qSpreadContrast": 0.06745531409978867,
+      "qSpreadContrast": 0.07557323575019836,
       "nanCount": 0
     },
     "gridCoarse": {
@@ -183,15 +183,15 @@
       "historyValid": true,
       "historyAlpha": 0.8888888888888888,
       "qMean": [
-        0.022093068808317184,
-        0.023427307605743408,
-        0.024935027584433556
+        0.022045742720365524,
+        0.023380449041724205,
+        0.024889906868338585
       ],
-      "qMaxLuma": 0.10539597272872925,
+      "qMaxLuma": 0.1084347516298294,
       "histMean": [
-        0.022093068808317184,
-        0.023427307605743408,
-        0.024935027584433556
+        0.022045742720365524,
+        0.023380449041724205,
+        0.024889906868338585
       ],
       "temporalReuseMean": 0.888671875,
       "transmittanceMean": [
@@ -207,23 +207,23 @@
       "tauSMean": 0.8736572265625,
       "tauSMax": 1.0966796875,
       "scatterMean": [
-        0.386383056640625,
-        0.4089253842830658,
-        0.4344991147518158
+        0.38648733496665955,
+        0.40901440382003784,
+        0.43457287549972534
       ],
       "scatterMax": 0.9541015625,
       "sigmaTMean": 0.03585559129714966,
       "sigmaSMean": 0.03097689151763916,
       "sigmaSMax": 0.0987548828125,
-      "qSpreadContrast": 0.09869781881570816,
+      "qSpreadContrast": 0.10173659771680832,
       "nanCount": 0
     },
     "godRaysShadow": {
       "on": {
         "qMean": [
-          0.15194056928157806,
-          0.14456340670585632,
-          0.13499602675437927
+          0.15176628530025482,
+          0.14439894258975983,
+          0.13484331965446472
         ],
         "qSpreadContrast": 0.9221869111061096
       },
@@ -237,39 +237,39 @@
       },
       "canvasDiff": {
         "comparable": true,
-        "brighter": 0.00001,
-        "darker": 0.71974,
-        "meanSigned": -27.0547
+        "brighter": 0.00091,
+        "darker": 0.7219,
+        "meanSigned": -27.1138
       },
-      "canvasMad": 27.05
+      "canvasMad": 27.14
     },
     "offscreenSpot": {
-      "qLumaOn": 0.1454,
-      "qLumaOff": 0.1364,
-      "canvasSignedMean": 15.4016,
-      "brighterFrac": 0.64091
+      "qLumaOn": 0.1453,
+      "qLumaOff": 0.1362,
+      "canvasSignedMean": 15.3831,
+      "brighterFrac": 0.64114
     },
     "hgPhase": {
-      "forwardQLuma": 0.1326,
-      "backQLuma": 0.0572,
-      "forwardScatter": 1.2239,
-      "backScatter": 0.4803
+      "forwardQLuma": 0.1324,
+      "backQLuma": 0.057,
+      "forwardScatter": 1.2225,
+      "backScatter": 0.4795
     },
     "localVolumes": {
       "orderA": {
         "sigmaSMean": 0.0136629743501544,
         "sigmaSMax": 0.123779296875,
-        "scatterLuma": 0.2942
+        "scatterLuma": 0.2937
       },
       "orderB": {
         "sigmaSMean": 0.0136629743501544,
         "sigmaSMax": 0.123779296875,
-        "scatterLuma": 0.2942
+        "scatterLuma": 0.2937
       },
       "empty": {
         "sigmaSMean": 0.012932817451655865,
         "sigmaSMax": 0.0164642333984375,
-        "scatterLuma": 0.2859
+        "scatterLuma": 0.2856
       },
       "permCanvasMad": 0,
       "presenceCanvasMad": 1.61
@@ -319,37 +319,37 @@
         0.74
       ],
       "rgbCardRoi": {
-        "r": 19.0309,
-        "g": 31.368,
-        "b": 34.0046,
-        "luma": 28.9355,
+        "r": 18.897,
+        "g": 30.9223,
+        "b": 33.4325,
+        "luma": 28.5469,
         "pixels": 56398
       },
       "scalarCardRoi": {
-        "r": 28.408,
-        "g": 27.4752,
-        "b": 26.4594,
-        "luma": 27.6002,
+        "r": 28.1004,
+        "g": 27.1264,
+        "b": 26.085,
+        "luma": 27.2583,
         "pixels": 56398
       },
-      "canvasMad": 0.57
+      "canvasMad": 0.56
     },
     "pureAbsorptionZeroBlur": {
       "tauSMaxFroxel": 0,
       "tauSMaxSignal": 0,
       "scatterOdTrueMad": 0,
-      "scatterOdFalseMad": 0.4
+      "scatterOdFalseMad": 0.41
     },
     "fsssAvsB": {
       "pillarOff": 23.651,
-      "pillarA": 24.9744,
+      "pillarA": 24.9672,
       "pillarB": 23.6513,
-      "pillarLeakA": 1.3234,
+      "pillarLeakA": 1.3162,
       "pillarLeakB": 0.0003,
-      "backdropHaloA": 25.7058,
-      "backdropHaloB": 4.4268,
-      "bVsOffMad": 0.54,
-      "bVsAMad": 2.33
+      "backdropHaloA": 25.6435,
+      "backdropHaloB": 4.4104,
+      "bVsOffMad": 0.56,
+      "bVsAMad": 2.36
     },
     "fsssTransparentSources": {
       "passActiveOff": false,
@@ -357,8 +357,8 @@
       "sigMeanOff": 0,
       "sigMeanOn": 0.1057,
       "sigMaxOn": 5.418,
-      "canvasSignedMean": 4.8977,
-      "canvasMad": 4.9
+      "canvasSignedMean": 5.0753,
+      "canvasMad": 5.08
     }
   }
 }

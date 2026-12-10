@@ -415,6 +415,7 @@ try {
     `high-16-bit cell fraction ${r5(deep.m.deepLayerFraction)} -> ${afterDeep.m.deepLayerFraction} after pruning P04j (u32 recomputed from scratch each dispatch)`);
 
   const probe = await measure('registered_probe', { transport: { missPolicy: 'registered_probe' } });
+  const probeCanvas = await canvas('registered-probe');
   const env = await measure('environment_fallback', { transport: { missPolicy: 'environment_fallback' } });
   const zero = first(base.s.DirectionalRadiance);
   const pMiss = first(probe.s.DirectionalRadiance);
@@ -429,7 +430,6 @@ try {
   check('registered_probe_miss: SIGNED DirectionalRadiance GPU readback A/B across 3 miss policies',
     missOk,
     `zero=${r5(zero)} registered_probe=${r5(pMiss)} environment_fallback=${r5(eMiss)}; visMissPolicy codes=${evidence.base.uniforms.visMissPolicy}/${evidence.registered_probe.uniforms.visMissPolicy}/${evidence.environment_fallback.uniforms.visMissPolicy}`);
-  const probeCanvas = await canvas('registered-probe');
   const probeSigned = await signedDiff(baseCanvas.file, probeCanvas.file);
   check('registered_probe_miss: raw-canvas SIGNED A/B (probe fallback brightens open sectors)',
     probeSigned.meanSigned > noise.meanAbsDiff * 0.5 && probeSigned.brighter > probeSigned.darker,

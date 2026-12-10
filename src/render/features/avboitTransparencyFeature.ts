@@ -13,6 +13,8 @@ import {
   Color,
   CustomBlending,
   DoubleSide,
+  GreaterEqualDepth,
+  LessEqualDepth,
   MeshBasicNodeMaterial,
   NoBlending,
   OneFactor,
@@ -445,14 +447,21 @@ export function createAvboitTransparencyFeature(session: RenderSession): RenderF
     },
     createExecutors(): ReadonlyMap<string, PassExecutor<RenderSession>> {
       const executors = new Map<string, PassExecutor<RenderSession>>();
+      const hasTransparentWork = (): boolean =>
+        session.platform.queues.transparent.length > 0
+        || (avboit.particlesEnabled && avboit.particlePreset !== 'off');
 
-      executors.set('P14a_OITBoundsWarp', () => {
-        if (avboit.mode !== 'avboit') return;
-        avboit.runBoundsAndWarp(session.platform.camera, currentFrameIndex);
+      executors.set('P14a_OITBoundsWarp', (ctx) => {
+        if (avboit.mode !== 'avboit' || !hasTransparentWork()) return;
+        avboit.runBoundsAndWarp(
+          session.platform.camera,
+          currentFrameIndex,
+          ctx.config.coordinates.depth === 'reversed',
+        );
       });
 
       executors.set('P14b_OITExtinctionSplat', () => {
-        if (avboit.mode !== 'avboit') return;
+        if (avboit.mode !== 'avboit' || !hasTransparentWork()) return;
         const renderer = session.platform.renderer;
         const scene = session.platform.scene;
         const camera = session.platform.camera;
@@ -460,9 +469,9 @@ export function createAvboitTransparencyFeature(session: RenderSession): RenderF
         avboit.clearExtinctionBuffers();
 
         const savedMats: Array<{ mesh: Mesh; prev: Material | Material[] }> = [];
-        scene.traverse((obj) => {
-          const mesh = obj as Mesh;
-          if (!mesh.isMesh || !mesh.visible || !mesh.layers.isEnabled(1)) return;
+        for (const item of session.platform.queues.transparent) {
+          const mesh = item.mesh;
+          if (!mesh.visible || !mesh.layers.isEnabled(1)) continue;
           const mat = mesh.material as Material | undefined;
           const splatMat = mat && 'userData' in mat
             ? (mat.userData['avboitSplatMaterial'] as Material | undefined)
@@ -471,7 +480,7 @@ export function createAvboitTransparencyFeature(session: RenderSession): RenderF
             savedMats.push({ mesh, prev: mesh.material });
             mesh.material = splatMat;
           }
-        });
+        }
 
         const prevSort = renderer.sortObjects;
         renderer.sortObjects = false;
@@ -498,37 +507,63 @@ export function createAvboitTransparencyFeature(session: RenderSession): RenderF
       });
 
       executors.set('P14c_OITIntegrate', () => {
-        if (avboit.mode !== 'avboit') return;
+        if (avboit.mode !== 'avboit' || !hasTransparentWork()) return;
         avboit.runIntegrateAndEarlyOut();
       });
 
-      executors.set('P14d_OITAccumulateResolve', () => {
+      executors.set('P14d_OITAccumulateResolve', (ctx) => {
+        // §10.2 Zero-cost empty-scene fast path: when neither transparent meshes nor
+        // particles are present, skip all 1080p AVBOIT clear/resolve passes and bind
+        // exact semantic fallbacks (TransparentAccum=0, oit:Transmittance=1).
+        if (!hasTransparentWork()) {
+          session.bindZeroFallback('TransparentAccum');
+          session.bindWhiteFallback(OIT_TRANSMITTANCE_SIGNAL);
+          return;
+        }
         session.clearSignalOverride('TransparentAccum');
         session.clearSignalOverride(OIT_TRANSMITTANCE_SIGNAL);
         const renderer = session.platform.renderer;
+        const rendererApi = renderer as unknown as { setClearDepth?: (d: number) => void };
         const scene = session.platform.scene;
         const camera = session.platform.camera;
+        const reversedZ = ctx.config.coordinates.depth === 'reversed';
+        const depthFunc = reversedZ ? GreaterEqualDepth : LessEqualDepth;
+        const syncDepthFunc = (mat: Material | Material[] | undefined): void => {
+          if (!mat) return;
+          if (Array.isArray(mat)) {
+            for (const m of mat) {
+              if (m.depthFunc !== depthFunc) m.depthFunc = depthFunc;
+            }
+          } else if (mat.depthFunc !== depthFunc) {
+            mat.depthFunc = depthFunc;
+          }
+        };
 
         if (avboit.mode === 'baseline') {
           const savedMats: Array<{ mesh: Mesh; prev: Material | Material[] }> = [];
-          scene.traverse((obj) => {
-            const mesh = obj as Mesh;
-            if (!mesh.isMesh || !mesh.visible || !mesh.layers.isEnabled(1)) return;
+          for (const item of session.platform.queues.transparent) {
+            const mesh = item.mesh;
+            if (!mesh.visible || !mesh.layers.isEnabled(1)) continue;
             const mat = mesh.material as Material | undefined;
             const baseMat = mat && 'userData' in mat
               ? (mat.userData['avboitBaselineMaterial'] as Material | undefined)
               : undefined;
             if (baseMat) {
+              syncDepthFunc(baseMat);
               savedMats.push({ mesh, prev: mesh.material });
               mesh.material = baseMat;
+            } else {
+              syncDepthFunc(mat);
             }
-          });
+          }
           const target = session.pool.current('TransparentAccum');
           camera.layers.set(1);
           renderer.setRenderTarget(target);
           renderer.setClearColor(clearZero, 0);
+          rendererApi.setClearDepth?.(reversedZ ? 0 : 1);
           renderer.clear();
           renderer.render(scene, camera);
+          rendererApi.setClearDepth?.(1);
           renderer.setRenderTarget(null);
           camera.layers.set(0);
           for (const entry of savedMats) {
@@ -545,12 +580,20 @@ export function createAvboitTransparencyFeature(session: RenderSession): RenderF
           return;
         }
 
+        // Sync Reversed-Z / Forward-Z depthFunc across early-out quad, transparent meshes, and GPU particles
+        syncDepthFunc(avboit.earlyOutMesh.material as Material);
+        syncDepthFunc(avboit.particleAccumMesh.material as Material);
+        for (const item of session.platform.queues.transparent) {
+          syncDepthFunc(item.mesh.material as Material | Material[]);
+        }
+
         // ---- AVBOIT Step 1: Clear 4-MRT accumTarget + Optional Early-Out drawIndirect depth pre-pass
         const prevAutoClear = renderer.autoClear;
         const prevSort = renderer.sortObjects;
 
         renderer.setRenderTarget(avboit.accumTarget);
         renderer.setClearColor(clearZero, 0);
+        rendererApi.setClearDepth?.(reversedZ ? 0 : 1);
         renderer.clear(true, true, false);
         renderer.autoClear = false;
         renderer.sortObjects = false;
@@ -569,6 +612,7 @@ export function createAvboitTransparencyFeature(session: RenderSession): RenderF
           renderer.render(avboit.particleAccumScene, camera);
         }
 
+        rendererApi.setClearDepth?.(1);
         renderer.autoClear = prevAutoClear;
         renderer.sortObjects = prevSort;
         camera.layers.set(0);

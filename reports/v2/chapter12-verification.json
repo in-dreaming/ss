@@ -1,0 +1,734 @@
+{
+  "schemaVersion": 4,
+  "capturedAtUTC": "2026-12-02T09:33:09.109Z",
+  "section12_1": {
+    "newtonRefractionAB": {
+      "hdrDiff": {
+        "maxAbsDiff": 0.931702,
+        "meanAbsDiff": 0.011112,
+        "rmse": 0.0627,
+        "meanA": 0.057507,
+        "meanB": 0.061977,
+        "signedMeanDelta": 0.004471,
+        "nonFinite": 0
+      },
+      "canvasDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.82,
+        "changedFraction": 0.04,
+        "strongFraction": 0.013
+      }
+    },
+    "calmWaterEnergy": {
+      "waterPool": {
+        "coveredPixels": 10611,
+        "coveredFraction": 0.503368,
+        "meanRgb": [
+          0.8908,
+          0.8908,
+          0.8908
+        ],
+        "meanLuma": 0.8908,
+        "p10": 0.686,
+        "p50": 0.9219,
+        "p95": 0.9526,
+        "p99": 0.978,
+        "maxLuma": 5.7734,
+        "meanAbsRB": 0,
+        "nonFinite": 0
+      },
+      "fullMap": {
+        "coveredPixels": 16275,
+        "coveredFraction": 0.062084,
+        "meanRgb": [
+          0.6602,
+          0.718,
+          0.6916
+        ],
+        "meanLuma": 0.7038,
+        "p10": 0.2039,
+        "p50": 0.8994,
+        "p95": 0.9526,
+        "p99": 0.978,
+        "maxLuma": 5.7734,
+        "meanAbsRB": 0.031441,
+        "nonFinite": 0
+      },
+      "poolUvBox": {
+        "uMin": 0.4727299620344452,
+        "uMax": 0.7751065372122724,
+        "vMin": 0.5382477514221609,
+        "vMax": 0.8011009721288543
+      }
+    },
+    "waveCausticsAndDispersion": {
+      "waterPool": {
+        "coveredPixels": 10610,
+        "coveredFraction": 0.503321,
+        "meanRgb": [
+          0.8981,
+          0.8882,
+          0.8822
+        ],
+        "meanLuma": 0.8898,
+        "p10": 0.6417,
+        "p50": 0.8897,
+        "p95": 1.2307,
+        "p99": 1.5448,
+        "maxLuma": 7.477,
+        "meanAbsRB": 0.075524,
+        "nonFinite": 0
+      },
+      "fullMap": {
+        "coveredPixels": 17274,
+        "coveredFraction": 0.065895,
+        "meanRgb": [
+          0.753,
+          0.7806,
+          0.7578
+        ],
+        "meanLuma": 0.7731,
+        "p10": 0.204,
+        "p50": 0.8599,
+        "p95": 1.1593,
+        "p99": 1.4466,
+        "maxLuma": 7.477,
+        "meanAbsRB": 0.073622,
+        "nonFinite": 0
+      },
+      "directDiff": {
+        "maxAbsDiff": 0.855957,
+        "meanAbsDiff": 0.005349,
+        "rmse": 0.028363,
+        "meanA": 0.223928,
+        "meanB": 0.218897,
+        "signedMeanDelta": -0.005032,
+        "nonFinite": 0
+      },
+      "canvasDiff": {
+        "comparable": true,
+        "meanAbsDiff": 0.41,
+        "changedFraction": 0.022,
+        "strongFraction": 0.003
+      },
+      "stats": {
+        "enabled": true,
+        "resolution": 512,
+        "refractiveMeshCount": 4,
+        "dispersion": 0.035,
+        "intensity": 1.25,
+        "waveScaleOverride": null,
+        "lightHalfExtent": 6.076481199323,
+        "lightVP": [
+          0.12030898216624424,
+          -0.08814645754040858,
+          -0.00874020904061442,
+          0,
+          -9.135410677719615e-18,
+          0.1019496116058022,
+          -0.016231816789712496,
+          0,
+          -0.11228838335516125,
+          -0.09444263307900917,
+          -0.00936450968637259,
+          0,
+          -0.4178732020731671,
+          -0.5227732682322856,
+          0.27608855306313757,
+          1
+        ],
+        "dispatchCount": 12
+      }
+    }
+  },
+  "section12_2": {
+    "todSweep": {
+      "noon": {
+        "enabled": true,
+        "sunElevationDeg": 55,
+        "sunAzimuthDeg": 225,
+        "sunDirection": [
+          -0.4055797755718231,
+          0.8191520571708679,
+          -0.4055797755718231
+        ],
+        "sunColor": [
+          1,
+          0.9077778825861311,
+          0.7778965197014601
+        ],
+        "sunIntensity": 2.796660823392357,
+        "transmittanceMean": [
+          0.7314872741699219,
+          0.5776051878929138,
+          0.5424520969390869
+        ],
+        "multiScatterMean": [
+          0.009880968369543552,
+          0.010096710175275803,
+          0.013494799844920635
+        ],
+        "skyZenithRgb": [
+          0.10479736328125,
+          0.215087890625,
+          0.4912109375
+        ],
+        "skyHorizonRgb": [
+          1.2109375,
+          1.46875,
+          1.5908203125
+        ],
+        "aerialFarScatterRgb": [
+          0.21142578125,
+          0.3955078125,
+          0.77783203125
+        ],
+        "aerialFarTransmittance": 0.71728515625,
+        "skyIblDiffuseRgb": [
+          0.14529895782470703,
+          0.19199180603027344,
+          0.28863525390625
+        ],
+        "skyIblSpecularRgb": [
+          0.235107421875,
+          0.3091011047363281,
+          0.48075103759765625
+        ],
+        "nanCount": 0,
+        "staticLutDispatchCount": 1,
+        "dynamicLutDispatchCount": 1,
+        "iblLutDispatchCount": 1
+      },
+      "sunset": {
+        "enabled": true,
+        "sunElevationDeg": 2,
+        "sunAzimuthDeg": 265,
+        "sunDirection": [
+          -0.08710265159606934,
+          0.03489949554204941,
+          -0.9955878257751465
+        ],
+        "sunColor": [
+          1,
+          0.26171058499706595,
+          0.019665455122855172
+        ],
+        "sunIntensity": 0.871256995167419,
+        "transmittanceMean": [
+          0.7314872741699219,
+          0.5776051878929138,
+          0.5424520969390869
+        ],
+        "multiScatterMean": [
+          0.009880968369543552,
+          0.010096710175275803,
+          0.013494799844920635
+        ],
+        "skyZenithRgb": [
+          0.0305023193359375,
+          0.04052734375,
+          0.0740966796875
+        ],
+        "skyHorizonRgb": [
+          4.41015625,
+          1.1494140625,
+          0.1519775390625
+        ],
+        "aerialFarScatterRgb": [
+          0.76123046875,
+          0.238037109375,
+          0.055206298828125
+        ],
+        "aerialFarTransmittance": 0.71728515625,
+        "skyIblDiffuseRgb": [
+          0.034113407135009766,
+          0.031133413314819336,
+          0.03857862949371338
+        ],
+        "skyIblSpecularRgb": [
+          0.043421387672424316,
+          0.047554731369018555,
+          0.0675053596496582
+        ],
+        "nanCount": 0,
+        "staticLutDispatchCount": 1,
+        "dynamicLutDispatchCount": 2,
+        "iblLutDispatchCount": 2
+      },
+      "blueHour": {
+        "enabled": true,
+        "sunElevationDeg": -4,
+        "sunAzimuthDeg": 265,
+        "sunDirection": [
+          -0.08694343268871307,
+          -0.06975647062063217,
+          -0.993768036365509
+        ],
+        "sunColor": [
+          0.22,
+          0.34,
+          0.62
+        ],
+        "sunIntensity": 0.052500000000000005,
+        "transmittanceMean": [
+          0.7314872741699219,
+          0.5776051878929138,
+          0.5424520969390869
+        ],
+        "multiScatterMean": [
+          0.009880968369543552,
+          0.010096710175275803,
+          0.013494799844920635
+        ],
+        "skyZenithRgb": [
+          0.005603790283203125,
+          0.008209228515625,
+          0.01904296875
+        ],
+        "skyHorizonRgb": [
+          0.06982421875,
+          0.0199737548828125,
+          0.021484375
+        ],
+        "aerialFarScatterRgb": [
+          0.0011377334594726562,
+          0.0010833740234375,
+          0.002483367919921875
+        ],
+        "aerialFarTransmittance": 0.71728515625,
+        "skyIblDiffuseRgb": [
+          0.0036624670028686523,
+          0.004701703786849976,
+          0.0102769136428833
+        ],
+        "skyIblSpecularRgb": [
+          0.005980849266052246,
+          0.00830388069152832,
+          0.01854729652404785
+        ],
+        "nanCount": 0,
+        "staticLutDispatchCount": 1,
+        "dynamicLutDispatchCount": 3,
+        "iblLutDispatchCount": 3
+      },
+      "noonSkyRoi": [
+        0.5514,
+        0.7321,
+        0.8625
+      ],
+      "noonVsSunsetDiff": {
+        "comparable": true,
+        "meanAbsDiff": 90.39,
+        "changedFraction": 1,
+        "strongFraction": 0.995
+      },
+      "sunsetVsBlueDiff": {
+        "comparable": true,
+        "meanAbsDiff": 63.6,
+        "changedFraction": 1,
+        "strongFraction": 0.818
+      },
+      "noonHorizRB": 0.7612,
+      "sunsetHorizRB": 29.0185
+    },
+    "aerialPerspectiveAB": {
+      "p11PrunedWhenOff": true,
+      "p11ActiveWhenOn": true,
+      "hdrDiff": {
+        "maxAbsDiff": 0.913025,
+        "meanAbsDiff": 0.022927,
+        "rmse": 0.066514,
+        "meanA": 0.061277,
+        "meanB": 0.084177,
+        "signedMeanDelta": 0.0229,
+        "nonFinite": 0
+      }
+    },
+    "splitCompareIndependent": {
+      "splitRightRgb": [
+        0.7478,
+        0.7529,
+        0.7823
+      ],
+      "indepRightRgb": [
+        0.7478,
+        0.7529,
+        0.7823
+      ],
+      "defRightRgb": [
+        0.6352,
+        0.6955,
+        0.7639
+      ],
+      "errToIndep": 0,
+      "errToDef": 0.1884
+    },
+    "dynamicSkyIblP10AB": {
+      "clearIblDiff": {
+        "maxAbsDiff": 2.281246,
+        "meanAbsDiff": 0.023006,
+        "rmse": 0.054041,
+        "meanA": 0.021226,
+        "meanB": 0.044233,
+        "signedMeanDelta": 0.023006,
+        "nonFinite": 0
+      },
+      "skyIblDiffuseRgb": [
+        0.036224544048309326,
+        0.03140980005264282,
+        0.03844904899597168
+      ],
+      "skyIblSpecularRgb": [
+        0.04461514949798584,
+        0.047655582427978516,
+        0.06728172302246094
+      ]
+    }
+  },
+  "section12_3": {
+    "dryVsWetAB": {
+      "g0MeanDry": [
+        0.5906,
+        0.5884,
+        0.5909,
+        0.2086
+      ],
+      "g0MeanWet": [
+        0.544,
+        0.5419,
+        0.5444,
+        0.2086
+      ],
+      "g1RoughDry": 0.5077,
+      "g1RoughWet": 0.3817,
+      "wetMaskOcc": {
+        "wetMean": 0.3722,
+        "puddleMean": 0.263,
+        "exposedMean": 0.4047,
+        "rippleMean": 0.004122,
+        "rippleMax": 0.4268,
+        "exposedFraction": 0.3784,
+        "shelteredFraction": 0.3454,
+        "puddleFraction": 0.3255
+      },
+      "canvasDiff": {
+        "comparable": true,
+        "meanAbsDiff": 4.46,
+        "changedFraction": 0.201,
+        "strongFraction": 0.125
+      }
+    },
+    "rainOcclusionAB": {
+      "withOcclusion": {
+        "wetMean": 0.3722,
+        "puddleMean": 0.263,
+        "exposedMean": 0.4047,
+        "rippleMean": 0.004122,
+        "rippleMax": 0.4268,
+        "exposedFraction": 0.3784,
+        "shelteredFraction": 0.3454,
+        "puddleFraction": 0.3255
+      },
+      "withoutOcclusion": {
+        "wetMean": 0.3938,
+        "puddleMean": 0.2663,
+        "exposedMean": 0.4281,
+        "rippleMean": 0.004164,
+        "rippleMax": 0.4268,
+        "exposedFraction": 0.3849,
+        "shelteredFraction": 0.1412,
+        "puddleFraction": 0.3291
+      }
+    },
+    "rippleAnimation": {
+      "rippleMax": 0.4268,
+      "rippleAlphaMaxDiff": 0.416735
+    },
+    "sponzaRainyNight": {
+      "activePassesCount": 40,
+      "hasWeather": true,
+      "hasAtmosphere": true,
+      "hasSsr": true,
+      "hasFroxel": true,
+      "hasAvboit": true,
+      "weatherStats": {
+        "enabled": true,
+        "wetness": 0.9,
+        "puddleStrength": 0.78,
+        "rippleIntensity": 0.85,
+        "rainOcclusion": true,
+        "rainMapCaptures": 2,
+        "rainHalfExtent": 19.935783767700197
+      },
+      "wetnessMask": {
+        "wetMean": 0.2114,
+        "puddleMean": 0.1402,
+        "exposedMean": 0.2349,
+        "rippleMean": 0.002196,
+        "rippleMax": 0.3689,
+        "exposedFraction": 0.2344,
+        "shelteredFraction": 0.7639,
+        "puddleFraction": 0.1692
+      }
+    },
+    "bistroExteriorRainyNight": {
+      "activePassesCount": 40,
+      "hasWeather": true,
+      "hasAtmosphere": true,
+      "hasSsr": true,
+      "hasFroxel": true,
+      "weatherStats": {
+        "enabled": true,
+        "wetness": 0.9,
+        "puddleStrength": 0.78,
+        "rippleIntensity": 0.85,
+        "rainOcclusion": true,
+        "rainMapCaptures": 3,
+        "rainHalfExtent": 40
+      },
+      "wetnessMask": {
+        "wetMean": 0.3125,
+        "puddleMean": 0.1962,
+        "exposedMean": 0.3472,
+        "rippleMean": 0.003006,
+        "rippleMax": 0.4932,
+        "exposedFraction": 0.3308,
+        "shelteredFraction": 0.6259,
+        "puddleFraction": 0.2387
+      }
+    }
+  },
+  "section12_4": {
+    "volumetricSelfShadowingAB": {
+      "qLumaOff": 0.024825,
+      "qLumaOn": 0.021564,
+      "froxelOff": {
+        "gridX": 120,
+        "gridY": 75,
+        "gridZ": 24,
+        "tilePixels": 12,
+        "depthSlices": 24,
+        "activeLocalVolumes": 1,
+        "mediumRevision": 12,
+        "lastResetReason": "lighting_revision",
+        "historyValid": true,
+        "historyAlpha": 0,
+        "qMean": [
+          0.02365897223353386,
+          0.024996181949973106,
+          0.026564478874206543
+        ],
+        "qMaxLuma": 0.4496009051799774,
+        "histMean": [
+          0.02365897223353386,
+          0.024996181949973106,
+          0.026564478874206543
+        ],
+        "temporalReuseMean": 0,
+        "transmittanceMean": [
+          0.22385947406291962,
+          0.22385947406291962,
+          0.22385947406291962
+        ],
+        "transmittanceMin": [
+          0.00885772705078125,
+          0.00885772705078125,
+          0.00885772705078125
+        ],
+        "tauSMean": 1.43585205078125,
+        "tauSMax": 4.0390625,
+        "scatterMean": [
+          0.4779307246208191,
+          0.5055211782455444,
+          0.5381520986557007
+        ],
+        "scatterMax": 1.11328125,
+        "sigmaTMean": 0.03724522888660431,
+        "sigmaSMean": 0.03222028538584709,
+        "sigmaSMax": 0.309814453125,
+        "qSpreadContrast": 0.44289350509643555,
+        "nanCount": 0
+      },
+      "froxelOn": {
+        "gridX": 120,
+        "gridY": 75,
+        "gridZ": 24,
+        "tilePixels": 12,
+        "depthSlices": 24,
+        "activeLocalVolumes": 1,
+        "mediumRevision": 12,
+        "lastResetReason": "self_shadow_toggle",
+        "historyValid": true,
+        "historyAlpha": 0,
+        "qMean": [
+          0.020369689911603928,
+          0.021733960136771202,
+          0.023396095260977745
+        ],
+        "qMaxLuma": 0.3629896640777588,
+        "histMean": [
+          0.020369689911603928,
+          0.021733960136771202,
+          0.023396095260977745
+        ],
+        "temporalReuseMean": 0,
+        "transmittanceMean": [
+          0.22385947406291962,
+          0.22385947406291962,
+          0.22385947406291962
+        ],
+        "transmittanceMin": [
+          0.00885772705078125,
+          0.00885772705078125,
+          0.00885772705078125
+        ],
+        "tauSMean": 1.43585205078125,
+        "tauSMax": 4.0390625,
+        "scatterMean": [
+          0.4119415283203125,
+          0.4401296079158783,
+          0.4745941162109375
+        ],
+        "scatterMax": 0.9560546875,
+        "sigmaTMean": 0.03724522888660431,
+        "sigmaSMean": 0.03222028538584709,
+        "sigmaSMax": 0.309814453125,
+        "qSpreadContrast": 0.3562822639942169,
+        "nanCount": 0
+      },
+      "fogPrefixDiff": {
+        "maxAbsDiff": 0.366699,
+        "meanAbsDiff": 0.017258,
+        "rmse": 0.032916,
+        "meanA": 0.154247,
+        "meanB": 0.136989,
+        "signedMeanDelta": -0.017258,
+        "nonFinite": 0
+      },
+      "canvasDiff": {
+        "comparable": true,
+        "meanAbsDiff": 2.71,
+        "changedFraction": 0.075,
+        "strongFraction": 0.002
+      }
+    },
+    "reflectionPathFogAB": {
+      "specHdrDiff": {
+        "maxAbsDiff": 0.397369,
+        "meanAbsDiff": 0.00875,
+        "rmse": 0.037374,
+        "meanA": 0.007173,
+        "meanB": 0.015537,
+        "signedMeanDelta": 0.008364,
+        "nonFinite": 0
+      },
+      "canvasDiff": {
+        "comparable": true,
+        "meanAbsDiff": 1.13,
+        "changedFraction": 0.068,
+        "strongFraction": 0.016
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "12.1_caustics_zero_cost_pruning",
+      "ok": true,
+      "detail": "pruned=true, caustMapMax=0"
+    },
+    {
+      "name": "12.1_newton_refraction_glass_water_ab",
+      "ok": true,
+      "detail": "hdrMaxDiff=0.931702, hdrMeanAbs=0.011112, canvasChanged=0.04"
+    },
+    {
+      "name": "12.1_caustics_calm_energy_conservation",
+      "ok": true,
+      "detail": "waterCovered=10611, waterMean=0.8908, waterP50=0.9219, waterP95=0.9526"
+    },
+    {
+      "name": "12.1_caustics_wave_filaments_and_rgb_dispersion",
+      "ok": true,
+      "detail": "waterMean=0.8898, waterP10=0.6417, waterP99=1.5448, waterMax=7.477, dispRB=0.073622, directMaxDiff=0.855957, canvasChanged=0.022"
+    },
+    {
+      "name": "12.2_atmosphere_zero_cost_pruning",
+      "ok": true,
+      "detail": "P00d_pruned=true, P11_pruned=true"
+    },
+    {
+      "name": "12.2_atmosphere_four_luts_and_ibl_populated",
+      "ok": true,
+      "detail": "T=[0.7315,0.5776,0.5425], MS=[0.0099,0.0101,0.0135], zenith=[0.1048,0.2151,0.4912], aerialT=0.7173, staticDispatches=1, iblDispatches=0->1->1"
+    },
+    {
+      "name": "12.2_tod_noon_sunset_bluehour_chromatic_shift",
+      "ok": true,
+      "detail": "noonHorizRB=0.7612, sunsetHorizRB=29.0185, blueZenith=[0.0056,0.0082,0.019], sunInt=2.7967->0.8713->0.0525"
+    },
+    {
+      "name": "12.2_aerial_perspective_3d_lut_ab",
+      "ok": true,
+      "detail": "P11_off=false, P11_on=true, maxAbsDiff=0.913025, signedDelta=0.0229"
+    },
+    {
+      "name": "12.2_split_compare_independent_baseline_fresh_finalhdr",
+      "ok": true,
+      "detail": "errToIndep=0, errToDef=0.1884, splitRight=[0.7478,0.7529,0.7823], indep=[0.7478,0.7529,0.7823], def=[0.6352,0.6955,0.7639]"
+    },
+    {
+      "name": "12.2_dynamic_ibl_p10_compose_unmerged_ab",
+      "ok": true,
+      "detail": "clearMaxDiff=2.281246, signedDelta=0.023006, specR=0.0446 > diffR=0.0362"
+    },
+    {
+      "name": "12.3_weather_zero_cost_pruning",
+      "ok": true,
+      "detail": "P03b_Wetness_pruned=true"
+    },
+    {
+      "name": "12.3_wetness_albedo_darkening_roughness_drop_ab",
+      "ok": true,
+      "detail": "albedoR=0.5906->0.544, rough=0.5077->0.3817, puddleFrac=0.3255, canvasChanged=0.201"
+    },
+    {
+      "name": "12.3_rain_occlusion_shelter_mask",
+      "ok": true,
+      "detail": "wetMean_occ=0.3722 < wetMean_noOcc=0.3938, exposed=0.3784, sheltered=0.3454"
+    },
+    {
+      "name": "12.3_raindrop_ripples_temporal_animation",
+      "ok": true,
+      "detail": "rippleMax=0.4268, frame10vs45MaxDiff=0.4167"
+    },
+    {
+      "name": "12.3_rainy_night_showcase_preset",
+      "ok": true,
+      "detail": "passes=40, rainCaptures=2, wetMean=0.2114, puddleFrac=0.1692, shelteredFrac=0.7639"
+    },
+    {
+      "name": "12.3_bistro_exterior_rainy_night_showcase",
+      "ok": true,
+      "detail": "passes=40, rainCaptures=3, wetMean=0.3125, puddleFrac=0.2387, shelteredFrac=0.6259"
+    },
+    {
+      "name": "12.4_volumetric_self_shadowing_ab",
+      "ok": true,
+      "detail": "qLuma=0.0248->0.0216, fogPrefixDelta=-0.017258, canvasChanged=0.075"
+    },
+    {
+      "name": "12.4_reflection_path_fog_ab",
+      "ok": true,
+      "detail": "specMaxDiff=0.397369, specMeanAbs=0.00875, canvasChanged=0.068"
+    },
+    {
+      "name": "zero_webgpu_and_console_errors",
+      "ok": true,
+      "detail": "errors=0"
+    }
+  ],
+  "errors": [],
+  "passed": 19,
+  "total": 19,
+  "allPass": true
+}

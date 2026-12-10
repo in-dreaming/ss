@@ -19,6 +19,73 @@ export interface ArmProfile {
 }
 
 /**
+ * Normalize optional Ch11/Ch12/Ch14/interactive toggles so Arms A/B/C/D are
+ * compared on an apples-to-apples canonical screen-space baseline (1-cascade PCF,
+ * half-res deterministic Hi-Z SSR, no extra volumetric fog / AVBOIT / atmosphere
+ * / weather passes that Arm A does not compute).
+ */
+function normalizeCanonicalBenchmarkBase(base: RendererConfig): RendererConfig {
+  return {
+    ...base,
+    lighting: {
+      ...base.lighting,
+      contactShadows: false,
+      shadowCascades: 1,
+      shadowFilter: 'pcf',
+      screenShadowMode: 'contact',
+      shadowBlockerHierarchy: false,
+      shadowDenoiser: 'off',
+      directMode: 'clustered',
+      pointShadowBackend: 'cubemap_6face',
+      areaLightShadows: false,
+    },
+    transport: {
+      ...base.transport,
+      scale: 0.5,
+      rcGuiding: false,
+      sharcCache: false,
+    },
+    reflection: {
+      ...base.reflection,
+      scale: 0.5,
+      historyMaxFrames: 4,
+      tracingMode: 'deterministic',
+      coneFiltering: false,
+      localRayReuse: false,
+    },
+    fog: {
+      ...base.fog,
+      mode: 'off',
+      selfShadowing: false,
+      reflectionFog: false,
+    },
+    fsss: {
+      ...base.fsss,
+      enabled: false,
+      variant: 'off',
+    },
+    transparency: {
+      ...base.transparency,
+      mode: 'baseline',
+      particles: false,
+      particlePreset: 'off',
+    },
+    materials: {
+      ...base.materials,
+      caustics: false,
+    },
+    atmosphere: {
+      ...base.atmosphere,
+      enabled: false,
+    },
+    weather: {
+      ...base.weather,
+      enabled: false,
+    },
+  };
+}
+
+/**
  * Doc §13.1 Four Comparison Arms:
  *   - Arm A (`independent`): Three.js official SSGINode + SSRNode + TRAANode baseline
  *   - Arm B (`shared_infrastructure`): Shared 4-MRT GBuffer / Hi-Z / Clusters, independent XeGTAO
@@ -31,119 +98,131 @@ export const ARM_PROFILES: Readonly<Record<BenchmarkArmId, ArmProfile>> = {
     label: 'Arm A · Independent (Three.js SSGINode + SSRNode + TRAANode)',
     comparisonMode: 'independent',
     pipelineId: 'three_independent_baseline',
-    applyToConfig: (base) => applyScientificNeutralPost({
-      ...base,
-      pipelineId: 'three_independent_baseline',
-      inputMode: 'strict_screen',
-      comparisonMode: 'independent',
-      lighting: {
-        ...base.lighting,
-        environmentDiffuse: false,
-        environmentSpecular: false,
-        aoBackend: 'shared_ssilvb',
-      },
-      transport: {
-        ...base.transport,
-        backend: 'ssilvb',
-        missPolicy: 'zero_with_confidence',
-        deepLayer: false,
-        guardBandPixels: 0,
-      },
-      reflection: {
-        ...base.reflection,
-        enabled: true,
-        fallback: 'none',
-        planarReflection: false,
-      },
-    }),
+    applyToConfig: (rawBase) => {
+      const base = normalizeCanonicalBenchmarkBase(rawBase);
+      return applyScientificNeutralPost({
+        ...base,
+        pipelineId: 'three_independent_baseline',
+        inputMode: 'strict_screen',
+        comparisonMode: 'independent',
+        lighting: {
+          ...base.lighting,
+          environmentDiffuse: false,
+          environmentSpecular: false,
+          aoBackend: 'shared_ssilvb',
+        },
+        transport: {
+          ...base.transport,
+          backend: 'ssilvb',
+          missPolicy: 'zero_with_confidence',
+          deepLayer: false,
+          guardBandPixels: 0,
+        },
+        reflection: {
+          ...base.reflection,
+          enabled: true,
+          fallback: 'none',
+          planarReflection: false,
+        },
+      });
+    },
   },
   B: {
     id: 'B',
     label: 'Arm B · Shared infrastructure (Deferred GBuffer + XeGTAO)',
     comparisonMode: 'shared_infrastructure',
     pipelineId: 'deferred_screen_space',
-    applyToConfig: (base) => applyScientificNeutralPost({
-      ...base,
-      pipelineId: 'deferred_screen_space',
-      inputMode: 'strict_screen',
-      comparisonMode: 'shared_infrastructure',
-      lighting: {
-        ...base.lighting,
-        environmentDiffuse: false,
-        environmentSpecular: false,
-        aoBackend: 'xegtao',
-      },
-      transport: {
-        ...base.transport,
-        backend: 'ssilvb',
-        missPolicy: 'zero_with_confidence',
-        deepLayer: false,
-        guardBandPixels: 0,
-      },
-      reflection: {
-        ...base.reflection,
-        enabled: true,
-        fallback: 'none',
-        planarReflection: false,
-      },
-    }),
+    applyToConfig: (rawBase) => {
+      const base = normalizeCanonicalBenchmarkBase(rawBase);
+      return applyScientificNeutralPost({
+        ...base,
+        pipelineId: 'deferred_screen_space',
+        inputMode: 'strict_screen',
+        comparisonMode: 'shared_infrastructure',
+        lighting: {
+          ...base.lighting,
+          environmentDiffuse: false,
+          environmentSpecular: false,
+          aoBackend: 'xegtao',
+        },
+        transport: {
+          ...base.transport,
+          backend: 'ssilvb',
+          missPolicy: 'zero_with_confidence',
+          deepLayer: false,
+          guardBandPixels: 0,
+        },
+        reflection: {
+          ...base.reflection,
+          enabled: true,
+          fallback: 'none',
+          planarReflection: false,
+        },
+      });
+    },
   },
   C: {
     id: 'C',
     label: 'Arm C · Shared representation (Unified u32 SSILVB + Hi-Z SSR)',
     comparisonMode: 'shared_representation',
     pipelineId: 'deferred_screen_space',
-    applyToConfig: (base) => applyScientificNeutralPost({
-      ...base,
-      pipelineId: 'deferred_screen_space',
-      inputMode: 'strict_screen',
-      comparisonMode: 'shared_representation',
-      lighting: {
-        ...base.lighting,
-        environmentDiffuse: false,
-        environmentSpecular: false,
-        aoBackend: 'shared_ssilvb',
-      },
-      transport: {
-        ...base.transport,
-        backend: 'ssilvb',
-        missPolicy: 'zero_with_confidence',
-        deepLayer: false,
-        guardBandPixels: 0,
-      },
-      reflection: {
-        ...base.reflection,
-        enabled: true,
-        fallback: 'none',
-        planarReflection: false,
-      },
-    }),
+    applyToConfig: (rawBase) => {
+      const base = normalizeCanonicalBenchmarkBase(rawBase);
+      return applyScientificNeutralPost({
+        ...base,
+        pipelineId: 'deferred_screen_space',
+        inputMode: 'strict_screen',
+        comparisonMode: 'shared_representation',
+        lighting: {
+          ...base.lighting,
+          environmentDiffuse: false,
+          environmentSpecular: false,
+          aoBackend: 'shared_ssilvb',
+        },
+        transport: {
+          ...base.transport,
+          backend: 'ssilvb',
+          missPolicy: 'zero_with_confidence',
+          deepLayer: false,
+          guardBandPixels: 0,
+        },
+        reflection: {
+          ...base.reflection,
+          enabled: true,
+          fallback: 'none',
+          planarReflection: false,
+        },
+      });
+    },
   },
   D: {
     id: 'D',
     label: 'Arm D · Expanded inputs (Guard Band 16px + Second Depth Layer)',
     comparisonMode: 'expanded_inputs',
     pipelineId: 'deferred_screen_space',
-    applyToConfig: (base) => applyScientificNeutralPost({
-      ...base,
-      pipelineId: 'deferred_screen_space',
-      inputMode: 'presentation',
-      comparisonMode: 'expanded_inputs',
-      lighting: {
-        ...base.lighting,
-        aoBackend: 'shared_ssilvb',
-      },
-      transport: {
-        ...base.transport,
-        backend: 'ssilvb',
-        deepLayer: true,
-        guardBandPixels: 16,
-      },
-      reflection: {
-        ...base.reflection,
-        enabled: true,
-      },
-    }),
+    applyToConfig: (rawBase) => {
+      const base = normalizeCanonicalBenchmarkBase(rawBase);
+      return applyScientificNeutralPost({
+        ...base,
+        pipelineId: 'deferred_screen_space',
+        inputMode: 'presentation',
+        comparisonMode: 'expanded_inputs',
+        lighting: {
+          ...base.lighting,
+          aoBackend: 'shared_ssilvb',
+        },
+        transport: {
+          ...base.transport,
+          backend: 'ssilvb',
+          deepLayer: true,
+          guardBandPixels: 16,
+        },
+        reflection: {
+          ...base.reflection,
+          enabled: true,
+        },
+      });
+    },
   },
 };
 

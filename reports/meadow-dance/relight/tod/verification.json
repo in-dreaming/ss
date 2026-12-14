@@ -1,0 +1,214 @@
+{
+  "url": "http://127.0.0.1:5237/scenes/meadow_dance/index.html?qa=1&frame=422&light=morning",
+  "frame": 422,
+  "referenceSize": [
+    1440,
+    810
+  ],
+  "modes": {
+    "skyOnly": {
+      "state": {
+        "mode": "skyOnly",
+        "hour": 8.162958252231025,
+        "morningHour": 8.162958252231025,
+        "shadows": true,
+        "original": false,
+        "model": "src/render/atmosphere/hillaireAtmosphere.ts#evalTodLightingFromElevationCpu",
+        "exposure": {
+          "skyGain": 0.10434591626211745,
+          "sunGain": 1.479600774227001
+        },
+        "elevation": 36.8556319208821,
+        "azimuth": 210.95746070380017,
+        "sunDirection": [
+          -0.6861676521938513,
+          0.5998007943075521,
+          -0.41159805664119375
+        ],
+        "sunIrradiance": [
+          0,
+          0,
+          0
+        ],
+        "skyIrradiance": [
+          0.05330374802626049,
+          0.06280268235492066,
+          0.07553806730179605
+        ],
+        "sunIntensity": 0,
+        "modelSunIntensity": 2.728099131296144,
+        "sunColor": [
+          1,
+          0.8764725344261566,
+          0.7099592316702725
+        ],
+        "fogAmbientColor": [
+          0.34626758305058514,
+          0.47817904768732133,
+          0.6760462291479625
+        ]
+      },
+      "zones": {
+        "originalSide": {
+          "samples": 1977,
+          "darkened": 0,
+          "frac": 0,
+          "meanLumaDrop": 0,
+          "maxLumaDrop": 0
+        },
+        "oppositeSide": {
+          "samples": 1022,
+          "darkened": 0,
+          "frac": 0,
+          "meanLumaDrop": 0,
+          "maxLumaDrop": 0
+        }
+      }
+    },
+    "morning": {
+      "state": {
+        "mode": "morning",
+        "hour": 8.162958252231025,
+        "morningHour": 8.162958252231025,
+        "shadows": true,
+        "original": false,
+        "model": "src/render/atmosphere/hillaireAtmosphere.ts#evalTodLightingFromElevationCpu",
+        "exposure": {
+          "skyGain": 0.10434591626211745,
+          "sunGain": 1.479600774227001
+        },
+        "elevation": 36.8556319208821,
+        "azimuth": 210.95746070380017,
+        "sunDirection": [
+          -0.6861676521938513,
+          0.5998007943075521,
+          -0.41159805664119375
+        ],
+        "sunIrradiance": [
+          1.2848570874462073,
+          1.1261419478093873,
+          0.9121961506094135
+        ],
+        "skyIrradiance": [
+          0.05330374802626049,
+          0.06280268235492066,
+          0.07553806730179605
+        ],
+        "sunIntensity": 4.036497586833783,
+        "modelSunIntensity": 2.728099131296144,
+        "sunColor": [
+          1,
+          0.8764725344261566,
+          0.7099592316702725
+        ],
+        "fogAmbientColor": [
+          0.34626758305058514,
+          0.47817904768732133,
+          0.6760462291479625
+        ]
+      },
+      "zones": {
+        "originalSide": {
+          "samples": 1977,
+          "darkened": 1373,
+          "frac": 0.6944865958523014,
+          "meanLumaDrop": 52.386251289833076,
+          "maxLumaDrop": 145.8734
+        },
+        "oppositeSide": {
+          "samples": 1022,
+          "darkened": 1,
+          "frac": 0.0009784735812133072,
+          "meanLumaDrop": 0.020668493150684933,
+          "maxLumaDrop": 18.9828
+        }
+      }
+    },
+    "reverse": {
+      "state": {
+        "mode": "reverse",
+        "hour": 15.837041747768975,
+        "morningHour": 8.162958252231025,
+        "shadows": true,
+        "original": false,
+        "model": "src/render/atmosphere/hillaireAtmosphere.ts#evalTodLightingFromElevationCpu",
+        "exposure": {
+          "skyGain": 0.10434591626211745,
+          "sunGain": 1.479600774227001
+        },
+        "elevation": 36.8556319208821,
+        "azimuth": 30.957460703800166,
+        "sunDirection": [
+          0.6861676521938513,
+          0.5998007943075521,
+          0.41159805664119387
+        ],
+        "sunIrradiance": [
+          1.2848570874462073,
+          1.1261419478093873,
+          0.9121961506094135
+        ],
+        "skyIrradiance": [
+          0.05330374802626049,
+          0.06280268235492066,
+          0.07553806730179605
+        ],
+        "sunIntensity": 4.036497586833783,
+        "modelSunIntensity": 2.728099131296144,
+        "sunColor": [
+          1,
+          0.8764725344261566,
+          0.7099592316702725
+        ],
+        "fogAmbientColor": [
+          0.34626758305058514,
+          0.47817904768732133,
+          0.6760462291479625
+        ]
+      },
+      "zones": {
+        "originalSide": {
+          "samples": 1977,
+          "darkened": 9,
+          "frac": 0.004552352048558422,
+          "meanLumaDrop": 0.09238543247344462,
+          "maxLumaDrop": 70.1846
+        },
+        "oppositeSide": {
+          "samples": 1022,
+          "darkened": 546,
+          "frac": 0.5342465753424658,
+          "meanLumaDrop": 37.556538551859084,
+          "maxLumaDrop": 126.8642
+        }
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "Sky alone has no cast solar shadow on either side",
+      "passed": true
+    },
+    {
+      "name": "Morning casts on the photographed side",
+      "passed": true
+    },
+    {
+      "name": "Opposite sun casts on the other side",
+      "passed": true
+    },
+    {
+      "name": "The old shadow location clears when the sun reverses",
+      "passed": true
+    },
+    {
+      "name": "Continuous TOD time updates from the control",
+      "passed": true
+    },
+    {
+      "name": "No browser resource or shader errors",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

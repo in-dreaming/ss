@@ -1,0 +1,227 @@
+{
+  "sampleCount": 3,
+  "identicalCapturedPoses": 0,
+  "changedCapturedPoses": 3,
+  "changedRuns": [
+    [
+      0.0,
+      14.6,
+      3
+    ]
+  ],
+  "skinningAndArmsChange": {
+    "max": 0.0,
+    "time": 0.0,
+    "p95": 0.0,
+    "p99": 0.0
+  },
+  "ribbonChangeMm": {
+    "max": 0.0,
+    "time": 0.0,
+    "p95": 0.0,
+    "p99": 0.0
+  },
+  "skirtChangeMm": {
+    "max": 245.908051,
+    "time": 14.6,
+    "p95": 245.904753,
+    "p99": 245.907391
+  },
+  "belt": {
+    "vertices": 1154,
+    "poseVertexMeasurements": 3462,
+    "maxDisplacementMm": {
+      "max": 0.0,
+      "time": 0.0,
+      "p95": 0.0,
+      "p99": 0.0
+    },
+    "changedPoses": 0,
+    "baselineSha256": "f70284c6599a2393e868f913c172946b854f272b548493b785e018b5c21cc3c8",
+    "candidateSha256": "f70284c6599a2393e868f913c172946b854f272b548493b785e018b5c21cc3c8"
+  },
+  "contactChanges": {
+    "skirtThigh": {
+      "left": {
+        "previousContactSamples": 0,
+        "candidateContactSamples": 0,
+        "newlyContactingSamples": 0,
+        "resolvedSamples": 0,
+        "remaining": 0,
+        "newContactRuns": [],
+        "currentContactRuns": [],
+        "depthWorseSamplesTolerance01mm": 0,
+        "depthReallyWorseSamplesTolerance1mm": 0,
+        "peakDepthMm": {
+          "max": 0.0,
+          "time": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "maxDepthIncreaseMm": {
+          "max": 0.0,
+          "time": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "beforePeakDepthMm": {
+          "max": 0.0,
+          "time": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        }
+      },
+      "right": {
+        "previousContactSamples": 2,
+        "candidateContactSamples": 0,
+        "newlyContactingSamples": 0,
+        "resolvedSamples": 2,
+        "remaining": 0,
+        "newContactRuns": [],
+        "currentContactRuns": [],
+        "depthWorseSamplesTolerance01mm": 0,
+        "depthReallyWorseSamplesTolerance1mm": 0,
+        "peakDepthMm": {
+          "max": 0.0,
+          "time": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "maxDepthIncreaseMm": {
+          "max": 0.0,
+          "time": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "beforePeakDepthMm": {
+          "max": 75.274,
+          "time": 14.599854,
+          "p95": 75.2703,
+          "p99": 75.27326
+        }
+      }
+    },
+    "ribbonArm": {
+      "left": {
+        "previousContactSamples": 0,
+        "candidateContactSamples": 0,
+        "newlyContactingSamples": 0,
+        "resolvedSamples": 0,
+        "remaining": 0,
+        "newContactRuns": [],
+        "currentContactRuns": [],
+        "depthWorseSamplesTolerance01mm": 0,
+        "depthReallyWorseSamplesTolerance1mm": 0,
+        "peakDepthMm": {
+          "max": 0.0,
+          "time": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "maxDepthIncreaseMm": {
+          "max": 0.0,
+          "time": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "beforePeakDepthMm": {
+          "max": 0.0,
+          "time": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "maxWindingChangeDeg": 0.0
+      },
+      "right": {
+        "previousContactSamples": 0,
+        "candidateContactSamples": 0,
+        "newlyContactingSamples": 0,
+        "resolvedSamples": 0,
+        "remaining": 0,
+        "newContactRuns": [],
+        "currentContactRuns": [],
+        "depthWorseSamplesTolerance01mm": 0,
+        "depthReallyWorseSamplesTolerance1mm": 0,
+        "peakDepthMm": {
+          "max": 0.0,
+          "time": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "maxDepthIncreaseMm": {
+          "max": 0.0,
+          "time": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "beforePeakDepthMm": {
+          "max": 0.0,
+          "time": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "maxWindingChangeDeg": 0.0
+      }
+    }
+  },
+  "provenance": {
+    "baselineRenderSnapshotSha256": "a6b9a138858280e2c75f95c0ce282eb210ad80fcf8aae405956088d0ee550d5a",
+    "newRenderSnapshotSha256": "12f7752244525919251ea56b95c0979590614c5a989cb17a5ab08e450ca03352",
+    "baselineReportSha256": "98c970063bc61e051e3ac0195a8a8df29f718cf56b31e93deb244b92d990935a",
+    "matchingPoses": 0,
+    "retainedIdentical": true,
+    "method": "Exactly equal skeleton, arm, skirt and ribbon bytes may reuse known verdict. Recast actual skin triangles and measure patch interiors for every changed pose."
+  },
+  "deformation": [
+    {
+      "t": 0.0,
+      "maxGarmentDisplacementMm": 40.451,
+      "p01EdgeFactor": 1.0,
+      "p99EdgeFactor": 1.0,
+      "maxEdgeFactor": 1.0718,
+      "maxEdgeBaselineMm": 61.0,
+      "maxEdgeNewMm": 65.38,
+      "minAreaFactor": 0.4401
+    },
+    {
+      "t": 14.599854,
+      "maxGarmentDisplacementMm": 245.875,
+      "p01EdgeFactor": 0.4539,
+      "p99EdgeFactor": 1.6117,
+      "maxEdgeFactor": 2.7904,
+      "maxEdgeBaselineMm": 18.51,
+      "maxEdgeNewMm": 51.65,
+      "minAreaFactor": 0.1095
+    },
+    {
+      "t": 14.6,
+      "maxGarmentDisplacementMm": 245.908,
+      "p01EdgeFactor": 0.4538,
+      "p99EdgeFactor": 1.6037,
+      "maxEdgeFactor": 2.7886,
+      "maxEdgeBaselineMm": 18.51,
+      "maxEdgeNewMm": 51.62,
+      "minAreaFactor": 0.1096
+    }
+  ],
+  "temporal": {
+    "maxDifferenceInDisplacementMmPerNativeFrame": {
+      "max": 245.875076,
+      "time": 14.599854,
+      "p95": 245.875076,
+      "p99": 245.875076
+    },
+    "maxBaselineVertexStepMm": {
+      "max": 1621.070679,
+      "time": 14.599854,
+      "p95": 1621.070679,
+      "p99": 1621.070679
+    },
+    "maxCandidateVertexStepMm": {
+      "max": 1692.257324,
+      "time": 14.599854,
+      "p95": 1692.257324,
+      "p99": 1692.257324
+    }
+  }
+}

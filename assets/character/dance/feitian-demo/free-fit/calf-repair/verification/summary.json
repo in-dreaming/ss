@@ -1,0 +1,819 @@
+{
+  "sourceSha256": {
+    "garment/ribbon-path.json": "c6c4ec378eb71b1c8fd417bbe00349e19d3948359cc66e9bc7f3908072f25c7a",
+    "garment/proxy.json": "7043b3e7416081c79597ff8f6f2620d4bda5dffadaa596c2febfe57c722c1b5d",
+    "physics/cache.json": "fdcb116083fd5fc9f1c08d65be8178dd12cc0ef42126a65bf161272b136c38d4",
+    "physics/positions.i16.bin": "c9bc916d1e1002c4e0ef50fc0187a45f3398ea8a63c9256ced448a4f1a83cdc6",
+    "../motion/clip.json": "fea90d21f03a947b0fc20746c7c9884add8ddc55c217ec5d11cab4a17c5e5b73",
+    "../motion/feitian.bin": "513ae6ef3a5da738a2f60bc69cd4d10797347a801b7dfb753eb6cf8603bd8e3b",
+    "../wardrobe-study/feitian-garments.glb": "2201790257c2128a0188d876ee452717a2a3fcbfa9d97a68d29c62ee7efc5a3c",
+    "../../../body/metahuman_hanfu/hanfu-dancer.glb": "1b71d554f23d7520cf2cd86de684a5ef6006d1183d0ad58d4b1594d2965aa5b0",
+    "garment/garment.mjs": "e307f19c719179b021553b6ad845cafd6b3c913cc5351d84902b49ea28876731",
+    "garment/render.mjs": "6f45c061fc57707900b56f2697f731467da1c72b4cbd995188ee56df41611094",
+    "garment/transfer.bin": "32e55dac417f2266852916f59ea14ccd465b6d8c3f96ad303e1a0181b202c0a0",
+    "garment/transfer.json": "a636e25fa42eaeaa88a3b2fd1634b3acbd5f33a2cb0f2eddb18d00f8436dea78",
+    "physics/playback.js": "450bc5555b799b2afb87474e799ff0d7e941270a3f71703fb18bfae2287e073d",
+    "../physics/playback.js": "6d66de249a048c0fdbd3de575766e15c308093147ff697a9ec0edbfa47d8ace3",
+    "../motion/player.js": "7c3e82d56937489ed827629eee75ab5bff273dee6ee40523f65bcb46c74c68f2",
+    "player.mjs": "ee596751a14965d104a7f256a57e19264fd185e82c5719e73ae7bcdfb3944dd6",
+    "slit-repair/belt/waist.i16.bin": "8ca8add5d56de437ec6d03e4485ced6b105da17e98b09c808a1249c3ac431f83"
+  },
+  "filesSha256": {
+    "absolute.py": "bec688c9701ad79683789a50c45db2d4ad5eb9976a5ae621dcfb261b2c05948e",
+    "gather.cjs": "d71cce543cdf3ce0eb4256bbe1d0d28607d46629271ea57a88a45f3b6642ff8c",
+    "compare.py": "9bd16c4e28e51aa6e9010fd18b71cae59bbc620d1bf66465f383f418e9d35b66",
+    "verify-same.py": "ca6340b575be9b8afe96bc775bf476ca1aa78efc1d1a30a044203e463854f41c",
+    "check-changed.py": "a4b31c26090f18dbf8799a2b9138f12ac0f8cd931d3882706ad56d1d7cf8214a",
+    "fold.py": "dd6b40321189b42e38016474e8fee04187bd732b92f8e64fbb70eaef98774bc3",
+    "self-contact.json": "1352ea2581921a8cc8072f5847bffd9f8c99a4b68cc935d7bb32d43ef3d4c6ab",
+    "self-quarter.json": "2e31a4d125c536be27cfca3c5357825377dda85e9bb06c8571ceb2ecdd17ffac",
+    "self-segments.json": "a66d9f103cd5c976c3f079ae4503c0e888c5febc9e5f656743a46228e8b99dc9",
+    "other-body.json": "50b3bb52eda8ea59c0093ba5a36c250fd94ecc69016a212815299f812ab7e6b5",
+    "check.py": "e52579257479e02d3c97f5c64de83a7d4cb3c37d8d1b57aeee8dbb6ca8c13567",
+    "baseline-full.json": "b082c25bfff6afc9a163be7b94848e301aae830e68937b7407c1d1166aee9dd2",
+    "current-full.json": "e8e27411fac1b37e471692d7b2d4e8ced1cd662457e08810fa755d9e9ce59953",
+    "full-comparison.json": "7861b9bdd843b980a499744deb9beff601a43f581f09b7a661cb89a03dd42a06",
+    "baseline-quarter.json": "435118c2cd6f533197e586ff678c0916dd6b03b7e51799dfb0bbdb37bb90a38f",
+    "current-quarter.json": "c1484808a8f7826b94b514d7c3faffe2dd9fbf0b348c6fcc157a274116b6b29d",
+    "quarter-comparison.json": "d3986a3cd980bdb2ef7fd094a8ca2600fe8c0f30a651dda68a5a3e9dbff38d6f"
+  },
+  "matchingSharedSamples": 182,
+  "checks": {
+    "full": {
+      "samples": 1513,
+      "summary": {
+        "skirt": {
+          "left": {
+            "previousContactPoses": 312,
+            "contactPoses": 155,
+            "newContactPoses": 0,
+            "resolvedPoses": 157,
+            "newContactIntervals": [],
+            "remainingContactIntervals": [
+              [
+                5.566611,
+                5.99994,
+                27
+              ],
+              [
+                11.633217,
+                12.766539,
+                90
+              ],
+              [
+                15.9165075,
+                16.533168,
+                38
+              ]
+            ],
+            "worseDepthOver01mm": [],
+            "worseDepthOverHalfMm": [],
+            "worstIncreaseMm": 0,
+            "worstIncreaseSample": {
+              "t": 0.0,
+              "frame": 0.0,
+              "before": 0.0,
+              "after": 0.0
+            },
+            "worstRemaining": {
+              "t": 11.766549,
+              "frame": 353.0,
+              "depthMm": 29.4
+            },
+            "nativePreviousContactPoses": 146,
+            "nativeContactPoses": 68
+          },
+          "right": {
+            "previousContactPoses": 316,
+            "contactPoses": 236,
+            "newContactPoses": 0,
+            "resolvedPoses": 80,
+            "newContactIntervals": [],
+            "remainingContactIntervals": [
+              [
+                2.566641,
+                5.533278,
+                179
+              ],
+              [
+                10.966557,
+                11.2165545,
+                16
+              ],
+              [
+                11.266554,
+                11.2832205,
+                2
+              ],
+              [
+                11.3165535,
+                11.33322,
+                2
+              ],
+              [
+                12.5832075,
+                12.6832065,
+                7
+              ],
+              [
+                16.5498345,
+                17.033163,
+                30
+              ]
+            ],
+            "worseDepthOver01mm": [],
+            "worseDepthOverHalfMm": [],
+            "worstIncreaseMm": 0,
+            "worstIncreaseSample": {
+              "t": 0.0,
+              "frame": 0.0,
+              "before": 0.0,
+              "after": 0.0
+            },
+            "worstRemaining": {
+              "t": 3.166635,
+              "frame": 95.0,
+              "depthMm": 28.621
+            },
+            "nativePreviousContactPoses": 158,
+            "nativeContactPoses": 118
+          }
+        },
+        "ribbon": {
+          "left": {
+            "previousContactPoses": 0,
+            "contactPoses": 0,
+            "newContactPoses": 0,
+            "resolvedPoses": 0,
+            "newContactIntervals": [],
+            "remainingContactIntervals": [],
+            "worseDepthOver01mm": [],
+            "worseDepthOverHalfMm": [],
+            "worstIncreaseMm": 0,
+            "worstIncreaseSample": {
+              "t": 0.0,
+              "frame": 0.0,
+              "before": 0.0,
+              "after": 0.0
+            },
+            "worstRemaining": {
+              "t": 0.0,
+              "frame": 0.0,
+              "depthMm": 0.0
+            },
+            "nativePreviousContactPoses": 0,
+            "nativeContactPoses": 0
+          },
+          "right": {
+            "previousContactPoses": 0,
+            "contactPoses": 0,
+            "newContactPoses": 0,
+            "resolvedPoses": 0,
+            "newContactIntervals": [],
+            "remainingContactIntervals": [],
+            "worseDepthOver01mm": [],
+            "worseDepthOverHalfMm": [],
+            "worstIncreaseMm": 0,
+            "worstIncreaseSample": {
+              "t": 0.0,
+              "frame": 0.0,
+              "before": 0.0,
+              "after": 0.0
+            },
+            "worstRemaining": {
+              "t": 0.0,
+              "frame": 0.0,
+              "depthMm": 0.0
+            },
+            "nativePreviousContactPoses": 0,
+            "nativeContactPoses": 0
+          }
+        }
+      },
+      "focus": {
+        "skirt": {
+          "left": [
+            {
+              "frame": 578.0,
+              "displayFrame": 579,
+              "t": 19.266474,
+              "before": {
+                "garmentEdges": 10,
+                "skinEdges": 226,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 46.809,
+                "minVertexClearanceMm": 0,
+                "clothFaceIds": [
+                  226,
+                  260,
+                  261,
+                  262,
+                  263,
+                  528,
+                  529,
+                  530,
+                  531,
+                  532,
+                  533,
+                  704
+                ],
+                "vertexMaxId": 0,
+                "patchMaxFace": 531
+              },
+              "after": {
+                "garmentEdges": 0,
+                "skinEdges": 0,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 0.0,
+                "minVertexClearanceMm": 15.699
+              }
+            },
+            {
+              "frame": 579.0,
+              "displayFrame": 580,
+              "t": 19.299807,
+              "before": {
+                "garmentEdges": 10,
+                "skinEdges": 225,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 46.288,
+                "minVertexClearanceMm": 0,
+                "clothFaceIds": [
+                  226,
+                  260,
+                  261,
+                  262,
+                  263,
+                  528,
+                  529,
+                  530,
+                  531,
+                  532,
+                  533,
+                  704
+                ],
+                "vertexMaxId": 0,
+                "patchMaxFace": 531
+              },
+              "after": {
+                "garmentEdges": 0,
+                "skinEdges": 0,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 0.0,
+                "minVertexClearanceMm": 17.207
+              }
+            }
+          ],
+          "right": [
+            {
+              "frame": 578.0,
+              "displayFrame": 579,
+              "t": 19.266474,
+              "before": {
+                "garmentEdges": 1,
+                "skinEdges": 34,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 3.175,
+                "minVertexClearanceMm": 0,
+                "clothFaceIds": [
+                  288,
+                  289
+                ],
+                "vertexMaxId": 0,
+                "patchMaxFace": 288
+              },
+              "after": {
+                "garmentEdges": 0,
+                "skinEdges": 0,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 0.0,
+                "minVertexClearanceMm": 15.418
+              }
+            },
+            {
+              "frame": 579.0,
+              "displayFrame": 580,
+              "t": 19.299807,
+              "before": {
+                "garmentEdges": 1,
+                "skinEdges": 32,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 2.644,
+                "minVertexClearanceMm": 0,
+                "clothFaceIds": [
+                  288,
+                  289
+                ],
+                "vertexMaxId": 0,
+                "patchMaxFace": 289
+              },
+              "after": {
+                "garmentEdges": 0,
+                "skinEdges": 0,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 0.0,
+                "minVertexClearanceMm": 18.016
+              }
+            }
+          ]
+        },
+        "ribbon": {
+          "left": [
+            {
+              "frame": 578.0,
+              "displayFrame": 579,
+              "t": 19.266474,
+              "before": {
+                "garmentEdges": 0,
+                "skinEdges": 0,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 0.0,
+                "minVertexClearanceMm": 185.371
+              },
+              "after": {
+                "garmentEdges": 0,
+                "skinEdges": 0,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 0.0,
+                "minVertexClearanceMm": 185.371
+              }
+            },
+            {
+              "frame": 579.0,
+              "displayFrame": 580,
+              "t": 19.299807,
+              "before": {
+                "garmentEdges": 0,
+                "skinEdges": 0,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 0.0,
+                "minVertexClearanceMm": 180.427
+              },
+              "after": {
+                "garmentEdges": 0,
+                "skinEdges": 0,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 0.0,
+                "minVertexClearanceMm": 180.427
+              }
+            }
+          ],
+          "right": [
+            {
+              "frame": 578.0,
+              "displayFrame": 579,
+              "t": 19.266474,
+              "before": {
+                "garmentEdges": 0,
+                "skinEdges": 0,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 0.0,
+                "minVertexClearanceMm": 547.185
+              },
+              "after": {
+                "garmentEdges": 0,
+                "skinEdges": 0,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 0.0,
+                "minVertexClearanceMm": 547.185
+              }
+            },
+            {
+              "frame": 579.0,
+              "displayFrame": 580,
+              "t": 19.299807,
+              "before": {
+                "garmentEdges": 0,
+                "skinEdges": 0,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 0.0,
+                "minVertexClearanceMm": 540.469
+              },
+              "after": {
+                "garmentEdges": 0,
+                "skinEdges": 0,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 0.0,
+                "minVertexClearanceMm": 540.469
+              }
+            }
+          ]
+        }
+      }
+    },
+    "quarter": {
+      "samples": 362,
+      "summary": {
+        "skirt": {
+          "left": {
+            "previousContactPoses": 314,
+            "contactPoses": 0,
+            "newContactPoses": 0,
+            "resolvedPoses": 314,
+            "newContactIntervals": [],
+            "remainingContactIntervals": [],
+            "worseDepthOver01mm": [],
+            "worseDepthOverHalfMm": [],
+            "worstIncreaseMm": 0,
+            "worstIncreaseSample": {
+              "t": 0.0,
+              "frame": 0.0,
+              "before": 0.0,
+              "after": 0.0
+            },
+            "worstRemaining": {
+              "t": 0.0,
+              "frame": 0.0,
+              "depthMm": 0.0
+            },
+            "nativePreviousContactPoses": 78,
+            "nativeContactPoses": 0
+          },
+          "right": {
+            "previousContactPoses": 161,
+            "contactPoses": 0,
+            "newContactPoses": 0,
+            "resolvedPoses": 161,
+            "newContactIntervals": [],
+            "remainingContactIntervals": [],
+            "worseDepthOver01mm": [],
+            "worseDepthOverHalfMm": [],
+            "worstIncreaseMm": 0,
+            "worstIncreaseSample": {
+              "t": 0.0,
+              "frame": 0.0,
+              "before": 0.0,
+              "after": 0.0
+            },
+            "worstRemaining": {
+              "t": 0.0,
+              "frame": 0.0,
+              "depthMm": 0.0
+            },
+            "nativePreviousContactPoses": 40,
+            "nativeContactPoses": 0
+          }
+        },
+        "ribbon": {
+          "left": {
+            "previousContactPoses": 0,
+            "contactPoses": 0,
+            "newContactPoses": 0,
+            "resolvedPoses": 0,
+            "newContactIntervals": [],
+            "remainingContactIntervals": [],
+            "worseDepthOver01mm": [],
+            "worseDepthOverHalfMm": [],
+            "worstIncreaseMm": 0,
+            "worstIncreaseSample": {
+              "t": 0.0,
+              "frame": 0.0,
+              "before": 0.0,
+              "after": 0.0
+            },
+            "worstRemaining": {
+              "t": 0.0,
+              "frame": 0.0,
+              "depthMm": 0.0
+            },
+            "nativePreviousContactPoses": 0,
+            "nativeContactPoses": 0
+          },
+          "right": {
+            "previousContactPoses": 0,
+            "contactPoses": 0,
+            "newContactPoses": 0,
+            "resolvedPoses": 0,
+            "newContactIntervals": [],
+            "remainingContactIntervals": [],
+            "worseDepthOver01mm": [],
+            "worseDepthOverHalfMm": [],
+            "worstIncreaseMm": 0,
+            "worstIncreaseSample": {
+              "t": 0.0,
+              "frame": 0.0,
+              "before": 0.0,
+              "after": 0.0
+            },
+            "worstRemaining": {
+              "t": 0.0,
+              "frame": 0.0,
+              "depthMm": 0.0
+            },
+            "nativePreviousContactPoses": 0,
+            "nativeContactPoses": 0
+          }
+        }
+      },
+      "focus": {
+        "skirt": {
+          "left": [
+            {
+              "frame": 578.0,
+              "displayFrame": 579,
+              "t": 19.266474,
+              "before": {
+                "garmentEdges": 10,
+                "skinEdges": 226,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 46.809,
+                "minVertexClearanceMm": 0,
+                "clothFaceIds": [
+                  226,
+                  260,
+                  261,
+                  262,
+                  263,
+                  528,
+                  529,
+                  530,
+                  531,
+                  532,
+                  533,
+                  704
+                ],
+                "vertexMaxId": 0,
+                "patchMaxFace": 531
+              },
+              "after": {
+                "garmentEdges": 0,
+                "skinEdges": 0,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 0.0,
+                "minVertexClearanceMm": 15.699
+              }
+            },
+            {
+              "frame": 579.0,
+              "displayFrame": 580,
+              "t": 19.299807,
+              "before": {
+                "garmentEdges": 10,
+                "skinEdges": 225,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 46.288,
+                "minVertexClearanceMm": 0,
+                "clothFaceIds": [
+                  226,
+                  260,
+                  261,
+                  262,
+                  263,
+                  528,
+                  529,
+                  530,
+                  531,
+                  532,
+                  533,
+                  704
+                ],
+                "vertexMaxId": 0,
+                "patchMaxFace": 531
+              },
+              "after": {
+                "garmentEdges": 0,
+                "skinEdges": 0,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 0.0,
+                "minVertexClearanceMm": 17.207
+              }
+            }
+          ],
+          "right": [
+            {
+              "frame": 578.0,
+              "displayFrame": 579,
+              "t": 19.266474,
+              "before": {
+                "garmentEdges": 1,
+                "skinEdges": 34,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 3.175,
+                "minVertexClearanceMm": 0,
+                "clothFaceIds": [
+                  288,
+                  289
+                ],
+                "vertexMaxId": 0,
+                "patchMaxFace": 288
+              },
+              "after": {
+                "garmentEdges": 0,
+                "skinEdges": 0,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 0.0,
+                "minVertexClearanceMm": 15.418
+              }
+            },
+            {
+              "frame": 579.0,
+              "displayFrame": 580,
+              "t": 19.299807,
+              "before": {
+                "garmentEdges": 1,
+                "skinEdges": 32,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 2.644,
+                "minVertexClearanceMm": 0,
+                "clothFaceIds": [
+                  288,
+                  289
+                ],
+                "vertexMaxId": 0,
+                "patchMaxFace": 289
+              },
+              "after": {
+                "garmentEdges": 0,
+                "skinEdges": 0,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 0.0,
+                "minVertexClearanceMm": 18.016
+              }
+            }
+          ]
+        },
+        "ribbon": {
+          "left": [
+            {
+              "frame": 578.0,
+              "displayFrame": 579,
+              "t": 19.266474,
+              "before": {
+                "garmentEdges": 0,
+                "skinEdges": 0,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 0.0,
+                "minVertexClearanceMm": 185.371
+              },
+              "after": {
+                "garmentEdges": 0,
+                "skinEdges": 0,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 0.0,
+                "minVertexClearanceMm": 185.371
+              }
+            },
+            {
+              "frame": 579.0,
+              "displayFrame": 580,
+              "t": 19.299807,
+              "before": {
+                "garmentEdges": 0,
+                "skinEdges": 0,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 0.0,
+                "minVertexClearanceMm": 180.427
+              },
+              "after": {
+                "garmentEdges": 0,
+                "skinEdges": 0,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 0.0,
+                "minVertexClearanceMm": 180.427
+              }
+            }
+          ],
+          "right": [
+            {
+              "frame": 578.0,
+              "displayFrame": 579,
+              "t": 19.266474,
+              "before": {
+                "garmentEdges": 0,
+                "skinEdges": 0,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 0.0,
+                "minVertexClearanceMm": 547.185
+              },
+              "after": {
+                "garmentEdges": 0,
+                "skinEdges": 0,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 0.0,
+                "minVertexClearanceMm": 547.185
+              }
+            },
+            {
+              "frame": 579.0,
+              "displayFrame": 580,
+              "t": 19.299807,
+              "before": {
+                "garmentEdges": 0,
+                "skinEdges": 0,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 0.0,
+                "minVertexClearanceMm": 540.469
+              },
+              "after": {
+                "garmentEdges": 0,
+                "skinEdges": 0,
+                "vertexDepthMm": 0.0,
+                "patchDepthMm": 0.0,
+                "minVertexClearanceMm": 540.469
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "changedSkin": {
+    "trunk": {
+      "previousContactPoses": 18,
+      "newContactPoses": 18,
+      "newWhereClean": 0,
+      "changedPosesWorseByOver05mm": 0,
+      "maxDepthIncreaseMm": 0,
+      "maxNewDepthMm": 0.318,
+      "maxOldDepthMm": 0.318,
+      "newContactExamples": [],
+      "worstExample": [
+        1274,
+        20.833125,
+        {
+          "edges": 2,
+          "depthMm": 0
+        },
+        {
+          "edges": 2,
+          "depthMm": 0
+        }
+      ]
+    },
+    "leftArm": {
+      "previousContactPoses": 7,
+      "newContactPoses": 3,
+      "newWhereClean": 0,
+      "changedPosesWorseByOver05mm": 0,
+      "maxDepthIncreaseMm": 0,
+      "maxNewDepthMm": 4.047,
+      "maxOldDepthMm": 10.407,
+      "newContactExamples": [],
+      "worstExample": [
+        1302,
+        21.299787,
+        {
+          "edges": 6,
+          "depthMm": 0.226
+        },
+        {
+          "edges": 6,
+          "depthMm": 0.226
+        }
+      ]
+    },
+    "leftLowerLegAndFoot": {
+      "previousContactPoses": 157,
+      "newContactPoses": 0,
+      "newWhereClean": 0,
+      "changedPosesWorseByOver05mm": 0,
+      "maxDepthIncreaseMm": 0,
+      "maxNewDepthMm": 0,
+      "maxOldDepthMm": 49.233,
+      "newContactExamples": [],
+      "worstExample": [
+        1123,
+        18.3164835,
+        {
+          "edges": 11,
+          "depthMm": 0.276
+        },
+        {
+          "edges": 0,
+          "depthMm": 0
+        }
+      ]
+    },
+    "rightLowerLegAndFoot": {
+      "previousContactPoses": 80,
+      "newContactPoses": 0,
+      "newWhereClean": 0,
+      "changedPosesWorseByOver05mm": 0,
+      "maxDepthIncreaseMm": 0,
+      "maxNewDepthMm": 0,
+      "maxOldDepthMm": 4.595,
+      "newContactExamples": [],
+      "worstExample": [
+        1242,
+        20.299797,
+        {
+          "edges": 10,
+          "depthMm": 0
+        },
+        {
+          "edges": 0,
+          "depthMm": 0
+        }
+      ]
+    }
+  },
+  "changedSkinPoseCount": 209,
+  "skirtSelfContact": {
+    "newDistantPairPosesFull": 0,
+    "higherDistantPairCountPosesFull": 0,
+    "maxPairsBeforeFull": 20,
+    "maxPairsAfterFull": 20,
+    "newDistantPairPosesQuarter": 0,
+    "newMeasuredSegments": 0
+  }
+}

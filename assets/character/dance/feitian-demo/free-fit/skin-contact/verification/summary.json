@@ -1,0 +1,739 @@
+{
+  "productionSha256": {
+    "garment/ribbon-path.json": "c6c4ec378eb71b1c8fd417bbe00349e19d3948359cc66e9bc7f3908072f25c7a",
+    "garment/proxy.json": "7043b3e7416081c79597ff8f6f2620d4bda5dffadaa596c2febfe57c722c1b5d",
+    "physics/cache.json": "fdcb116083fd5fc9f1c08d65be8178dd12cc0ef42126a65bf161272b136c38d4",
+    "physics/positions.i16.bin": "c9bc916d1e1002c4e0ef50fc0187a45f3398ea8a63c9256ced448a4f1a83cdc6",
+    "../motion/clip.json": "fea90d21f03a947b0fc20746c7c9884add8ddc55c217ec5d11cab4a17c5e5b73",
+    "../motion/feitian.bin": "513ae6ef3a5da738a2f60bc69cd4d10797347a801b7dfb753eb6cf8603bd8e3b",
+    "../wardrobe-study/feitian-garments.glb": "2201790257c2128a0188d876ee452717a2a3fcbfa9d97a68d29c62ee7efc5a3c",
+    "../../../body/metahuman_hanfu/hanfu-dancer.glb": "1b71d554f23d7520cf2cd86de684a5ef6006d1183d0ad58d4b1594d2965aa5b0",
+    "garment/garment.mjs": "e307f19c719179b021553b6ad845cafd6b3c913cc5351d84902b49ea28876731",
+    "garment/render.mjs": "6f45c061fc57707900b56f2697f731467da1c72b4cbd995188ee56df41611094",
+    "garment/transfer.bin": "32e55dac417f2266852916f59ea14ccd465b6d8c3f96ad303e1a0181b202c0a0",
+    "garment/transfer.json": "a636e25fa42eaeaa88a3b2fd1634b3acbd5f33a2cb0f2eddb18d00f8436dea78",
+    "physics/playback.js": "450bc5555b799b2afb87474e799ff0d7e941270a3f71703fb18bfae2287e073d",
+    "../physics/playback.js": "6d66de249a048c0fdbd3de575766e15c308093147ff697a9ec0edbfa47d8ace3",
+    "../motion/player.js": "7c3e82d56937489ed827629eee75ab5bff273dee6ee40523f65bcb46c74c68f2",
+    "player.mjs": "e7a06a254a720c8c1019cf0300a5de866a27b8f15a7fa1b92a793d538c0bef6a",
+    "skin-contact/playback.mjs": "6d6169e5c3adf8bac74f08f018f4a103417402577fca4b2c05768c168de80dfb",
+    "skin-contact/cache.json": "ac926161615ee0cfafbde4f8dc328d97dc2b5939b62675c93ebf4a30f6570fae",
+    "skin-contact/displacements.bin": "faf9381dc552761a74ff6773839fd4e195cd93663bbd62e447530d2309d93bbf",
+    "slit-repair/belt/waist.i16.bin": "8ca8add5d56de437ec6d03e4485ced6b105da17e98b09c808a1249c3ac431f83"
+  },
+  "coverage": {
+    "sourceFaces": 18904,
+    "leftFaces": 9452,
+    "rightFaces": 9452,
+    "trianglesByRegion": {
+      "leftKnee": 1330,
+      "leftShank": 1522,
+      "leftAnkle": 1332,
+      "leftFoot": 1175,
+      "leftToe": 4093,
+      "rightKnee": 1330,
+      "rightShank": 1522,
+      "rightAnkle": 1332,
+      "rightFoot": 1175,
+      "rightToe": 4093
+    },
+    "calibrationSha256": "e9ba40c11128429ab4f8ceb7a4aa917f8782a7d2779293bd0ac0363b5dc846db",
+    "referenceMaskComparison": {
+      "surface": "Original, unwelded and uninflated Aera skin. Open boundary extends into the distal thigh.",
+      "referenceLowerLegFaces": 13376,
+      "anatomicalLowerLegFaces": 17920,
+      "previouslyMisclassifiedToeFaces": 4544,
+      "distalThighFaces": 984,
+      "referenceFacesIncluded": 13376,
+      "additionalKneeOrToeFaces": 5528,
+      "trianglesByRegion": {
+        "leftKnee": 1330,
+        "leftShank": 1522,
+        "leftAnkle": 1332,
+        "leftFoot": 1175,
+        "leftToe": 4093,
+        "rightKnee": 1330,
+        "rightShank": 1522,
+        "rightAnkle": 1332,
+        "rightFoot": 1175,
+        "rightToe": 4093
+      },
+      "parameterThresholds": {
+        "distalThighStart": 0.74,
+        "upperShinKneeEnd": 0.18,
+        "midShinEnd": 0.79,
+        "footStart": 0.32,
+        "toeStart": 0.96
+      },
+      "units": "dimensionless fractions of rest bone vectors"
+    }
+  },
+  "measurements": {
+    "full": {
+      "skirt": {
+        "left": {
+          "previousContactPoses": 155,
+          "contactPoses": 0,
+          "newContactPoses": 0,
+          "resolvedPoses": 155,
+          "remainingContactIntervals": [],
+          "worstIncreaseMm": 0,
+          "worstRemaining": {
+            "t": 0.0,
+            "frame": 0.0,
+            "depthMm": 0.0
+          }
+        },
+        "right": {
+          "previousContactPoses": 236,
+          "contactPoses": 0,
+          "newContactPoses": 0,
+          "resolvedPoses": 236,
+          "remainingContactIntervals": [],
+          "worstIncreaseMm": 0,
+          "worstRemaining": {
+            "t": 0.0,
+            "frame": 0.0,
+            "depthMm": 0.0
+          }
+        }
+      },
+      "ribbon": {
+        "left": {
+          "previousContactPoses": 0,
+          "contactPoses": 0,
+          "newContactPoses": 0,
+          "resolvedPoses": 0,
+          "remainingContactIntervals": [],
+          "worstIncreaseMm": 0,
+          "worstRemaining": {
+            "t": 0.0,
+            "frame": 0.0,
+            "depthMm": 0.0
+          }
+        },
+        "right": {
+          "previousContactPoses": 0,
+          "contactPoses": 0,
+          "newContactPoses": 0,
+          "resolvedPoses": 0,
+          "remainingContactIntervals": [],
+          "worstIncreaseMm": 0,
+          "worstRemaining": {
+            "t": 0.0,
+            "frame": 0.0,
+            "depthMm": 0.0
+          }
+        }
+      }
+    },
+    "quarters": {
+      "skirt": {
+        "left": {
+          "previousContactPoses": 269,
+          "contactPoses": 0,
+          "newContactPoses": 0,
+          "resolvedPoses": 269,
+          "remainingContactIntervals": [],
+          "worstIncreaseMm": 0,
+          "worstRemaining": {
+            "t": 0.0,
+            "frame": 0.0,
+            "depthMm": 0.0
+          }
+        },
+        "right": {
+          "previousContactPoses": 476,
+          "contactPoses": 0,
+          "newContactPoses": 0,
+          "resolvedPoses": 476,
+          "remainingContactIntervals": [],
+          "worstIncreaseMm": 0,
+          "worstRemaining": {
+            "t": 0.0,
+            "frame": 0.0,
+            "depthMm": 0.0
+          }
+        }
+      },
+      "ribbon": {
+        "left": {
+          "previousContactPoses": 0,
+          "contactPoses": 0,
+          "newContactPoses": 0,
+          "resolvedPoses": 0,
+          "remainingContactIntervals": [],
+          "worstIncreaseMm": 0,
+          "worstRemaining": {
+            "t": 0.0,
+            "frame": 0.0,
+            "depthMm": 0.0
+          }
+        },
+        "right": {
+          "previousContactPoses": 0,
+          "contactPoses": 0,
+          "newContactPoses": 0,
+          "resolvedPoses": 0,
+          "remainingContactIntervals": [],
+          "worstIncreaseMm": 0,
+          "worstRemaining": {
+            "t": 0.0,
+            "frame": 0.0,
+            "depthMm": 0.0
+          }
+        }
+      }
+    },
+    "anchors": {
+      "skirt": {
+        "left": {
+          "previousContactPoses": 3,
+          "contactPoses": 0,
+          "newContactPoses": 0,
+          "resolvedPoses": 3,
+          "remainingContactIntervals": [],
+          "worstIncreaseMm": 0,
+          "worstRemaining": {
+            "t": 0.0,
+            "frame": 0.0,
+            "depthMm": 0.0
+          }
+        },
+        "right": {
+          "previousContactPoses": 2,
+          "contactPoses": 0,
+          "newContactPoses": 0,
+          "resolvedPoses": 2,
+          "remainingContactIntervals": [],
+          "worstIncreaseMm": 0,
+          "worstRemaining": {
+            "t": 0.0,
+            "frame": 0.0,
+            "depthMm": 0.0
+          }
+        }
+      },
+      "ribbon": {
+        "left": {
+          "previousContactPoses": 0,
+          "contactPoses": 0,
+          "newContactPoses": 0,
+          "resolvedPoses": 0,
+          "remainingContactIntervals": [],
+          "worstIncreaseMm": 0,
+          "worstRemaining": {
+            "t": 0.0,
+            "frame": 0.0,
+            "depthMm": 0.0
+          }
+        },
+        "right": {
+          "previousContactPoses": 0,
+          "contactPoses": 0,
+          "newContactPoses": 0,
+          "resolvedPoses": 0,
+          "remainingContactIntervals": [],
+          "worstIncreaseMm": 0,
+          "worstRemaining": {
+            "t": 0.0,
+            "frame": 0.0,
+            "depthMm": 0.0
+          }
+        }
+      }
+    }
+  },
+  "primary": {
+    "full": {
+      "sampleCount": 745,
+      "ribbonArm": {
+        "maxDepthMm": 0.939,
+        "maxDepthTimeS": 20.799792,
+        "maxDepthSide": "right",
+        "intersectionSamples": 5,
+        "samplesOver2mm": 0,
+        "maxPatchDepthMm": 1.306,
+        "maxPatchDepthTimeS": 20.799792,
+        "maxPatchDepthSide": "right",
+        "minVertexClearanceMm": 0.0,
+        "minClearanceTimeS": 2.533308,
+        "minClearanceSide": "right",
+        "longestIntersectionRun": {
+          "secondsBetweenSamples": 0.066666,
+          "fromS": 20.766459,
+          "toS": 20.833125,
+          "side": "right"
+        },
+        "anyContactSamples": 5,
+        "longestNearWrap180Run": {
+          "secondsBetweenSamples": 0.0,
+          "fromS": null,
+          "toS": null,
+          "side": null
+        },
+        "maxWindingDeg": 78.52,
+        "maxWindingTimeS": 7.99992,
+        "maxWindingSide": "left",
+        "samplesNearWrap180": 0,
+        "samplesWrap270": 0
+      },
+      "skirtThigh": {
+        "maxDepthMm": 0.0,
+        "maxDepthTimeS": 0.0,
+        "maxDepthSide": "left",
+        "intersectionSamples": 0,
+        "samplesOver2mm": 0,
+        "maxPatchDepthMm": 0,
+        "maxPatchDepthTimeS": 0.0,
+        "maxPatchDepthSide": "left",
+        "minVertexClearanceMm": 8.957,
+        "minClearanceTimeS": 13.699863,
+        "minClearanceSide": "right",
+        "longestIntersectionRun": {
+          "secondsBetweenSamples": 0.0,
+          "fromS": null,
+          "toS": null,
+          "side": null
+        },
+        "anyContactSamples": 0
+      }
+    },
+    "turn": {
+      "sampleCount": 46,
+      "ribbonArm": {
+        "maxDepthMm": 0.0,
+        "maxDepthTimeS": 11.6,
+        "maxDepthSide": "left",
+        "intersectionSamples": 0,
+        "samplesOver2mm": 0,
+        "maxPatchDepthMm": 0,
+        "maxPatchDepthTimeS": 11.6,
+        "maxPatchDepthSide": "left",
+        "minVertexClearanceMm": 4.179,
+        "minClearanceTimeS": 11.833215,
+        "minClearanceSide": "left",
+        "longestIntersectionRun": {
+          "secondsBetweenSamples": 0.0,
+          "fromS": null,
+          "toS": null,
+          "side": null
+        },
+        "anyContactSamples": 0,
+        "longestNearWrap180Run": {
+          "secondsBetweenSamples": 0.0,
+          "fromS": null,
+          "toS": null,
+          "side": null
+        },
+        "maxWindingDeg": 35.62,
+        "maxWindingTimeS": 11.633217,
+        "maxWindingSide": "left",
+        "samplesNearWrap180": 0,
+        "samplesWrap270": 0
+      },
+      "skirtThigh": {
+        "maxDepthMm": 0.0,
+        "maxDepthTimeS": 11.6,
+        "maxDepthSide": "left",
+        "intersectionSamples": 0,
+        "samplesOver2mm": 0,
+        "maxPatchDepthMm": 0,
+        "maxPatchDepthTimeS": 11.6,
+        "maxPatchDepthSide": "left",
+        "minVertexClearanceMm": 9.809,
+        "minClearanceTimeS": 11.6,
+        "minClearanceSide": "left",
+        "longestIntersectionRun": {
+          "secondsBetweenSamples": 0.0,
+          "fromS": null,
+          "toS": null,
+          "side": null
+        },
+        "anyContactSamples": 0
+      }
+    },
+    "midpoints": {
+      "sampleCount": 744,
+      "ribbonArm": {
+        "maxDepthMm": 0.628,
+        "maxDepthTimeS": 20.7831255,
+        "maxDepthSide": "right",
+        "intersectionSamples": 4,
+        "samplesOver2mm": 0,
+        "maxPatchDepthMm": 0.887,
+        "maxPatchDepthTimeS": 20.8164585,
+        "maxPatchDepthSide": "right",
+        "minVertexClearanceMm": 0.0,
+        "minClearanceTimeS": 2.5499745,
+        "minClearanceSide": "right",
+        "longestIntersectionRun": {
+          "secondsBetweenSamples": 0.033333,
+          "fromS": 2.5499745,
+          "toS": 2.5833075,
+          "side": "right"
+        },
+        "anyContactSamples": 4,
+        "longestNearWrap180Run": {
+          "secondsBetweenSamples": 0.0,
+          "fromS": null,
+          "toS": null,
+          "side": null
+        },
+        "maxWindingDeg": 78.41,
+        "maxWindingTimeS": 8.0165865,
+        "maxWindingSide": "left",
+        "samplesNearWrap180": 0,
+        "samplesWrap270": 0
+      },
+      "skirtThigh": {
+        "maxDepthMm": 0.0,
+        "maxDepthTimeS": 0.0166665,
+        "maxDepthSide": "left",
+        "intersectionSamples": 0,
+        "samplesOver2mm": 0,
+        "maxPatchDepthMm": 0,
+        "maxPatchDepthTimeS": 0.0166665,
+        "maxPatchDepthSide": "left",
+        "minVertexClearanceMm": 9.128,
+        "minClearanceTimeS": 8.5165815,
+        "minClearanceSide": "left",
+        "longestIntersectionRun": {
+          "secondsBetweenSamples": 0.0,
+          "fromS": null,
+          "toS": null,
+          "side": null
+        },
+        "anyContactSamples": 0
+      }
+    }
+  },
+  "selfContact": {
+    "newPairPoses": 0,
+    "anyPairsBefore": 134,
+    "anyPairsAfter": 126,
+    "maxOriginal": 23,
+    "maxCurrent": 23,
+    "higherCountPoses": 0
+  },
+  "additional": {
+    "changedBodyIntervals": {
+      "leftArm": {
+        "newFromClean": [],
+        "increasedOverHalfMm": []
+      },
+      "rightArm": {
+        "newFromClean": [],
+        "increasedOverHalfMm": []
+      },
+      "trunk": {
+        "newFromClean": [],
+        "increasedOverHalfMm": []
+      },
+      "headAndNeck": {
+        "newFromClean": [],
+        "increasedOverHalfMm": []
+      }
+    },
+    "quarters-lower-edge-crossings": 0,
+    "quarters-thigh-edge-crossings": 0,
+    "thirds-lower-edge-crossings": 0,
+    "thirds-thigh-edge-crossings": 0,
+    "thirds": {
+      "skirt": {
+        "left": 0,
+        "right": 0
+      },
+      "ribbon": {
+        "left": 1,
+        "right": 0
+      }
+    },
+    "unchangedHoldoutRibbon": [
+      {
+        "t": 20.55535,
+        "frame": 616.6666667,
+        "ribbon": {
+          "left": {
+            "garmentEdges": 5,
+            "skinEdges": 0,
+            "vertexDepthMm": 0.053,
+            "patchDepthMm": 0.053,
+            "minVertexClearanceMm": 0,
+            "regions": {
+              "leftShank": 0.053
+            },
+            "clothFaceIds": [
+              792,
+              793,
+              900
+            ],
+            "vertexMaxId": 505,
+            "patchMaxFace": 792
+          },
+          "right": {
+            "garmentEdges": 0,
+            "skinEdges": 0,
+            "vertexDepthMm": 0.0,
+            "patchDepthMm": 0.0,
+            "minVertexClearanceMm": 479.595
+          }
+        }
+      }
+    ],
+    "thighQuarterContacts": {
+      "left": 0,
+      "right": 0
+    },
+    "otherBody": {
+      "leftLowerLegAndFoot": {
+        "previousContactPoses": 269,
+        "newContactPoses": 0,
+        "newWhereClean": 0,
+        "changedPosesWorseByOver05mm": 0,
+        "maxDepthIncreaseMm": 0,
+        "maxNewDepthMm": 0,
+        "maxOldDepthMm": 28.666,
+        "newContactExamples": [],
+        "worstExample": [
+          1398,
+          11.633217,
+          {
+            "edges": 8,
+            "depthMm": 0
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      },
+      "rightLowerLegAndFoot": {
+        "previousContactPoses": 476,
+        "newContactPoses": 0,
+        "newWhereClean": 0,
+        "changedPosesWorseByOver05mm": 0,
+        "maxDepthIncreaseMm": 0,
+        "maxNewDepthMm": 0,
+        "maxOldDepthMm": 28.462,
+        "newContactExamples": [],
+        "worstExample": [
+          1355,
+          11.2832205,
+          {
+            "edges": 6,
+            "depthMm": 0
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    "formerArmRegressionSites": {
+      "leftArm": [
+        {
+          "t": 11.7832155,
+          "faces": [
+            259,
+            260,
+            529,
+            598,
+            599,
+            600
+          ],
+          "vertexCount": 10,
+          "identicalVertices": 10,
+          "maxOffsetOnFacesMm": 0.0
+        },
+        {
+          "t": 12.2498775,
+          "faces": [
+            489,
+            490,
+            491
+          ],
+          "vertexCount": 5,
+          "identicalVertices": 5,
+          "maxOffsetOnFacesMm": 0.0
+        },
+        {
+          "t": 12.25821075,
+          "faces": [
+            489,
+            490,
+            491
+          ],
+          "vertexCount": 5,
+          "identicalVertices": 5,
+          "maxOffsetOnFacesMm": 0.0
+        },
+        {
+          "t": 12.3165435,
+          "faces": [
+            489,
+            490,
+            491,
+            930
+          ],
+          "vertexCount": 8,
+          "identicalVertices": 8,
+          "maxOffsetOnFacesMm": 0.0
+        },
+        {
+          "t": 12.34154325,
+          "faces": [
+            930
+          ],
+          "vertexCount": 3,
+          "identicalVertices": 3,
+          "maxOffsetOnFacesMm": 0.0
+        },
+        {
+          "t": 12.42487575,
+          "faces": [
+            382,
+            383,
+            786,
+            787,
+            929
+          ],
+          "vertexCount": 9,
+          "identicalVertices": 9,
+          "maxOffsetOnFacesMm": 0.0
+        },
+        {
+          "t": 12.4832085,
+          "faces": [
+            254,
+            382,
+            865,
+            929
+          ],
+          "vertexCount": 8,
+          "identicalVertices": 8,
+          "maxOffsetOnFacesMm": 0.0
+        }
+      ],
+      "rightArm": [
+        {
+          "t": 16.54150125,
+          "faces": [
+            561,
+            563,
+            726,
+            727,
+            861,
+            862
+          ],
+          "vertexCount": 8,
+          "identicalVertices": 8,
+          "maxOffsetOnFacesMm": 0.0
+        }
+      ],
+      "trunk": [],
+      "headAndNeck": []
+    },
+    "drapeVsInitialCorrection": {
+      "totalOccurrencesOver30deg": 301,
+      "peakP99": {
+        "t": 11.8165485,
+        "p95Deg": 8.63,
+        "p99Deg": 40.79,
+        "maxDeg": 129.92,
+        "over30deg": 19,
+        "over15deg": 33,
+        "edge": [
+          605,
+          606
+        ],
+        "triangles": [
+          846,
+          847
+        ],
+        "oldDeg": 8.54,
+        "newDeg": 138.46
+      },
+      "worst": {
+        "t": 11.899881,
+        "p95Deg": 6.76,
+        "p99Deg": 33.03,
+        "maxDeg": 137.05,
+        "over30deg": 15,
+        "over15deg": 23,
+        "edge": [
+          607,
+          609
+        ],
+        "triangles": [
+          849,
+          926
+        ],
+        "oldDeg": 4.55,
+        "newDeg": 141.6
+      }
+    },
+    "incrementalFromR2": {
+      "matched": 2148,
+      "remeasured": 834
+    }
+  },
+  "fileSha256": {
+    "skin-contact/verification/baseline-full.json": "ac502a13c085e5449ae84b0b5ff69a83fd5f6547e87c400ab3ac0817bee23044",
+    "skin-contact/verification/current-full.json": "aae784d2554c893e2bb519b5c0ba155d53b9405b9cb4ec2caf3312d55b85d68f",
+    "skin-contact/verification/full-comparison.json": "a4f61513c6e87fadd490f481f96ef2816f156edb162d4e58784e6dc2a09b07b3",
+    "skin-contact/verification/baseline-quarters.json": "27ae31b2af895a608e43c434bf533905f4e36b715ed25f2ff2b6aa93fa5d4f2a",
+    "skin-contact/verification/current-quarters.json": "2f0dc1590d9f7fe7b77a7a1bf94613107c80af1a709347954488be886afe718b",
+    "skin-contact/verification/quarters-comparison.json": "255a2c9990526db78959e203eede625a9612e7238ba1fc247dc7404d1fd316e6",
+    "skin-contact/verification/baseline-anchors.json": "b4e61c3cca775bf9ff1ff89fb783741af644dd1fad3e05ff6cc53c83124aaaf9",
+    "skin-contact/verification/current-anchors.json": "6717d990e0753cbba249f7bb3db07a08fc4980eafff1c77994411ecb3120ce63",
+    "skin-contact/verification/anchors-comparison.json": "c9d3784718b787c9621785ca982629eabd86fe668c92c742004b8b17b65ca07f",
+    "skin-contact/verification/contact.json": "943c4178108be4d8a4412d5ac8deaf53cd837289d4f590f4837938ce8c4c8ec2",
+    "skin-contact/verification/motion.json": "01286917912de12b2d57ea65297953e801e3f61705ef2a8950234ac41b273965",
+    "skin-contact/verification/self-contact.json": "530153c764cbf03d53eb92ba027f29f5f4f4ad7179087a19e38374040290f1a8",
+    "skin-contact/calibration/topology.json": "e9ba40c11128429ab4f8ceb7a4aa917f8782a7d2779293bd0ac0363b5dc846db",
+    "skin-contact/verification/absolute.py": "7b89138f9f28443d976a560ae808704137463b8a46cf6264abb433c74426f605",
+    "skin-contact/verification/compare.py": "e7fd93c8dfcb7da1e02ee57748a5cb8d67788bc254276f796052dab89dab1ec5",
+    "skin-contact/verification/gather.cjs": "e14eb3f0b8b8c5bc7c2d6a0bee9a54f2cebd332b9eb044d00ab6a55e9052b31e",
+    "skin-contact/verification/primary-grid.py": "2a4026f114e79f486834df8f025716f1c745996ba27d58760472538a442129a3",
+    "skin-contact/verification/primary.py": "0ecc4fc855d4f64655c0855c18e347e49194dd9a4a4a22853b0dddc5ecba3804",
+    "skin-contact/verification/motion.py": "8dcd15de6f97c2cce7d25507e27641a7d67ac0a43a0e9646b1bed79f8fdb1516",
+    "skin-contact/verification/check.py": "102b4de7eafd43b4fff0000c77629771977addb6a64779b54bb9f0a47dac293b",
+    "skin-contact/verification/subset.py": "edc9ab5bc5c1d36514b4c4804806b3c4b59a0c66a4d2b6a2c3470ea1b6fa648d",
+    "skin-contact/verification/check-changed.py": "6a8ec38958369458e2c46da6358e0538298338709f98d8ce4c61b7f61cd5573f",
+    "skin-contact/verification/verify-same.py": "4079f88db4762796c0e8f8f28af7e6c94d44387d05b8d2e495e9483fef82a742",
+    "skin-contact/verification/other-body.py": "36bc0749542259146f138685997c65966e2107cf39ea93556e271b643a45d90e",
+    "skin-contact/verification/body-locations.py": "62a3d97529d7eb8ef5a4730dbc792d26a638dc014afae805b926bd5b578cfddf",
+    "skin-contact/verification/recheck-body-self.py": "1c985c9fa58f598f1fff0d125fe4bb7b27e274657a213cb7974c536ad29c6012",
+    "skin-contact/verification/arm-regression.py": "86d958d1bed47dc50488e9d797038d9fdc0820deb8bf1d446510ec725f3e93a5",
+    "skin-contact/verification/ribbon-proof.py": "c0d8ec815a438cfe7b956e3cab21ecf8a5eef79e3aba91ec93cffbd84a7ec30f",
+    "skin-contact/verification/drape.py": "3ea13415ea92c62625b9ed7be056cf83a48a1759d502950e1a6d8b33b8017cf2",
+    "skin-contact/verification/cross-check.mjs": "98f1d46b541f69a9116bcede721d755bc69d726f152404d19305ed10b9c51326",
+    "verification/audit.py": "979f8e08013b235b2744e909d65a796eb59085af7c2b2f4984ac6db5b0826412",
+    "verification/face_skin.py": "c4e179ee48107a187cf9002872656f7c76fb23c05f0f943a61a14469dc6d3e79",
+    "slit-repair/verification/delta.py": "7e04f2aff6d9782202f6b49e70ec150a0fab89f52abe266e1c8ff363869f5fc6",
+    "slit-repair/verification/other-skin.py": "aa4c0dda9422a7a13efd1d14271871f5929cb2c0773dc6e725073021f1008a2c",
+    "slit-repair/verification/self-skin.py": "daa1c937b1431afe5fb7fd4ec34f563cb8ad767eab2fec2c927cf1d325f03acf",
+    "skin-contact/verification/crosscheck-quarters-lower.json": "1d7006016401983ca93dc644f49da6808e79559a0ab83a98492102c1ae67c4ef",
+    "skin-contact/verification/crosscheck-quarters-thigh.json": "776d6fe8713e0ef4423ded570e5beaf2d2bb34033562b3548554c899f1d8ee69",
+    "skin-contact/verification/crosscheck-thirds-lower.json": "cb304ea3dd0c98660d10606363a7b0de77dc0f1bd4ed25130977dfa01b492337",
+    "skin-contact/verification/crosscheck-thirds-thigh.json": "858c96c972184896d9e26a616a226019f7ffb34c3d13c496ce7316e16384fe0d",
+    "skin-contact/verification/current-thigh-anchors.json": "27594670990c1997bd1661bddc657c6e18d618c3b376c76f8f5df618703e9560",
+    "skin-contact/verification/primary-difference.json": "c06ce1dea6248365e41425ab1c6abf3eaa66385f75b1e2a3f02a80c4186b4198",
+    "skin-contact/verification/body-locations.json": "6eab5d517ab67f56d81e59a6bf2840b4a7d10ad8422e909784425cd10157536b",
+    "skin-contact/verification/baseline-thigh-quarters.json": "6931e89497775e5207df16eda3c475304ba3b66e7fef0dc2700df4e8ea25f6b5",
+    "skin-contact/verification/current-thirds.json": "281702c671a4274aae156d72db9ac59156313bb83b48d1717a423df7478837f0",
+    "skin-contact/verification/ribbon-holdout.json": "abc0fd6109b591759323097b549c5ca438decee0f2c807bd20b524090f9bfa3f",
+    "skin-contact/verification/baseline-third-ribbon.json": "3f3cce4b96cef90250b661c5948d149575fd3a1b0934ba3d6115ae666b0b0d4b",
+    "skin-contact/verification/thigh-quarters.json": "3cb89c9d85ac00e6d9858a1e3eb856f6d2da4890315bc07de6262702083f5e06",
+    "skin-contact/verification/other-body.json": "3f5ca8fabc78eda3d7a65fa9a57d0a10d09abde39f7559a692538dbb11a8960c",
+    "skin-contact/verification/self-segments.json": "c234fa032af80674a9fc9e9639932a7e6d37971eeabc39f45f6eaaf2a6304331",
+    "skin-contact/verification/arm-focus.json": "0431881f85ea523b11026815a3d6c2128ac14ce6657a893b7233ed79e464521f",
+    "skin-contact/verification/shape-vs-r2.json": "132c3e799e16504453cd318550faee74837f56336157a6bd98c42cbae51746ad",
+    "skin-contact/verification/guard-history.json": "9c86f827ec4eac94afa9136ccfd072c8ff60b6ff5f594c46b719e9503928dcd5",
+    "skin-contact/verification/reference-arm-locations.json": "f2db24c41fad6923d1de82a46e7e66ea04c068f427d9aa02f94514cfcceccef1",
+    "skin-contact/verification/recheck-world-mesh.json": "279d10dd7e7b1e2c248b79d2087e479dfeb92d75d15dce0b72d39d6ca6869012",
+    "skin-contact/verification/promote-extra.py": "f1ccd5d894b4edf5b539fa4ef61d9220f859573942887de352eb4bb9788fed60"
+  }
+}

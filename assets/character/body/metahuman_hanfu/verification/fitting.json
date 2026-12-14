@@ -1,0 +1,154 @@
+{
+  "file": "hanfu-dancer.glb",
+  "bodyParts": [
+    "Body"
+  ],
+  "bones": 1046,
+  "skinnedMeshes": 9,
+  "meshCount": 9,
+  "fittingActorScale": 0.9511874053791936,
+  "fittingActorOffset": [
+    -0.00142,
+    0.003134,
+    -0.028837
+  ],
+  "fittingArmLocalRotations": {
+    "upperarm_l": [
+      -0.039639847653700606,
+      0.563489639308498,
+      -0.055728813876211494,
+      0.8232875410963982
+    ],
+    "lowerarm_l": [
+      -0.014401071926958386,
+      -0.04348546181902213,
+      0.0003300218696316026,
+      -0.9989501473319596
+    ],
+    "upperarm_r": [
+      -0.03956300497240531,
+      0.5674790252621964,
+      -0.055833607907835384,
+      0.8205397743810604
+    ],
+    "lowerarm_r": [
+      0.01297546913347028,
+      0.039175038381470434,
+      -0.00016333181466121616,
+      0.9991485662446955
+    ]
+  },
+  "torsoAtBelt": {
+    "height": 1.24,
+    "width": 0.27713587638562076,
+    "depth": 0.18782036979783825
+  },
+  "referenceBand": {
+    "width": 0.296,
+    "depth": 0.1795
+  },
+  "previewCoverageMask": [
+    {
+      "name": "Body",
+      "removed": 40168
+    },
+    {
+      "name": "FaceMesh_0",
+      "removed": 1570
+    }
+  ],
+  "armTest": [
+    {
+      "mesh": "Body",
+      "material": "Body skin",
+      "maxMetres": 0.349286
+    },
+    {
+      "mesh": "FaceMesh_0",
+      "material": "Face skin",
+      "maxMetres": 0.00401
+    },
+    {
+      "mesh": "FaceMesh_0_1",
+      "material": "Teeth",
+      "maxMetres": 0
+    },
+    {
+      "mesh": "FaceMesh_0_2",
+      "material": "Eyes",
+      "maxMetres": 0
+    },
+    {
+      "mesh": "FaceMesh_0_3",
+      "material": "Eyes",
+      "maxMetres": 0
+    },
+    {
+      "mesh": "FaceMesh_0_4",
+      "material": "Eyelashes",
+      "maxMetres": 0
+    },
+    {
+      "mesh": "Hair_MH_UpdoBuns_Cards",
+      "material": "Hair | UpdoBuns dark strands",
+      "maxMetres": 0
+    },
+    {
+      "mesh": "Hairpin_Celadon_Plum_1",
+      "material": "Hairpin | antique gold",
+      "maxMetres": 0
+    },
+    {
+      "mesh": "Hairpin_Celadon_Plum_2",
+      "material": "Hairpin | celadon",
+      "maxMetres": 0
+    }
+  ],
+  "headTurnTest": [
+    {
+      "mesh": "Body",
+      "material": "Body skin",
+      "maxMetres": 0
+    },
+    {
+      "mesh": "FaceMesh_0",
+      "material": "Face skin",
+      "maxMetres": 0.035181
+    },
+    {
+      "mesh": "FaceMesh_0_1",
+      "material": "Teeth",
+      "maxMetres": 0.0298
+    },
+    {
+      "mesh": "FaceMesh_0_2",
+      "material": "Eyes",
+      "maxMetres": 0.030711
+    },
+    {
+      "mesh": "FaceMesh_0_3",
+      "material": "Eyes",
+      "maxMetres": 0.030382
+    },
+    {
+      "mesh": "FaceMesh_0_4",
+      "material": "Eyelashes",
+      "maxMetres": 0.033432
+    },
+    {
+      "mesh": "Hair_MH_UpdoBuns_Cards",
+      "material": "Hair | UpdoBuns dark strands",
+      "maxMetres": 0.053946
+    },
+    {
+      "mesh": "Hairpin_Celadon_Plum_1",
+      "material": "Hairpin | antique gold",
+      "maxMetres": 0.031357
+    },
+    {
+      "mesh": "Hairpin_Celadon_Plum_2",
+      "material": "Hairpin | celadon",
+      "maxMetres": 0.03238
+    }
+  ]
+}

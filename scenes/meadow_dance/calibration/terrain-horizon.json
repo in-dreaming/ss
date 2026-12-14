@@ -1,0 +1,23 @@
+{
+  "file": "terrain-horizon.r8",
+  "meshFile": "terrain-relief.glb",
+  "width": 384,
+  "height": 216,
+  "layers": 64,
+  "angleStepDeg": 5.625,
+  "angleMaxDeg": 90,
+  "minDepth": 18,
+  "maxDepth": 360.7867663613324,
+  "depthJumpFraction": 0.12,
+  "azimuthConvention": "atan2(worldZ,worldX)",
+  "layout": "[azimuth][top-to-bottom y][x], R8 UNORM; 0-1 = 0-90 degrees",
+  "vertices": 41321,
+  "triangles": 80100,
+  "maxReprojectionErrorPx": 9.927276321703277e-13,
+  "nearExclusion": "Reject heights within 1.5 local horizontal camera-pixel footprints; receiver origin lift is 0.06 footprint.",
+  "source": "MoGe camera-axis depth in camera.json, reprojected to scene metres. Only mutually continuous observed triangles cast. Open azimuths have horizon elevation zero.",
+  "cameraSha256": "3e860703d5ad5858cd948687d36919c20ed56eb682cf03275fae2403f2ce4e21",
+  "depthSha256": "6129289ccae09b9cf9c67ebcdb4b36154fc170ddee4be3506f5eba3ccadb317e",
+  "meshSha256": "97bb0bc66962e2b585429003f32553427f8863b0de0560d359caa13aa4658d9a",
+  "sha256": "58b3b90c70b1a57ed4fc12ad75944dbc101d0668dbe594187efb529f8b6259fc"
+}

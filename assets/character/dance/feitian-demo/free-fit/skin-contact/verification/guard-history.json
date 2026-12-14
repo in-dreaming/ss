@@ -1,0 +1,181 @@
+{
+  "meaning": "Intermediate offline candidates and geometrically measured tradeoffs. Each fold is the unsigned normal angle of the two actual GLB skirt triangles; degrees. Fold angle alone does not imply a self-intersection. All measurements use the same time grid.",
+  "referenceR2": {
+    "blob": "2771b2fcb30965631718cc4edd93a22c71a493ae93a22315b53870f4d04565cc",
+    "armComparison": {
+      "leftArm": {
+        "previousContactPoses": 42,
+        "newContactPoses": 42,
+        "newWhereClean": 1,
+        "changedPosesWorseByOver05mm": 10,
+        "maxDepthIncreaseMm": 1.3570000000000002,
+        "maxNewDepthMm": 8.19,
+        "maxOldDepthMm": 8.19,
+        "newContactExamples": [
+          [
+            1475,
+            12.25821075,
+            {
+              "edges": 0,
+              "depthMm": 0
+            },
+            {
+              "edges": 9,
+              "depthMm": 0
+            }
+          ]
+        ],
+        "worstExample": [
+          1495,
+          12.42487575,
+          {
+            "edges": 195,
+            "depthMm": 5.402
+          },
+          {
+            "edges": 247,
+            "depthMm": 6.759
+          }
+        ]
+      },
+      "rightArm": {
+        "previousContactPoses": 5,
+        "newContactPoses": 5,
+        "newWhereClean": 0,
+        "changedPosesWorseByOver05mm": 0,
+        "maxDepthIncreaseMm": 0.13899999999999935,
+        "maxNewDepthMm": 13.447,
+        "maxOldDepthMm": 13.447,
+        "newContactExamples": [],
+        "worstExample": [
+          1990,
+          16.54150125,
+          {
+            "edges": 142,
+            "depthMm": 6.198
+          },
+          {
+            "edges": 147,
+            "depthMm": 6.337
+          }
+        ]
+      },
+      "leftLowerLegAndFoot": {
+        "previousContactPoses": 269,
+        "newContactPoses": 0,
+        "newWhereClean": 0,
+        "changedPosesWorseByOver05mm": 0,
+        "maxDepthIncreaseMm": 0,
+        "maxNewDepthMm": 0,
+        "maxOldDepthMm": 28.666,
+        "newContactExamples": [],
+        "worstExample": [
+          1398,
+          11.633217,
+          {
+            "edges": 8,
+            "depthMm": 0
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      },
+      "rightLowerLegAndFoot": {
+        "previousContactPoses": 476,
+        "newContactPoses": 0,
+        "newWhereClean": 0,
+        "changedPosesWorseByOver05mm": 0,
+        "maxDepthIncreaseMm": 0,
+        "maxNewDepthMm": 0,
+        "maxOldDepthMm": 28.462,
+        "newContactExamples": [],
+        "worstExample": [
+          1355,
+          11.2832205,
+          {
+            "edges": 6,
+            "depthMm": 0
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    "sourceFile": "reference-arm-locations.json",
+    "calibration": "e9ba40c11128429ab4f8ceb7a4aa917f8782a7d2779293bd0ac0363b5dc846db"
+  },
+  "candidates": {
+    "fixed-upper": {
+      "blob": "36729beff1d9146226d5d6c98c0082437a517eb5006a551e85a6da13d7ec9028",
+      "gridCaptureSha256": "0e31e256e3d809e56d4b1fd0832700861d1c1df9c9f9461c259a520cf767c32a",
+      "changedPosesFromR2": 945,
+      "countOver30deg": 6286,
+      "maxAcrossPoseP99": 69.91,
+      "maxAcrossPoseP95": 13.52
+    },
+    "local-falloff": {
+      "blob": "2499071a7bc40574f1b7a6238df09f4c84d53752d7d95759b6d4e07d1a50fab5",
+      "gridCaptureSha256": "340b90dfac3b8ca6f698a12572f6201a2c693326af8f425c65a890b9c59dbb45",
+      "changedPosesFromR2": 824,
+      "countOver30deg": 708,
+      "maxAcrossPoseP99": 116.75,
+      "maxAcrossPoseP95": 6.3
+    },
+    "bounded-local-falloff": {
+      "blob": "faf9381dc552761a74ff6773839fd4e195cd93663bbd62e447530d2309d93bbf",
+      "gridCaptureSha256": "8fe954f40a6b2286b330c4606c2c308bb4a13687b85198593d0fca0f55c9df59",
+      "changedPosesFromR2": 834,
+      "countOver30deg": 301,
+      "maxAcrossPoseP99": 40.79,
+      "maxAcrossPoseP95": 8.63
+    }
+  },
+  "hinges": [
+    {
+      "t": 11.8832145,
+      "triangles": [
+        765,
+        766
+      ],
+      "anglesDeg": {
+        "base": 1.74,
+        "R2": 4.2,
+        "R3": 59.98,
+        "R4": 161.01,
+        "R5": 10.59
+      }
+    },
+    {
+      "t": 11.899881,
+      "triangles": [
+        849,
+        926
+      ],
+      "anglesDeg": {
+        "base": 9.53,
+        "R2": 4.55,
+        "R3": 4.55,
+        "R4": 4.55,
+        "R5": 141.6
+      }
+    },
+    {
+      "t": 11.8165485,
+      "triangles": [
+        846,
+        847
+      ],
+      "anglesDeg": {
+        "base": 1.11,
+        "R2": 8.54,
+        "R3": 8.54,
+        "R4": 8.54,
+        "R5": 138.46
+      }
+    }
+  ]
+}

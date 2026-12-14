@@ -1,0 +1,32 @@
+{
+  "status": "Joint name and existence checks only. Retarget rotations in bind space and validate foot contacts before playback.",
+  "sources": {
+    "01-1-FeiTian.bvh": 22,
+    "01-CaiYaoXiangMoShi.bvh": 22,
+    "01-XiTuiFanTan.bvh": 22
+  },
+  "sourceToTarget": {
+    "Hips": "pelvis",
+    "Chest": "spine_01",
+    "Chest2": "spine_03",
+    "Chest3": "spine_05",
+    "Neck": "neck_01",
+    "Head": "head",
+    "LeftCollar": "clavicle_l",
+    "LeftUpArm": "upperarm_l",
+    "LeftLowArm": "lowerarm_l",
+    "LeftHand": "hand_l",
+    "LeftUpLeg": "thigh_l",
+    "LeftLowLeg": "calf_l",
+    "LeftFoot": "foot_l",
+    "LeftToe": "ball_l",
+    "RightCollar": "clavicle_r",
+    "RightUpArm": "upperarm_r",
+    "RightLowArm": "lowerarm_r",
+    "RightHand": "hand_r",
+    "RightUpLeg": "thigh_r",
+    "RightLowLeg": "calf_r",
+    "RightFoot": "foot_r",
+    "RightToe": "ball_r"
+  }
+}

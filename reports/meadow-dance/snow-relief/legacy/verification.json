@@ -1,0 +1,3731 @@
+{
+  "url": "http://127.0.0.1:5237/dist/index.html?scene=alpine-pass&qa=1&still=1&frame=422&hour=8.16667",
+  "referenceSize": [
+    1440,
+    810
+  ],
+  "areas": {
+    "grass": [
+      310,
+      706,
+      25,
+      8
+    ],
+    "gravel": [
+      674,
+      708,
+      24,
+      10
+    ],
+    "top": [
+      1039,
+      624,
+      11,
+      2
+    ],
+    "side": [
+      1050,
+      604,
+      15,
+      5
+    ],
+    "shelf": [
+      1034,
+      637,
+      12,
+      2
+    ],
+    "recess": [
+      1107,
+      632,
+      15,
+      2
+    ],
+    "foliage": [
+      540,
+      738,
+      350,
+      55
+    ],
+    "actor": [
+      743,
+      547,
+      5,
+      4
+    ],
+    "sky": [
+      710,
+      32,
+      16,
+      7
+    ],
+    "mast": [
+      1247,
+      270,
+      2,
+      14
+    ],
+    "flag": [
+      1289,
+      447,
+      4,
+      6
+    ]
+  },
+  "blockedByMesh": {
+    "top": {
+      "hits": 115,
+      "blockedFraction": 0,
+      "medianBlockerClearanceMetres": 0
+    },
+    "side": {
+      "hits": 341,
+      "blockedFraction": 0,
+      "medianBlockerClearanceMetres": 0
+    },
+    "shelf": {
+      "hits": 125,
+      "blockedFraction": 0.84,
+      "medianBlockerClearanceMetres": 0.07271104072957091
+    },
+    "recess": {
+      "hits": 155,
+      "blockedFraction": 1,
+      "medianBlockerClearanceMetres": 0.07172908160584912
+    }
+  },
+  "states": {
+    "dry": {
+      "stock": {
+        "time": 0,
+        "weather": 0,
+        "snow": false,
+        "loadMm": 0,
+        "meltWaterMm": 0
+      },
+      "size": [
+        1152,
+        648
+      ],
+      "weather": 0,
+      "snow": false,
+      "stats": {
+        "grass": {
+          "pixels": 520,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 1,
+          "up": 0.9486370380108173,
+          "receiver": 0.9817307692307692,
+          "roughness": 0.7799335186298076,
+          "nativeWet": 0,
+          "specular": 0.02945199963789721,
+          "luminance": 0.17188281895857593,
+          "subpixelDiff": 0
+        },
+        "gravel": {
+          "pixels": 608,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 1,
+          "up": 0.8187389373779297,
+          "receiver": 0.8807565789473685,
+          "roughness": 0.8493925395764803,
+          "nativeWet": 0,
+          "specular": 0.013712686245300258,
+          "luminance": 0.17309896783075857,
+          "subpixelDiff": 0
+        },
+        "top": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0.9966905381944444,
+          "up": 0.7908528645833334,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0.017919738515218102,
+          "luminance": 0.19514912538881657,
+          "subpixelDiff": 0
+        },
+        "side": {
+          "pixels": 192,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0.9508450826009115,
+          "up": 0.3383674621582031,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0.015850248448054,
+          "luminance": 0.14248750454584758,
+          "subpixelDiff": 0
+        },
+        "shelf": {
+          "pixels": 57,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0.12986621522066885,
+          "up": 0.5894047251918859,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0.016109910831116788,
+          "luminance": 0.1000247788044444,
+          "subpixelDiff": 0
+        },
+        "recess": {
+          "pixels": 72,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0.2194095187717014,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.00031531231635146666,
+          "subpixelDiff": 0
+        },
+        "foliage": {
+          "pixels": 15260,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0.9672449704391459,
+          "up": 0.27156880354975027,
+          "receiver": 0.5,
+          "roughness": 0.8798828125,
+          "nativeWet": 0,
+          "specular": 0.003417597157825495,
+          "luminance": 0.059279899908892895,
+          "subpixelDiff": 0
+        },
+        "actor": {
+          "pixels": 56,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.5294538225446429,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.010507263476508004,
+          "subpixelDiff": 0
+        },
+        "sky": {
+          "pixels": 286,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.49290341148109723,
+          "subpixelDiff": 0
+        },
+        "mast": {
+          "pixels": 66,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.6871448863636364,
+          "nativeWet": 0,
+          "specular": 0.003192973201202623,
+          "luminance": 0.07197837209412547,
+          "subpixelDiff": 0
+        },
+        "flag": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.4665798611111111,
+          "nativeWet": 0,
+          "specular": 0.0011133662038379244,
+          "luminance": 0.013627419355180524,
+          "subpixelDiff": 0
+        }
+      }
+    },
+    "snow0": {
+      "stock": {
+        "time": 0,
+        "weather": 0,
+        "snow": true,
+        "loadMm": 0,
+        "meltWaterMm": 0
+      },
+      "size": [
+        1152,
+        648
+      ],
+      "weather": 0,
+      "snow": true,
+      "stats": {
+        "grass": {
+          "pixels": 520,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 1,
+          "up": 0.9486370380108173,
+          "receiver": 0.9817307692307692,
+          "roughness": 0.7799335186298076,
+          "nativeWet": 0,
+          "specular": 0.02945199963789721,
+          "luminance": 0.17188281895857593,
+          "subpixelDiff": 0
+        },
+        "gravel": {
+          "pixels": 608,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 1,
+          "up": 0.8187389373779297,
+          "receiver": 0.8807565789473685,
+          "roughness": 0.8493925395764803,
+          "nativeWet": 0,
+          "specular": 0.013712686245300258,
+          "luminance": 0.17309896783075857,
+          "subpixelDiff": 0
+        },
+        "top": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0.9966905381944444,
+          "up": 0.7908528645833334,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0.017919738515218102,
+          "luminance": 0.19514912538881657,
+          "subpixelDiff": 0
+        },
+        "side": {
+          "pixels": 192,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0.9508450826009115,
+          "up": 0.3383674621582031,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0.015850248448054,
+          "luminance": 0.14248750454584758,
+          "subpixelDiff": 0
+        },
+        "shelf": {
+          "pixels": 57,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0.12986621522066885,
+          "up": 0.5894047251918859,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0.016109910831116788,
+          "luminance": 0.1000247788044444,
+          "subpixelDiff": 0
+        },
+        "recess": {
+          "pixels": 72,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0.2194095187717014,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.00031531231635146666,
+          "subpixelDiff": 0
+        },
+        "foliage": {
+          "pixels": 15260,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0.9672449704391459,
+          "up": 0.27156880354975027,
+          "receiver": 0.5,
+          "roughness": 0.8798828125,
+          "nativeWet": 0,
+          "specular": 0.003417597157825495,
+          "luminance": 0.0594097095557743,
+          "subpixelDiff": 0
+        },
+        "actor": {
+          "pixels": 56,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.5294538225446429,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.010507263476508004,
+          "subpixelDiff": 0
+        },
+        "sky": {
+          "pixels": 286,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.49381334356561424,
+          "subpixelDiff": 0
+        },
+        "mast": {
+          "pixels": 66,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.6871448863636364,
+          "nativeWet": 0,
+          "specular": 0.003192973201202623,
+          "luminance": 0.07197837209412547,
+          "subpixelDiff": 0
+        },
+        "flag": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.4665798611111111,
+          "nativeWet": 0,
+          "specular": 0.0011133662038379244,
+          "luminance": 0.013627419355180524,
+          "subpixelDiff": 0
+        }
+      }
+    },
+    "snow2": {
+      "stock": {
+        "time": 2,
+        "weather": 0,
+        "snow": true,
+        "loadMm": 1.6,
+        "meltWaterMm": 0
+      },
+      "size": [
+        1152,
+        648
+      ],
+      "weather": 0,
+      "snow": true,
+      "stats": {
+        "grass": {
+          "pixels": 520,
+          "cover": 0.0007008589231050932,
+          "wet": 0,
+          "mass": 1.4821708092322716,
+          "open": 1,
+          "up": 0.9473097581129808,
+          "receiver": 0.9807692307692307,
+          "roughness": 0.7800105168269231,
+          "nativeWet": 0,
+          "specular": 0.02935024799200206,
+          "luminance": 0.17169337642082802,
+          "subpixelDiff": 0
+        },
+        "gravel": {
+          "pixels": 608,
+          "cover": 0.0021501402125546805,
+          "wet": 0,
+          "mass": 1.2565163060238487,
+          "open": 1,
+          "up": 0.8022173015694869,
+          "receiver": 0.8824013157894737,
+          "roughness": 0.849260832134046,
+          "nativeWet": 0,
+          "specular": 0.013687736647223165,
+          "luminance": 0.17614547212374831,
+          "subpixelDiff": 0
+        },
+        "top": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0,
+          "mass": 1.0280774434407551,
+          "open": 0.9966905381944444,
+          "up": 0.7908528645833334,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0.017919738515218102,
+          "luminance": 0.19514912538881657,
+          "subpixelDiff": 0
+        },
+        "side": {
+          "pixels": 192,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0.056001861890157066,
+          "open": 0.9508450826009115,
+          "up": 0.3383674621582031,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0.015850248448054,
+          "luminance": 0.14248750454584758,
+          "subpixelDiff": 0
+        },
+        "shelf": {
+          "pixels": 57,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0.009956023149323045,
+          "open": 0.12986621522066885,
+          "up": 0.5894047251918859,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0.016109910831116788,
+          "luminance": 0.1000247788044444,
+          "subpixelDiff": 0
+        },
+        "recess": {
+          "pixels": 72,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0.2194095187717014,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.00031531231635146666,
+          "subpixelDiff": 0
+        },
+        "foliage": {
+          "pixels": 15092,
+          "cover": 9.579712852318281e-8,
+          "wet": 0,
+          "mass": 0.21101771199099745,
+          "open": 0.9680360753119798,
+          "up": 0.2633215156752836,
+          "receiver": 0.5,
+          "roughness": 0.8798828125,
+          "nativeWet": 0,
+          "specular": 0.003705557939258544,
+          "luminance": 0.06237407333505199,
+          "subpixelDiff": 0
+        },
+        "actor": {
+          "pixels": 56,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.5294538225446429,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.010507263476508004,
+          "subpixelDiff": 0
+        },
+        "sky": {
+          "pixels": 286,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.4955215608610142,
+          "subpixelDiff": 0
+        },
+        "mast": {
+          "pixels": 66,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.6871448863636364,
+          "nativeWet": 0,
+          "specular": 0.003192973201202623,
+          "luminance": 0.07197837209412547,
+          "subpixelDiff": 0
+        },
+        "flag": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.4665798611111111,
+          "nativeWet": 0,
+          "specular": 0.0011133662038379244,
+          "luminance": 0.013627419355180524,
+          "subpixelDiff": 0
+        }
+      }
+    },
+    "snow5": {
+      "stock": {
+        "time": 5,
+        "weather": 0,
+        "snow": true,
+        "loadMm": 4,
+        "meltWaterMm": 0
+      },
+      "size": [
+        1152,
+        648
+      ],
+      "weather": 0,
+      "snow": true,
+      "stats": {
+        "grass": {
+          "pixels": 520,
+          "cover": 0.05577700287103653,
+          "wet": 0,
+          "mass": 3.712786865234375,
+          "open": 1,
+          "up": 0.9488351675180289,
+          "receiver": 0.9817307692307692,
+          "roughness": 0.7799335186298076,
+          "nativeWet": 0,
+          "specular": 0.029447243549640373,
+          "luminance": 0.19030922521297758,
+          "subpixelDiff": 0
+        },
+        "gravel": {
+          "pixels": 608,
+          "cover": 0.07372111474212847,
+          "wet": 0,
+          "mass": 3.1842852140727795,
+          "open": 1,
+          "up": 0.818533784464786,
+          "receiver": 0.8881578947368421,
+          "roughness": 0.8487998560855263,
+          "nativeWet": 0,
+          "specular": 0.013925257062519847,
+          "luminance": 0.20296207851987141,
+          "subpixelDiff": 0
+        },
+        "top": {
+          "pixels": 54,
+          "cover": 0.04544116832591869,
+          "wet": 0,
+          "mass": 2.5704051830150463,
+          "open": 0.9966905381944444,
+          "up": 0.7908528645833334,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0.017919738515218102,
+          "luminance": 0.21446442170319738,
+          "subpixelDiff": 0
+        },
+        "side": {
+          "pixels": 192,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0.1400000254313151,
+          "open": 0.9508450826009115,
+          "up": 0.3383674621582031,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0.015850248448054,
+          "luminance": 0.14248750454584758,
+          "subpixelDiff": 0
+        },
+        "shelf": {
+          "pixels": 57,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0.024891982998764307,
+          "open": 0.12986621522066885,
+          "up": 0.5894047251918859,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0.016109910831116788,
+          "luminance": 0.1000247788044444,
+          "subpixelDiff": 0
+        },
+        "recess": {
+          "pixels": 72,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0.2194095187717014,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.00031531231635146666,
+          "subpixelDiff": 0
+        },
+        "foliage": {
+          "pixels": 15093,
+          "cover": 0.0001284196347892699,
+          "wet": 0,
+          "mass": 0.5242290012185477,
+          "open": 0.9684673418765244,
+          "up": 0.2603112802759503,
+          "receiver": 0.5,
+          "roughness": 0.8798828125,
+          "nativeWet": 0,
+          "specular": 0.0035151057022178513,
+          "luminance": 0.06052541688649751,
+          "subpixelDiff": 0
+        },
+        "actor": {
+          "pixels": 56,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.5294538225446429,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.010507263476508004,
+          "subpixelDiff": 0
+        },
+        "sky": {
+          "pixels": 286,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.495811207079054,
+          "subpixelDiff": 0
+        },
+        "mast": {
+          "pixels": 66,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.6871448863636364,
+          "nativeWet": 0,
+          "specular": 0.003192973201202623,
+          "luminance": 0.07197837209412547,
+          "subpixelDiff": 0
+        },
+        "flag": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.4665798611111111,
+          "nativeWet": 0,
+          "specular": 0.0011133662038379244,
+          "luminance": 0.013627419355180524,
+          "subpixelDiff": 0
+        }
+      }
+    },
+    "snow12": {
+      "stock": {
+        "time": 12,
+        "weather": 0,
+        "snow": true,
+        "loadMm": 9.600000000000001,
+        "meltWaterMm": 0
+      },
+      "size": [
+        1152,
+        648
+      ],
+      "weather": 0,
+      "snow": true,
+      "stats": {
+        "grass": {
+          "pixels": 520,
+          "cover": 0.7642348729647123,
+          "wet": 0,
+          "mass": 8.890077561598558,
+          "open": 1,
+          "up": 0.9461566631610577,
+          "receiver": 1.248076923076923,
+          "roughness": 0.865399639423077,
+          "nativeWet": 0,
+          "specular": 0.029674862386263344,
+          "luminance": 0.4207205470554646,
+          "subpixelDiff": 0
+        },
+        "gravel": {
+          "pixels": 608,
+          "cover": 0.6984927960132298,
+          "wet": 0,
+          "mass": 7.696427997789885,
+          "open": 1,
+          "up": 0.82135009765625,
+          "receiver": 1.3404605263157894,
+          "roughness": 0.8891569438733553,
+          "nativeWet": 0,
+          "specular": 0.014032367829900024,
+          "luminance": 0.46679796592687256,
+          "subpixelDiff": 0
+        },
+        "top": {
+          "pixels": 54,
+          "cover": 0.7602783485695168,
+          "wet": 0,
+          "mass": 6.168418601707176,
+          "open": 0.9966905381944444,
+          "up": 0.7908528645833334,
+          "receiver": 1.0555555555555556,
+          "roughness": 0.8448350694444444,
+          "nativeWet": 0,
+          "specular": 0.017598809192798756,
+          "luminance": 0.54760913583261,
+          "subpixelDiff": 0
+        },
+        "side": {
+          "pixels": 192,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0.33600711822509766,
+          "open": 0.9508450826009115,
+          "up": 0.3383674621582031,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0.015850248448054,
+          "luminance": 0.14248750454584758,
+          "subpixelDiff": 0
+        },
+        "shelf": {
+          "pixels": 57,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0.05973748052329348,
+          "open": 0.12986621522066885,
+          "up": 0.5894047251918859,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0.016109910831116788,
+          "luminance": 0.1000247788044444,
+          "subpixelDiff": 0
+        },
+        "recess": {
+          "pixels": 72,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0.2194095187717014,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.00031531231635146666,
+          "subpixelDiff": 0
+        },
+        "foliage": {
+          "pixels": 15195,
+          "cover": 0.01173462038881177,
+          "wet": 0,
+          "mass": 1.2913278030541115,
+          "open": 0.9669248590346974,
+          "up": 0.27090522852254645,
+          "receiver": 0.5,
+          "roughness": 0.8798828125,
+          "nativeWet": 0,
+          "specular": 0.0034259057147175823,
+          "luminance": 0.0639787370140752,
+          "subpixelDiff": 0
+        },
+        "actor": {
+          "pixels": 56,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.5294538225446429,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.010507263476508004,
+          "subpixelDiff": 0
+        },
+        "sky": {
+          "pixels": 286,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.49624492204572784,
+          "subpixelDiff": 0
+        },
+        "mast": {
+          "pixels": 66,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.6871448863636364,
+          "nativeWet": 0,
+          "specular": 0.003192973201202623,
+          "luminance": 0.07197837209412547,
+          "subpixelDiff": 0
+        },
+        "flag": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.4665798611111111,
+          "nativeWet": 0,
+          "specular": 0.0011133662038379244,
+          "luminance": 0.013627419355180524,
+          "subpixelDiff": 0
+        }
+      }
+    },
+    "snow25": {
+      "stock": {
+        "time": 25,
+        "weather": 0,
+        "snow": true,
+        "loadMm": 20,
+        "meltWaterMm": 0
+      },
+      "size": [
+        1152,
+        648
+      ],
+      "weather": 0,
+      "snow": true,
+      "stats": {
+        "grass": {
+          "pixels": 520,
+          "cover": 0.975,
+          "wet": 0,
+          "mass": 18.76533954326923,
+          "open": 1,
+          "up": 0.9589299128605769,
+          "receiver": 1.8701923076923077,
+          "roughness": 0.9201491135817308,
+          "nativeWet": 0,
+          "specular": 0.02902801875187801,
+          "luminance": 0.5732074547019371,
+          "subpixelDiff": 0
+        },
+        "gravel": {
+          "pixels": 608,
+          "cover": 0.7893699125239724,
+          "wet": 0,
+          "mass": 16.075890792043584,
+          "open": 1,
+          "up": 0.8243140139077839,
+          "receiver": 1.6792763157894737,
+          "roughness": 0.9190384714226973,
+          "nativeWet": 0,
+          "specular": 0.014186791402885798,
+          "luminance": 0.5193356916578186,
+          "subpixelDiff": 0
+        },
+        "top": {
+          "pixels": 54,
+          "cover": 0.8888888888888888,
+          "wet": 0,
+          "mass": 12.850432219328704,
+          "open": 0.9966905381944444,
+          "up": 0.7908528645833334,
+          "receiver": 1.8888888888888888,
+          "roughness": 0.9197048611111112,
+          "nativeWet": 0,
+          "specular": 0.017049773746066615,
+          "luminance": 0.6955841385452837,
+          "subpixelDiff": 0
+        },
+        "side": {
+          "pixels": 192,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0.7000160217285156,
+          "open": 0.9508450826009115,
+          "up": 0.3383674621582031,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0.015850248448054,
+          "luminance": 0.14248750454584758,
+          "subpixelDiff": 0
+        },
+        "shelf": {
+          "pixels": 57,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0.12449003311625698,
+          "open": 0.12986621522066885,
+          "up": 0.5894047251918859,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0.016109910831116788,
+          "luminance": 0.1000247788044444,
+          "subpixelDiff": 0
+        },
+        "recess": {
+          "pixels": 72,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0.2194095187717014,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.00031531231635146666,
+          "subpixelDiff": 0
+        },
+        "foliage": {
+          "pixels": 14494,
+          "cover": 0.09761998900811854,
+          "wet": 0,
+          "mass": 2.702306163941019,
+          "open": 0.9691773271567249,
+          "up": 0.2688924003933748,
+          "receiver": 0.5,
+          "roughness": 0.8798828125,
+          "nativeWet": 0,
+          "specular": 0.0036459182384319384,
+          "luminance": 0.0880041636346174,
+          "subpixelDiff": 0
+        },
+        "actor": {
+          "pixels": 56,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.5294538225446429,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.010507263476508004,
+          "subpixelDiff": 0
+        },
+        "sky": {
+          "pixels": 286,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.4967192152330092,
+          "subpixelDiff": 0
+        },
+        "mast": {
+          "pixels": 66,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.6871448863636364,
+          "nativeWet": 0,
+          "specular": 0.003192973201202623,
+          "luminance": 0.07197837209412547,
+          "subpixelDiff": 0
+        },
+        "flag": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.4665798611111111,
+          "nativeWet": 0,
+          "specular": 0.0011133662038379244,
+          "luminance": 0.013627419355180524,
+          "subpixelDiff": 0
+        }
+      }
+    },
+    "snow45": {
+      "stock": {
+        "time": 45,
+        "weather": 0,
+        "snow": true,
+        "loadMm": 36,
+        "meltWaterMm": 0
+      },
+      "size": [
+        1152,
+        648
+      ],
+      "weather": 0,
+      "snow": true,
+      "stats": {
+        "grass": {
+          "pixels": 520,
+          "cover": 0.9883310171274039,
+          "wet": 0,
+          "mass": 34.1322265625,
+          "open": 1,
+          "up": 0.9672410231370192,
+          "receiver": 1.8932692307692307,
+          "roughness": 0.9212421123798077,
+          "nativeWet": 0,
+          "specular": 0.03025088092510515,
+          "luminance": 0.5995308151846668,
+          "subpixelDiff": 0
+        },
+        "gravel": {
+          "pixels": 608,
+          "cover": 0.8183674059416118,
+          "wet": 0,
+          "mass": 29.660207648026315,
+          "open": 1,
+          "up": 0.8424499270163084,
+          "receiver": 1.7138157894736843,
+          "roughness": 0.9201852898848685,
+          "nativeWet": 0,
+          "specular": 0.014616430742273999,
+          "luminance": 0.53302956645928,
+          "subpixelDiff": 0
+        },
+        "top": {
+          "pixels": 54,
+          "cover": 0.8895094129774306,
+          "wet": 0,
+          "mass": 23.134114583333332,
+          "open": 0.9966905381944444,
+          "up": 0.7908528645833334,
+          "receiver": 1.8888888888888888,
+          "roughness": 0.9197048611111112,
+          "nativeWet": 0,
+          "specular": 0.01709411765204535,
+          "luminance": 0.6997021615487559,
+          "subpixelDiff": 0
+        },
+        "side": {
+          "pixels": 192,
+          "cover": 0,
+          "wet": 0,
+          "mass": 1.2600262959798176,
+          "open": 0.9508450826009115,
+          "up": 0.3383674621582031,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0.015850248448054,
+          "luminance": 0.14248750454584758,
+          "subpixelDiff": 0
+        },
+        "shelf": {
+          "pixels": 57,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0.22405475482606052,
+          "open": 0.12986621522066885,
+          "up": 0.5894047251918859,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0.016109910831116788,
+          "luminance": 0.1000247788044444,
+          "subpixelDiff": 0
+        },
+        "recess": {
+          "pixels": 72,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0.2194095187717014,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.00031531231635146666,
+          "subpixelDiff": 0
+        },
+        "foliage": {
+          "pixels": 13104,
+          "cover": 0.22829176962230086,
+          "wet": 0,
+          "mass": 5.0113947126600475,
+          "open": 0.969303120623578,
+          "up": 0.2789104356361105,
+          "receiver": 0.5,
+          "roughness": 0.8798828125,
+          "nativeWet": 0,
+          "specular": 0.0038916352805246166,
+          "luminance": 0.1170658750632452,
+          "subpixelDiff": 0
+        },
+        "actor": {
+          "pixels": 56,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.5294538225446429,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.010507263476508004,
+          "subpixelDiff": 0
+        },
+        "sky": {
+          "pixels": 286,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.4943953266704001,
+          "subpixelDiff": 0
+        },
+        "mast": {
+          "pixels": 66,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.6871448863636364,
+          "nativeWet": 0,
+          "specular": 0.003192973201202623,
+          "luminance": 0.07197837209412547,
+          "subpixelDiff": 0
+        },
+        "flag": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.4665798611111111,
+          "nativeWet": 0,
+          "specular": 0.0011133662038379244,
+          "luminance": 0.013627419355180524,
+          "subpixelDiff": 0
+        }
+      }
+    },
+    "rain0": {
+      "stock": {
+        "time": 45,
+        "weather": 3,
+        "snow": false,
+        "loadMm": 36,
+        "meltWaterMm": 0
+      },
+      "size": [
+        1152,
+        648
+      ],
+      "weather": 3,
+      "snow": false,
+      "stats": {
+        "grass": {
+          "pixels": 520,
+          "cover": 0.9923301256619967,
+          "wet": 0.0013687729835510254,
+          "mass": 34.31172626201923,
+          "open": 1,
+          "up": 0.9727210411658653,
+          "receiver": 1.9019230769230768,
+          "roughness": 0.8835796649639424,
+          "nativeWet": 0.06366970447393563,
+          "specular": 0.029811004386314965,
+          "luminance": 0.15880410120303798,
+          "subpixelDiff": 0
+        },
+        "gravel": {
+          "pixels": 608,
+          "cover": 0.8217261841422633,
+          "wet": 0.043674663493507786,
+          "mass": 29.602291709498356,
+          "open": 1,
+          "up": 0.8405082790475142,
+          "receiver": 1.7039473684210527,
+          "roughness": 0.8837308381733141,
+          "nativeWet": 0.057395113141913166,
+          "specular": 0.014582193258110639,
+          "luminance": 0.09536849668214195,
+          "subpixelDiff": 0
+        },
+        "top": {
+          "pixels": 54,
+          "cover": 0.8895094129774306,
+          "wet": 0.07521339699074074,
+          "mass": 23.134114583333332,
+          "open": 0.9966905381944444,
+          "up": 0.7908528645833334,
+          "receiver": 1.8888888888888888,
+          "roughness": 0.8746563946759259,
+          "nativeWet": 0.07566550925925926,
+          "specular": 0.02671254817821362,
+          "luminance": 0.07951737477337874,
+          "subpixelDiff": 0
+        },
+        "side": {
+          "pixels": 192,
+          "cover": 0,
+          "wet": 0.6757246653238932,
+          "mass": 1.2600262959798176,
+          "open": 0.9508450826009115,
+          "up": 0.3383674621582031,
+          "receiver": 1,
+          "roughness": 0.4375966389973958,
+          "nativeWet": 0.6757246653238932,
+          "specular": 0.03269776816368102,
+          "luminance": 0.010609533532460524,
+          "subpixelDiff": 0
+        },
+        "shelf": {
+          "pixels": 57,
+          "cover": 0,
+          "wet": 0.03241725135267826,
+          "mass": 0.22405475482606052,
+          "open": 0.12986621522066885,
+          "up": 0.5894047251918859,
+          "receiver": 1,
+          "roughness": 0.8205352247807017,
+          "nativeWet": 0.03241725135267826,
+          "specular": 0.019310329249867225,
+          "luminance": 0.011066517714450231,
+          "subpixelDiff": 0
+        },
+        "recess": {
+          "pixels": 72,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0.2194095187717014,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.00031531231635146666,
+          "subpixelDiff": 0
+        },
+        "foliage": {
+          "pixels": 12861,
+          "cover": 0.21081841787258618,
+          "wet": 0.18648508423066754,
+          "mass": 4.843526752561797,
+          "open": 0.9687496867801638,
+          "up": 0.2636022685373305,
+          "receiver": 0.5,
+          "roughness": 0.6697001533220589,
+          "nativeWet": 0.3338909662629108,
+          "specular": 0.010593130217977018,
+          "luminance": 0.02735406880086186,
+          "subpixelDiff": 0
+        },
+        "actor": {
+          "pixels": 56,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.5254320417131696,
+          "nativeWet": 0.028492493288857595,
+          "specular": 0,
+          "luminance": 0.010507263476508004,
+          "subpixelDiff": 0
+        },
+        "sky": {
+          "pixels": 286,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.438915852921492,
+          "subpixelDiff": 0
+        },
+        "mast": {
+          "pixels": 66,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.6718602035984849,
+          "nativeWet": 0.025548429200143524,
+          "specular": 0.003552593178460093,
+          "luminance": 0.014502412246935296,
+          "subpixelDiff": 0
+        },
+        "flag": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.2948540581597222,
+          "nativeWet": 0.2883888527199074,
+          "specular": 0.0007057060884104835,
+          "luminance": 0.003628760878245037,
+          "subpixelDiff": 0
+        }
+      }
+    },
+    "rain5": {
+      "stock": {
+        "time": 50,
+        "weather": 3,
+        "snow": false,
+        "loadMm": 30,
+        "meltWaterMm": 0.5612680050638973
+      },
+      "size": [
+        1152,
+        648
+      ],
+      "weather": 3,
+      "snow": false,
+      "stats": {
+        "grass": {
+          "pixels": 520,
+          "cover": 0.9856942983774039,
+          "wet": 0.001991154597355769,
+          "mass": 28.40369591346154,
+          "open": 1,
+          "up": 0.9665179912860576,
+          "receiver": 1.9038461538461537,
+          "roughness": 0.8893028846153846,
+          "nativeWet": 0.05536358173076923,
+          "specular": 0.029568890885573167,
+          "luminance": 0.06186525423563444,
+          "subpixelDiff": 0
+        },
+        "gravel": {
+          "pixels": 608,
+          "cover": 0.8067613479338194,
+          "wet": 0.04549222870876914,
+          "mass": 24.45337556537829,
+          "open": 1,
+          "up": 0.827633493825009,
+          "receiver": 1.699013157894737,
+          "roughness": 0.8877595600328947,
+          "nativeWet": 0.05072215983742162,
+          "specular": 0.014394527634899871,
+          "luminance": 0.05224061342446432,
+          "subpixelDiff": 0
+        },
+        "top": {
+          "pixels": 54,
+          "cover": 0.8888888888888888,
+          "wet": 0.07566550925925926,
+          "mass": 19.27676956741898,
+          "open": 0.9966905381944444,
+          "up": 0.7908528645833334,
+          "receiver": 1.8888888888888888,
+          "roughness": 0.8746563946759259,
+          "nativeWet": 0.07566550925925926,
+          "specular": 0.026733038499620224,
+          "luminance": 0.05816206383881745,
+          "subpixelDiff": 0
+        },
+        "side": {
+          "pixels": 192,
+          "cover": 0,
+          "wet": 0.6757246653238932,
+          "mass": 1.0500335693359375,
+          "open": 0.9508450826009115,
+          "up": 0.3383674621582031,
+          "receiver": 1,
+          "roughness": 0.4375966389973958,
+          "nativeWet": 0.6757246653238932,
+          "specular": 0.03269776816368102,
+          "luminance": 0.01436818215052286,
+          "subpixelDiff": 0
+        },
+        "shelf": {
+          "pixels": 57,
+          "cover": 0,
+          "wet": 0.03241725135267826,
+          "mass": 0.18671189274704247,
+          "open": 0.12986621522066885,
+          "up": 0.5894047251918859,
+          "receiver": 1,
+          "roughness": 0.8205352247807017,
+          "nativeWet": 0.03241725135267826,
+          "specular": 0.019310329249867225,
+          "luminance": 0.007784706614310281,
+          "subpixelDiff": 0
+        },
+        "recess": {
+          "pixels": 72,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0.2194095187717014,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.00031531231635146666,
+          "subpixelDiff": 0
+        },
+        "foliage": {
+          "pixels": 13412,
+          "cover": 0.17674392846193807,
+          "wet": 0.20864309739380354,
+          "mass": 4.042506346800702,
+          "open": 0.9681676107486824,
+          "up": 0.26301896203694825,
+          "receiver": 0.5,
+          "roughness": 0.6695715008015211,
+          "nativeWet": 0.3340816055434233,
+          "specular": 0.010419426293503582,
+          "luminance": 0.015906963641807784,
+          "subpixelDiff": 0
+        },
+        "actor": {
+          "pixels": 56,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.5254320417131696,
+          "nativeWet": 0.028492493288857595,
+          "specular": 0,
+          "luminance": 0.010507263476508004,
+          "subpixelDiff": 0
+        },
+        "sky": {
+          "pixels": 286,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.43949476497623513,
+          "subpixelDiff": 0
+        },
+        "mast": {
+          "pixels": 66,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.6718602035984849,
+          "nativeWet": 0.025548429200143524,
+          "specular": 0.003552593178460093,
+          "luminance": 0.015269038154139663,
+          "subpixelDiff": 0
+        },
+        "flag": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.2948540581597222,
+          "nativeWet": 0.2883888527199074,
+          "specular": 0.0007057060884104835,
+          "luminance": 0.00367380063092267,
+          "subpixelDiff": 0
+        }
+      }
+    },
+    "rain15": {
+      "stock": {
+        "time": 60,
+        "weather": 3,
+        "snow": false,
+        "loadMm": 18,
+        "meltWaterMm": 1.2515987064805443
+      },
+      "size": [
+        1152,
+        648
+      ],
+      "weather": 3,
+      "snow": false,
+      "stats": {
+        "grass": {
+          "pixels": 520,
+          "cover": 0.9730769230769231,
+          "wet": 0.0042274181659405045,
+          "mass": 16.848490084134614,
+          "open": 1,
+          "up": 0.9552330603966346,
+          "receiver": 1.8288461538461538,
+          "roughness": 0.8579059307391826,
+          "nativeWet": 0.0983455071082482,
+          "specular": 0.02753939349394578,
+          "luminance": 0.07331112847768348,
+          "subpixelDiff": 0
+        },
+        "gravel": {
+          "pixels": 608,
+          "cover": 0.7647978130139803,
+          "wet": 0.07033762492631611,
+          "mass": 14.065921181126646,
+          "open": 1,
+          "up": 0.8019065417741474,
+          "receiver": 1.6422697368421053,
+          "roughness": 0.8720462196751645,
+          "nativeWet": 0.07270313877808421,
+          "specular": 0.013938784162308043,
+          "luminance": 0.06848056147788699,
+          "subpixelDiff": 0
+        },
+        "top": {
+          "pixels": 54,
+          "cover": 0.8888888888888888,
+          "wet": 0.07566550925925926,
+          "mass": 11.567057291666666,
+          "open": 0.9966905381944444,
+          "up": 0.7908528645833334,
+          "receiver": 1.8888888888888888,
+          "roughness": 0.8746563946759259,
+          "nativeWet": 0.07566550925925926,
+          "specular": 0.026639019379792385,
+          "luminance": 0.08636485775135183,
+          "subpixelDiff": 0
+        },
+        "side": {
+          "pixels": 192,
+          "cover": 0,
+          "wet": 0.6757246653238932,
+          "mass": 0.6300131479899088,
+          "open": 0.9508450826009115,
+          "up": 0.3383674621582031,
+          "receiver": 1,
+          "roughness": 0.4375966389973958,
+          "nativeWet": 0.6757246653238932,
+          "specular": 0.03269776816368102,
+          "luminance": 0.01443810753822327,
+          "subpixelDiff": 0
+        },
+        "shelf": {
+          "pixels": 57,
+          "cover": 0,
+          "wet": 0.03241725135267826,
+          "mass": 0.11202737741303026,
+          "open": 0.12986621522066885,
+          "up": 0.5894047251918859,
+          "receiver": 1,
+          "roughness": 0.8205352247807017,
+          "nativeWet": 0.03241725135267826,
+          "specular": 0.019310329249867225,
+          "luminance": 0.011878479350240606,
+          "subpixelDiff": 0
+        },
+        "recess": {
+          "pixels": 72,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0.2194095187717014,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.006454256395830047,
+          "subpixelDiff": 0
+        },
+        "foliage": {
+          "pixels": 14558,
+          "cover": 0.07770797914897926,
+          "wet": 0.29118832009869433,
+          "mass": 2.427416683930194,
+          "open": 0.9677624184280523,
+          "up": 0.27080381590105834,
+          "receiver": 0.5,
+          "roughness": 0.6615235079348554,
+          "nativeWet": 0.3468983225613476,
+          "specular": 0.008039298237233183,
+          "luminance": 0.013547277630055077,
+          "subpixelDiff": 0
+        },
+        "actor": {
+          "pixels": 56,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.5254320417131696,
+          "nativeWet": 0.028492493288857595,
+          "specular": 0,
+          "luminance": 0.010507263476508004,
+          "subpixelDiff": 0
+        },
+        "sky": {
+          "pixels": 286,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.43972896566324204,
+          "subpixelDiff": 0
+        },
+        "mast": {
+          "pixels": 66,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.6718602035984849,
+          "nativeWet": 0.025548429200143524,
+          "specular": 0.003552593178460093,
+          "luminance": 0.019564364907235808,
+          "subpixelDiff": 0
+        },
+        "flag": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.2948540581597222,
+          "nativeWet": 0.2883888527199074,
+          "specular": 0.0007057060884104835,
+          "luminance": 0.004214416405006692,
+          "subpixelDiff": 0
+        }
+      }
+    },
+    "rain20": {
+      "stock": {
+        "time": 65,
+        "weather": 3,
+        "snow": false,
+        "loadMm": 12,
+        "meltWaterMm": 1.4580776665308608
+      },
+      "size": [
+        1152,
+        648
+      ],
+      "weather": 3,
+      "snow": false,
+      "stats": {
+        "grass": {
+          "pixels": 520,
+          "cover": 0.9455094264103816,
+          "wet": 0.02324671378502479,
+          "mass": 11.21442119891827,
+          "open": 1,
+          "up": 0.9537146935096154,
+          "receiver": 1.6086538461538462,
+          "roughness": 0.7448040301983173,
+          "nativeWet": 0.25534198467548075,
+          "specular": 0.024786138719411984,
+          "luminance": 0.46058429776118376,
+          "subpixelDiff": 0
+        },
+        "gravel": {
+          "pixels": 608,
+          "cover": 0.8121337890625,
+          "wet": 0.04771188587734574,
+          "mass": 9.92488580001028,
+          "open": 1,
+          "up": 0.8401270289170114,
+          "receiver": 1.716282894736842,
+          "roughness": 0.8896544607062089,
+          "nativeWet": 0.04863243255960314,
+          "specular": 0.015022479787763016,
+          "luminance": 0.5281835905078209,
+          "subpixelDiff": 0
+        },
+        "top": {
+          "pixels": 54,
+          "cover": 0.8453290020978009,
+          "wet": 0.10699851424605758,
+          "mass": 7.710769088179977,
+          "open": 0.9966905381944444,
+          "up": 0.7908528645833334,
+          "receiver": 1.4444444444444444,
+          "roughness": 0.6442961516203703,
+          "nativeWet": 0.39554398148148145,
+          "specular": 0.030778682807639804,
+          "luminance": 0.6263720945005062,
+          "subpixelDiff": 0
+        },
+        "side": {
+          "pixels": 192,
+          "cover": 0,
+          "wet": 0.6757246653238932,
+          "mass": 0.4200112024943034,
+          "open": 0.9508450826009115,
+          "up": 0.3383674621582031,
+          "receiver": 1,
+          "roughness": 0.4375966389973958,
+          "nativeWet": 0.6757246653238932,
+          "specular": 0.03269776816368102,
+          "luminance": 0.10231421812375385,
+          "subpixelDiff": 0
+        },
+        "shelf": {
+          "pixels": 57,
+          "cover": 0,
+          "wet": 0.03241725135267826,
+          "mass": 0.07467708671302126,
+          "open": 0.12986621522066885,
+          "up": 0.5894047251918859,
+          "receiver": 1,
+          "roughness": 0.8205352247807017,
+          "nativeWet": 0.03241725135267826,
+          "specular": 0.019310329249867225,
+          "luminance": 0.10208792077114703,
+          "subpixelDiff": 0
+        },
+        "recess": {
+          "pixels": 72,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0.2194095187717014,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.00031531231635146666,
+          "subpixelDiff": 0
+        },
+        "foliage": {
+          "pixels": 14520,
+          "cover": 0.024252557294756255,
+          "wet": 0.3103301415717635,
+          "mass": 1.5614333418118396,
+          "open": 0.9705251877629724,
+          "up": 0.252009587478375,
+          "receiver": 0.5,
+          "roughness": 0.6735951489325069,
+          "nativeWet": 0.32771156421623937,
+          "specular": 0.010367199346389518,
+          "luminance": 0.061920792441447034,
+          "subpixelDiff": 0
+        },
+        "actor": {
+          "pixels": 56,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.5254320417131696,
+          "nativeWet": 0.028492493288857595,
+          "specular": 0,
+          "luminance": 0.010507263476508004,
+          "subpixelDiff": 0
+        },
+        "sky": {
+          "pixels": 286,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.43940561438073716,
+          "subpixelDiff": 0
+        },
+        "mast": {
+          "pixels": 66,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.6718602035984849,
+          "nativeWet": 0.025548429200143524,
+          "specular": 0.003552593178460093,
+          "luminance": 0.07141672792723687,
+          "subpixelDiff": 0
+        },
+        "flag": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.2948540581597222,
+          "nativeWet": 0.2883888527199074,
+          "specular": 0.0007057060884104835,
+          "luminance": 0.00957731655262135,
+          "subpixelDiff": 0
+        }
+      }
+    },
+    "rain25": {
+      "stock": {
+        "time": 70,
+        "weather": 3,
+        "snow": false,
+        "loadMm": 6,
+        "meltWaterMm": 1.6060263063816276
+      },
+      "size": [
+        1152,
+        648
+      ],
+      "weather": 3,
+      "snow": false,
+      "stats": {
+        "grass": {
+          "pixels": 520,
+          "cover": 0.25914598325124155,
+          "wet": 0.5149491000633973,
+          "mass": 5.559013484074519,
+          "open": 1,
+          "up": 0.9474097618689904,
+          "receiver": 1.0538461538461539,
+          "roughness": 0.4612544133112981,
+          "nativeWet": 0.6490140474759616,
+          "specular": 0.023285018465335563,
+          "luminance": 0.20232198259463685,
+          "subpixelDiff": 0
+        },
+        "gravel": {
+          "pixels": 608,
+          "cover": 0.24213017493878541,
+          "wet": 0.44707462309222473,
+          "mass": 4.775958011024876,
+          "open": 1,
+          "up": 0.8133019659864275,
+          "receiver": 0.8881578947368421,
+          "roughness": 0.47547350431743424,
+          "nativeWet": 0.6214490846583718,
+          "specular": 0.0033983040662580433,
+          "luminance": 0.21113613260984418,
+          "subpixelDiff": 0
+        },
+        "top": {
+          "pixels": 54,
+          "cover": 0.3157736195458306,
+          "wet": 0.4879557291666667,
+          "mass": 3.8553845440899885,
+          "open": 0.9966905381944444,
+          "up": 0.7908528645833334,
+          "receiver": 1,
+          "roughness": 0.4139359085648148,
+          "nativeWet": 0.7154224537037037,
+          "specular": 0.04469831784919456,
+          "luminance": 0.3049802858705873,
+          "subpixelDiff": 0
+        },
+        "side": {
+          "pixels": 192,
+          "cover": 0,
+          "wet": 0.6757246653238932,
+          "mass": 0.2100056012471517,
+          "open": 0.9508450826009115,
+          "up": 0.3383674621582031,
+          "receiver": 1,
+          "roughness": 0.4375966389973958,
+          "nativeWet": 0.6757246653238932,
+          "specular": 0.03269776816368102,
+          "luminance": 0.10231421812375385,
+          "subpixelDiff": 0
+        },
+        "shelf": {
+          "pixels": 57,
+          "cover": 0,
+          "wet": 0.03241725135267826,
+          "mass": 0.03733854335651063,
+          "open": 0.12986621522066885,
+          "up": 0.5894047251918859,
+          "receiver": 1,
+          "roughness": 0.8205352247807017,
+          "nativeWet": 0.03241725135267826,
+          "specular": 0.019310329249867225,
+          "luminance": 0.10208792077114703,
+          "subpixelDiff": 0
+        },
+        "recess": {
+          "pixels": 72,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0.2194095187717014,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.00031531231635146666,
+          "subpixelDiff": 0
+        },
+        "foliage": {
+          "pixels": 14766,
+          "cover": 0.001539298783436258,
+          "wet": 0.32833634388167476,
+          "mass": 0.7869803314849676,
+          "open": 0.9696839420546463,
+          "up": 0.255014686892547,
+          "receiver": 0.5,
+          "roughness": 0.6725038034748324,
+          "nativeWet": 0.3294359191305573,
+          "specular": 0.0099416286316939,
+          "luminance": 0.055862570822505266,
+          "subpixelDiff": 0
+        },
+        "actor": {
+          "pixels": 56,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.5254320417131696,
+          "nativeWet": 0.028492493288857595,
+          "specular": 0,
+          "luminance": 0.010507263476508004,
+          "subpixelDiff": 0
+        },
+        "sky": {
+          "pixels": 286,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.4393015520856089,
+          "subpixelDiff": 0
+        },
+        "mast": {
+          "pixels": 66,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.6718602035984849,
+          "nativeWet": 0.025548429200143524,
+          "specular": 0.003552593178460093,
+          "luminance": 0.07217388494664974,
+          "subpixelDiff": 0
+        },
+        "flag": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.2948540581597222,
+          "nativeWet": 0.2883888527199074,
+          "specular": 0.0007057060884104835,
+          "luminance": 0.00957731655262135,
+          "subpixelDiff": 0
+        }
+      }
+    },
+    "rain29": {
+      "stock": {
+        "time": 74,
+        "weather": 3,
+        "snow": false,
+        "loadMm": 1.2000000000000028,
+        "meltWaterMm": 1.6935629502547898
+      },
+      "size": [
+        1152,
+        648
+      ],
+      "weather": 3,
+      "snow": false,
+      "stats": {
+        "grass": {
+          "pixels": 520,
+          "cover": 0.0000809216728577247,
+          "wet": 0.6991894355187049,
+          "mass": 1.1076077974759615,
+          "open": 1,
+          "up": 0.9442972623384915,
+          "receiver": 0.9788461538461538,
+          "roughness": 0.39485943134014423,
+          "nativeWet": 0.6466550680307241,
+          "specular": 0.021657339575107286,
+          "luminance": 0.105253834294906,
+          "subpixelDiff": 0
+        },
+        "gravel": {
+          "pixels": 608,
+          "cover": 0.00035322535979120354,
+          "wet": 0.6285312177711412,
+          "mass": 1.0044302689401727,
+          "open": 1,
+          "up": 0.8464297307165045,
+          "receiver": 0.9111842105263158,
+          "roughness": 0.47013292814555924,
+          "nativeWet": 0.6287914202793649,
+          "specular": 0.0033785302137073737,
+          "luminance": 0.09672467240659809,
+          "subpixelDiff": 0
+        },
+        "top": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0.7154224537037037,
+          "mass": 0.771052325213397,
+          "open": 0.9966905381944444,
+          "up": 0.7908528645833334,
+          "receiver": 1,
+          "roughness": 0.4139359085648148,
+          "nativeWet": 0.7154224537037037,
+          "specular": 0.04469831784919456,
+          "luminance": 0.13766177085593898,
+          "subpixelDiff": 0
+        },
+        "side": {
+          "pixels": 192,
+          "cover": 0,
+          "wet": 0.6757246653238932,
+          "mass": 0.04200088977813721,
+          "open": 0.9508450826009115,
+          "up": 0.3383674621582031,
+          "receiver": 1,
+          "roughness": 0.4375966389973958,
+          "nativeWet": 0.6757246653238932,
+          "specular": 0.03269776816368102,
+          "luminance": 0.10231421812375385,
+          "subpixelDiff": 0
+        },
+        "shelf": {
+          "pixels": 57,
+          "cover": 0,
+          "wet": 0.03241725135267826,
+          "mass": 0.007467184150428103,
+          "open": 0.12986621522066885,
+          "up": 0.5894047251918859,
+          "receiver": 1,
+          "roughness": 0.8205352247807017,
+          "nativeWet": 0.03241725135267826,
+          "specular": 0.019310329249867225,
+          "luminance": 0.10208792077114703,
+          "subpixelDiff": 0
+        },
+        "recess": {
+          "pixels": 72,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0.2194095187717014,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.00031531231635146666,
+          "subpixelDiff": 0
+        },
+        "foliage": {
+          "pixels": 15050,
+          "cover": 0,
+          "wet": 0.33372487423823916,
+          "mass": 0.15931670255439226,
+          "open": 0.9680677800479521,
+          "up": 0.2605313431424556,
+          "receiver": 0.5,
+          "roughness": 0.6697955058658638,
+          "nativeWet": 0.33372487423823916,
+          "specular": 0.010712012765949366,
+          "luminance": 0.05643049577777694,
+          "subpixelDiff": 0
+        },
+        "actor": {
+          "pixels": 56,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.5254320417131696,
+          "nativeWet": 0.028492493288857595,
+          "specular": 0,
+          "luminance": 0.010507263476508004,
+          "subpixelDiff": 0
+        },
+        "sky": {
+          "pixels": 286,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.4391135892427881,
+          "subpixelDiff": 0
+        },
+        "mast": {
+          "pixels": 66,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.6718602035984849,
+          "nativeWet": 0.025548429200143524,
+          "specular": 0.003552593178460093,
+          "luminance": 0.07141672792723687,
+          "subpixelDiff": 0
+        },
+        "flag": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.2948540581597222,
+          "nativeWet": 0.2883888527199074,
+          "specular": 0.0007057060884104835,
+          "luminance": 0.00957731655262135,
+          "subpixelDiff": 0
+        }
+      }
+    },
+    "rain30": {
+      "stock": {
+        "time": 75,
+        "weather": 3,
+        "snow": false,
+        "loadMm": 0,
+        "meltWaterMm": 1.7120361391915069
+      },
+      "size": [
+        1152,
+        648
+      ],
+      "weather": 3,
+      "snow": false,
+      "stats": {
+        "grass": {
+          "pixels": 520,
+          "cover": 0,
+          "wet": 0.70140380859375,
+          "mass": 0,
+          "open": 1,
+          "up": 0.9481107271634616,
+          "receiver": 0.9817307692307692,
+          "roughness": 0.393414306640625,
+          "nativeWet": 0.6488084059495193,
+          "specular": 0.021895703662725596,
+          "luminance": 0.10331383030304542,
+          "subpixelDiff": 0
+        },
+        "gravel": {
+          "pixels": 608,
+          "cover": 0,
+          "wet": 0.6284100852514568,
+          "mass": 0,
+          "open": 1,
+          "up": 0.8028961984734786,
+          "receiver": 0.8717105263157895,
+          "roughness": 0.4716230693616365,
+          "nativeWet": 0.6284100852514568,
+          "specular": 0.00328992649406979,
+          "luminance": 0.09384080108529633,
+          "subpixelDiff": 0
+        },
+        "top": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0.7154224537037037,
+          "mass": 0,
+          "open": 0.9966905381944444,
+          "up": 0.7908528645833334,
+          "receiver": 1,
+          "roughness": 0.4139359085648148,
+          "nativeWet": 0.7154224537037037,
+          "specular": 0.04469831784919456,
+          "luminance": 0.13492514411078563,
+          "subpixelDiff": 0
+        },
+        "side": {
+          "pixels": 192,
+          "cover": 0,
+          "wet": 0.6757246653238932,
+          "mass": 0,
+          "open": 0.9508450826009115,
+          "up": 0.3383674621582031,
+          "receiver": 1,
+          "roughness": 0.4375966389973958,
+          "nativeWet": 0.6757246653238932,
+          "specular": 0.03269776816368102,
+          "luminance": 0.10231421812375385,
+          "subpixelDiff": 0
+        },
+        "shelf": {
+          "pixels": 57,
+          "cover": 0,
+          "wet": 0.03241725135267826,
+          "mass": 0,
+          "open": 0.12986621522066885,
+          "up": 0.5894047251918859,
+          "receiver": 1,
+          "roughness": 0.8205352247807017,
+          "nativeWet": 0.03241725135267826,
+          "specular": 0.019310329249867225,
+          "luminance": 0.10208792077114703,
+          "subpixelDiff": 0
+        },
+        "recess": {
+          "pixels": 72,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0.2194095187717014,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.00031531231635146666,
+          "subpixelDiff": 0
+        },
+        "foliage": {
+          "pixels": 15205,
+          "cover": 0,
+          "wet": 0.35168443952724754,
+          "mass": 0,
+          "open": 0.9669489641324426,
+          "up": 0.2734127837276427,
+          "receiver": 0.5,
+          "roughness": 0.6584954193727393,
+          "nativeWet": 0.35168443952724754,
+          "specular": 0.009387033834939561,
+          "luminance": 0.05313473734748678,
+          "subpixelDiff": 0
+        },
+        "actor": {
+          "pixels": 56,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.5254320417131696,
+          "nativeWet": 0.028492493288857595,
+          "specular": 0,
+          "luminance": 0.010507263476508004,
+          "subpixelDiff": 0
+        },
+        "sky": {
+          "pixels": 286,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.43855452223557706,
+          "subpixelDiff": 0
+        },
+        "mast": {
+          "pixels": 66,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.6718602035984849,
+          "nativeWet": 0.025548429200143524,
+          "specular": 0.003552593178460093,
+          "luminance": 0.07141672792723687,
+          "subpixelDiff": 0
+        },
+        "flag": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.2948540581597222,
+          "nativeWet": 0.2883888527199074,
+          "specular": 0.0007057060884104835,
+          "luminance": 0.00957731655262135,
+          "subpixelDiff": 0
+        }
+      }
+    },
+    "rain35": {
+      "stock": {
+        "time": 80,
+        "weather": 3,
+        "snow": false,
+        "loadMm": 0,
+        "meltWaterMm": 1.2267274985645806
+      },
+      "size": [
+        1152,
+        648
+      ],
+      "weather": 3,
+      "snow": false,
+      "stats": {
+        "grass": {
+          "pixels": 520,
+          "cover": 0,
+          "wet": 0.7021320049579327,
+          "mass": 0,
+          "open": 1,
+          "up": 0.9469725388746996,
+          "receiver": 0.9807692307692307,
+          "roughness": 0.3929865910456731,
+          "nativeWet": 0.6495366023137019,
+          "specular": 0.02170004775120662,
+          "luminance": 0.10316870992880599,
+          "subpixelDiff": 0
+        },
+        "gravel": {
+          "pixels": 608,
+          "cover": 0,
+          "wet": 0.6253531669315538,
+          "mass": 0,
+          "open": 1,
+          "up": 0.8037406519839638,
+          "receiver": 0.8766447368421053,
+          "roughness": 0.4733738146330181,
+          "nativeWet": 0.6253531669315538,
+          "specular": 0.0032334021358505693,
+          "luminance": 0.09519014632388156,
+          "subpixelDiff": 0
+        },
+        "top": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0.7154224537037037,
+          "mass": 0,
+          "open": 0.9966905381944444,
+          "up": 0.7908528645833334,
+          "receiver": 1,
+          "roughness": 0.4139359085648148,
+          "nativeWet": 0.7154224537037037,
+          "specular": 0.04469831784919456,
+          "luminance": 0.13492514411078563,
+          "subpixelDiff": 0
+        },
+        "side": {
+          "pixels": 192,
+          "cover": 0,
+          "wet": 0.6757246653238932,
+          "mass": 0,
+          "open": 0.9508450826009115,
+          "up": 0.3383674621582031,
+          "receiver": 1,
+          "roughness": 0.4375966389973958,
+          "nativeWet": 0.6757246653238932,
+          "specular": 0.03269776816368102,
+          "luminance": 0.10231421812375385,
+          "subpixelDiff": 0
+        },
+        "shelf": {
+          "pixels": 57,
+          "cover": 0,
+          "wet": 0.03241725135267826,
+          "mass": 0,
+          "open": 0.12986621522066885,
+          "up": 0.5894047251918859,
+          "receiver": 1,
+          "roughness": 0.8205352247807017,
+          "nativeWet": 0.03241725135267826,
+          "specular": 0.019310329249867225,
+          "luminance": 0.10208792077114703,
+          "subpixelDiff": 0
+        },
+        "recess": {
+          "pixels": 72,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0.2194095187717014,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.00031531231635146666,
+          "subpixelDiff": 0
+        },
+        "foliage": {
+          "pixels": 15145,
+          "cover": 0,
+          "wet": 0.3459879890689365,
+          "mass": 0,
+          "open": 0.96710918196045,
+          "up": 0.26759458161612554,
+          "receiver": 0.5,
+          "roughness": 0.6620971397583774,
+          "nativeWet": 0.3459879890689365,
+          "specular": 0.007980878996792394,
+          "luminance": 0.051128349354140755,
+          "subpixelDiff": 0
+        },
+        "actor": {
+          "pixels": 56,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.5254320417131696,
+          "nativeWet": 0.028492493288857595,
+          "specular": 0,
+          "luminance": 0.010507263476508004,
+          "subpixelDiff": 0
+        },
+        "sky": {
+          "pixels": 286,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.4389475072047098,
+          "subpixelDiff": 0
+        },
+        "mast": {
+          "pixels": 66,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.6718602035984849,
+          "nativeWet": 0.025548429200143524,
+          "specular": 0.003552593178460093,
+          "luminance": 0.07174176658283583,
+          "subpixelDiff": 0
+        },
+        "flag": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.2948540581597222,
+          "nativeWet": 0.2883888527199074,
+          "specular": 0.0007057060884104835,
+          "luminance": 0.00957731655262135,
+          "subpixelDiff": 0
+        }
+      }
+    },
+    "residual": {
+      "stock": {
+        "time": 80,
+        "weather": 0,
+        "snow": false,
+        "loadMm": 0,
+        "meltWaterMm": 1.2267274985645806
+      },
+      "size": [
+        1152,
+        648
+      ],
+      "weather": 0,
+      "snow": false,
+      "stats": {
+        "grass": {
+          "pixels": 520,
+          "cover": 0,
+          "wet": 0.595629648061899,
+          "mass": 0,
+          "open": 1,
+          "up": 0.9488635723407451,
+          "receiver": 0.9817307692307692,
+          "roughness": 0.45217238206129806,
+          "nativeWet": 0.5502570519080529,
+          "specular": 0.0303115097119258,
+          "luminance": 0.12460620654399567,
+          "subpixelDiff": 0
+        },
+        "gravel": {
+          "pixels": 608,
+          "cover": 0,
+          "wet": 0.513386029161905,
+          "mass": 0,
+          "open": 1,
+          "up": 0.8098526000976562,
+          "receiver": 0.881578947368421,
+          "roughness": 0.5423812866210938,
+          "nativeWet": 0.513386029161905,
+          "specular": 0.0046968483984470314,
+          "luminance": 0.1107031678902475,
+          "subpixelDiff": 0
+        },
+        "top": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0.4946549027054398,
+          "mass": 0,
+          "open": 0.9966905381944444,
+          "up": 0.7908528645833334,
+          "receiver": 1,
+          "roughness": 0.5452745225694444,
+          "nativeWet": 0.4946549027054398,
+          "specular": 0.02338618657147443,
+          "luminance": 0.15070086941189237,
+          "subpixelDiff": 0
+        },
+        "side": {
+          "pixels": 192,
+          "cover": 0,
+          "wet": 0.1991418202718099,
+          "mass": 0,
+          "open": 0.9508450826009115,
+          "up": 0.3383674621582031,
+          "receiver": 1,
+          "roughness": 0.7211074829101562,
+          "nativeWet": 0.1991418202718099,
+          "specular": 0.024542405502001444,
+          "luminance": 0.144011277294159,
+          "subpixelDiff": 0
+        },
+        "shelf": {
+          "pixels": 57,
+          "cover": 0,
+          "wet": 0.011295550747921592,
+          "mass": 0,
+          "open": 0.12986621522066885,
+          "up": 0.5894047251918859,
+          "receiver": 1,
+          "roughness": 0.833093475877193,
+          "nativeWet": 0.011295550747921592,
+          "specular": 0.016964806760821422,
+          "luminance": 0.10061095816963593,
+          "subpixelDiff": 0
+        },
+        "recess": {
+          "pixels": 72,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0.2194095187717014,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.00031531231635146666,
+          "subpixelDiff": 0
+        },
+        "foliage": {
+          "pixels": 15215,
+          "cover": 0,
+          "wet": 0.1863638120147299,
+          "mass": 0,
+          "open": 0.9670393548590002,
+          "up": 0.2619849085063477,
+          "receiver": 0.5,
+          "roughness": 0.7625073169980282,
+          "nativeWet": 0.1863638120147299,
+          "specular": 0.006312707768628123,
+          "luminance": 0.055869938034912456,
+          "subpixelDiff": 0
+        },
+        "actor": {
+          "pixels": 56,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.5294538225446429,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.010507263476508004,
+          "subpixelDiff": 0
+        },
+        "sky": {
+          "pixels": 286,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.49290341148109723,
+          "subpixelDiff": 0
+        },
+        "mast": {
+          "pixels": 66,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.6871448863636364,
+          "nativeWet": 0,
+          "specular": 0.003192973201202623,
+          "luminance": 0.07197837209412547,
+          "subpixelDiff": 0
+        },
+        "flag": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.4665798611111111,
+          "nativeWet": 0,
+          "specular": 0.0011133662038379244,
+          "luminance": 0.013627419355180524,
+          "subpixelDiff": 0
+        }
+      }
+    },
+    "resetDry": {
+      "stock": {
+        "time": 80,
+        "weather": 0,
+        "snow": false,
+        "loadMm": 0,
+        "meltWaterMm": 0
+      },
+      "size": [
+        1152,
+        648
+      ],
+      "weather": 0,
+      "snow": false,
+      "stats": {
+        "grass": {
+          "pixels": 520,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 1,
+          "up": 0.9488635723407451,
+          "receiver": 0.9817307692307692,
+          "roughness": 0.7799335186298076,
+          "nativeWet": 0,
+          "specular": 0.02945037273700422,
+          "luminance": 0.1718748628807068,
+          "subpixelDiff": 0.0430439912355863
+        },
+        "gravel": {
+          "pixels": 608,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 1,
+          "up": 0.8098583723369398,
+          "receiver": 0.881578947368421,
+          "roughness": 0.8493266858552632,
+          "nativeWet": 0,
+          "specular": 0.013619800761185186,
+          "luminance": 0.17296777225230883,
+          "subpixelDiff": 0.05911343871501453
+        },
+        "top": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0.9966905381944444,
+          "up": 0.7908528645833334,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0.017919738515218102,
+          "luminance": 0.19514912538881657,
+          "subpixelDiff": 0.049293423876350315
+        },
+        "side": {
+          "pixels": 192,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0.9508450826009115,
+          "up": 0.3383674621582031,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0.015850248448054,
+          "luminance": 0.14248750454584758,
+          "subpixelDiff": 0.0017598470052083337
+        },
+        "shelf": {
+          "pixels": 57,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0.12986621522066885,
+          "up": 0.5894047251918859,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0.016109910831116788,
+          "luminance": 0.1000247788044444,
+          "subpixelDiff": 0.0005508779782300803
+        },
+        "recess": {
+          "pixels": 72,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0.2194095187717014,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.00031531231635146666,
+          "subpixelDiff": 0
+        },
+        "foliage": {
+          "pixels": 15215,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0.9670393548590002,
+          "up": 0.2620023219788345,
+          "receiver": 0.5,
+          "roughness": 0.8798828125,
+          "nativeWet": 0,
+          "specular": 0.0033021805785276638,
+          "luminance": 0.05894796978387951,
+          "subpixelDiff": 0.005299524195889728
+        },
+        "actor": {
+          "pixels": 56,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.5294538225446429,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.010507263476508004,
+          "subpixelDiff": 0
+        },
+        "sky": {
+          "pixels": 286,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.49290341148109723,
+          "subpixelDiff": 0
+        },
+        "mast": {
+          "pixels": 66,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.6871448863636364,
+          "nativeWet": 0,
+          "specular": 0.003192973201202623,
+          "luminance": 0.07197837209412547,
+          "subpixelDiff": 0
+        },
+        "flag": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.4665798611111111,
+          "nativeWet": 0,
+          "specular": 0.0011133662038379244,
+          "luminance": 0.013627419355180524,
+          "subpixelDiff": 0
+        }
+      }
+    },
+    "referenceRain": {
+      "stock": {
+        "time": 80,
+        "weather": 3,
+        "snow": false,
+        "loadMm": 0,
+        "meltWaterMm": 0
+      },
+      "size": [
+        1152,
+        648
+      ],
+      "weather": 3,
+      "snow": false,
+      "stats": {
+        "grass": {
+          "pixels": 520,
+          "cover": 0,
+          "wet": 0.7021320049579327,
+          "mass": 0,
+          "open": 1,
+          "up": 0.9469725388746996,
+          "receiver": 0.9807692307692307,
+          "roughness": 0.3929865910456731,
+          "nativeWet": 0.6495366023137019,
+          "specular": 0.02170004775120662,
+          "luminance": 0.10316870992880599,
+          "subpixelDiff": 0
+        },
+        "gravel": {
+          "pixels": 608,
+          "cover": 0,
+          "wet": 0.6253531669315538,
+          "mass": 0,
+          "open": 1,
+          "up": 0.8037406519839638,
+          "receiver": 0.8766447368421053,
+          "roughness": 0.4733738146330181,
+          "nativeWet": 0.6253531669315538,
+          "specular": 0.0032334021358505693,
+          "luminance": 0.09519014632388156,
+          "subpixelDiff": 0
+        },
+        "top": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0.7154224537037037,
+          "mass": 0,
+          "open": 0.9966905381944444,
+          "up": 0.7908528645833334,
+          "receiver": 1,
+          "roughness": 0.4139359085648148,
+          "nativeWet": 0.7154224537037037,
+          "specular": 0.04469831784919456,
+          "luminance": 0.13492514411078563,
+          "subpixelDiff": 0
+        },
+        "side": {
+          "pixels": 192,
+          "cover": 0,
+          "wet": 0.6757246653238932,
+          "mass": 0,
+          "open": 0.9508450826009115,
+          "up": 0.3383674621582031,
+          "receiver": 1,
+          "roughness": 0.4375966389973958,
+          "nativeWet": 0.6757246653238932,
+          "specular": 0.03269776816368102,
+          "luminance": 0.10231421812375385,
+          "subpixelDiff": 0
+        },
+        "shelf": {
+          "pixels": 57,
+          "cover": 0,
+          "wet": 0.03241725135267826,
+          "mass": 0,
+          "open": 0.12986621522066885,
+          "up": 0.5894047251918859,
+          "receiver": 1,
+          "roughness": 0.8205352247807017,
+          "nativeWet": 0.03241725135267826,
+          "specular": 0.019310329249867225,
+          "luminance": 0.10208792077114703,
+          "subpixelDiff": 0
+        },
+        "recess": {
+          "pixels": 72,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0.2194095187717014,
+          "receiver": 1,
+          "roughness": 0.83984375,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.00031531231635146666,
+          "subpixelDiff": 0
+        },
+        "foliage": {
+          "pixels": 15145,
+          "cover": 0,
+          "wet": 0.3459879890689365,
+          "mass": 0,
+          "open": 0.96710918196045,
+          "up": 0.26759458161612554,
+          "receiver": 0.5,
+          "roughness": 0.6620971397583774,
+          "nativeWet": 0.3459879890689365,
+          "specular": 0.007980878996792394,
+          "luminance": 0.051128349354140755,
+          "subpixelDiff": 0
+        },
+        "actor": {
+          "pixels": 56,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.5254320417131696,
+          "nativeWet": 0.028492493288857595,
+          "specular": 0,
+          "luminance": 0.010507263476508004,
+          "subpixelDiff": 0
+        },
+        "sky": {
+          "pixels": 286,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0,
+          "nativeWet": 0,
+          "specular": 0,
+          "luminance": 0.4389475072047098,
+          "subpixelDiff": 0
+        },
+        "mast": {
+          "pixels": 66,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.6718602035984849,
+          "nativeWet": 0.025548429200143524,
+          "specular": 0.003552593178460093,
+          "luminance": 0.07174176658283583,
+          "subpixelDiff": 0
+        },
+        "flag": {
+          "pixels": 54,
+          "cover": 0,
+          "wet": 0,
+          "mass": 0,
+          "open": 0,
+          "up": 0,
+          "receiver": 0,
+          "roughness": 0.2948540581597222,
+          "nativeWet": 0.2883888527199074,
+          "specular": 0.0007057060884104835,
+          "luminance": 0.00957731655262135,
+          "subpixelDiff": 0
+        }
+      }
+    }
+  },
+  "checks": {
+    "accumulateThenMelt_grass": true,
+    "gradual_grass": true,
+    "accumulateThenMelt_gravel": true,
+    "gradual_gravel": true,
+    "accumulateThenMelt_top": true,
+    "gradual_top": true,
+    "accumulateThenMelt_foliage": true,
+    "gradual_foliage": true,
+    "noInstantSnowLoss": true,
+    "upwardExposedLeads": true,
+    "independentShelterRay": true,
+    "skyActorAndFlagsUncoated": true,
+    "geometryNotJustParticles": true,
+    "foliageSample": true,
+    "exposedWetStone": true,
+    "shelteredStoneReceivesLessRain": true,
+    "nativeWetMaterial": true,
+    "wetStoneChangesReflections": true,
+    "fullyMeltedMatchesNormalRain": true,
+    "nativeAlpineWeatherPassActive": true,
+    "noGpuErrors": true
+  },
+  "errors": [],
+  "engine": {
+    "backend": "WebGPU",
+    "groundSnow": {
+      "time": 80,
+      "weather": 3,
+      "snow": false,
+      "loadMm": 0,
+      "meltWaterMm": 0
+    },
+    "snowRelief": {
+      "sourceGrid": [
+        768,
+        432
+      ],
+      "groundTopTriangles": 155455,
+      "cairnTopTriangles": 1789,
+      "cairnSideTriangles": 2772,
+      "referenceLoadMm": 0,
+      "maxGroundRiseMm": 0,
+      "maxCairnRiseMm": 0
+    },
+    "adapter": "lovelace",
+    "pipeline": "deferred_screen_space",
+    "passes": [
+      "P00_Update",
+      "P01_Shadow",
+      "P02_GBuffer",
+      "P03_Velocity",
+      "P03b_Wetness",
+      "P04a_AODepth",
+      "P04d_AreaLightPrefilter",
+      "P04e_ReflectionProbe",
+      "P04c_LightCull",
+      "P05a_DirectDiffuse",
+      "P10_OpaqueCompose",
+      "P10v_AlpineWeather",
+      "P14a_OITBoundsWarp",
+      "P14b_OITExtinctionSplat",
+      "P14c_OITIntegrate",
+      "P14d_OITAccumulateResolve",
+      "P15_TemporalOutput",
+      "P16_HistoryCopy",
+      "P17_Present",
+      "P18_Metrics"
+    ],
+    "frameCount": 59,
+    "danceFrames": 745,
+    "near": 0.04,
+    "far": 512,
+    "opaqueMeshes": 31,
+    "size": [
+      1152,
+      648
+    ],
+    "nearTriangles": 213792,
+    "farTriangles": 80100,
+    "projectionErrorPx": 0.00020076404417382015,
+    "vegetationInstances": 1993,
+    "sunDirection": [
+      -0.6859553401112697,
+      0.6004599748850823,
+      -0.4109903769358096
+    ],
+    "dancerChestUV": [
+      0.5162669218067056,
+      0.6752289134008393
+    ]
+  },
+  "fixedReceivers": {
+    "grass": {
+      "dry": {
+        "pixels": 491,
+        "cover": 0,
+        "mass": 0
+      },
+      "snow0": {
+        "pixels": 491,
+        "cover": 0,
+        "mass": 0
+      },
+      "snow2": {
+        "pixels": 491,
+        "cover": 0.0007040835689381523,
+        "mass": 1.5350806708248472
+      },
+      "snow5": {
+        "pixels": 491,
+        "cover": 0.05691878142521969,
+        "mass": 3.8383759228615073
+      },
+      "snow12": {
+        "pixels": 491,
+        "cover": 0.7960894442867116,
+        "mass": 9.209600941955193
+      },
+      "snow25": {
+        "pixels": 491,
+        "cover": 1,
+        "mass": 19.189886710794298
+      },
+      "snow45": {
+        "pixels": 491,
+        "cover": 1,
+        "mass": 34.542133401221996
+      },
+      "rain0": {
+        "pixels": 491,
+        "cover": 1,
+        "mass": 34.542133401221996
+      },
+      "rain5": {
+        "pixels": 491,
+        "cover": 1,
+        "mass": 28.787773676171078
+      },
+      "rain15": {
+        "pixels": 491,
+        "cover": 1,
+        "mass": 17.271066700610998
+      },
+      "rain20": {
+        "pixels": 491,
+        "cover": 0.9734306568526445,
+        "mass": 11.514543024439918
+      },
+      "rain25": {
+        "pixels": 491,
+        "cover": 0.26604936843976956,
+        "mass": 5.757271512219959
+      },
+      "rain29": {
+        "pixels": 491,
+        "cover": 0.00008570116066398542,
+        "mass": 1.1512001177443991
+      },
+      "rain30": {
+        "pixels": 491,
+        "cover": 0,
+        "mass": 0
+      },
+      "rain35": {
+        "pixels": 491,
+        "cover": 0,
+        "mass": 0
+      },
+      "residual": {
+        "pixels": 491,
+        "cover": 0,
+        "mass": 0
+      },
+      "resetDry": {
+        "pixels": 491,
+        "cover": 0,
+        "mass": 0
+      },
+      "referenceRain": {
+        "pixels": 491,
+        "cover": 0,
+        "mass": 0
+      }
+    },
+    "gravel": {
+      "dry": {
+        "pixels": 323,
+        "cover": 0,
+        "mass": 0
+      },
+      "snow0": {
+        "pixels": 323,
+        "cover": 0,
+        "mass": 0
+      },
+      "snow2": {
+        "pixels": 323,
+        "cover": 0.0014708180545653351,
+        "mass": 1.5964287441950464
+      },
+      "snow5": {
+        "pixels": 323,
+        "cover": 0.08879018051336424,
+        "mass": 3.9919153928018574
+      },
+      "snow12": {
+        "pixels": 323,
+        "cover": 0.8924475380510738,
+        "mass": 9.575198335913313
+      },
+      "snow25": {
+        "pixels": 323,
+        "cover": 1,
+        "mass": 19.95922020123839
+      },
+      "snow45": {
+        "pixels": 323,
+        "cover": 1,
+        "mass": 35.92608359133127
+      },
+      "rain0": {
+        "pixels": 323,
+        "cover": 1,
+        "mass": 35.92608359133127
+      },
+      "rain5": {
+        "pixels": 323,
+        "cover": 1,
+        "mass": 29.939289860681114
+      },
+      "rain15": {
+        "pixels": 323,
+        "cover": 1,
+        "mass": 17.963041795665635
+      },
+      "rain20": {
+        "pixels": 323,
+        "cover": 1,
+        "mass": 11.975595007739939
+      },
+      "rain25": {
+        "pixels": 323,
+        "cover": 0.283848175877019,
+        "mass": 5.987797503869969
+      },
+      "rain29": {
+        "pixels": 323,
+        "cover": 0.00024402916615961506,
+        "mass": 1.1968997919891642
+      },
+      "rain30": {
+        "pixels": 323,
+        "cover": 0,
+        "mass": 0
+      },
+      "rain35": {
+        "pixels": 323,
+        "cover": 0,
+        "mass": 0
+      },
+      "residual": {
+        "pixels": 323,
+        "cover": 0,
+        "mass": 0
+      },
+      "resetDry": {
+        "pixels": 323,
+        "cover": 0,
+        "mass": 0
+      },
+      "referenceRain": {
+        "pixels": 323,
+        "cover": 0,
+        "mass": 0
+      }
+    },
+    "top": {
+      "dry": {
+        "pixels": 54,
+        "cover": 0,
+        "mass": 0
+      },
+      "snow0": {
+        "pixels": 54,
+        "cover": 0,
+        "mass": 0
+      },
+      "snow2": {
+        "pixels": 54,
+        "cover": 0,
+        "mass": 1.0280774434407551
+      },
+      "snow5": {
+        "pixels": 54,
+        "cover": 0.04544116832591869,
+        "mass": 2.5704051830150463
+      },
+      "snow12": {
+        "pixels": 54,
+        "cover": 0.7602783485695168,
+        "mass": 6.168418601707176
+      },
+      "snow25": {
+        "pixels": 54,
+        "cover": 0.8888888888888888,
+        "mass": 12.850432219328704
+      },
+      "snow45": {
+        "pixels": 54,
+        "cover": 0.8895094129774306,
+        "mass": 23.134114583333332
+      },
+      "rain0": {
+        "pixels": 54,
+        "cover": 0.8895094129774306,
+        "mass": 23.134114583333332
+      },
+      "rain5": {
+        "pixels": 54,
+        "cover": 0.8888888888888888,
+        "mass": 19.27676956741898
+      },
+      "rain15": {
+        "pixels": 54,
+        "cover": 0.8888888888888888,
+        "mass": 11.567057291666666
+      },
+      "rain20": {
+        "pixels": 54,
+        "cover": 0.8453290020978009,
+        "mass": 7.710769088179977
+      },
+      "rain25": {
+        "pixels": 54,
+        "cover": 0.3157736195458306,
+        "mass": 3.8553845440899885
+      },
+      "rain29": {
+        "pixels": 54,
+        "cover": 0,
+        "mass": 0.771052325213397
+      },
+      "rain30": {
+        "pixels": 54,
+        "cover": 0,
+        "mass": 0
+      },
+      "rain35": {
+        "pixels": 54,
+        "cover": 0,
+        "mass": 0
+      },
+      "residual": {
+        "pixels": 54,
+        "cover": 0,
+        "mass": 0
+      },
+      "resetDry": {
+        "pixels": 54,
+        "cover": 0,
+        "mass": 0
+      },
+      "referenceRain": {
+        "pixels": 54,
+        "cover": 0,
+        "mass": 0
+      }
+    },
+    "side": {
+      "dry": {
+        "pixels": 192,
+        "cover": 0,
+        "mass": 0
+      },
+      "snow0": {
+        "pixels": 192,
+        "cover": 0,
+        "mass": 0
+      },
+      "snow2": {
+        "pixels": 192,
+        "cover": 0,
+        "mass": 0.056001861890157066
+      },
+      "snow5": {
+        "pixels": 192,
+        "cover": 0,
+        "mass": 0.1400000254313151
+      },
+      "snow12": {
+        "pixels": 192,
+        "cover": 0,
+        "mass": 0.33600711822509766
+      },
+      "snow25": {
+        "pixels": 192,
+        "cover": 0,
+        "mass": 0.7000160217285156
+      },
+      "snow45": {
+        "pixels": 192,
+        "cover": 0,
+        "mass": 1.2600262959798176
+      },
+      "rain0": {
+        "pixels": 192,
+        "cover": 0,
+        "mass": 1.2600262959798176
+      },
+      "rain5": {
+        "pixels": 192,
+        "cover": 0,
+        "mass": 1.0500335693359375
+      },
+      "rain15": {
+        "pixels": 192,
+        "cover": 0,
+        "mass": 0.6300131479899088
+      },
+      "rain20": {
+        "pixels": 192,
+        "cover": 0,
+        "mass": 0.4200112024943034
+      },
+      "rain25": {
+        "pixels": 192,
+        "cover": 0,
+        "mass": 0.2100056012471517
+      },
+      "rain29": {
+        "pixels": 192,
+        "cover": 0,
+        "mass": 0.04200088977813721
+      },
+      "rain30": {
+        "pixels": 192,
+        "cover": 0,
+        "mass": 0
+      },
+      "rain35": {
+        "pixels": 192,
+        "cover": 0,
+        "mass": 0
+      },
+      "residual": {
+        "pixels": 192,
+        "cover": 0,
+        "mass": 0
+      },
+      "resetDry": {
+        "pixels": 192,
+        "cover": 0,
+        "mass": 0
+      },
+      "referenceRain": {
+        "pixels": 192,
+        "cover": 0,
+        "mass": 0
+      }
+    },
+    "shelf": {
+      "dry": {
+        "pixels": 57,
+        "cover": 0,
+        "mass": 0
+      },
+      "snow0": {
+        "pixels": 57,
+        "cover": 0,
+        "mass": 0
+      },
+      "snow2": {
+        "pixels": 57,
+        "cover": 0,
+        "mass": 0.009956023149323045
+      },
+      "snow5": {
+        "pixels": 57,
+        "cover": 0,
+        "mass": 0.024891982998764307
+      },
+      "snow12": {
+        "pixels": 57,
+        "cover": 0,
+        "mass": 0.05973748052329348
+      },
+      "snow25": {
+        "pixels": 57,
+        "cover": 0,
+        "mass": 0.12449003311625698
+      },
+      "snow45": {
+        "pixels": 57,
+        "cover": 0,
+        "mass": 0.22405475482606052
+      },
+      "rain0": {
+        "pixels": 57,
+        "cover": 0,
+        "mass": 0.22405475482606052
+      },
+      "rain5": {
+        "pixels": 57,
+        "cover": 0,
+        "mass": 0.18671189274704247
+      },
+      "rain15": {
+        "pixels": 57,
+        "cover": 0,
+        "mass": 0.11202737741303026
+      },
+      "rain20": {
+        "pixels": 57,
+        "cover": 0,
+        "mass": 0.07467708671302126
+      },
+      "rain25": {
+        "pixels": 57,
+        "cover": 0,
+        "mass": 0.03733854335651063
+      },
+      "rain29": {
+        "pixels": 57,
+        "cover": 0,
+        "mass": 0.007467184150428103
+      },
+      "rain30": {
+        "pixels": 57,
+        "cover": 0,
+        "mass": 0
+      },
+      "rain35": {
+        "pixels": 57,
+        "cover": 0,
+        "mass": 0
+      },
+      "residual": {
+        "pixels": 57,
+        "cover": 0,
+        "mass": 0
+      },
+      "resetDry": {
+        "pixels": 57,
+        "cover": 0,
+        "mass": 0
+      },
+      "referenceRain": {
+        "pixels": 57,
+        "cover": 0,
+        "mass": 0
+      }
+    }
+  }
+}

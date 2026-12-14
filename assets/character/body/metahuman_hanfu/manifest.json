@@ -1,0 +1,33 @@
+{
+  "file": "hanfu-dancer.glb",
+  "sha256": "1b71d554f23d7520cf2cd86de684a5ef6006d1183d0ad58d4b1594d2965aa5b0",
+  "byteLength": 14860764,
+  "format": "glTF 2.0 binary",
+  "axis": "Y up, +Z front, metres",
+  "skins": 1,
+  "joints": 1046,
+  "texturesEmbedded": 8,
+  "animations": 0,
+  "triangles": 169244,
+  "meshTriangles": [
+    {
+      "name": "BodyMesh_1",
+      "triangles": 60816
+    },
+    {
+      "name": "FaceMesh_0",
+      "triangles": 61148
+    },
+    {
+      "name": "Hair_S_UpdoBuns_CardsMesh_Group0_LOD0",
+      "triangles": 43220
+    },
+    {
+      "name": "Hairpin_Celadon_Plum",
+      "triangles": 4060
+    }
+  ],
+  "unrealCharacter": "/Game/MetaHumans/HanfuDancer/MH_HanfuDancer",
+  "base": "/Game/MetaHumans/M28_Presets/MH_Aera",
+  "includesGarment": false
+}

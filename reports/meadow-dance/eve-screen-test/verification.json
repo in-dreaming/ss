@@ -1,0 +1,1243 @@
+{
+  "climate": {
+    "hour": 8.166666666666666,
+    "weather": 0,
+    "seconds": 0,
+    "flash": 0,
+    "snow": false,
+    "cloudSea": 0
+  },
+  "origin": "http://127.0.0.1:5189/",
+  "nativeFrameTime": 0.033333,
+  "danceFrames": 745,
+  "shoots": {
+    "eve-portrait": {
+      "url": "http://127.0.0.1:5189/?scene=alpine-pass&dancerHead=eve&shot=portrait&frame=493&hour=8.166666666666666&qa=1&still=1",
+      "adapter": "lovelace",
+      "pipeline": "deferred_screen_space",
+      "surfaceReprojectionErrorPx": 0.00020076404417382015,
+      "nearTriangles": 213792,
+      "farTriangles": 80100
+    },
+    "aera-portrait": {
+      "url": "http://127.0.0.1:5189/?scene=alpine-pass&dancerHead=aera&shot=portrait&frame=493&hour=8.166666666666666&qa=1&still=1",
+      "adapter": "lovelace",
+      "pipeline": "deferred_screen_space",
+      "surfaceReprojectionErrorPx": 0.00020076404417382015,
+      "nearTriangles": 213792,
+      "farTriangles": 80100
+    },
+    "eve-wide": {
+      "url": "http://127.0.0.1:5189/?scene=alpine-pass&dancerHead=eve&shot=wide&frame=493&hour=8.166666666666666&qa=1&still=1",
+      "adapter": "lovelace",
+      "pipeline": "deferred_screen_space",
+      "surfaceReprojectionErrorPx": 0.00020076404417382015,
+      "nearTriangles": 213792,
+      "farTriangles": 80100
+    }
+  },
+  "errors": [],
+  "assetSha256": {
+    "assets/character/body/eve-screen-test/eve-head.glb": "fde7bd018c90265bea4dd8d42cc1c8905c199d9e4c4808558424fe0796761ea1",
+    "assets/character/body/metahuman_hanfu/hanfu-dancer.glb": "1b71d554f23d7520cf2cd86de684a5ef6006d1183d0ad58d4b1594d2965aa5b0",
+    "assets/character/dance/feitian-demo/motion/feitian.bin": "513ae6ef3a5da738a2f60bc69cd4d10797347a801b7dfb753eb6cf8603bd8e3b",
+    "scenes/meadow_dance/calibration/camera.json": "3e860703d5ad5858cd948687d36919c20ed56eb682cf03275fae2403f2ce4e21",
+    "scenes/meadow_dance/eve-neck.mjs": "3bffd1e0343bc193a575a1a451f095e26fc9cf0528b584c8950db1386f917d8f"
+  },
+  "afternoon": {
+    "frame": 493,
+    "seconds": 16.399836,
+    "dancerFaceUV": [
+      0.5003085268804323,
+      0.39093597986029105
+    ],
+    "faceYawDegrees": 49.13671306925737,
+    "faceForward": [
+      -0.5981757660626292,
+      -0.48476587409278366,
+      0.6381126861381506
+    ],
+    "cameraFovDegrees": 5.400221558553787,
+    "cameraPosition": [
+      0,
+      1.55,
+      0
+    ],
+    "sunDirection": [
+      0.656447658633987,
+      0.6296285037216308,
+      0.41550501654639116
+    ],
+    "shot": "portrait",
+    "dancerHead": "eve",
+    "size": [
+      1152,
+      648
+    ],
+    "state": {
+      "weather": 0,
+      "snow": false,
+      "hour": 15.666666666666666,
+      "seconds": 0,
+      "flash": 0,
+      "cloudSea": 0,
+      "cloudSeaHeight": 0.7,
+      "danceSeconds": 16.399836
+    }
+  },
+  "portrait-turn": {
+    "frames": [
+      {
+        "frame": 349,
+        "seconds": 11.599884000000001,
+        "dancerFaceUV": [
+          0.501053860177086,
+          0.39092929528820813
+        ],
+        "faceYawDegrees": -141.38960955717658,
+        "faceForward": [
+          0.6094734508563115,
+          -0.35641962391342624,
+          -0.7081717054434686
+        ],
+        "cameraFovDegrees": 5.184067327584159,
+        "cameraPosition": [
+          0,
+          1.55,
+          0
+        ],
+        "sunDirection": [
+          -0.6859555311273856,
+          0.6004593830911967,
+          -0.41099092273855126
+        ],
+        "shot": "portrait",
+        "dancerHead": "eve",
+        "size": [
+          1152,
+          648
+        ],
+        "state": {
+          "weather": 0,
+          "snow": false,
+          "hour": 8.166666666666666,
+          "seconds": 0,
+          "flash": 0,
+          "cloudSea": 0,
+          "cloudSeaHeight": 0.7,
+          "danceSeconds": 11.599884000000001
+        },
+        "pngSha256": "b1293c80b441e82d41a7f06a4a502d1d1e67d0ce66d61bd5f68a4267a1becf67"
+      },
+      {
+        "frame": 350,
+        "seconds": 11.633217,
+        "dancerFaceUV": [
+          0.5009742618873304,
+          0.3909278075940852
+        ],
+        "faceYawDegrees": -132.4857936866296,
+        "faceForward": [
+          0.6822067069677724,
+          -0.3977851276931494,
+          -0.6134826820329429
+        ],
+        "cameraFovDegrees": 5.201282306486468,
+        "cameraPosition": [
+          0,
+          1.55,
+          0
+        ],
+        "sunDirection": [
+          -0.6859555311273856,
+          0.6004593830911967,
+          -0.41099092273855126
+        ],
+        "shot": "portrait",
+        "dancerHead": "eve",
+        "size": [
+          1152,
+          648
+        ],
+        "state": {
+          "weather": 0,
+          "snow": false,
+          "hour": 8.166666666666666,
+          "seconds": 0,
+          "flash": 0,
+          "cloudSea": 0,
+          "cloudSeaHeight": 0.7,
+          "danceSeconds": 11.633217
+        },
+        "pngSha256": "6bc266b25d07f895d043a4bf0f6aa978493336c88a1b8e8b1a30fe17344c4e03"
+      },
+      {
+        "frame": 351,
+        "seconds": 11.66655,
+        "dancerFaceUV": [
+          0.5008948270938962,
+          0.3909273872240676
+        ],
+        "faceYawDegrees": -123.09232902803302,
+        "faceForward": [
+          0.7450217752365806,
+          -0.43408161772472964,
+          -0.5064737935735822
+        ],
+        "cameraFovDegrees": 5.209100185521043,
+        "cameraPosition": [
+          0,
+          1.55,
+          0
+        ],
+        "sunDirection": [
+          -0.6859555311273856,
+          0.6004593830911967,
+          -0.41099092273855126
+        ],
+        "shot": "portrait",
+        "dancerHead": "eve",
+        "size": [
+          1152,
+          648
+        ],
+        "state": {
+          "weather": 0,
+          "snow": false,
+          "hour": 8.166666666666666,
+          "seconds": 0,
+          "flash": 0,
+          "cloudSea": 0,
+          "cloudSeaHeight": 0.7,
+          "danceSeconds": 11.66655
+        },
+        "pngSha256": "ca0e8810f3db545741242999b3c4301d2f439e037dfca8ea34ac5ef16a36e7cf"
+      },
+      {
+        "frame": 352,
+        "seconds": 11.699883,
+        "dancerFaceUV": [
+          0.5008082375871917,
+          0.3909273953835077
+        ],
+        "faceYawDegrees": -110.87980166109529,
+        "faceForward": [
+          0.8331377537919281,
+          -0.4350854478464835,
+          -0.3414412632924811
+        ],
+        "cameraFovDegrees": 5.230478629849561,
+        "cameraPosition": [
+          0,
+          1.55,
+          0
+        ],
+        "sunDirection": [
+          -0.6859555311273856,
+          0.6004593830911967,
+          -0.41099092273855126
+        ],
+        "shot": "portrait",
+        "dancerHead": "eve",
+        "size": [
+          1152,
+          648
+        ],
+        "state": {
+          "weather": 0,
+          "snow": false,
+          "hour": 8.166666666666666,
+          "seconds": 0,
+          "flash": 0,
+          "cloudSea": 0,
+          "cloudSeaHeight": 0.7,
+          "danceSeconds": 11.699883
+        },
+        "pngSha256": "b5c2953ec5c7ab05c36a67aaadb8ce08081e5cd15c1f4069793ece08577e28c9"
+      },
+      {
+        "frame": 353,
+        "seconds": 11.733216,
+        "dancerFaceUV": [
+          0.500757094762244,
+          0.3909287364723478
+        ],
+        "faceYawDegrees": -102.16105163830362,
+        "faceForward": [
+          0.8794512713353053,
+          -0.4301746795101702,
+          -0.20375280723228734
+        ],
+        "cameraFovDegrees": 5.242040533210424,
+        "cameraPosition": [
+          0,
+          1.55,
+          0
+        ],
+        "sunDirection": [
+          -0.6859555311273856,
+          0.6004593830911967,
+          -0.41099092273855126
+        ],
+        "shot": "portrait",
+        "dancerHead": "eve",
+        "size": [
+          1152,
+          648
+        ],
+        "state": {
+          "weather": 0,
+          "snow": false,
+          "hour": 8.166666666666666,
+          "seconds": 0,
+          "flash": 0,
+          "cloudSea": 0,
+          "cloudSeaHeight": 0.7,
+          "danceSeconds": 11.733216
+        },
+        "pngSha256": "584cbcabc96cacca18a170c629c8f00065970699e9b399966d38ded65badc532"
+      },
+      {
+        "frame": 354,
+        "seconds": 11.766549000000001,
+        "dancerFaceUV": [
+          0.5007095000147899,
+          0.39093067435716355
+        ],
+        "faceYawDegrees": -94.2083770810609,
+        "faceForward": [
+          0.8984471154941308,
+          -0.4336623577214218,
+          -0.0687731063408773
+        ],
+        "cameraFovDegrees": 5.265893145624187,
+        "cameraPosition": [
+          0,
+          1.55,
+          0
+        ],
+        "sunDirection": [
+          -0.6859555311273856,
+          0.6004593830911967,
+          -0.41099092273855126
+        ],
+        "shot": "portrait",
+        "dancerHead": "eve",
+        "size": [
+          1152,
+          648
+        ],
+        "state": {
+          "weather": 0,
+          "snow": false,
+          "hour": 8.166666666666666,
+          "seconds": 0,
+          "flash": 0,
+          "cloudSea": 0,
+          "cloudSeaHeight": 0.7,
+          "danceSeconds": 11.766549000000001
+        },
+        "pngSha256": "793ddfaeae9c06b0caa723e389711c93ff64a018270292ee92f3bde3c77dc12d"
+      },
+      {
+        "frame": 355,
+        "seconds": 11.799882,
+        "dancerFaceUV": [
+          0.5006685309104315,
+          0.390933943543703
+        ],
+        "faceYawDegrees": -85.12711512874598,
+        "faceForward": [
+          0.8930432274225073,
+          -0.44067085085473917,
+          0.09101096176698907
+        ],
+        "cameraFovDegrees": 5.312282264104552,
+        "cameraPosition": [
+          0,
+          1.55,
+          0
+        ],
+        "sunDirection": [
+          -0.6859555311273856,
+          0.6004593830911967,
+          -0.41099092273855126
+        ],
+        "shot": "portrait",
+        "dancerHead": "eve",
+        "size": [
+          1152,
+          648
+        ],
+        "state": {
+          "weather": 0,
+          "snow": false,
+          "hour": 8.166666666666666,
+          "seconds": 0,
+          "flash": 0,
+          "cloudSea": 0,
+          "cloudSeaHeight": 0.7,
+          "danceSeconds": 11.799882
+        },
+        "pngSha256": "8122033f997732de1d4263be3b7ed3265212a01ac439297698c287b17b8dac1a"
+      },
+      {
+        "frame": 356,
+        "seconds": 11.833215000000001,
+        "dancerFaceUV": [
+          0.5006483089517034,
+          0.3909354060221534
+        ],
+        "faceYawDegrees": -79.6989280956389,
+        "faceForward": [
+          0.8754762454566436,
+          -0.4456993687804228,
+          0.1867977952489579
+        ],
+        "cameraFovDegrees": 5.3383793217281506,
+        "cameraPosition": [
+          0,
+          1.55,
+          0
+        ],
+        "sunDirection": [
+          -0.6859555311273856,
+          0.6004593830911967,
+          -0.41099092273855126
+        ],
+        "shot": "portrait",
+        "dancerHead": "eve",
+        "size": [
+          1152,
+          648
+        ],
+        "state": {
+          "weather": 0,
+          "snow": false,
+          "hour": 8.166666666666666,
+          "seconds": 0,
+          "flash": 0,
+          "cloudSea": 0,
+          "cloudSeaHeight": 0.7,
+          "danceSeconds": 11.833215000000001
+        },
+        "pngSha256": "485b7e296124b18ecf5c97f3e09b8b4ef8f9e7fbbe7d9ed8adfff57d4b6d7703"
+      },
+      {
+        "frame": 357,
+        "seconds": 11.866548,
+        "dancerFaceUV": [
+          0.5006285812289555,
+          0.3909372017463239
+        ],
+        "faceYawDegrees": -73.94366646819428,
+        "faceForward": [
+          0.8365317555685925,
+          -0.46614954561184985,
+          0.2879569812510099
+        ],
+        "cameraFovDegrees": 5.365134325094214,
+        "cameraPosition": [
+          0,
+          1.55,
+          0
+        ],
+        "sunDirection": [
+          -0.6859555311273856,
+          0.6004593830911967,
+          -0.41099092273855126
+        ],
+        "shot": "portrait",
+        "dancerHead": "eve",
+        "size": [
+          1152,
+          648
+        ],
+        "state": {
+          "weather": 0,
+          "snow": false,
+          "hour": 8.166666666666666,
+          "seconds": 0,
+          "flash": 0,
+          "cloudSea": 0,
+          "cloudSeaHeight": 0.7,
+          "danceSeconds": 11.866548
+        },
+        "pngSha256": "23adfd643b8e249c73e994c8e29892ad324029aff5767a8589d63c3f855fd276"
+      },
+      {
+        "frame": 358,
+        "seconds": 11.899881,
+        "dancerFaceUV": [
+          0.5006228464777859,
+          0.3909417048834191
+        ],
+        "faceYawDegrees": -67.21531206516858,
+        "faceForward": [
+          0.7737382669455206,
+          -0.4900709263177958,
+          0.40144686004770297
+        ],
+        "cameraFovDegrees": 5.398113944484121,
+        "cameraPosition": [
+          0,
+          1.55,
+          0
+        ],
+        "sunDirection": [
+          -0.6859555311273856,
+          0.6004593830911967,
+          -0.41099092273855126
+        ],
+        "shot": "portrait",
+        "dancerHead": "eve",
+        "size": [
+          1152,
+          648
+        ],
+        "state": {
+          "weather": 0,
+          "snow": false,
+          "hour": 8.166666666666666,
+          "seconds": 0,
+          "flash": 0,
+          "cloudSea": 0,
+          "cloudSeaHeight": 0.7,
+          "danceSeconds": 11.899881
+        },
+        "pngSha256": "84df492c5f759ae0925d52e1e153846f4fd5b4926fe6f86d45ac78d0863c936b"
+      },
+      {
+        "frame": 359,
+        "seconds": 11.933214000000001,
+        "dancerFaceUV": [
+          0.5006160533313092,
+          0.3909420889836069
+        ],
+        "faceYawDegrees": -63.54704400632855,
+        "faceForward": [
+          0.7402353811172053,
+          -0.49047615575507864,
+          0.45987467986179226
+        ],
+        "cameraFovDegrees": 5.411308818352374,
+        "cameraPosition": [
+          0,
+          1.55,
+          0
+        ],
+        "sunDirection": [
+          -0.6859555311273856,
+          0.6004593830911967,
+          -0.41099092273855126
+        ],
+        "shot": "portrait",
+        "dancerHead": "eve",
+        "size": [
+          1152,
+          648
+        ],
+        "state": {
+          "weather": 0,
+          "snow": false,
+          "hour": 8.166666666666666,
+          "seconds": 0,
+          "flash": 0,
+          "cloudSea": 0,
+          "cloudSeaHeight": 0.7,
+          "danceSeconds": 11.933214000000001
+        },
+        "pngSha256": "ec1989e186534e4896c83b839ee37a19333b855d686694554b72a4be384d3911"
+      },
+      {
+        "frame": 360,
+        "seconds": 11.966547,
+        "dancerFaceUV": [
+          0.5006164266485159,
+          0.3909434501824275
+        ],
+        "faceYawDegrees": -59.02583804557781,
+        "faceForward": [
+          0.6918085433042984,
+          -0.4929617101202664,
+          0.5276264699259193
+        ],
+        "cameraFovDegrees": 5.432920620755925,
+        "cameraPosition": [
+          0,
+          1.55,
+          0
+        ],
+        "sunDirection": [
+          -0.6859555311273856,
+          0.6004593830911967,
+          -0.41099092273855126
+        ],
+        "shot": "portrait",
+        "dancerHead": "eve",
+        "size": [
+          1152,
+          648
+        ],
+        "state": {
+          "weather": 0,
+          "snow": false,
+          "hour": 8.166666666666666,
+          "seconds": 0,
+          "flash": 0,
+          "cloudSea": 0,
+          "cloudSeaHeight": 0.7,
+          "danceSeconds": 11.966547
+        },
+        "pngSha256": "0e5a18c145d64372611117432db75539aadb64db57265305eecdf4855837efd7"
+      }
+    ],
+    "video": {
+      "width": 1152,
+      "height": 648,
+      "r_frame_rate": "10/1",
+      "duration": "1.200000",
+      "nb_read_frames": "12"
+    }
+  },
+  "pass-turn": {
+    "frames": [
+      {
+        "frame": 349,
+        "seconds": 11.599884000000001,
+        "dancerFaceUV": [
+          0.47885560315109,
+          0.633318457693175
+        ],
+        "faceYawDegrees": -141.38960955717658,
+        "faceForward": [
+          0.6094734508563115,
+          -0.35641962391342624,
+          -0.7081717054434686
+        ],
+        "cameraFovDegrees": 63.17869808059241,
+        "cameraPosition": [
+          0,
+          1.55,
+          0
+        ],
+        "sunDirection": [
+          -0.6859555311273856,
+          0.6004593830911967,
+          -0.41099092273855126
+        ],
+        "shot": "wide",
+        "dancerHead": "eve",
+        "size": [
+          1152,
+          648
+        ],
+        "state": {
+          "weather": 0,
+          "snow": false,
+          "hour": 8.166666666666666,
+          "seconds": 0,
+          "flash": 0,
+          "cloudSea": 0,
+          "cloudSeaHeight": 0.7,
+          "danceSeconds": 11.599884000000001
+        },
+        "pngSha256": "8e3110188d800e4a5fa78168bb6fdda6236ccf5f28cd7a9a3680c08111851e7a"
+      },
+      {
+        "frame": 350,
+        "seconds": 11.633217,
+        "dancerFaceUV": [
+          0.4828462224429032,
+          0.6338930744575838
+        ],
+        "faceYawDegrees": -132.4857936866296,
+        "faceForward": [
+          0.6822067069677724,
+          -0.3977851276931494,
+          -0.6134826820329429
+        ],
+        "cameraFovDegrees": 63.17869808059241,
+        "cameraPosition": [
+          0,
+          1.55,
+          0
+        ],
+        "sunDirection": [
+          -0.6859555311273856,
+          0.6004593830911967,
+          -0.41099092273855126
+        ],
+        "shot": "wide",
+        "dancerHead": "eve",
+        "size": [
+          1152,
+          648
+        ],
+        "state": {
+          "weather": 0,
+          "snow": false,
+          "hour": 8.166666666666666,
+          "seconds": 0,
+          "flash": 0,
+          "cloudSea": 0,
+          "cloudSeaHeight": 0.7,
+          "danceSeconds": 11.633217
+        },
+        "pngSha256": "d02e1f99a38ab753b9e71d2bbda52f8adcad705a5be092042a79732fe5c993fa"
+      },
+      {
+        "frame": 351,
+        "seconds": 11.66655,
+        "dancerFaceUV": [
+          0.48682233625060084,
+          0.6348979808611513
+        ],
+        "faceYawDegrees": -123.09232902803302,
+        "faceForward": [
+          0.7450217752365806,
+          -0.43408161772472964,
+          -0.5064737935735822
+        ],
+        "cameraFovDegrees": 63.17869808059241,
+        "cameraPosition": [
+          0,
+          1.55,
+          0
+        ],
+        "sunDirection": [
+          -0.6859555311273856,
+          0.6004593830911967,
+          -0.41099092273855126
+        ],
+        "shot": "wide",
+        "dancerHead": "eve",
+        "size": [
+          1152,
+          648
+        ],
+        "state": {
+          "weather": 0,
+          "snow": false,
+          "hour": 8.166666666666666,
+          "seconds": 0,
+          "flash": 0,
+          "cloudSea": 0,
+          "cloudSeaHeight": 0.7,
+          "danceSeconds": 11.66655
+        },
+        "pngSha256": "e85720ff90411c74715d26f6725d4b98c4761c5c097feed3ba17394d100c59b4"
+      },
+      {
+        "frame": 352,
+        "seconds": 11.699883,
+        "dancerFaceUV": [
+          0.4911505773264275,
+          0.6360557012331092
+        ],
+        "faceYawDegrees": -110.87980166109529,
+        "faceForward": [
+          0.8331377537919281,
+          -0.4350854478464835,
+          -0.3414412632924811
+        ],
+        "cameraFovDegrees": 63.17869808059241,
+        "cameraPosition": [
+          0,
+          1.55,
+          0
+        ],
+        "sunDirection": [
+          -0.6859555311273856,
+          0.6004593830911967,
+          -0.41099092273855126
+        ],
+        "shot": "wide",
+        "dancerHead": "eve",
+        "size": [
+          1152,
+          648
+        ],
+        "state": {
+          "weather": 0,
+          "snow": false,
+          "hour": 8.166666666666666,
+          "seconds": 0,
+          "flash": 0,
+          "cloudSea": 0,
+          "cloudSeaHeight": 0.7,
+          "danceSeconds": 11.699883
+        },
+        "pngSha256": "4c22d3f4cc5e0923ca745a2dfe99b8104a4553bc2c20075f258dfcb1e3bced15"
+      },
+      {
+        "frame": 353,
+        "seconds": 11.733216,
+        "dancerFaceUV": [
+          0.4937046075445818,
+          0.6372498978566583
+        ],
+        "faceYawDegrees": -102.16105163830362,
+        "faceForward": [
+          0.8794512713353053,
+          -0.4301746795101702,
+          -0.20375280723228734
+        ],
+        "cameraFovDegrees": 63.17869808059241,
+        "cameraPosition": [
+          0,
+          1.55,
+          0
+        ],
+        "sunDirection": [
+          -0.6859555311273856,
+          0.6004593830911967,
+          -0.41099092273855126
+        ],
+        "shot": "wide",
+        "dancerHead": "eve",
+        "size": [
+          1152,
+          648
+        ],
+        "state": {
+          "weather": 0,
+          "snow": false,
+          "hour": 8.166666666666666,
+          "seconds": 0,
+          "flash": 0,
+          "cloudSea": 0,
+          "cloudSeaHeight": 0.7,
+          "danceSeconds": 11.733216
+        },
+        "pngSha256": "8374e6519ac4539e573e73591b27dab2e316cbfbf04d6adbf22d2c17d4a4dba4"
+      },
+      {
+        "frame": 354,
+        "seconds": 11.766549000000001,
+        "dancerFaceUV": [
+          0.4960801989126082,
+          0.6385500822266283
+        ],
+        "faceYawDegrees": -94.2083770810609,
+        "faceForward": [
+          0.8984471154941308,
+          -0.4336623577214218,
+          -0.0687731063408773
+        ],
+        "cameraFovDegrees": 63.17869808059241,
+        "cameraPosition": [
+          0,
+          1.55,
+          0
+        ],
+        "sunDirection": [
+          -0.6859555311273856,
+          0.6004593830911967,
+          -0.41099092273855126
+        ],
+        "shot": "wide",
+        "dancerHead": "eve",
+        "size": [
+          1152,
+          648
+        ],
+        "state": {
+          "weather": 0,
+          "snow": false,
+          "hour": 8.166666666666666,
+          "seconds": 0,
+          "flash": 0,
+          "cloudSea": 0,
+          "cloudSeaHeight": 0.7,
+          "danceSeconds": 11.766549000000001
+        },
+        "pngSha256": "07bc4975af8e338b2b317c4a1b68ca56bee1944da1cd0993831f4e69025494e3"
+      },
+      {
+        "frame": 355,
+        "seconds": 11.799882,
+        "dancerFaceUV": [
+          0.49812458596595577,
+          0.6401924576762293
+        ],
+        "faceYawDegrees": -85.12711512874598,
+        "faceForward": [
+          0.8930432274225073,
+          -0.44067085085473917,
+          0.09101096176698907
+        ],
+        "cameraFovDegrees": 63.17869808059241,
+        "cameraPosition": [
+          0,
+          1.55,
+          0
+        ],
+        "sunDirection": [
+          -0.6859555311273856,
+          0.6004593830911967,
+          -0.41099092273855126
+        ],
+        "shot": "wide",
+        "dancerHead": "eve",
+        "size": [
+          1152,
+          648
+        ],
+        "state": {
+          "weather": 0,
+          "snow": false,
+          "hour": 8.166666666666666,
+          "seconds": 0,
+          "flash": 0,
+          "cloudSea": 0,
+          "cloudSeaHeight": 0.7,
+          "danceSeconds": 11.799882
+        },
+        "pngSha256": "60409c43c2c91bf8c4d13a96272b32d314cc94bbe0057b82bca4700f9bed05b1"
+      },
+      {
+        "frame": 356,
+        "seconds": 11.833215000000001,
+        "dancerFaceUV": [
+          0.49913333747736605,
+          0.6408947136017925
+        ],
+        "faceYawDegrees": -79.6989280956389,
+        "faceForward": [
+          0.8754762454566436,
+          -0.4456993687804228,
+          0.1867977952489579
+        ],
+        "cameraFovDegrees": 63.17869808059241,
+        "cameraPosition": [
+          0,
+          1.55,
+          0
+        ],
+        "sunDirection": [
+          -0.6859555311273856,
+          0.6004593830911967,
+          -0.41099092273855126
+        ],
+        "shot": "wide",
+        "dancerHead": "eve",
+        "size": [
+          1152,
+          648
+        ],
+        "state": {
+          "weather": 0,
+          "snow": false,
+          "hour": 8.166666666666666,
+          "seconds": 0,
+          "flash": 0,
+          "cloudSea": 0,
+          "cloudSeaHeight": 0.7,
+          "danceSeconds": 11.833215000000001
+        },
+        "pngSha256": "a5a90afa521f66a1eee63db41bc83c62c6e710c3dae132b4f4fcdcb2cd44411b"
+      },
+      {
+        "frame": 357,
+        "seconds": 11.866548,
+        "dancerFaceUV": [
+          0.5001172954518047,
+          0.6416786465467588
+        ],
+        "faceYawDegrees": -73.94366646819428,
+        "faceForward": [
+          0.8365317555685925,
+          -0.46614954561184985,
+          0.2879569812510099
+        ],
+        "cameraFovDegrees": 63.17869808059241,
+        "cameraPosition": [
+          0,
+          1.55,
+          0
+        ],
+        "sunDirection": [
+          -0.6859555311273856,
+          0.6004593830911967,
+          -0.41099092273855126
+        ],
+        "shot": "wide",
+        "dancerHead": "eve",
+        "size": [
+          1152,
+          648
+        ],
+        "state": {
+          "weather": 0,
+          "snow": false,
+          "hour": 8.166666666666666,
+          "seconds": 0,
+          "flash": 0,
+          "cloudSea": 0,
+          "cloudSeaHeight": 0.7,
+          "danceSeconds": 11.866548
+        },
+        "pngSha256": "0320bf5ab1dc783ca7182a1eb7fbc2dd4df4f92e353e3aa8ba5c6a5bb3928ac8"
+      },
+      {
+        "frame": 358,
+        "seconds": 11.899881,
+        "dancerFaceUV": [
+          0.5004040933353395,
+          0.6432064871032797
+        ],
+        "faceYawDegrees": -67.21531206516858,
+        "faceForward": [
+          0.7737382669455206,
+          -0.4900709263177958,
+          0.40144686004770297
+        ],
+        "cameraFovDegrees": 63.17869808059241,
+        "cameraPosition": [
+          0,
+          1.55,
+          0
+        ],
+        "sunDirection": [
+          -0.6859555311273856,
+          0.6004593830911967,
+          -0.41099092273855126
+        ],
+        "shot": "wide",
+        "dancerHead": "eve",
+        "size": [
+          1152,
+          648
+        ],
+        "state": {
+          "weather": 0,
+          "snow": false,
+          "hour": 8.166666666666666,
+          "seconds": 0,
+          "flash": 0,
+          "cloudSea": 0,
+          "cloudSeaHeight": 0.7,
+          "danceSeconds": 11.899881
+        },
+        "pngSha256": "9e79ad769916c11864dbe7c2e080937f826fc3cdda702669597dec4910c9959c"
+      },
+      {
+        "frame": 359,
+        "seconds": 11.933214000000001,
+        "dancerFaceUV": [
+          0.5007428557071844,
+          0.6433796406105656
+        ],
+        "faceYawDegrees": -63.54704400632855,
+        "faceForward": [
+          0.7402353811172053,
+          -0.49047615575507864,
+          0.45987467986179226
+        ],
+        "cameraFovDegrees": 63.17869808059241,
+        "cameraPosition": [
+          0,
+          1.55,
+          0
+        ],
+        "sunDirection": [
+          -0.6859555311273856,
+          0.6004593830911967,
+          -0.41099092273855126
+        ],
+        "shot": "wide",
+        "dancerHead": "eve",
+        "size": [
+          1152,
+          648
+        ],
+        "state": {
+          "weather": 0,
+          "snow": false,
+          "hour": 8.166666666666666,
+          "seconds": 0,
+          "flash": 0,
+          "cloudSea": 0,
+          "cloudSeaHeight": 0.7,
+          "danceSeconds": 11.933214000000001
+        },
+        "pngSha256": "e60e3af3322b5ccb0400c477deb8b9a927cc899638f9ac9fc7110b7de4d43db4"
+      },
+      {
+        "frame": 360,
+        "seconds": 11.966547,
+        "dancerFaceUV": [
+          0.5007246695840583,
+          0.6438106068957267
+        ],
+        "faceYawDegrees": -59.02583804557781,
+        "faceForward": [
+          0.6918085433042984,
+          -0.4929617101202664,
+          0.5276264699259193
+        ],
+        "cameraFovDegrees": 63.17869808059241,
+        "cameraPosition": [
+          0,
+          1.55,
+          0
+        ],
+        "sunDirection": [
+          -0.6859555311273856,
+          0.6004593830911967,
+          -0.41099092273855126
+        ],
+        "shot": "wide",
+        "dancerHead": "eve",
+        "size": [
+          1152,
+          648
+        ],
+        "state": {
+          "weather": 0,
+          "snow": false,
+          "hour": 8.166666666666666,
+          "seconds": 0,
+          "flash": 0,
+          "cloudSea": 0,
+          "cloudSeaHeight": 0.7,
+          "danceSeconds": 11.966547
+        },
+        "pngSha256": "313234413d04f444c9e8e5de91ee3e72ff2747a09eb5d484cad4ef4fe25501af"
+      }
+    ],
+    "video": {
+      "width": 1152,
+      "height": 648,
+      "r_frame_rate": "10/1",
+      "duration": "1.200000",
+      "nb_read_frames": "12"
+    }
+  },
+  "selectedPose": {
+    "portrait": {
+      "frame": 493,
+      "seconds": 16.399836,
+      "dancerFaceUV": [
+        0.5003085268804323,
+        0.39093597986029105
+      ],
+      "faceYawDegrees": 49.13671306925737,
+      "faceForward": [
+        -0.5981757660626292,
+        -0.48476587409278366,
+        0.6381126861381506
+      ],
+      "cameraFovDegrees": 5.400221558553787,
+      "cameraPosition": [
+        0,
+        1.55,
+        0
+      ],
+      "sunDirection": [
+        -0.6859555311273856,
+        0.6004593830911967,
+        -0.41099092273855126
+      ],
+      "shot": "portrait",
+      "dancerHead": "eve",
+      "size": [
+        1152,
+        648
+      ],
+      "state": {
+        "weather": 0,
+        "snow": false,
+        "hour": 8.166666666666666,
+        "seconds": 0,
+        "flash": 0,
+        "cloudSea": 0,
+        "cloudSeaHeight": 0.7,
+        "danceSeconds": 16.399836
+      }
+    },
+    "control": {
+      "frame": 493,
+      "seconds": 16.399836,
+      "dancerFaceUV": [
+        0.5003085268804323,
+        0.39093597986029105
+      ],
+      "faceYawDegrees": 49.13671306925737,
+      "faceForward": [
+        -0.5981757660626292,
+        -0.48476587409278366,
+        0.6381126861381506
+      ],
+      "cameraFovDegrees": 5.400221558553787,
+      "cameraPosition": [
+        0,
+        1.55,
+        0
+      ],
+      "sunDirection": [
+        -0.6859555311273856,
+        0.6004593830911967,
+        -0.41099092273855126
+      ],
+      "shot": "portrait",
+      "dancerHead": "aera",
+      "size": [
+        1152,
+        648
+      ],
+      "state": {
+        "weather": 0,
+        "snow": false,
+        "hour": 8.166666666666666,
+        "seconds": 0,
+        "flash": 0,
+        "cloudSea": 0,
+        "cloudSeaHeight": 0.7,
+        "danceSeconds": 16.399836
+      }
+    },
+    "stage": {
+      "frame": 493,
+      "seconds": 16.399836,
+      "dancerFaceUV": [
+        0.5160603176788735,
+        0.6430396426401719
+      ],
+      "faceYawDegrees": 49.13671306925737,
+      "faceForward": [
+        -0.5981757660626292,
+        -0.48476587409278366,
+        0.6381126861381506
+      ],
+      "cameraFovDegrees": 63.17869808059241,
+      "cameraPosition": [
+        0,
+        1.55,
+        0
+      ],
+      "sunDirection": [
+        -0.6859555311273856,
+        0.6004593830911967,
+        -0.41099092273855126
+      ],
+      "shot": "wide",
+      "dancerHead": "eve",
+      "size": [
+        1152,
+        648
+      ],
+      "state": {
+        "weather": 0,
+        "snow": false,
+        "hour": 8.166666666666666,
+        "seconds": 0,
+        "flash": 0,
+        "cloudSea": 0,
+        "cloudSeaHeight": 0.7,
+        "danceSeconds": 16.399836
+      }
+    }
+  }
+}

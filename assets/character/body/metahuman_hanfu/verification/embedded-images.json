@@ -1,0 +1,74 @@
+[
+  {
+    "name": "UpdoBuns_dark_cards.png",
+    "packed": true,
+    "bytes": 3437659,
+    "size": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "name": "body_color.jpg",
+    "packed": true,
+    "bytes": 903707,
+    "size": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "name": "body_normal.jpg",
+    "packed": true,
+    "bytes": 249070,
+    "size": [
+      1024,
+      1024
+    ]
+  },
+  {
+    "name": "eye_color.jpg",
+    "packed": true,
+    "bytes": 31227,
+    "size": [
+      512,
+      512
+    ]
+  },
+  {
+    "name": "face_color.jpg",
+    "packed": true,
+    "bytes": 649685,
+    "size": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "name": "face_normal.jpg",
+    "packed": true,
+    "bytes": 313306,
+    "size": [
+      1024,
+      1024
+    ]
+  },
+  {
+    "name": "lashes.png",
+    "packed": true,
+    "bytes": 548117,
+    "size": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "name": "teeth_color.jpg",
+    "packed": true,
+    "bytes": 52055,
+    "size": [
+      512,
+      512
+    ]
+  }
+]

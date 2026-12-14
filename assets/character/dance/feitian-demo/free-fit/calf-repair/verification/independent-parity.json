@@ -1,0 +1,17 @@
+{
+  "independentlyMeasuredRows": 1513,
+  "timesAndAllValuesIdentical": true,
+  "sameCapture": true,
+  "capture": "86d68ffddcf190d76064ef46220be0e60cc9fddcf472389c682b704747b58d3d",
+  "scope": "full",
+  "publishedHashUnchanged": [
+    [
+      "current-full.json",
+      true
+    ],
+    [
+      "full-comparison.json",
+      true
+    ]
+  ]
+}

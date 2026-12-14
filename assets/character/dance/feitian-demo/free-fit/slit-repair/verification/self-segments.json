@@ -1,0 +1,373 @@
+{
+  "method": "Non-coplanar crossing-segment length in mm for newly intersecting triangle pairs after applying the same material chart. This is not a penetration depth. Excludes shared/adjacent sheet boundaries under the common chart; retains the stitched waist in the conservative count.",
+  "sourceSha256": {
+    "garment/ribbon-path.json": "c6c4ec378eb71b1c8fd417bbe00349e19d3948359cc66e9bc7f3908072f25c7a",
+    "garment/proxy.json": "7043b3e7416081c79597ff8f6f2620d4bda5dffadaa596c2febfe57c722c1b5d",
+    "physics/cache.json": "bbd6ca4addabca84f4feb9258b7ca098d573c17212975d3ef863f4003081784f",
+    "physics/positions.i16.bin": "f827e35afc64bbed09595b8e986e12556741f49b8793edae30d6690eda057404",
+    "../motion/clip.json": "fea90d21f03a947b0fc20746c7c9884add8ddc55c217ec5d11cab4a17c5e5b73",
+    "../motion/feitian.bin": "513ae6ef3a5da738a2f60bc69cd4d10797347a801b7dfb753eb6cf8603bd8e3b",
+    "../wardrobe-study/feitian-garments.glb": "2201790257c2128a0188d876ee452717a2a3fcbfa9d97a68d29c62ee7efc5a3c",
+    "../../../body/metahuman_hanfu/hanfu-dancer.glb": "1b71d554f23d7520cf2cd86de684a5ef6006d1183d0ad58d4b1594d2965aa5b0",
+    "garment/garment.mjs": "e307f19c719179b021553b6ad845cafd6b3c913cc5351d84902b49ea28876731",
+    "garment/render.mjs": "6f45c061fc57707900b56f2697f731467da1c72b4cbd995188ee56df41611094",
+    "garment/transfer.bin": "32e55dac417f2266852916f59ea14ccd465b6d8c3f96ad303e1a0181b202c0a0",
+    "garment/transfer.json": "a636e25fa42eaeaa88a3b2fd1634b3acbd5f33a2cb0f2eddb18d00f8436dea78",
+    "physics/playback.js": "450bc5555b799b2afb87474e799ff0d7e941270a3f71703fb18bfae2287e073d",
+    "../physics/playback.js": "6d66de249a048c0fdbd3de575766e15c308093147ff697a9ec0edbfa47d8ace3",
+    "../motion/player.js": "7c3e82d56937489ed827629eee75ab5bff273dee6ee40523f65bcb46c74c68f2",
+    "player.mjs": "c722ebb2ab6e1903193df1ba4f4823b6de2efb0c0812579183731403bf4ccdb3",
+    "slit-repair/belt/waist.i16.bin": "8ca8add5d56de437ec6d03e4485ced6b105da17e98b09c808a1249c3ac431f83"
+  },
+  "outsideKick": {
+    "pairsAtSamples": 656,
+    "distinctPairs": 2,
+    "segmentsResolved": 656,
+    "maxLengthMm": 0.0,
+    "byPair": {
+      "(148, 651)": {
+        "samples": 326,
+        "maxLengthMm": 0.0,
+        "at": 20.7831255
+      },
+      "(148, 665)": {
+        "samples": 330,
+        "maxLengthMm": 0.0,
+        "at": 19.799802
+      }
+    }
+  },
+  "duringKick": {
+    "pairsAtSamples": 767,
+    "distinctPairs": 65,
+    "segmentsResolved": 767,
+    "maxLengthMm": 43.776,
+    "byPair": {
+      "(53, 248)": {
+        "samples": 7,
+        "maxLengthMm": 7.313,
+        "at": 15.3498465
+      },
+      "(53, 431)": {
+        "samples": 6,
+        "maxLengthMm": 11.966,
+        "at": 14.466522
+      },
+      "(53, 432)": {
+        "samples": 6,
+        "maxLengthMm": 0.267,
+        "at": 14.5498545
+      },
+      "(82, 252)": {
+        "samples": 39,
+        "maxLengthMm": 11.562,
+        "at": 14.966517
+      },
+      "(82, 253)": {
+        "samples": 39,
+        "maxLengthMm": 11.451,
+        "at": 14.966517
+      },
+      "(213, 430)": {
+        "samples": 20,
+        "maxLengthMm": 2.254,
+        "at": 14.5165215
+      },
+      "(213, 431)": {
+        "samples": 44,
+        "maxLengthMm": 31.667,
+        "at": 14.499855
+      },
+      "(213, 432)": {
+        "samples": 49,
+        "maxLengthMm": 2.6,
+        "at": 15.33318
+      },
+      "(248, 430)": {
+        "samples": 1,
+        "maxLengthMm": 1.09,
+        "at": 15.33318
+      },
+      "(248, 431)": {
+        "samples": 3,
+        "maxLengthMm": 4.676,
+        "at": 15.3498465
+      },
+      "(248, 432)": {
+        "samples": 1,
+        "maxLengthMm": 0.001,
+        "at": 15.3498465
+      },
+      "(248, 433)": {
+        "samples": 8,
+        "maxLengthMm": 1.161,
+        "at": 15.3165135
+      },
+      "(248, 434)": {
+        "samples": 9,
+        "maxLengthMm": 1.522,
+        "at": 14.833185
+      },
+      "(248, 435)": {
+        "samples": 7,
+        "maxLengthMm": 0.833,
+        "at": 14.8831845
+      },
+      "(248, 721)": {
+        "samples": 2,
+        "maxLengthMm": 4.326,
+        "at": 15.3498465
+      },
+      "(248, 722)": {
+        "samples": 1,
+        "maxLengthMm": 0.025,
+        "at": 15.3498465
+      },
+      "(248, 802)": {
+        "samples": 4,
+        "maxLengthMm": 1.536,
+        "at": 14.833185
+      },
+      "(248, 803)": {
+        "samples": 3,
+        "maxLengthMm": 0.197,
+        "at": 14.799852
+      },
+      "(248, 863)": {
+        "samples": 7,
+        "maxLengthMm": 8.002,
+        "at": 14.8498515
+      },
+      "(248, 1008)": {
+        "samples": 1,
+        "maxLengthMm": 2.025,
+        "at": 15.3165135
+      },
+      "(248, 1009)": {
+        "samples": 2,
+        "maxLengthMm": 4.715,
+        "at": 15.33318
+      },
+      "(249, 252)": {
+        "samples": 25,
+        "maxLengthMm": 16.236,
+        "at": 14.8165185
+      },
+      "(249, 253)": {
+        "samples": 25,
+        "maxLengthMm": 17.715,
+        "at": 14.7831855
+      },
+      "(249, 430)": {
+        "samples": 3,
+        "maxLengthMm": 0.917,
+        "at": 15.366513
+      },
+      "(249, 431)": {
+        "samples": 2,
+        "maxLengthMm": 2.592,
+        "at": 15.366513
+      },
+      "(249, 433)": {
+        "samples": 9,
+        "maxLengthMm": 1.568,
+        "at": 15.3831795
+      },
+      "(249, 434)": {
+        "samples": 11,
+        "maxLengthMm": 5.178,
+        "at": 14.9831835
+      },
+      "(249, 435)": {
+        "samples": 9,
+        "maxLengthMm": 2.098,
+        "at": 14.9831835
+      },
+      "(249, 721)": {
+        "samples": 2,
+        "maxLengthMm": 2.881,
+        "at": 15.366513
+      },
+      "(249, 802)": {
+        "samples": 14,
+        "maxLengthMm": 34.946,
+        "at": 14.833185
+      },
+      "(249, 803)": {
+        "samples": 7,
+        "maxLengthMm": 1.551,
+        "at": 14.899851
+      },
+      "(249, 863)": {
+        "samples": 12,
+        "maxLengthMm": 43.776,
+        "at": 14.9498505
+      },
+      "(249, 1008)": {
+        "samples": 3,
+        "maxLengthMm": 2.46,
+        "at": 15.366513
+      },
+      "(249, 1009)": {
+        "samples": 3,
+        "maxLengthMm": 1.592,
+        "at": 15.366513
+      },
+      "(250, 430)": {
+        "samples": 7,
+        "maxLengthMm": 17.628,
+        "at": 14.5831875
+      },
+      "(250, 431)": {
+        "samples": 14,
+        "maxLengthMm": 24.959,
+        "at": 14.599854
+      },
+      "(250, 432)": {
+        "samples": 3,
+        "maxLengthMm": 0.549,
+        "at": 15.466512
+      },
+      "(250, 433)": {
+        "samples": 29,
+        "maxLengthMm": 2.463,
+        "at": 15.399846
+      },
+      "(250, 434)": {
+        "samples": 30,
+        "maxLengthMm": 2.895,
+        "at": 14.533188
+      },
+      "(250, 435)": {
+        "samples": 24,
+        "maxLengthMm": 2.345,
+        "at": 14.99985
+      },
+      "(250, 1008)": {
+        "samples": 8,
+        "maxLengthMm": 2.245,
+        "at": 14.5831875
+      },
+      "(250, 1009)": {
+        "samples": 8,
+        "maxLengthMm": 3.143,
+        "at": 15.4165125
+      },
+      "(251, 430)": {
+        "samples": 3,
+        "maxLengthMm": 2.294,
+        "at": 14.4831885
+      },
+      "(251, 431)": {
+        "samples": 7,
+        "maxLengthMm": 1.445,
+        "at": 14.66652
+      },
+      "(251, 433)": {
+        "samples": 6,
+        "maxLengthMm": 0.882,
+        "at": 15.099849
+      },
+      "(251, 434)": {
+        "samples": 7,
+        "maxLengthMm": 3.206,
+        "at": 15.033183
+      },
+      "(251, 435)": {
+        "samples": 7,
+        "maxLengthMm": 2.184,
+        "at": 15.066516
+      },
+      "(251, 1008)": {
+        "samples": 2,
+        "maxLengthMm": 3.559,
+        "at": 14.4831885
+      },
+      "(251, 1009)": {
+        "samples": 2,
+        "maxLengthMm": 1.489,
+        "at": 14.499855
+      },
+      "(290, 806)": {
+        "samples": 1,
+        "maxLengthMm": 2.048,
+        "at": 14.099859
+      },
+      "(430, 860)": {
+        "samples": 1,
+        "maxLengthMm": 0.601,
+        "at": 15.399846
+      },
+      "(430, 861)": {
+        "samples": 1,
+        "maxLengthMm": 0.791,
+        "at": 14.466522
+      },
+      "(430, 862)": {
+        "samples": 10,
+        "maxLengthMm": 3.075,
+        "at": 14.5498545
+      },
+      "(431, 860)": {
+        "samples": 7,
+        "maxLengthMm": 4.702,
+        "at": 15.4165125
+      },
+      "(431, 861)": {
+        "samples": 6,
+        "maxLengthMm": 8.719,
+        "at": 14.499855
+      },
+      "(431, 862)": {
+        "samples": 18,
+        "maxLengthMm": 20.435,
+        "at": 14.533188
+      },
+      "(432, 860)": {
+        "samples": 3,
+        "maxLengthMm": 0.2,
+        "at": 15.433179
+      },
+      "(432, 862)": {
+        "samples": 8,
+        "maxLengthMm": 0.3,
+        "at": 14.599854
+      },
+      "(433, 862)": {
+        "samples": 50,
+        "maxLengthMm": 3.953,
+        "at": 15.399846
+      },
+      "(434, 862)": {
+        "samples": 50,
+        "maxLengthMm": 11.496,
+        "at": 15.399846
+      },
+      "(435, 862)": {
+        "samples": 44,
+        "maxLengthMm": 3.716,
+        "at": 14.966517
+      },
+      "(860, 1008)": {
+        "samples": 2,
+        "maxLengthMm": 2.78,
+        "at": 15.399846
+      },
+      "(860, 1009)": {
+        "samples": 1,
+        "maxLengthMm": 0.503,
+        "at": 15.4165125
+      },
+      "(862, 1008)": {
+        "samples": 9,
+        "maxLengthMm": 6.077,
+        "at": 15.4165125
+      },
+      "(862, 1009)": {
+        "samples": 15,
+        "maxLengthMm": 4.407,
+        "at": 14.599854
+      }
+    }
+  }
+}

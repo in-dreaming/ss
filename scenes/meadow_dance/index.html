@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#19201c">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./meadow.css">
+  <title>雪山垭口 · Aera《飞天》</title>
+  <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <main class="viewer">
+    <header class="topbar">
+      <div class="identity">
+        <a class="home" href="/preview/index.html" title="返回 ss 资产预览" aria-label="返回 ss 资产预览">ss</a>
+        <span class="divider" aria-hidden="true"></span>
+        <h1>雪山垭口</h1>
+      </div>
+      <div class="actions">
+        <a class="weather-link" href="/dist/index.html?scene=alpine-pass">WebGPU 天气</a>
+        <button id="compare" aria-pressed="false" disabled>原图对照</button>
+        <button id="pause" aria-pressed="false" disabled>暂停风场</button>
+      </div>
+    </header>
+    <div id="viewport">
+      <img id="plate" src="./backgrounds/mani-pass-valley.jpg" width="2720" height="1530" alt="从垭口俯瞰冰川河谷，右侧为玛尼堆和经幡树">
+      <canvas id="flora-canvas" aria-label="Aera 身穿飞天衣裙，在雪山垭口的花草间跳舞"></canvas>
+      <div id="status" role="status">正在铺设垭口植被…</div>
+    </div>
+    <section class="transport" aria-label="《飞天》播放控制">
+      <label class="dancer-toggle"><input id="dance-enable" type="checkbox" checked> Aera · 飞天</label>
+      <button id="dance-play" disabled>播放舞蹈</button>
+      <input id="dance-seek" type="range" min="0" max="744" step="1" value="0" aria-label="舞蹈时间轴" disabled>
+      <output id="dance-time" for="dance-seek">0.00 / 24.80 s</output>
+      <label><input id="dance-loop" type="checkbox" checked> 循环</label>
+      <label><input id="ground-shadow" type="checkbox" checked> 太阳投影</label>
+    </section>
+    <fieldset class="light-controls" id="light-controls" disabled>
+      <legend>光照</legend>
+      <div class="light-presets">
+        <button type="button" id="tod-skyOnly" data-mode="skyOnly" aria-pressed="false">只开天光</button>
+        <button type="button" id="tod-morning" data-mode="morning" aria-pressed="true">原晨光</button>
+        <button type="button" id="tod-reverse" data-mode="reverse" aria-pressed="false" title="保持晨光仰角，太阳方位旋转 180°">太阳换边</button>
+      </div>
+      <label class="hour-control" for="tod-hour">太阳时<input id="tod-hour" type="range" min="0" max="24" step="0.05" value="8"><output id="tod-time" for="tod-hour"></output></label>
+      <button id="day-cycle" type="button" aria-pressed="false">播放日出至日落</button>
+      <label class="gi-control"><input type="checkbox" id="terrain-shadows" checked> 山体遮阳</label>
+      <label class="gi-control"><input type="checkbox" id="ssgi"> 屏幕空间 GI</label>
+    </fieldset>
+    <form class="controls" aria-label="近景植被" onsubmit="return false">
+      <fieldset disabled id="parameters">
+        <legend><label><input id="flora-enabled" type="checkbox" checked> 近景植被</label></legend>
+        <div class="ranges">
+          <label for="density"><span>草丛密度</span><output id="density-value" for="density">56%</output>
+            <input type="range" id="density" min="0" max="100" value="56"></label>
+          <label for="flowers"><span>野花疏密</span><output id="flowers-value" for="flowers">36%</output>
+            <input type="range" id="flowers" min="0" max="100" value="36"></label>
+          <label for="wind"><span>风力</span><output id="wind-value" for="wind">42%</output>
+            <input type="range" id="wind" min="0" max="100" value="42"></label>
+        </div>
+      </fieldset>
+    </form>
+    <footer><a href="https://sketchfab.com/3d-models/feitian-ancient-chinese-fairy-d866c97dace74661a0527d7dc1cdf21e">飞天衣裙改制自 nick2046</a><a href="https://doi.org/10.57760/sciencedb.j00001.01093">敦煌舞三维动作数据集</a><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+  </main>
+  <script type="module" src="./meadow.mjs"></script>
+</body>
+</html>

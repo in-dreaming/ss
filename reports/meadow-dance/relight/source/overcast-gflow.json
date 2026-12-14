@@ -1,0 +1,14 @@
+{
+  "status": "ok",
+  "model": "BELUGA_THINKING_MED",
+  "image": "8cf294ae-d3e3-4921-855d-aeaca39118cc_1.jpg",
+  "mediaId": "8cf294ae-d3e3-4921-855d-aeaca39118cc",
+  "seed": 1677216010,
+  "size": {
+    "width": 2720,
+    "height": 1530
+  },
+  "prompt": "overcast-prompt.txt",
+  "sourceSha256": "B8489080AAD7BD7E5B387BE68A7091E99C449D1732666317A72B350FC3FA1BA3",
+  "sha256": "3FBDDA3D8187EAE22ED33756D61664A043D0343E118999A620741CD1FFA0F1E0"
+}

@@ -1,0 +1,217 @@
+{
+  "referenceSize": [
+    1440,
+    810
+  ],
+  "transects": [
+    [
+      1240,
+      731,
+      785
+    ],
+    [
+      1280,
+      736,
+      793
+    ],
+    [
+      1320,
+      747,
+      792
+    ],
+    [
+      1360,
+      757,
+      795
+    ]
+  ],
+  "linearShadowVsNeighborsByMode": {
+    "original": [
+      0.06613438737202464,
+      0.07289722331956322,
+      0.09873269929916152,
+      0.06911275951226294
+    ],
+    "skyOnly-terrain": [
+      0.9859439246881795,
+      1.0740244574904794,
+      1.1623897525790945,
+      0.8153365602159339
+    ],
+    "morning-terrain": [
+      0.1205552845188431,
+      0.20818706311245874,
+      0.12298526881784994,
+      0.06877001157145958
+    ],
+    "reverse-terrain": [
+      0.9987874933555094,
+      0.9812150426251407,
+      1.1842551787274294,
+      0.796911145805794
+    ]
+  },
+  "skyMedianRatio": 1.0299841910893295,
+  "originalMedianRatio": 0.07100499141591307,
+  "imageRegistration": {
+    "original": {
+      "engraving": {
+        "matches": 19,
+        "inliers": 17,
+        "medianPx": 0.1565437763929367,
+        "p90Px": 0.444356769323349,
+        "medianOffsetXY": [
+          -0.020477294921875,
+          0.03448486328125
+        ]
+      },
+      "prayerFlags": {
+        "matches": 330,
+        "inliers": 287,
+        "medianPx": 0.145687535405159,
+        "p90Px": 0.34584304690361023,
+        "medianOffsetXY": [
+          -0.0084686279296875,
+          -0.0075836181640625
+        ]
+      }
+    },
+    "skyOnly-terrain": {
+      "engraving": {
+        "matches": 13,
+        "inliers": 10,
+        "medianPx": 0.5089746117591858,
+        "p90Px": 0.8260868787765503,
+        "medianOffsetXY": [
+          0.20598220825195312,
+          0.21668767929077148
+        ]
+      },
+      "prayerFlags": {
+        "matches": 117,
+        "inliers": 106,
+        "medianPx": 0.42612719535827637,
+        "p90Px": 1.2435716390609741,
+        "medianOffsetXY": [
+          0.013824462890625,
+          0.15227508544921875
+        ]
+      }
+    },
+    "morning-terrain": {
+      "engraving": {
+        "matches": 13,
+        "inliers": 11,
+        "medianPx": 0.5213989615440369,
+        "p90Px": 1.0738857984542847,
+        "medianOffsetXY": [
+          -0.2716484069824219,
+          -0.1796703338623047
+        ]
+      },
+      "prayerFlags": {
+        "matches": 37,
+        "inliers": 30,
+        "medianPx": 0.3891964852809906,
+        "p90Px": 0.8340570330619812,
+        "medianOffsetXY": [
+          -0.07255172729492188,
+          0.065887451171875
+        ]
+      }
+    },
+    "reverse-terrain": {
+      "engraving": {
+        "matches": 1,
+        "inliers": 0
+      },
+      "prayerFlags": {
+        "matches": 30,
+        "inliers": 23,
+        "medianPx": 0.4671165943145752,
+        "p90Px": 0.8574448823928833,
+        "medianOffsetXY": [
+          -0.108062744140625,
+          0.1670379638671875
+        ]
+      }
+    }
+  },
+  "registrationAfterDividingOutMeasuredIrradiance": {
+    "skyOnly": {
+      "engraving": {
+        "matches": 11,
+        "inliers": 8,
+        "medianPx": 0.6150950193405151,
+        "p90Px": 0.9760907888412476,
+        "medianOffsetXY": [
+          0.4479789733886719,
+          0.2191019058227539
+        ]
+      },
+      "prayerFlags": {
+        "matches": 141,
+        "inliers": 127,
+        "medianPx": 0.4138771891593933,
+        "p90Px": 1.0205445289611816,
+        "medianOffsetXY": [
+          0.0317230224609375,
+          0.1488494873046875
+        ]
+      }
+    },
+    "morning": {
+      "engraving": {
+        "matches": 11,
+        "inliers": 8,
+        "medianPx": 0.6213120222091675,
+        "p90Px": 0.9645223021507263,
+        "medianOffsetXY": [
+          0.458648681640625,
+          0.21840858459472656
+        ]
+      },
+      "prayerFlags": {
+        "matches": 138,
+        "inliers": 126,
+        "medianPx": 0.41651061177253723,
+        "p90Px": 0.9849176406860352,
+        "medianOffsetXY": [
+          0.03505706787109375,
+          0.14293861389160156
+        ]
+      }
+    },
+    "reverse": {
+      "engraving": {
+        "matches": 10,
+        "inliers": 8,
+        "medianPx": 0.45968908071517944,
+        "p90Px": 0.9583157300949097,
+        "medianOffsetXY": [
+          0.28531646728515625,
+          0.17354869842529297
+        ]
+      },
+      "prayerFlags": {
+        "matches": 140,
+        "inliers": 126,
+        "medianPx": 0.40643662214279175,
+        "p90Px": 0.9461073875427246,
+        "medianOffsetXY": [
+          0.03166961669921875,
+          0.1456298828125
+        ]
+      }
+    }
+  },
+  "originalButtonBlurredMeanErrorRGB8": 1.5578635116598079,
+  "checks": {
+    "severeOriginalShadowMeasured": true,
+    "skyOldShadowRemoved": true,
+    "oldLocationLighterUnderReverse": true,
+    "engravingAndFlagsStayRegistered": true,
+    "sunlitAndSkylitDetailsIndependentlyTrackable": true,
+    "originalButtonRestoresOriginalPlate": true
+  }
+}

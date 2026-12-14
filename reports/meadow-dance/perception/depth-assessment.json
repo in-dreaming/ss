@@ -1,0 +1,1347 @@
+{
+  "path": "depth/d8eef023-c41f-4e1e-93fd-8d437d3b4ae3_1.jpg",
+  "model": "BELUGA_THINKING_MED",
+  "format": "JPEG",
+  "size": [
+    2720,
+    1530
+  ],
+  "sha256": "333ce2f7e866353e449943381adab7b3366602e54f844c8aa95471635d375b87",
+  "seed": 644827892,
+  "mediaId": "d8eef023-c41f-4e1e-93fd-8d437d3b4ae3",
+  "promptPath": "depth-prompt.txt",
+  "referenceUnit": "photograph pixels scaled to 1440 x 810, 9 x 9 native pixel medians",
+  "source": "ss/scenes/meadow_dance/backgrounds/mani-pass-valley.jpg",
+  "decoder": "Google perception cookbook decode_hilbert_depth defaults, default 1x Hilbert / Barron preset",
+  "groundReference": "computed from the ss calibrated 1.55m-high perspective camera and the flat support plane. Stone reference is approximate tiered model.",
+  "sites": [
+    {
+      "kind": "flat-gravel",
+      "xyOn1440x810": [
+        700,
+        732
+      ],
+      "rayDistanceM": 3.311168499973215,
+      "axialDepthM": 3.131698593537202,
+      "medianM": 4.209964275360107,
+      "minM": 4.169948101043701,
+      "maxM": 4.250322341918945,
+      "paletteDistance01": 0.07450979948043823
+    },
+    {
+      "kind": "flat-gravel",
+      "xyOn1440x810": [
+        665,
+        761
+      ],
+      "rayDistanceM": 3.156034913787914,
+      "axialDepthM": 2.952609513884893,
+      "medianM": 3.854079246520996,
+      "minM": 3.7801897525787354,
+      "maxM": 3.876478672027588,
+      "paletteDistance01": 0.12555144727230072
+    },
+    {
+      "kind": "near-turf",
+      "xyOn1440x810": [
+        475,
+        769
+      ],
+      "rayDistanceM": 3.199386184782654,
+      "axialDepthM": 2.906754223439699,
+      "medianM": 3.6429977416992188,
+      "minM": 3.6146342754364014,
+      "maxM": 3.6715400218963623,
+      "paletteDistance01": 0.1607843041419983
+    },
+    {
+      "kind": "flat-gravel",
+      "xyOn1440x810": [
+        815,
+        704
+      ],
+      "rayDistanceM": 3.5017244018304186,
+      "axialDepthM": 3.326508844453019,
+      "medianM": 4.629722595214844,
+      "minM": 4.603481292724609,
+      "maxM": 4.718227386474609,
+      "paletteDistance01": 0.0313725471496582
+    },
+    {
+      "kind": "flat-gravel",
+      "xyOn1440x810": [
+        627,
+        706
+      ],
+      "rayDistanceM": 3.487657631758983,
+      "axialDepthM": 3.3117936136880353,
+      "medianM": 4.5687103271484375,
+      "minM": 4.525595664978027,
+      "maxM": 4.620959758758545,
+      "paletteDistance01": 0.035511311143636703
+    },
+    {
+      "kind": "stone",
+      "xyOn1440x810": [
+        1070,
+        550
+      ],
+      "rayDistanceM": 3.2608838550007286,
+      "axialDepthM": 3.030713107824027,
+      "medianM": 4.3985090255737305,
+      "minM": 4.356884002685547,
+      "maxM": 4.4236602783203125,
+      "paletteDistance01": 0.05098038911819458
+    },
+    {
+      "kind": "stone",
+      "xyOn1440x810": [
+        1047,
+        595
+      ],
+      "rayDistanceM": 3.201025812314645,
+      "axialDepthM": 2.9757805204051744,
+      "medianM": 4.332079887390137,
+      "minM": 4.307404518127441,
+      "maxM": 4.365179538726807,
+      "paletteDistance01": 0.05098038911819458
+    },
+    {
+      "kind": "stone",
+      "xyOn1440x810": [
+        1073,
+        625
+      ],
+      "rayDistanceM": 3.151774313035537,
+      "axialDepthM": 2.8891689303207113,
+      "medianM": 4.218008518218994,
+      "minM": 4.146099090576172,
+      "maxM": 4.323841094970703,
+      "paletteDistance01": 0.0632333904504776
+    },
+    {
+      "kind": "stone",
+      "xyOn1440x810": [
+        1090,
+        712
+      ],
+      "rayDistanceM": 3.2525610854603606,
+      "axialDepthM": 2.904635685730546,
+      "medianM": 4.067464828491211,
+      "minM": 4.0518951416015625,
+      "maxM": 4.090917110443115,
+      "paletteDistance01": 0.07852935045957565
+    },
+    {
+      "kind": "stone",
+      "xyOn1440x810": [
+        1081,
+        744
+      ],
+      "rayDistanceM": 3.312942729227609,
+      "axialDepthM": 2.94046239029419,
+      "medianM": 4.028637409210205,
+      "minM": 4.005494117736816,
+      "maxM": 4.04412841796875,
+      "paletteDistance01": 0.08235293626785278
+    },
+    {
+      "kind": "sky",
+      "xyOn1440x810": [
+        710,
+        38
+      ],
+      "axialDepthM": null,
+      "medianM": 40950.0,
+      "minM": 288.771240234375,
+      "maxM": 40950.0,
+      "paletteDistance01": 0.0
+    },
+    {
+      "kind": "snow",
+      "xyOn1440x810": [
+        969,
+        164
+      ],
+      "axialDepthM": null,
+      "medianM": 99.08789825439453,
+      "minM": 99.08789825439453,
+      "maxM": 99.08789825439453,
+      "paletteDistance01": 0.047058820724487305
+    },
+    {
+      "kind": "distant-valley",
+      "xyOn1440x810": [
+        676,
+        475
+      ],
+      "axialDepthM": null,
+      "medianM": 45.00395202636719,
+      "minM": 44.094730377197266,
+      "maxM": 45.96061706542969,
+      "paletteDistance01": 0.11764705181121826
+    }
+  ],
+  "groundMedianAbsErrorM": 0.8987957753868923,
+  "groundRMSErrorM": 0.8868986192605521,
+  "paletteDistanceRGB01MedianEvery8thPixel": 0.08244625478982925,
+  "groundCrossValidation": {
+    "reference": "Ground intersects the existing ss plane at y=0 using the stage camera at eye height 1.55 m, vertical FOV 46 degrees, pitch down 9 degrees. The reference is geometric calibration of a generated plate, not physical survey. rayM is Euclidean camera-to-surface distance; zM is view-axis depth. Both interpretations of metric depth are tested independently.",
+    "methods": "35 central ground samples in 7 rows x 5 columns; held-out groups were excluded from every fit. Side terrain check uses 12 independent terrain samples outside that central grid. Raw predicts output meters directly. Scale applies median(reference/predicted). inverseAffine fits 1/reference=a/predicted+b on training points. Stone differences use models trained on the central ground only. Their comparison target is the hand-modelled proxy, not a measured stone.",
+    "grid": [
+      {
+        "xyOn1440x810": [
+          560,
+          676
+        ],
+        "rayM": 3.7351395167585757,
+        "zM": 3.54716347856252,
+        "row": 0,
+        "column": 0,
+        "nb3M": 5.041135787963867
+      },
+      {
+        "xyOn1440x810": [
+          635,
+          676
+        ],
+        "rayM": 3.7009858872711274,
+        "zM": 3.54716347856252,
+        "row": 0,
+        "column": 1,
+        "nb3M": 5.069812774658203
+      },
+      {
+        "xyOn1440x810": [
+          710,
+          676
+        ],
+        "rayM": 3.687657537515269,
+        "zM": 3.5471634785625206,
+        "row": 0,
+        "column": 2,
+        "nb3M": 5.156837463378906
+      },
+      {
+        "xyOn1440x810": [
+          785,
+          676
+        ],
+        "rayM": 3.6953798097476858,
+        "zM": 3.5471634785625206,
+        "row": 0,
+        "column": 3,
+        "nb3M": 5.284653663635254
+      },
+      {
+        "xyOn1440x810": [
+          860,
+          676
+        ],
+        "rayM": 3.724021752175067,
+        "zM": 3.54716347856252,
+        "row": 0,
+        "column": 4,
+        "nb3M": 5.298518180847168
+      },
+      {
+        "xyOn1440x810": [
+          560,
+          694
+        ],
+        "rayM": 3.6002221105317203,
+        "zM": 3.4020910835932643,
+        "row": 1,
+        "column": 0,
+        "nb3M": 4.781146049499512
+      },
+      {
+        "xyOn1440x810": [
+          635,
+          694
+        ],
+        "rayM": 3.567629132115697,
+        "zM": 3.4020910835932643,
+        "row": 1,
+        "column": 1,
+        "nb3M": 4.763087272644043
+      },
+      {
+        "xyOn1440x810": [
+          710,
+          694
+        ],
+        "rayM": 3.554910638664847,
+        "zM": 3.4020910835932643,
+        "row": 1,
+        "column": 2,
+        "nb3M": 4.781146049499512
+      },
+      {
+        "xyOn1440x810": [
+          785,
+          694
+        ],
+        "rayM": 3.5622795116157286,
+        "zM": 3.402091083593264,
+        "row": 1,
+        "column": 3,
+        "nb3M": 4.8265838623046875
+      },
+      {
+        "xyOn1440x810": [
+          860,
+          694
+        ],
+        "rayM": 3.589612045092709,
+        "zM": 3.4020910835932643,
+        "row": 1,
+        "column": 4,
+        "nb3M": 4.84487771987915
+      },
+      {
+        "xyOn1440x810": [
+          560,
+          712
+        ],
+        "rayM": 3.476915976725093,
+        "zM": 3.268418826915807,
+        "row": 2,
+        "column": 0,
+        "nb3M": 4.508456230163574
+      },
+      {
+        "xyOn1440x810": [
+          635,
+          712
+        ],
+        "rayM": 3.4457685606237907,
+        "zM": 3.268418826915807,
+        "row": 2,
+        "column": 1,
+        "nb3M": 4.474358558654785
+      },
+      {
+        "xyOn1440x810": [
+          710,
+          712
+        ],
+        "rayM": 3.4336149710905173,
+        "zM": 3.2684188269158065,
+        "row": 2,
+        "column": 2,
+        "nb3M": 4.465871810913086
+      },
+      {
+        "xyOn1440x810": [
+          785,
+          712
+        ],
+        "rayM": 3.4406564923204646,
+        "zM": 3.268418826915807,
+        "row": 2,
+        "column": 3,
+        "nb3M": 4.517017364501953
+      },
+      {
+        "xyOn1440x810": [
+          860,
+          712
+        ],
+        "rayM": 3.466776162190665,
+        "zM": 3.268418826915807,
+        "row": 2,
+        "column": 4,
+        "nb3M": 4.603481292724609
+      },
+      {
+        "xyOn1440x810": [
+          560,
+          730
+        ],
+        "rayM": 3.3638890725077104,
+        "zM": 3.144853735501213,
+        "row": 3,
+        "column": 0,
+        "nb3M": 4.266562461853027
+      },
+      {
+        "xyOn1440x810": [
+          635,
+          730
+        ],
+        "rayM": 3.334084793954857,
+        "zM": 3.144853735501213,
+        "row": 3,
+        "column": 1,
+        "nb3M": 4.242223739624023
+      },
+      {
+        "xyOn1440x810": [
+          710,
+          730
+        ],
+        "rayM": 3.322456098979043,
+        "zM": 3.144853735501213,
+        "row": 3,
+        "column": 2,
+        "nb3M": 4.234137535095215
+      },
+      {
+        "xyOn1440x810": [
+          785,
+          730
+        ],
+        "rayM": 3.3291934520575563,
+        "zM": 3.144853735501213,
+        "row": 3,
+        "column": 3,
+        "nb3M": 4.250322341918945
+      },
+      {
+        "xyOn1440x810": [
+          860,
+          730
+        ],
+        "rayM": 3.354186182670934,
+        "zM": 3.144853735501213,
+        "row": 3,
+        "column": 4,
+        "nb3M": 4.348601341247559
+      },
+      {
+        "xyOn1440x810": [
+          560,
+          748
+        ],
+        "rayM": 3.260002981070528,
+        "zM": 3.0302912409054286,
+        "row": 4,
+        "column": 0,
+        "nb3M": 3.9367449283599854
+      },
+      {
+        "xyOn1440x810": [
+          635,
+          748
+        ],
+        "rayM": 3.231450229338037,
+        "zM": 3.0302912409054286,
+        "row": 4,
+        "column": 1,
+        "nb3M": 4.013195037841797
+      },
+      {
+        "xyOn1440x810": [
+          710,
+          748
+        ],
+        "rayM": 3.220310640560514,
+        "zM": 3.0302912409054286,
+        "row": 4,
+        "column": 2,
+        "nb3M": 4.005494117736816
+      },
+      {
+        "xyOn1440x810": [
+          785,
+          748
+        ],
+        "rayM": 3.226764563404646,
+        "zM": 3.0302912409054286,
+        "row": 4,
+        "column": 3,
+        "nb3M": 4.013195037841797
+      },
+      {
+        "xyOn1440x810": [
+          860,
+          748
+        ],
+        "rayM": 3.250707209592856,
+        "zM": 3.0302912409054286,
+        "row": 4,
+        "column": 4,
+        "nb3M": 4.114487171173096
+      },
+      {
+        "xyOn1440x810": [
+          560,
+          766
+        ],
+        "rayM": 3.164278936366493,
+        "zM": 2.9237820688934915,
+        "row": 5,
+        "column": 0,
+        "nb3M": 3.72916579246521
+      },
+      {
+        "xyOn1440x810": [
+          635,
+          766
+        ],
+        "rayM": 3.136895391942484,
+        "zM": 2.9237820688934915,
+        "row": 5,
+        "column": 1,
+        "nb3M": 3.7655532360076904
+      },
+      {
+        "xyOn1440x810": [
+          710,
+          766
+        ],
+        "rayM": 3.1262127476790496,
+        "zM": 2.923782068893492,
+        "row": 5,
+        "column": 2,
+        "nb3M": 3.7875258922576904
+      },
+      {
+        "xyOn1440x810": [
+          785,
+          766
+        ],
+        "rayM": 3.1324018769014415,
+        "zM": 2.9237820688934915,
+        "row": 5,
+        "column": 3,
+        "nb3M": 3.802231550216675
+      },
+      {
+        "xyOn1440x810": [
+          860,
+          766
+        ],
+        "rayM": 3.155363501085737,
+        "zM": 2.923782068893492,
+        "row": 5,
+        "column": 4,
+        "nb3M": 3.898986577987671
+      },
+      {
+        "xyOn1440x810": [
+          560,
+          784
+        ],
+        "rayM": 3.0758707688315297,
+        "zM": 2.8245058745845366,
+        "row": 6,
+        "column": 0,
+        "nb3M": 3.565419912338257
+      },
+      {
+        "xyOn1440x810": [
+          635,
+          784
+        ],
+        "rayM": 3.0495821409832917,
+        "zM": 2.824505874584536,
+        "row": 6,
+        "column": 1,
+        "nb3M": 3.600517511367798
+      },
+      {
+        "xyOn1440x810": [
+          710,
+          784
+        ],
+        "rayM": 3.0393274135416912,
+        "zM": 2.8245058745845366,
+        "row": 6,
+        "column": 2,
+        "nb3M": 3.6287927627563477
+      },
+      {
+        "xyOn1440x810": [
+          785,
+          784
+        ],
+        "rayM": 3.0452685699060473,
+        "zM": 2.8245058745845366,
+        "row": 6,
+        "column": 3,
+        "nb3M": 3.635890483856201
+      },
+      {
+        "xyOn1440x810": [
+          860,
+          784
+        ],
+        "rayM": 3.067311500819412,
+        "zM": 2.8245058745845366,
+        "row": 6,
+        "column": 4,
+        "nb3M": 3.6930644512176514
+      }
+    ],
+    "side": [
+      {
+        "xyOn1440x810": [
+          125,
+          694
+        ],
+        "rayM": 4.139713532791671,
+        "zM": 3.4020910835932647,
+        "nb3M": 4.58606481552124
+      },
+      {
+        "xyOn1440x810": [
+          225,
+          694
+        ],
+        "rayM": 3.9688022167653254,
+        "zM": 3.4020910835932643,
+        "nb3M": 4.7093048095703125
+      },
+      {
+        "xyOn1440x810": [
+          490,
+          694
+        ],
+        "rayM": 3.64810830769818,
+        "zM": 3.402091083593264,
+        "nb3M": 4.781146049499512
+      },
+      {
+        "xyOn1440x810": [
+          894,
+          694
+        ],
+        "rayM": 3.6084692579050652,
+        "zM": 3.4020910835932643,
+        "nb3M": 4.900165557861328
+      },
+      {
+        "xyOn1440x810": [
+          125,
+          735
+        ],
+        "rayM": 3.822419744272557,
+        "zM": 3.112170952126099,
+        "nb3M": 3.8839685916900635
+      },
+      {
+        "xyOn1440x810": [
+          225,
+          735
+        ],
+        "rayM": 3.667586206739978,
+        "zM": 3.112170952126099,
+        "nb3M": 3.974813222885132
+      },
+      {
+        "xyOn1440x810": [
+          490,
+          735
+        ],
+        "rayM": 3.377436466185833,
+        "zM": 3.1121709521260987,
+        "nb3M": 4.020910263061523
+      },
+      {
+        "xyOn1440x810": [
+          894,
+          735
+        ],
+        "rayM": 3.341611785062069,
+        "zM": 3.112170952126099,
+        "nb3M": 4.291025161743164
+      },
+      {
+        "xyOn1440x810": [
+          125,
+          776
+        ],
+        "rayM": 3.5589267040009105,
+        "zM": 2.8677835548429833,
+        "nb3M": 3.537536859512329
+      },
+      {
+        "xyOn1440x810": [
+          225,
+          776
+        ],
+        "rayM": 3.4177827059795582,
+        "zM": 2.867783554842984,
+        "nb3M": 3.530592918395996
+      },
+      {
+        "xyOn1440x810": [
+          490,
+          776
+        ],
+        "rayM": 3.153657485657907,
+        "zM": 2.8677835548429838,
+        "nb3M": 3.5934770107269287
+      },
+      {
+        "xyOn1440x810": [
+          894,
+          776
+        ],
+        "rayM": 3.121084311292589,
+        "zM": 2.8677835548429838,
+        "nb3M": 3.809603452682495
+      }
+    ],
+    "results": {
+      "rayM": {
+        "raw": {
+          "coefficients": [],
+          "separateSideTerrain": {
+            "n": 12,
+            "biasM": 0.5660841657331984,
+            "medianAbsoluteM": 0.54491253980263,
+            "meanAbsoluteM": 0.5696491398146286,
+            "rmseM": 0.6948700053805998,
+            "maxAbsoluteM": 1.291696299956263
+          },
+          "leaveOneRowOut": {
+            "n": 35,
+            "biasM": 0.9537705082228272,
+            "medianAbsoluteM": 0.9116814361161718,
+            "meanAbsoluteM": 0.9537705082228272,
+            "rmseM": 1.000357325010761,
+            "maxAbsoluteM": 1.5892738538875681
+          },
+          "leaveOneColumnOut": {
+            "n": 35,
+            "biasM": 0.9537705082228269,
+            "medianAbsoluteM": 0.9116814361161718,
+            "meanAbsoluteM": 0.9537705082228269,
+            "rmseM": 1.0003573250107611,
+            "maxAbsoluteM": 1.5892738538875681
+          },
+          "stoneDifferences": [
+            {
+              "name": "inscribed front / inclined right slab",
+              "xyA": [
+                1046,
+                598
+              ],
+              "xyB": [
+                1113,
+                598
+              ],
+              "proxyBMinusAM": 0.0705324227606372,
+              "nb3BMinusAM": 0.09142065048217773
+            },
+            {
+              "name": "upper ledge / recessed seam",
+              "xyA": [
+                1068,
+                623
+              ],
+              "xyB": [
+                1068,
+                634
+              ],
+              "proxyBMinusAM": 0.05039823811556454,
+              "nb3BMinusAM": -0.0959625244140625
+            },
+            {
+              "name": "upper ledge centre / right flank",
+              "xyA": [
+                1074,
+                622
+              ],
+              "xyB": [
+                1148,
+                622
+              ],
+              "proxyBMinusAM": 0.1279656991984317,
+              "nb3BMinusAM": 0.0
+            },
+            {
+              "name": "middle layer front / recessed seam",
+              "xyA": [
+                1070,
+                660
+              ],
+              "xyB": [
+                1070,
+                674
+              ],
+              "proxyBMinusAM": 0.07729530092771109,
+              "nb3BMinusAM": 0.0
+            },
+            {
+              "name": "base upright face / lateral stone",
+              "xyA": [
+                1090,
+                713
+              ],
+              "xyB": [
+                1155,
+                713
+              ],
+              "proxyBMinusAM": 0.12841354723210996,
+              "nb3BMinusAM": 0.20688915252685547
+            },
+            {
+              "name": "same layer centre / left flank",
+              "xyA": [
+                1064,
+                642
+              ],
+              "xyB": [
+                991,
+                642
+              ],
+              "proxyBMinusAM": 0.14056736545365123,
+              "nb3BMinusAM": 0.45500946044921875
+            }
+          ]
+        },
+        "scale": {
+          "coefficients": [
+            0.7846830839670231
+          ],
+          "separateSideTerrain": {
+            "n": 12,
+            "biasM": -0.32422631809700647,
+            "medianAbsoluteM": 0.30370362908352955,
+            "meanAbsoluteM": 0.3851708106871811,
+            "rmseM": 0.4606833256824244,
+            "maxAbsoluteM": 0.7830813714317584
+          },
+          "leaveOneRowOut": {
+            "n": 35,
+            "biasM": 0.010187756465116911,
+            "medianAbsoluteM": 0.19988502378373596,
+            "meanAbsoluteM": 0.19060105053686016,
+            "rmseM": 0.22204998364191497,
+            "maxAbsoluteM": 0.4755186099641673
+          },
+          "leaveOneColumnOut": {
+            "n": 35,
+            "biasM": 0.024967491662026043,
+            "medianAbsoluteM": 0.1545032910810975,
+            "meanAbsoluteM": 0.1584204833137457,
+            "rmseM": 0.1935452493665321,
+            "maxAbsoluteM": 0.4546894788950091
+          },
+          "stoneDifferences": [
+            {
+              "name": "inscribed front / inclined right slab",
+              "xyA": [
+                1046,
+                598
+              ],
+              "xyB": [
+                1113,
+                598
+              ],
+              "proxyBMinusAM": 0.0705324227606372,
+              "nb3BMinusAM": 0.0717362379586266
+            },
+            {
+              "name": "upper ledge / recessed seam",
+              "xyA": [
+                1068,
+                623
+              ],
+              "xyB": [
+                1068,
+                634
+              ],
+              "proxyBMinusAM": 0.05039823811556454,
+              "nb3BMinusAM": -0.07530016960248753
+            },
+            {
+              "name": "upper ledge centre / right flank",
+              "xyA": [
+                1074,
+                622
+              ],
+              "xyB": [
+                1148,
+                622
+              ],
+              "proxyBMinusAM": 0.1279656991984317,
+              "nb3BMinusAM": 0.0
+            },
+            {
+              "name": "middle layer front / recessed seam",
+              "xyA": [
+                1070,
+                660
+              ],
+              "xyB": [
+                1070,
+                674
+              ],
+              "proxyBMinusAM": 0.07729530092771109,
+              "nb3BMinusAM": 0.0
+            },
+            {
+              "name": "base upright face / lateral stone",
+              "xyA": [
+                1090,
+                713
+              ],
+              "xyB": [
+                1155,
+                713
+              ],
+              "proxyBMinusAM": 0.12841354723210996,
+              "nb3BMinusAM": 0.1623424182440969
+            },
+            {
+              "name": "same layer centre / left flank",
+              "xyA": [
+                1064,
+                642
+              ],
+              "xyB": [
+                991,
+                642
+              ],
+              "proxyBMinusAM": 0.14056736545365123,
+              "nb3BMinusAM": 0.3570382266594643
+            }
+          ]
+        },
+        "inverseAffine": {
+          "coefficients": [
+            0.6905298333473515,
+            0.13656713738726026
+          ],
+          "separateSideTerrain": {
+            "n": 12,
+            "biasM": -0.28560212711601124,
+            "medianAbsoluteM": 0.27048651857865846,
+            "meanAbsoluteM": 0.2931200856390824,
+            "rmseM": 0.38017864724805567,
+            "maxAbsoluteM": 0.6570731064856403
+          },
+          "leaveOneRowOut": {
+            "n": 35,
+            "biasM": -0.0012044743175678083,
+            "medianAbsoluteM": 0.01679206108520681,
+            "meanAbsoluteM": 0.022619853915260675,
+            "rmseM": 0.028985647330432115,
+            "maxAbsoluteM": 0.08312109408228219
+          },
+          "leaveOneColumnOut": {
+            "n": 35,
+            "biasM": -0.00024992796749988397,
+            "medianAbsoluteM": 0.019973171747678098,
+            "meanAbsoluteM": 0.027315096557879365,
+            "rmseM": 0.03431004150615991,
+            "maxAbsoluteM": 0.08811007938683213
+          },
+          "stoneDifferences": [
+            {
+              "name": "inscribed front / inclined right slab",
+              "xyA": [
+                1046,
+                598
+              ],
+              "xyB": [
+                1113,
+                598
+              ],
+              "proxyBMinusAM": 0.0705324227606372,
+              "nb3BMinusAM": 0.03809778445405421
+            },
+            {
+              "name": "upper ledge / recessed seam",
+              "xyA": [
+                1068,
+                623
+              ],
+              "xyB": [
+                1068,
+                634
+              ],
+              "proxyBMinusAM": 0.05039823811556454,
+              "nb3BMinusAM": -0.041593442480134524
+            },
+            {
+              "name": "upper ledge centre / right flank",
+              "xyA": [
+                1074,
+                622
+              ],
+              "xyB": [
+                1148,
+                622
+              ],
+              "proxyBMinusAM": 0.1279656991984317,
+              "nb3BMinusAM": 0.0
+            },
+            {
+              "name": "middle layer front / recessed seam",
+              "xyA": [
+                1070,
+                660
+              ],
+              "xyB": [
+                1070,
+                674
+              ],
+              "proxyBMinusAM": 0.07729530092771109,
+              "nb3BMinusAM": 0.0
+            },
+            {
+              "name": "base upright face / lateral stone",
+              "xyA": [
+                1090,
+                713
+              ],
+              "xyB": [
+                1155,
+                713
+              ],
+              "proxyBMinusAM": 0.12841354723210996,
+              "nb3BMinusAM": 0.09013048236544252
+            },
+            {
+              "name": "same layer centre / left flank",
+              "xyA": [
+                1064,
+                642
+              ],
+              "xyB": [
+                991,
+                642
+              ],
+              "proxyBMinusAM": 0.14056736545365123,
+              "nb3BMinusAM": 0.19051745936970255
+            }
+          ]
+        }
+      },
+      "zM": {
+        "raw": {
+          "coefficients": [],
+          "separateSideTerrain": {
+            "n": 12,
+            "biasM": 1.0075355292417196,
+            "medianAbsoluteM": 0.925279604387468,
+            "meanAbsoluteM": 1.0075355292417196,
+            "rmseM": 1.0453663780639628,
+            "maxAbsoluteM": 1.4980744742680638
+          },
+          "leaveOneRowOut": {
+            "n": 35,
+            "biasM": 1.1498161262757272,
+            "medianAbsoluteM": 1.1054686064177321,
+            "meanAbsoluteM": 1.1498161262757272,
+            "rmseM": 1.183200399375772,
+            "maxAbsoluteM": 1.7513547022846478
+          },
+          "leaveOneColumnOut": {
+            "n": 35,
+            "biasM": 1.1498161262757272,
+            "medianAbsoluteM": 1.1054686064177321,
+            "meanAbsoluteM": 1.1498161262757272,
+            "rmseM": 1.183200399375772,
+            "maxAbsoluteM": 1.7513547022846478
+          },
+          "stoneDifferences": [
+            {
+              "name": "inscribed front / inclined right slab",
+              "xyA": [
+                1046,
+                598
+              ],
+              "xyB": [
+                1113,
+                598
+              ],
+              "proxyBMinusAM": -0.0015483642890519178,
+              "nb3BMinusAM": 0.09142065048217773
+            },
+            {
+              "name": "upper ledge / recessed seam",
+              "xyA": [
+                1068,
+                623
+              ],
+              "xyB": [
+                1068,
+                634
+              ],
+              "proxyBMinusAM": 0.03960629685083239,
+              "nb3BMinusAM": -0.0959625244140625
+            },
+            {
+              "name": "upper ledge centre / right flank",
+              "xyA": [
+                1074,
+                622
+              ],
+              "xyB": [
+                1148,
+                622
+              ],
+              "proxyBMinusAM": 0.03981001969726705,
+              "nb3BMinusAM": 0.0
+            },
+            {
+              "name": "middle layer front / recessed seam",
+              "xyA": [
+                1070,
+                660
+              ],
+              "xyB": [
+                1070,
+                674
+              ],
+              "proxyBMinusAM": 0.06050586805333369,
+              "nb3BMinusAM": 0.0
+            },
+            {
+              "name": "base upright face / lateral stone",
+              "xyA": [
+                1090,
+                713
+              ],
+              "xyB": [
+                1155,
+                713
+              ],
+              "proxyBMinusAM": 0.04769782935083544,
+              "nb3BMinusAM": 0.20688915252685547
+            },
+            {
+              "name": "same layer centre / left flank",
+              "xyA": [
+                1064,
+                642
+              ],
+              "xyB": [
+                991,
+                642
+              ],
+              "proxyBMinusAM": 0.1937872923998909,
+              "nb3BMinusAM": 0.45500946044921875
+            }
+          ]
+        },
+        "scale": {
+          "coefficients": [
+            0.7370930962851436
+          ],
+          "separateSideTerrain": {
+            "n": 12,
+            "biasM": -0.0795540360427192,
+            "medianAbsoluteM": 0.16537466147796764,
+            "meanAbsoluteM": 0.1548315080441257,
+            "rmseM": 0.1765205846905349,
+            "maxAbsoluteM": 0.26540788890007816
+          },
+          "leaveOneRowOut": {
+            "n": 35,
+            "biasM": 0.014705203290159119,
+            "medianAbsoluteM": 0.14566206427817008,
+            "meanAbsoluteM": 0.13929466723362424,
+            "rmseM": 0.16474938025055383,
+            "maxAbsoluteM": 0.38449524102884514
+          },
+          "leaveOneColumnOut": {
+            "n": 35,
+            "biasM": 0.01921334145337107,
+            "medianAbsoluteM": 0.12232418402751266,
+            "meanAbsoluteM": 0.12032937982687855,
+            "rmseM": 0.1477746074152917,
+            "maxAbsoluteM": 0.37700241625822484
+          },
+          "stoneDifferences": [
+            {
+              "name": "inscribed front / inclined right slab",
+              "xyA": [
+                1046,
+                598
+              ],
+              "xyB": [
+                1113,
+                598
+              ],
+              "proxyBMinusAM": -0.0015483642890519178,
+              "nb3BMinusAM": 0.06738553032830996
+            },
+            {
+              "name": "upper ledge / recessed seam",
+              "xyA": [
+                1068,
+                623
+              ],
+              "xyB": [
+                1068,
+                634
+              ],
+              "proxyBMinusAM": 0.03960629685083239,
+              "nb3BMinusAM": -0.07073331424770002
+            },
+            {
+              "name": "upper ledge centre / right flank",
+              "xyA": [
+                1074,
+                622
+              ],
+              "xyB": [
+                1148,
+                622
+              ],
+              "proxyBMinusAM": 0.03981001969726705,
+              "nb3BMinusAM": 0.0
+            },
+            {
+              "name": "middle layer front / recessed seam",
+              "xyA": [
+                1070,
+                660
+              ],
+              "xyB": [
+                1070,
+                674
+              ],
+              "proxyBMinusAM": 0.06050586805333369,
+              "nb3BMinusAM": 0.0
+            },
+            {
+              "name": "base upright face / lateral stone",
+              "xyA": [
+                1090,
+                713
+              ],
+              "xyB": [
+                1155,
+                713
+              ],
+              "proxyBMinusAM": 0.04769782935083544,
+              "nb3BMinusAM": 0.15249656602382933
+            },
+            {
+              "name": "same layer centre / left flank",
+              "xyA": [
+                1064,
+                642
+              ],
+              "xyB": [
+                991,
+                642
+              ],
+              "proxyBMinusAM": 0.1937872923998909,
+              "nb3BMinusAM": 0.3353843320415475
+            }
+          ]
+        },
+        "inverseAffine": {
+          "coefficients": [
+            0.8634593430882677,
+            0.1149290708288645
+          ],
+          "separateSideTerrain": {
+            "n": 12,
+            "biasM": -0.04808280907571386,
+            "medianAbsoluteM": 0.06930723054032084,
+            "meanAbsoluteM": 0.07196736274280353,
+            "rmseM": 0.07954623583323359,
+            "maxAbsoluteM": 0.1469478204363459
+          },
+          "leaveOneRowOut": {
+            "n": 35,
+            "biasM": -0.00010974426442560415,
+            "medianAbsoluteM": 0.019169663425890437,
+            "meanAbsoluteM": 0.021379348896359382,
+            "rmseM": 0.028002058432601222,
+            "maxAbsoluteM": 0.053079791531989606
+          },
+          "leaveOneColumnOut": {
+            "n": 35,
+            "biasM": -0.00012374225685976014,
+            "medianAbsoluteM": 0.020868170449426238,
+            "meanAbsoluteM": 0.02522491157351796,
+            "rmseM": 0.03276374115323957,
+            "maxAbsoluteM": 0.06419028700912621
+          },
+          "stoneDifferences": [
+            {
+              "name": "inscribed front / inclined right slab",
+              "xyA": [
+                1046,
+                598
+              ],
+              "xyB": [
+                1113,
+                598
+              ],
+              "proxyBMinusAM": -0.0015483642890519178,
+              "nb3BMinusAM": 0.0423267760755599
+            },
+            {
+              "name": "upper ledge / recessed seam",
+              "xyA": [
+                1068,
+                623
+              ],
+              "xyB": [
+                1068,
+                634
+              ],
+              "proxyBMinusAM": 0.03960629685083239,
+              "nb3BMinusAM": -0.045833579264142
+            },
+            {
+              "name": "upper ledge centre / right flank",
+              "xyA": [
+                1074,
+                622
+              ],
+              "xyB": [
+                1148,
+                622
+              ],
+              "proxyBMinusAM": 0.03981001969726705,
+              "nb3BMinusAM": 0.0
+            },
+            {
+              "name": "middle layer front / recessed seam",
+              "xyA": [
+                1070,
+                660
+              ],
+              "xyB": [
+                1070,
+                674
+              ],
+              "proxyBMinusAM": 0.06050586805333369,
+              "nb3BMinusAM": 0.0
+            },
+            {
+              "name": "base upright face / lateral stone",
+              "xyA": [
+                1090,
+                713
+              ],
+              "xyB": [
+                1155,
+                713
+              ],
+              "proxyBMinusAM": 0.04769782935083544,
+              "nb3BMinusAM": 0.09921075631717446
+            },
+            {
+              "name": "same layer centre / left flank",
+              "xyA": [
+                1064,
+                642
+              ],
+              "xyB": [
+                991,
+                642
+              ],
+              "proxyBMinusAM": 0.1937872923998909,
+              "nb3BMinusAM": 0.2114385193495396
+            }
+          ]
+        }
+      }
+    }
+  }
+}

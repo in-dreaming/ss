@@ -1,0 +1,143 @@
+{
+  "url": "http://127.0.0.1:5237/scenes/meadow_dance/index.html?view=flora",
+  "browser": "158.0.8127.108",
+  "checks": [
+    {
+      "name": "Stage keeps the full landscape aspect ratio",
+      "ok": true
+    },
+    {
+      "name": "GPU backplate matches the source photograph within 1% of the RGB range",
+      "ok": true
+    },
+    {
+      "name": "Near ground visibly changes at the default settings",
+      "ok": true
+    },
+    {
+      "name": "Distant peaks and valley pixels match the photograph",
+      "ok": true
+    },
+    {
+      "name": "Engraved stone face and upper flags retain their photographed pixels",
+      "ok": true
+    },
+    {
+      "name": "Restoring a paused scene returns the same pixels",
+      "ok": true
+    },
+    {
+      "name": "Zero vegetation settings restore the plate",
+      "ok": true
+    },
+    {
+      "name": "Grass density changes rendered foreground pixels",
+      "ok": true
+    },
+    {
+      "name": "Adding flowers changes rendered foreground pixels",
+      "ok": true
+    },
+    {
+      "name": "Pausing freezes the wind deformation",
+      "ok": true
+    },
+    {
+      "name": "Wind advances the visible vegetation",
+      "ok": true
+    },
+    {
+      "name": "Zero wind holds the vegetation still",
+      "ok": true
+    },
+    {
+      "name": "Root sampling is independent of viewport size",
+      "ok": true
+    },
+    {
+      "name": "Narrow view keeps the full image and controls within the page",
+      "ok": true
+    },
+    {
+      "name": "Narrow view renders vegetation",
+      "ok": true
+    },
+    {
+      "name": "Browser completed without resource or renderer errors",
+      "ok": true
+    }
+  ],
+  "measurements": {
+    "viewport": [
+      1300,
+      731
+    ],
+    "photoMeanAbsoluteErrorRGB8": 2.096765440138934,
+    "defaultVegetation": {
+      "changed": 78307,
+      "count": 227500,
+      "fraction": 0.34420659340659343
+    },
+    "distantPeaksAndValley": {
+      "changed": 0,
+      "count": 617500,
+      "fraction": 0
+    },
+    "maniStoneFace": {
+      "changed": 0,
+      "count": 560,
+      "fraction": 0
+    },
+    "lowerCairn": {
+      "changed": 0,
+      "count": 3640,
+      "fraction": 0
+    },
+    "upperFlags": {
+      "changed": 0,
+      "count": 21158,
+      "fraction": 0
+    },
+    "grass": {
+      "changed": 98270,
+      "count": 227500,
+      "fraction": 0.431956043956044
+    },
+    "flowers": {
+      "changed": 23892,
+      "count": 227500,
+      "fraction": 0.10501978021978021
+    },
+    "motion": {
+      "changed": 87424,
+      "count": 227500,
+      "fraction": 0.3842813186813187
+    },
+    "windless": {
+      "changed": 0,
+      "count": 227500,
+      "fraction": 0
+    },
+    "frameIntervalMs": {
+      "source": "requestAnimationFrame, 90 intervals, desktop default scene",
+      "median": 16.699999999999818,
+      "p95": 16.799999999999955,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 SUPER (0x00002702) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "mobileGround": {
+      "changed": 6805,
+      "count": 17934,
+      "fraction": 0.3794468607114977
+    },
+    "mobile": {
+      "width": 366,
+      "height": 206,
+      "documentWidth": 390
+    },
+    "sites": {
+      "desktop": 3002,
+      "mobile": 3002
+    }
+  },
+  "errors": []
+}

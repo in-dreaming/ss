@@ -1,0 +1,469 @@
+{
+  "url": "http://127.0.0.1:5189/?scene=alpine-pass&dancerHead=eve&hair=tinyNeDO&shot=hair&frame=349&qa=1&still=1",
+  "frameTime": 0.033333,
+  "takes": [
+    {
+      "name": "turn-comparison",
+      "start": 349,
+      "end": 360,
+      "hour": 8.166666666666666,
+      "rate": 20,
+      "step": 0.5,
+      "frames": [
+        {
+          "frame": 349,
+          "seconds": 11.599884000000001,
+          "identical": false,
+          "hash": "3deb87b055ca7b25473942a2594a7bfea3eba5a55d2f1bd81b885bc4f3745323"
+        },
+        {
+          "frame": 349.5,
+          "seconds": 11.6165505,
+          "identical": false,
+          "hash": "812c22ba047539b8f7d132b59b5735b9424649da641972d1c7b7caa37934d4f7"
+        },
+        {
+          "frame": 350,
+          "seconds": 11.633217,
+          "identical": false,
+          "hash": "1ea383b81be0daa3641010ccad842db1a3e45d877311588052b1ea6910e85be7"
+        },
+        {
+          "frame": 350.5,
+          "seconds": 11.649883500000001,
+          "identical": false,
+          "hash": "0acbaaa0fbab5849a0f6ff21828f152caa39bc0789605a1ab98756d2e358d012"
+        },
+        {
+          "frame": 351,
+          "seconds": 11.66655,
+          "identical": false,
+          "hash": "b4ec4a46cc5475ace10174e3029f8da05b724e60c226d91efba09f581bb74eeb"
+        },
+        {
+          "frame": 351.5,
+          "seconds": 11.6832165,
+          "identical": false,
+          "hash": "133e42cc8e01a2ed8bc89368d6160e83c3272885026f76c6c96d3bbb3cc3d055"
+        },
+        {
+          "frame": 352,
+          "seconds": 11.699883,
+          "identical": false,
+          "hash": "f284571d51db58dad1024f344d32cfb3a008ee4276b24b55f96a81b69a377add"
+        },
+        {
+          "frame": 352.5,
+          "seconds": 11.716549500000001,
+          "identical": false,
+          "hash": "7a5c9d769f997f84073bebacce9ebef19b24b04fd6e3319109b0dbbeb715484a"
+        },
+        {
+          "frame": 353,
+          "seconds": 11.733216,
+          "identical": false,
+          "hash": "4147798a10aefae35cc502d2868bfb29cd671c3910ec7948d46eb5d703954ae1"
+        },
+        {
+          "frame": 353.5,
+          "seconds": 11.7498825,
+          "identical": false,
+          "hash": "71357508e3f211ae0d14494d993026e2a38fd9542c813a9f0dcfe65c662902a6"
+        },
+        {
+          "frame": 354,
+          "seconds": 11.766549000000001,
+          "identical": false,
+          "hash": "0d783dcddde1872d84d783b2024d9186340dca7ab4f9277ed27dddbe738325b8"
+        },
+        {
+          "frame": 354.5,
+          "seconds": 11.7832155,
+          "identical": false,
+          "hash": "48a21c527888ca2fec60a08a058129c895475bd41ce54856d86f6b171ca23079"
+        },
+        {
+          "frame": 355,
+          "seconds": 11.799882,
+          "identical": false,
+          "hash": "5bd85bb4042c328f9ccd82e4e3d2a167c581948f2e599d70c0c979d9b81c4ab9"
+        },
+        {
+          "frame": 355.5,
+          "seconds": 11.8165485,
+          "identical": false,
+          "hash": "b8483b121c8f768a87939ade295878aef2d7d20ba07d0db0423f670b0d2979f9"
+        },
+        {
+          "frame": 356,
+          "seconds": 11.833215000000001,
+          "identical": false,
+          "hash": "0666e15c99bf574fd71cd2353bbe5940ef21928e0031de002a9efb4a37209c0c"
+        },
+        {
+          "frame": 356.5,
+          "seconds": 11.8498815,
+          "identical": false,
+          "hash": "18b10ca8fb43d96a3f873e143759217975c7ce1fc4a9eb502ebef5c090f79c23"
+        },
+        {
+          "frame": 357,
+          "seconds": 11.866548,
+          "identical": false,
+          "hash": "c9855999c48adb3fdb237a491c91df27bd874ac04c1c2d720c159df76650691a"
+        },
+        {
+          "frame": 357.5,
+          "seconds": 11.883214500000001,
+          "identical": false,
+          "hash": "8512f011fb19158c7e734558b1808a6b39b4a91f013972282479bc1001ea94de"
+        },
+        {
+          "frame": 358,
+          "seconds": 11.899881,
+          "identical": false,
+          "hash": "60abfabb5e3b3190dcc7a8484a770cf41e080f38b35305903f645b21c58d58e7"
+        },
+        {
+          "frame": 358.5,
+          "seconds": 11.9165475,
+          "identical": false,
+          "hash": "6e53a06ecae8f6aad29ca02b483d8d5976525977fdaa2665366f9c4c7a27c8be"
+        },
+        {
+          "frame": 359,
+          "seconds": 11.933214000000001,
+          "identical": false,
+          "hash": "0e097c6f38f57122dfc229f1cbfc93f584c1652563066d5056d82a01ccf8aba0"
+        },
+        {
+          "frame": 359.5,
+          "seconds": 11.9498805,
+          "identical": false,
+          "hash": "74030195ce26e299f28a0d77718f2b9a6759328a5032c8cc0bdf4483825b6240"
+        },
+        {
+          "frame": 360,
+          "seconds": 11.966547,
+          "identical": false,
+          "hash": "c4216c0a0eb0c40b5ca55c502aefb3c9f637a34f7e327b3c92fe3709ae92bbf3"
+        }
+      ],
+      "encoded": {
+        "width": 1684,
+        "height": 684,
+        "r_frame_rate": "20/1",
+        "nb_read_frames": "23"
+      }
+    },
+    {
+      "name": "ponytail-comparison",
+      "start": 321,
+      "end": 366,
+      "hour": 15.666666666666666,
+      "rate": 15,
+      "step": 1,
+      "frames": [
+        {
+          "frame": 321,
+          "seconds": 10.66656,
+          "identical": false,
+          "hash": "0b7080e3d7c3aa5497f49eb38cf7eb916878581892c878bb0f25fc310515e517"
+        },
+        {
+          "frame": 322,
+          "seconds": 10.699893000000001,
+          "identical": false,
+          "hash": "d512d58437575fdefbacadec103f9373880766414921ebdc1a0f7a571ff66f79"
+        },
+        {
+          "frame": 323,
+          "seconds": 10.733226,
+          "identical": false,
+          "hash": "517887d01ed8d197b60a9186fe37496ba3ba885663868f27be868f48de8f2e21"
+        },
+        {
+          "frame": 324,
+          "seconds": 10.766559,
+          "identical": false,
+          "hash": "31e7d8b10b7e4f823560a6cd003d3f8f42b8e157d00751e1e9359dd0d73d6cbc"
+        },
+        {
+          "frame": 325,
+          "seconds": 10.799892,
+          "identical": false,
+          "hash": "e93df691ca86bab8d0d3286333c0c9898394929f705fc9f081b45917f8a76d50"
+        },
+        {
+          "frame": 326,
+          "seconds": 10.833225,
+          "identical": false,
+          "hash": "027ed396a96113ae9e9ea69c74bab96b68f006792c66ed6adec95393d451b499"
+        },
+        {
+          "frame": 327,
+          "seconds": 10.866558000000001,
+          "identical": false,
+          "hash": "21e89f23c72f70b06cff3b6c462bad3318559f6bb3278162d1f193f58ec4beb1"
+        },
+        {
+          "frame": 328,
+          "seconds": 10.899891,
+          "identical": false,
+          "hash": "e8e82225d76d6ef889a22d17d4191222906a5645687227f0891ba23c07b12b25"
+        },
+        {
+          "frame": 329,
+          "seconds": 10.933224000000001,
+          "identical": false,
+          "hash": "ffedbea1870cf38afaa41e030939be5a29c4a5c4ce79d9c78ce1a7f0b7b13966"
+        },
+        {
+          "frame": 330,
+          "seconds": 10.966557,
+          "identical": false,
+          "hash": "1a4bb8442c6ad6b263cb8ce242329e5ddf8713dec3d06f1a1ca30fe8bb0288c8"
+        },
+        {
+          "frame": 331,
+          "seconds": 10.99989,
+          "identical": false,
+          "hash": "fc782809a92c004661419e5220d2e1f1723d2998577b5ba2b458ed1e4c701999"
+        },
+        {
+          "frame": 332,
+          "seconds": 11.033223000000001,
+          "identical": false,
+          "hash": "0f7c32cbd0d240007f38c4bbf49e1afbe3f498d8fe135cc90bd91da1b55df256"
+        },
+        {
+          "frame": 333,
+          "seconds": 11.066556,
+          "identical": false,
+          "hash": "1fd0be78cf51343f7b2b21e501927c6bb6f9604121764bbcd3ca70400161056d"
+        },
+        {
+          "frame": 334,
+          "seconds": 11.099889000000001,
+          "identical": false,
+          "hash": "c5a1e34e1ce915130fd0bc6de601a860e25970aecedc52fad8b8ed819c462a00"
+        },
+        {
+          "frame": 335,
+          "seconds": 11.133222,
+          "identical": false,
+          "hash": "9f8e07f36428eb38c5b97a76a595f8443a4fba33489b4de773867c2b54975689"
+        },
+        {
+          "frame": 336,
+          "seconds": 11.166555,
+          "identical": false,
+          "hash": "f0a36b82f3b1ba39285ac9411dbeeb2eab44655f221876636ad93a89bae44841"
+        },
+        {
+          "frame": 337,
+          "seconds": 11.199888000000001,
+          "identical": false,
+          "hash": "0db98d5d9c6975d5613659553fccfa55dfd5aef4e5176332201aa1b308f85989"
+        },
+        {
+          "frame": 338,
+          "seconds": 11.233221,
+          "identical": false,
+          "hash": "95bee7fcfae66891bdae85e962bc74265d939d0323b3cfffdcd2bd1b4c945374"
+        },
+        {
+          "frame": 339,
+          "seconds": 11.266554000000001,
+          "identical": false,
+          "hash": "8f9f93011afcd3c660cddc67d132fabc1a393710d287b84b6411ac4b31c57915"
+        },
+        {
+          "frame": 340,
+          "seconds": 11.299887,
+          "identical": false,
+          "hash": "b487355bd010c0a0bba7f286526c7ea1d5bde2dd8437272b60340692a9067265"
+        },
+        {
+          "frame": 341,
+          "seconds": 11.33322,
+          "identical": false,
+          "hash": "f71965daa95cb7e86b04e089c14245a685493a5079ad9fa5bd4cc45f4fe32b18"
+        },
+        {
+          "frame": 342,
+          "seconds": 11.366553,
+          "identical": false,
+          "hash": "63218f01be46a02bb04eb14e85a8a2a7508c4085d61f75fac44a4f801ebdd57b"
+        },
+        {
+          "frame": 343,
+          "seconds": 11.399886,
+          "identical": false,
+          "hash": "9fb379d9760a798c69c39d4ad0db5e669801a6e1e6411d930fa569854ed4c3c6"
+        },
+        {
+          "frame": 344,
+          "seconds": 11.433219000000001,
+          "identical": false,
+          "hash": "66d88f7d5e63a1c9e1eedbfe535dca77e7a85bbaac1759224da94b6e23e95d52"
+        },
+        {
+          "frame": 345,
+          "seconds": 11.466552,
+          "identical": false,
+          "hash": "64234fb33f09f68c843d9fb02ac2db6312acd4469c6b588d2f0e4e8b68f60e56"
+        },
+        {
+          "frame": 346,
+          "seconds": 11.499885,
+          "identical": false,
+          "hash": "ebc57267ce6e1c99ed82ea0bfaa18c88f866739d5d5ddb1bdc03f9e696685d74"
+        },
+        {
+          "frame": 347,
+          "seconds": 11.533218,
+          "identical": false,
+          "hash": "ca5dbf7f3f1dfec7953c55b25f5df052320a415ff36fceec95562ba6b61ca9bf"
+        },
+        {
+          "frame": 348,
+          "seconds": 11.566551,
+          "identical": false,
+          "hash": "5e0b7667427b504061c0d98c7399d3c69ecf3ed70ae83d7b67d874b85939b821"
+        },
+        {
+          "frame": 349,
+          "seconds": 11.599884000000001,
+          "identical": false,
+          "hash": "2d1ede065f39b8ae4518d5c49b0284bc999e1f8b71a3f065c954cbe1781d7cfd"
+        },
+        {
+          "frame": 350,
+          "seconds": 11.633217,
+          "identical": false,
+          "hash": "b2c07fc53dc12b739a67b5017d72e94d8f5e640ae84b255b34ee0b2c3e310265"
+        },
+        {
+          "frame": 351,
+          "seconds": 11.66655,
+          "identical": false,
+          "hash": "7c5610b07e4ca9276b17d3fc680c5ccd181f1b91eeeab85eccbada40a883dd66"
+        },
+        {
+          "frame": 352,
+          "seconds": 11.699883,
+          "identical": false,
+          "hash": "35f9ff1c697ba5532e1deed43358004eddb9b9b4f3375ff118920f4425200301"
+        },
+        {
+          "frame": 353,
+          "seconds": 11.733216,
+          "identical": false,
+          "hash": "90b90b2f39d763967f74cad0dc07fa696201f3021088b6e0442f0cf152839e8f"
+        },
+        {
+          "frame": 354,
+          "seconds": 11.766549000000001,
+          "identical": false,
+          "hash": "1ed9a8d5871a7dcecb5b7542f7b7525158df1d0acb387d29c8bf9ce382cee420"
+        },
+        {
+          "frame": 355,
+          "seconds": 11.799882,
+          "identical": false,
+          "hash": "1f1b6a883fb57b5c3dfa72aaf8464844509764ceae87fd6f32c2dcbafba1eeb9"
+        },
+        {
+          "frame": 356,
+          "seconds": 11.833215000000001,
+          "identical": false,
+          "hash": "d8d28121a1f829d4c774de09ec92a27082856314a46280937ba726832bf33ee9"
+        },
+        {
+          "frame": 357,
+          "seconds": 11.866548,
+          "identical": false,
+          "hash": "a32461c63d06b578509b6baea7e01438e3a7ee88c679ae69d67669b082e67817"
+        },
+        {
+          "frame": 358,
+          "seconds": 11.899881,
+          "identical": false,
+          "hash": "37ce682765594afb216af93f82863d610837d62a4ee6ed72f7f62d7747190fc3"
+        },
+        {
+          "frame": 359,
+          "seconds": 11.933214000000001,
+          "identical": false,
+          "hash": "dd7a28578a07e748e9c1abf86683264f2c5bd92143a4ab9c5f7dff0ee26a9ec4"
+        },
+        {
+          "frame": 360,
+          "seconds": 11.966547,
+          "identical": false,
+          "hash": "e090cd6ba5cc368186f90670eb520f6dd3a3664e67eed39e62ec23a8299b8b6f"
+        },
+        {
+          "frame": 361,
+          "seconds": 11.999880000000001,
+          "identical": false,
+          "hash": "2ee0c6fb8a0273abf6be7248efd13fc5a0df8e96841c0c81bdea333a2cd77de5"
+        },
+        {
+          "frame": 362,
+          "seconds": 12.033213,
+          "identical": false,
+          "hash": "76e5be0fc87ff215b0e1e4e3b33ca7ba41d6347a9a48bd4f1abfc235e5764b3f"
+        },
+        {
+          "frame": 363,
+          "seconds": 12.066546,
+          "identical": false,
+          "hash": "22d9a3a4ddab07f0b637db93266ccb01abbaa66930041b47c55765dfa9dfad49"
+        },
+        {
+          "frame": 364,
+          "seconds": 12.099879000000001,
+          "identical": false,
+          "hash": "3e051cdd40ecc1047a7858737b6a07f9ddd7cdfb669079b1dc58220e7d132d68"
+        },
+        {
+          "frame": 365,
+          "seconds": 12.133212,
+          "identical": false,
+          "hash": "fb38f1307e812e28cb4966321c7b176649d19c3e6eec9abffedc1e1539804c40"
+        },
+        {
+          "frame": 366,
+          "seconds": 12.166545000000001,
+          "identical": false,
+          "hash": "918ba176c1932320f5fdec8915a9a8bdbee5541e93df5007188e0dd5f87859c2"
+        }
+      ],
+      "encoded": {
+        "width": 1684,
+        "height": 684,
+        "r_frame_rate": "15/1",
+        "nb_read_frames": "46"
+      }
+    }
+  ],
+  "errors": [],
+  "pipeline": "deferred_screen_space",
+  "adapter": "lovelace",
+  "cacheSha256": "701b5b5dce46345b4bd294a7913a32c5c61dc916769a074f91b04271a370c2f8",
+  "midpointsSha256": "2eb8807ac00ddf4755789c4af102acbda126a1619b5b16e87890c9a20703800d",
+  "largeSeek": {
+    "from": 354,
+    "to": 115,
+    "first": {
+      "hdr": "e67416adea0320356f49c8ab2f62ca1f88d681c312bcfae04d3024657d7197bc",
+      "depth": "e48206eaa25af383d6908a170b8ff8ab670a423116b6bcfbde94564bcb363729"
+    },
+    "repeated": {
+      "hdr": "e67416adea0320356f49c8ab2f62ca1f88d681c312bcfae04d3024657d7197bc",
+      "depth": "e48206eaa25af383d6908a170b8ff8ab670a423116b6bcfbde94564bcb363729"
+    }
+  }
+}

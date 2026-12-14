@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><link rel="stylesheet" href="./studio.css"><title>飞天 · 汉服动态试装</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script></head>
+<body><header><div class="brand">SS <i></i> CHARACTER STUDIES</div><div class="edition">MOTION STUDY &nbsp; 01</div></header>
+<main><section class="title"><div><span class="eyebrow">敦煌舞蹈动作档案</span><h1>飞天 <b>／</b> <small>汉服动态试装</small></h1></div><div><a href="./free-fit/index.html">飞天披帛试装 ↗</a>　<a href="../../body/metahuman_hanfu/fitting.html">静态试装</a></div></section>
+<div class="layout"><div class="theater"><div class="stage"><canvas aria-label="飞天舞者实时三维试装，可拖动旋转"></canvas><span class="stagecap">舞台 <em>01</em></span><span class="stagemode" id="mode">正在准备</span><div id="loading" role="status">正在加载舞者、动作和汉服…</div></div>
+<section class="transport"><div class="playrow"><button id="play" disabled>播放</button><button id="prev" title="上一帧">−1 帧</button><button id="next" title="下一帧">+1 帧</button><output id="clock">0.00 / — 秒</output>
+<label class="speed">速度 <select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select></label></div>
+<input id="seek" type="range" min="0" max="744" value="0" step="1" aria-label="舞蹈时间轴"><div class="timefoot"><span id="frame">第 1 帧</span><label><input type="checkbox" id="loop" checked> 循环播放</label></div></section></div>
+<aside><p class="eyebrow">INSPECTION</p><h2>试装检查</h2><p class="sub">完整身体始终可见，便于观察皮肤穿出衣物的位置。</p>
+<fieldset><legend>布料</legend><div class="pills"><button data-sim="repair" aria-pressed="false">接触修复</button><button data-sim="yes" aria-pressed="true">原始 NeDO</button><button data-sim="finish" aria-pressed="false">旧防穿修正</button><button data-sim="no" aria-pressed="false">仅骨骼驱动</button></div></fieldset>
+<fieldset><legend>镜头</legend><div class="pills"><button data-shot="full" aria-pressed="true">全身</button><button data-shot="bust" aria-pressed="false">胸带</button><button data-shot="left" aria-pressed="false">左袖</button><button data-shot="right" aria-pressed="false">右袖</button></div><label class="region-inspect"><input type="checkbox" id="showregion"> 透视标出当前镜头的衣料</label></fieldset>
+<section class="checks"><h3>动作标记</h3><div id="events"><small>正在读取动作标记…</small></div></section><section class="audit"><h3>穿插测量</h3><p id="auditsum">正在读取实际衣料与蒙皮的离线测量…</p><div id="rows"></div><p id="framecontact" aria-live="off"></p><label id="heatlabel" hidden><input type="checkbox" id="heat"> 标出穿入点和衣边交点</label></section></aside></div>
+<footer><span>Aera · 齐胸汉服 · 01-1-FeiTian</span><span>拖动旋转 · 滚轮缩放 · 空格播放或暂停</span></footer></main><script type="module" src="./demo.js"></script></body></html>

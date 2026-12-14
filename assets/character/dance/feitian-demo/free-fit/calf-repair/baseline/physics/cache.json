@@ -1,0 +1,192 @@
+{
+  "schema": "ss-feitian-nedo/1",
+  "file": "positions.i16.bin",
+  "frameCount": 745,
+  "frameTime": 0.033333,
+  "duration": 24.799752,
+  "vertexCount": 588,
+  "triangles": 976,
+  "metresPerUnit": 0.0001,
+  "storage": "little-endian interleaved int16 XYZ. Add to interpolated pose guides. End sample is retained; no loop transition.",
+  "precision": "f16",
+  "source": "tinyNeDO",
+  "commit": "d191873e9884e951caafde9fc64914d63d9a00c0",
+  "model": "tiny_nedo_v3_w32",
+  "v3Active": true,
+  "fixture": false,
+  "bodyContourSampleVertices": 3912,
+  "stats": {
+    "skirt": {
+      "vertexCount": 429,
+      "pinCount": 33,
+      "samples": 319605,
+      "maxDrift": 0.32332450154374687,
+      "pinMaxError": 0,
+      "guideInside": 23763,
+      "solvedInside": 1869,
+      "guideDeepest": 0.07179125359821324,
+      "solvedDeepest": 0.07134036361628289,
+      "rmsDrift": 0.074201161425332,
+      "rawSolverRms": 0.06418026475614638,
+      "solverResidualRms": 0.05437382810772576
+    },
+    "ribbon": {
+      "vertexCount": 159,
+      "pinCount": 6,
+      "samples": 118455,
+      "maxDrift": 0.1864885021965537,
+      "pinMaxError": 0,
+      "guideInside": 387,
+      "solvedInside": 54,
+      "guideDeepest": 0.041819307901695364,
+      "solvedDeepest": 0.006019020409920174,
+      "rmsDrift": 0.12276729272772467,
+      "rawSolverRms": 0.12345595334322304,
+      "solverResidualRms": 0.12135166261417576
+    }
+  },
+  "step": {
+    "dt": 0.033333,
+    "substeps": 2,
+    "iterations": 5,
+    "mu": 30,
+    "ka": 30,
+    "gravity": 9.81,
+    "damping": 2.7,
+    "contactRadius": 0.007,
+    "queryRadius": 0.032,
+    "contactStiffness": 18000,
+    "friction": 0.3,
+    "floorY": 0.003,
+    "enableEE": true
+  },
+  "errorStats": {
+    "minY": 0.062421999871730804,
+    "maxY": 1.5750434398651123,
+    "maxDelta": 0.32332450154374687,
+    "saturated": 0
+  },
+  "regions": [
+    "skirt",
+    "ribbon"
+  ],
+  "restSha256": "d02ed367f1b5467bf47f081cc27f2bdd811c882537fdb73f67ef4448839a3da3",
+  "indicesSha256": "a0e1b73122379c8326105f19e515c82d51fd741624be2adc069f82fe093cce85",
+  "adapter": "lovelace",
+  "notes": "Aera four-piece fitting. The independent skirt and long ribbon share one collision solve; only their waist/shoulder attachments are pinned. Every pose uses the fitted source, v3 neural weights, moving skeletal capsules and edge-edge self-contact. RawSolverRms measures actual NeDO output against the driven guide before contact finishing; solverResidualRms is the final residual against that guide. These counts are proxy vertex/capsule measurements, not render-mesh penetration or winding tests. The NeDO/displacement statistics are from the pre-finish solve; surfaceFinish records the supplementary render-skin correction. slitRelease records the final right-front sliding constraint. Neural solve statistics and surfaceFinish describe the original input stage; the waistband is driven by beltGuide.",
+  "inputs": {
+    "../garment/proxy.json": "7043b3e7416081c79597ff8f6f2620d4bda5dffadaa596c2febfe57c722c1b5d",
+    "../garment/garment.mjs": "e307f19c719179b021553b6ad845cafd6b3c913cc5351d84902b49ea28876731",
+    "../../motion/feitian.bin": "513ae6ef3a5da738a2f60bc69cd4d10797347a801b7dfb753eb6cf8603bd8e3b",
+    "../../motion/clip.json": "fea90d21f03a947b0fc20746c7c9884add8ddc55c217ec5d11cab4a17c5e5b73",
+    "../../motion/player.js": "7c3e82d56937489ed827629eee75ab5bff273dee6ee40523f65bcb46c74c68f2",
+    "../../../../body/metahuman_hanfu/hanfu-dancer.glb": "1b71d554f23d7520cf2cd86de684a5ef6006d1183d0ad58d4b1594d2965aa5b0",
+    "../../wardrobe-study/feitian-garments.glb": "2201790257c2128a0188d876ee452717a2a3fcbfa9d97a68d29c62ee7efc5a3c",
+    "./contact-guides.js": "8f97bbeadd7980d31823bec939de6343b65160ed55c51ae7321616245d50ec59",
+    "./shoulder-bridge.js": "cb4c9770126cfd4d69d3930e9f480a8826c5c3cb91450b924d21d0918bfb38c7",
+    "./bake.js": "b3c760c5ebc7b43cd74398518de50695eb9d3ad90810fc94b08427fdf83e1047",
+    "../../physics/colliders.js": "14d3515c4aa48a534ac4d83f6056b2f91e7bfbe0aa53ffc627d036e5cfa54cb3",
+    "../../physics/guides.wgsl": "7d5c988893ba4b0bfaf4eaf1b8e76e284e8fb5ef2160816f891d6f553e9e1d81",
+    "../../physics/vendor/tiny-nedo/engine.js": "51fadf5881b706e216ebb6cb663fbf5ae79d5a6ad4d69811009baa5f0bdf8c92",
+    "../../physics/vendor/tiny-nedo/mesh.js": "0166f73e9a4edf65b00f4cfbcdaac8168f5ee03c2b4f7d8256f142f28f413596",
+    "../../physics/vendor/tiny-nedo/step_sequence.js": "136c07a97876fc5e4600a446c926735e5998d1a4116dc3d7dbcfdf68b95351c9",
+    "../../physics/vendor/tiny-nedo/uniforms.js": "f91ecf9002dba31b0fedc86b96bb83b839e086e5799dc3245c980c850c74bccc",
+    "../../physics/vendor/tiny-nedo/shaders/physics_grad.wgsl": "55d38c16927be313f92c9ba204bfbacc2f937f6acb2f5dbab854947c75ae08b9",
+    "../../physics/vendor/tiny-nedo/shaders/tet_grad.wgsl": "e9e50dd3df1cad849f03d369df26db13848884621879670237f4150934a3042f",
+    "../../physics/vendor/tiny-nedo/shaders/planar_dat.wgsl": "58f8af79a54c04af274c9e2386835a5eb7823a79fd1e2b6ff4cb43da7df3cdbc",
+    "../../physics/vendor/tiny-nedo/shaders/tiny_nedo_v3_super.wgsl": "f1889f7c3ff2e92a24cfa90a81a3ae9bc99d311a94fef57dac71142a1debcbb8",
+    "../../physics/vendor/tiny-nedo/shaders/tiny_nedo_v2_f16.wgsl": "0c1125be8f67068367b5dcd6cd8ab18c4ef8c1406208bc4bf9090a5e9d006269",
+    "../../physics/vendor/tiny-nedo/weights/tiny_nedo_v3_w32.f16.bin": "d700d18e84e3bcfa5d6d875dee2042414ba02f8734d7bcb8e3e0b428b81731a6"
+  },
+  "sha256": "f827e35afc64bbed09595b8e986e12556741f49b8793edae30d6690eda057404",
+  "browser": "158.0.8127.108",
+  "surfaceFinish": {
+    "inputCacheSha256": "b1bb8cb508e0652e05e7a0d273b18599ffe8a97377051a13b360291e61208614",
+    "algorithm": "Rendered garment face barycentric samples against signed closest posed body surface, 6 mm guide contact margin, local proxy patch correction with pins held and temporal support. Worst contacts measured separately by independent QA.",
+    "nativeFrames": 745,
+    "maxAdditionalOffsetMm": 105.74274510145187,
+    "pieces": "skirt",
+    "snapshotManifest": {
+      "garment/proxy.json": "7043b3e7416081c79597ff8f6f2620d4bda5dffadaa596c2febfe57c722c1b5d",
+      "../motion/feitian.bin": "513ae6ef3a5da738a2f60bc69cd4d10797347a801b7dfb753eb6cf8603bd8e3b",
+      "../../../body/metahuman_hanfu/hanfu-dancer.glb": "1b71d554f23d7520cf2cd86de684a5ef6006d1183d0ad58d4b1594d2965aa5b0",
+      "garment/transfer.bin": "fffc00076c0e9e1525cfbff27758b3341288b400bcad6e1b331f8677b259625b",
+      "garment/transfer.json": "a636e25fa42eaeaa88a3b2fd1634b3acbd5f33a2cb0f2eddb18d00f8436dea78"
+    },
+    "correctionSourcesSha256": "976749a1b17c6c764cb7f7d5f1e7dc18b3b85cfbf84ec30f3a1ad72b3757e74c"
+  },
+  "beltGuide": {
+    "file": "../slit-repair/belt/waist.i16.bin",
+    "vertexCount": 66,
+    "frameCount": 745,
+    "frameTime": 0.033333,
+    "metresPerUnit": 0.0001,
+    "source": "08d55215e8c41bbe0f16f529e7d71dbdd41460fa585018267d61af9f3015a8e5",
+    "sha256": "8ca8add5d56de437ec6d03e4485ced6b105da17e98b09c808a1249c3ac431f83"
+  },
+  "slitPanel": {
+    "source": "08d55215e8c41bbe0f16f529e7d71dbdd41460fa585018267d61af9f3015a8e5",
+    "activeNativeFrames": [
+      405,
+      480
+    ],
+    "maxDeltaMm": 267.7266620680097,
+    "method": "Right-front material below waist glides along fitted skirt; gather width recovers longitudinal folds, using independent skin-based support over raised thigh.",
+    "calfGuard": "Extra 1.85-column lower right slit release, plus one-sided support against actual skin of the right calf/foot during the kick.",
+    "transition": "10 native frames to engage the complete local correction, 8 frames to release. Exact reference positions on both temporal boundaries.",
+    "waistClearance": {
+      "input": "abcb4dd31285c46a88035ecf3a1ec9b40080b8a50826573ba1f27ccfdcff8063",
+      "surfaceNormal": [
+        -0.087884,
+        0.262319,
+        -0.960971
+      ],
+      "amplitudeMm": 1.55,
+      "nativeFrameWindow": [
+        469,
+        480
+      ],
+      "purpose": "Avoid deepening an existing torso contact while the skirt closes."
+    }
+  },
+  "slitRelease": {
+    "baseCacheSha256": "08d55215e8c41bbe0f16f529e7d71dbdd41460fa585018267d61af9f3015a8e5",
+    "baseline": "../slit-repair/verification/baseline",
+    "entry": "../slit-repair/panel/fade.py",
+    "transferSha256": "32e55dac417f2266852916f59ea14ccd465b6d8c3f96ad303e1a0181b202c0a0",
+    "activeNativeFrames": [
+      406,
+      479
+    ],
+    "affectedNativeFrames": 74,
+    "maxMaterialPointTravelM": 0.2677433659308854,
+    "method": "Post-NeDO sliding constraint for the anatomical right front skirt during the raised right leg. The separate waistband track retains the two original fitted ring poses. The ribbon and BVH are unchanged.",
+    "implementationHashes": {
+      "slit-repair/panel/calf.py": "5558ebe65483ba9d886b1f2c7efdd5b5faed16be41e504b2e3122366a6501bdf",
+      "slit-repair/panel/drape_stage.py": "c10cec434b3ddf59111158c4a113b12ff23c19fdb68b19752afda995ea7c8c97",
+      "slit-repair/panel/fade.py": "9e25144963678f0dca7c7e29ef310c4efd41a93bb9cb7bb4d833bbc113664520",
+      "slit-repair/panel/fix_seam.py": "2cf5298ed1ed98697ed78cce766200a617d2f7bedb9bfbccf21bdfa87c48848e",
+      "slit-repair/panel/gather_fold.py": "49ad22ce3c48e15aaab56bfb0d1696b2aa702c53c6daec9d3f18d6d5d133b4d1",
+      "slit-repair/panel/lower.py": "bb8cca44d40c770ad81a0f36446c382bcfda8e0680f7304ff42d19156ffd433a",
+      "slit-repair/panel/model.py": "23b1e87d2da3cab1ea2a70536e6deaeadb184603499f6fd3f1c0698dae1ce460",
+      "slit-repair/panel/pelvis_probe.py": "3c7d3fc2c18c41f2800539f264936326ab79f32158ce7ca343a7f32d83c13a18",
+      "slit-repair/panel/pleats_stage.py": "2ef88a2ec4d9b9040d5681baebde683e04d4957826e35cb7c65fb464815ce594",
+      "slit-repair/panel/scan.py": "80bff2dad797d247ff685cb92b0ca50083a1fa5d69a47cdb6f7b3623adcf1e9f",
+      "slit-repair/panel/stage.py": "879805041f41535074ae7282e12ce615dc19ccb0e590294c87a319fdd64b8f03",
+      "slit-repair/panel/support.py": "72990ff8dbe20496e295526f937b42e599ebaf2994da0501e562b63f215a1c31",
+      "slit-repair/tools/waist-clearance.py": "2f2c3d995ba848390a1102cbb77c39bfa4ddab0e8a5ab60617020b9f3c0c18c8"
+    },
+    "tailSource": "slit-repair/tools/waist-clearance.py",
+    "waistAttachment": {
+      "renderer": "garment/render.mjs",
+      "sha256": "6f45c061fc57707900b56f2697f731467da1c72b4cbd995188ee56df41611094",
+      "materialCorners": [
+        185,
+        334,
+        454,
+        455
+      ],
+      "support": "The four corners at the top of the left slit use their original waist attachments, independent of the right-front skirt."
+    }
+  }
+}

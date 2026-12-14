@@ -1,0 +1,58 @@
+{
+  "referenceSize": [
+    1440,
+    810
+  ],
+  "source": "reports\\meadow-dance\\perception\\normal\\bd8b0ea6-d961-4bfe-9d8e-d1f679682ed5_1.jpg",
+  "officialEncoding": "https://aistudio.google.com/docs/image-generation#surface-normals",
+  "candidateFeatureMatches": 81,
+  "distinctInliers": 22,
+  "directFeatureRegistrationErrorPixels": [
+    0.6303535769967472,
+    1.4959011007757752,
+    1.807302096310784
+  ],
+  "medianOffsetXY": [
+    0.09840841854319853,
+    0.21233300601734836
+  ],
+  "photoOutlineToStrongNormalEdgePixels": [
+    0.5294117647058824,
+    2.1176470588235294,
+    6.440572289859547
+  ],
+  "supportAboveHalf": 0.4637606554230323,
+  "solarCosineVsOriginalLumaSpearman": 0.7910526611110267,
+  "medianRawLength": 0.9631024599075317,
+  "cameraSun": [
+    -0.6806128326874012,
+    0.5387417947284036,
+    -0.4965112794227844
+  ],
+  "registration": "Pixel centres are sampled at native resolution; no geometric warp applied.",
+  "interpretation": "Photometric rank correlation measures consistency with the plate; it is not a measurement of true surface normal accuracy.",
+  "depthBoundaryComparison": {
+    "depth": {
+      "strongEdgesInsideErodedMaskFraction": 0.01310901557365338,
+      "upperOutlineEdgeDistancePxMedianP90": [
+        1.0,
+        2.8284270763397217
+      ],
+      "baseOutlineEdgeDistancePxMedianP90": [
+        19.209373474121094,
+        68.9723587036133
+      ]
+    },
+    "normals": {
+      "strongEdgesInsideErodedMaskFraction": 0.39852121731675955,
+      "upperOutlineEdgeDistancePxMedianP90": [
+        1.0,
+        1.7656854152679577
+      ],
+      "baseOutlineEdgeDistancePxMedianP90": [
+        0.0,
+        1.4142135381698608
+      ]
+    }
+  }
+}

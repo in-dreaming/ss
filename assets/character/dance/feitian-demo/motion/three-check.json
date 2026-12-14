@@ -1,0 +1,17 @@
+{
+  "frames": 745,
+  "standardThreeClipHandDifference_m": 9.716443982678677e-8,
+  "angleAgainstIndependentThreeBVH_deg": 0.0007216993628260285,
+  "quaternionNormError": 2.220446049250313e-16,
+  "maxPelvisHorizontalStep_m": 0.015872051768171254,
+  "repeatSeekHandDifference_m": 0,
+  "footVertexCount": 7228,
+  "sampledActualMeshMinimumY_m": -3.3801115600917704e-8,
+  "footSampling": "Every eighth animation frame and every fourth candidate vertex below the anatomical ankle/shin cutoff in rest pose. Min includes any floating point roundoff.",
+  "poseChecksSeconds": [
+    0.1,
+    6.499935,
+    9.899901,
+    11.599884
+  ]
+}

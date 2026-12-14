@@ -1,0 +1,87 @@
+{
+  "source": "01-1-FeiTian.bvh",
+  "sourceSha256": "e0e788703ac32a994d125cb7a936efcb6bc8c2a30cd6b11a96ec73897ff3cade",
+  "targetSha256": "1b71d554f23d7520cf2cd86de684a5ef6006d1183d0ad58d4b1594d2965aa5b0",
+  "sourceFrames": 745,
+  "duration": 24.799752,
+  "frameTime": 0.033333,
+  "correctedFrame0": true,
+  "rawFirstRootJump_cm": 106.74715870812523,
+  "rootCorrection": "Use complete frame 1 at frame 0. Preserve subsequent source timing and root trajectory, scaled to Aera legs. Adjust root Y to match lower source toe clearance above a robust floor using the actual skinned soles.",
+  "metresPerSourceUnit": 0.009267761941759232,
+  "sourceEndSites": "End site lengths for this capture extend artificially beyond toes. They do not represent sole markers.",
+  "rawPelvisHorizontalNetMetres": [
+    2.010237471980769,
+    0.5033248665960577
+  ],
+  "horizontalTravelXZ_m": [
+    2.044750181867069,
+    0.51024529906097
+  ],
+  "maxOneFramePelvisHorizontalTravel_m": 0.015872024763325585,
+  "maxQuatUnitError": 2.220446049250313e-16,
+  "limbSegmentDirectionMaxError_deg": {
+    "LeftUpArm": 1.7075472925031877e-06,
+    "LeftLowArm": 1.2074182697257333e-06,
+    "LeftUpLeg": 1.4787793334710982e-06,
+    "LeftLowLeg": 1.2074182697257333e-06,
+    "LeftFoot": 1.4787793334710982e-06,
+    "RightUpArm": 1.7075472925031877e-06,
+    "RightLowArm": 1.2074182697257333e-06,
+    "RightUpLeg": 1.2074182697257333e-06,
+    "RightLowLeg": 1.7075472925031877e-06,
+    "RightFoot": 1.4787793334710982e-06
+  },
+  "validatedSoleVertices": 7228,
+  "minSoleHeightRangeMetres": [
+    0.0,
+    0.11675980353107991
+  ],
+  "unadjustedMinSoleHeightRangeMetres": [
+    -0.12612800198073165,
+    0.016597805832933157
+  ],
+  "rootVerticalCorrectionRange_m": [
+    0.08882955363108404,
+    0.12612800198073165
+  ],
+  "feet": {
+    "l": {
+      "framesWithin2cm": 174,
+      "medianToeHorizontalSpeedNearFloor_mps": 0.12751632242896288,
+      "nearFloorSpeed95_mps": 0.6968565941446552
+    },
+    "r": {
+      "framesWithin2cm": 129,
+      "medianToeHorizontalSpeedNearFloor_mps": 0.11886140194736286,
+      "nearFloorSpeed95_mps": 0.6612410293163454
+    }
+  },
+  "events": [
+    {
+      "id": "leftRaise",
+      "frame": 195,
+      "time": 6.499935,
+      "value": 0.4932495042484067,
+      "unit": "m",
+      "label": "左腕抬高"
+    },
+    {
+      "id": "rightRaise",
+      "frame": 297,
+      "time": 9.899901,
+      "value": 0.5024981777737108,
+      "unit": "m",
+      "label": "右腕抬高"
+    },
+    {
+      "id": "turn",
+      "frame": 348,
+      "time": 11.599884,
+      "value": 209.19791776689303,
+      "unit": "deg/s",
+      "label": "快速转身"
+    }
+  ],
+  "licence": "Dunhuang Dance 3D Motion Dataset V1, Zhang Yuezhou, He Xiangzhen, Meng Xianghe et al., CC BY 4.0, https://doi.org/10.57760/sciencedb.j00001.01093"
+}

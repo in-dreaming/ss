@@ -1,0 +1,30 @@
+{
+  "width": 1280,
+  "height": 720,
+  "fps": 24,
+  "frames": 720,
+  "sunriseHour": 5.193893735146203,
+  "sunsetHour": 18.806106264853796,
+  "solarMinutesBetweenFrames": 1.1359287229241386,
+  "referencePose": 422,
+  "SSGI": false,
+  "fixedExposure": true,
+  "encoded": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 720,
+        "nb_read_frames": "720",
+        "side_data_list": [
+          {}
+        ]
+      }
+    ],
+    "format": {
+      "duration": "30.000000"
+    }
+  }
+}

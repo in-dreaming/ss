@@ -1,0 +1,16 @@
+{
+  "source": "scenes/meadow_dance/backgrounds/mani-pass-valley.jpg",
+  "sourceSha256": "b8489080aad7bd7e5b387be68a7091e99c449d1732666317a72b350fc3fa1ba3",
+  "model": "BELUGA_THINKING_MED",
+  "generator": "gflow-cli 0.116.0",
+  "preset": "structural_9_anchor",
+  "path": "normal/bd8b0ea6-d961-4bfe-9d8e-d1f679682ed5_1.jpg",
+  "size": [
+    2720,
+    1530
+  ],
+  "format": "JPEG",
+  "sha256": "1ffc8c9e41f8134c5d4142c6f42314e3a2124f5c6b908df1fffa1acb345d013d",
+  "seed": 1282163609,
+  "mediaId": "bd8b0ea6-d961-4bfe-9d8e-d1f679682ed5"
+}

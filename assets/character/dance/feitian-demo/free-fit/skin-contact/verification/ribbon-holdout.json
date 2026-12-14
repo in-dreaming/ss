@@ -1,0 +1,81 @@
+{
+  "sourceSha256": {
+    "garment/ribbon-path.json": "c6c4ec378eb71b1c8fd417bbe00349e19d3948359cc66e9bc7f3908072f25c7a",
+    "garment/proxy.json": "7043b3e7416081c79597ff8f6f2620d4bda5dffadaa596c2febfe57c722c1b5d",
+    "physics/cache.json": "fdcb116083fd5fc9f1c08d65be8178dd12cc0ef42126a65bf161272b136c38d4",
+    "physics/positions.i16.bin": "c9bc916d1e1002c4e0ef50fc0187a45f3398ea8a63c9256ced448a4f1a83cdc6",
+    "../motion/clip.json": "fea90d21f03a947b0fc20746c7c9884add8ddc55c217ec5d11cab4a17c5e5b73",
+    "../motion/feitian.bin": "513ae6ef3a5da738a2f60bc69cd4d10797347a801b7dfb753eb6cf8603bd8e3b",
+    "../wardrobe-study/feitian-garments.glb": "2201790257c2128a0188d876ee452717a2a3fcbfa9d97a68d29c62ee7efc5a3c",
+    "../../../body/metahuman_hanfu/hanfu-dancer.glb": "1b71d554f23d7520cf2cd86de684a5ef6006d1183d0ad58d4b1594d2965aa5b0",
+    "garment/garment.mjs": "e307f19c719179b021553b6ad845cafd6b3c913cc5351d84902b49ea28876731",
+    "garment/render.mjs": "6f45c061fc57707900b56f2697f731467da1c72b4cbd995188ee56df41611094",
+    "garment/transfer.bin": "32e55dac417f2266852916f59ea14ccd465b6d8c3f96ad303e1a0181b202c0a0",
+    "garment/transfer.json": "a636e25fa42eaeaa88a3b2fd1634b3acbd5f33a2cb0f2eddb18d00f8436dea78",
+    "physics/playback.js": "450bc5555b799b2afb87474e799ff0d7e941270a3f71703fb18bfae2287e073d",
+    "../physics/playback.js": "6d66de249a048c0fdbd3de575766e15c308093147ff697a9ec0edbfa47d8ace3",
+    "../motion/player.js": "7c3e82d56937489ed827629eee75ab5bff273dee6ee40523f65bcb46c74c68f2",
+    "player.mjs": "e7a06a254a720c8c1019cf0300a5de866a27b8f15a7fa1b92a793d538c0bef6a",
+    "skin-contact/playback.mjs": "6d6169e5c3adf8bac74f08f018f4a103417402577fca4b2c05768c168de80dfb",
+    "skin-contact/cache.json": "ac926161615ee0cfafbde4f8dc328d97dc2b5939b62675c93ebf4a30f6570fae",
+    "skin-contact/displacements.bin": "faf9381dc552761a74ff6773839fd4e195cd93663bbd62e447530d2309d93bbf",
+    "slit-repair/belt/waist.i16.bin": "8ca8add5d56de437ec6d03e4485ced6b105da17e98b09c808a1249c3ac431f83"
+  },
+  "beforeSha256": {
+    "garment/ribbon-path.json": "c6c4ec378eb71b1c8fd417bbe00349e19d3948359cc66e9bc7f3908072f25c7a",
+    "garment/proxy.json": "7043b3e7416081c79597ff8f6f2620d4bda5dffadaa596c2febfe57c722c1b5d",
+    "physics/cache.json": "fdcb116083fd5fc9f1c08d65be8178dd12cc0ef42126a65bf161272b136c38d4",
+    "physics/positions.i16.bin": "c9bc916d1e1002c4e0ef50fc0187a45f3398ea8a63c9256ced448a4f1a83cdc6",
+    "../motion/clip.json": "fea90d21f03a947b0fc20746c7c9884add8ddc55c217ec5d11cab4a17c5e5b73",
+    "../motion/feitian.bin": "513ae6ef3a5da738a2f60bc69cd4d10797347a801b7dfb753eb6cf8603bd8e3b",
+    "../wardrobe-study/feitian-garments.glb": "2201790257c2128a0188d876ee452717a2a3fcbfa9d97a68d29c62ee7efc5a3c",
+    "../../../body/metahuman_hanfu/hanfu-dancer.glb": "1b71d554f23d7520cf2cd86de684a5ef6006d1183d0ad58d4b1594d2965aa5b0",
+    "garment/garment.mjs": "e307f19c719179b021553b6ad845cafd6b3c913cc5351d84902b49ea28876731",
+    "garment/render.mjs": "6f45c061fc57707900b56f2697f731467da1c72b4cbd995188ee56df41611094",
+    "garment/transfer.bin": "32e55dac417f2266852916f59ea14ccd465b6d8c3f96ad303e1a0181b202c0a0",
+    "garment/transfer.json": "a636e25fa42eaeaa88a3b2fd1634b3acbd5f33a2cb0f2eddb18d00f8436dea78",
+    "physics/playback.js": "450bc5555b799b2afb87474e799ff0d7e941270a3f71703fb18bfae2287e073d",
+    "../physics/playback.js": "6d66de249a048c0fdbd3de575766e15c308093147ff697a9ec0edbfa47d8ace3",
+    "../motion/player.js": "7c3e82d56937489ed827629eee75ab5bff273dee6ee40523f65bcb46c74c68f2",
+    "player.mjs": "ee596751a14965d104a7f256a57e19264fd185e82c5719e73ae7bcdfb3944dd6",
+    "slit-repair/belt/waist.i16.bin": "8ca8add5d56de437ec6d03e4485ced6b105da17e98b09c808a1249c3ac431f83"
+  },
+  "identicalRigAndRibbonPoses": 1489,
+  "beforeCaptureSha256": "655c9ef4f4c9f7c349b272ff435e00b9b1245c4a9497ec0b88378dacd7aa93c7",
+  "afterCaptureSha256": "566d07716a28eb6447549f14753b61cc0cd716d40c178b0c3ed77585a64458e8",
+  "beforeReportSha256": "3f3cce4b96cef90250b661c5948d149575fd3a1b0934ba3d6115ae666b0b0d4b",
+  "currentReportSha256": "281702c671a4274aae156d72db9ac59156313bb83b48d1717a423df7478837f0",
+  "method": "Actual browser rig, ribbon vertices, topology, skinning and belt agree on every holdout pose. Each active ribbon-to-lower-limb row was independently recalculated from its original baseline capture; old and current measured values must exactly match.",
+  "preexistingContactRows": [
+    {
+      "t": 20.55535,
+      "frame": 616.6666667,
+      "ribbon": {
+        "left": {
+          "garmentEdges": 5,
+          "skinEdges": 0,
+          "vertexDepthMm": 0.053,
+          "patchDepthMm": 0.053,
+          "minVertexClearanceMm": 0,
+          "regions": {
+            "leftShank": 0.053
+          },
+          "clothFaceIds": [
+            792,
+            793,
+            900
+          ],
+          "vertexMaxId": 505,
+          "patchMaxFace": 792
+        },
+        "right": {
+          "garmentEdges": 0,
+          "skinEdges": 0,
+          "vertexDepthMm": 0.0,
+          "patchDepthMm": 0.0,
+          "minVertexClearanceMm": 479.595
+        }
+      }
+    }
+  ]
+}

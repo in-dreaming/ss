@@ -1,0 +1,559 @@
+{
+  "url": "http://127.0.0.1:5237/dist/index.html?scene=alpine-pass&qa=1&frame=422&still=1",
+  "areas": {
+    "peak": [
+      1059,
+      100,
+      9,
+      5
+    ],
+    "valley": [
+      696,
+      539,
+      13,
+      4
+    ],
+    "dancer": [
+      743,
+      547,
+      5,
+      4
+    ],
+    "cairn": [
+      1063,
+      607,
+      40,
+      24
+    ]
+  },
+  "checks": {
+    "backend": true,
+    "calibrationAndCloth": true,
+    "movingCloud_peak": true,
+    "movingCloud_valley": true,
+    "movingCloud_dancer": true,
+    "sameCloud": true,
+    "flash_cloud": true,
+    "flash_fog": true,
+    "flash_wetStone": true,
+    "snowAndRainIndependent": true,
+    "panel": true,
+    "pose": true,
+    "noGpuErrors": true
+  },
+  "errors": [],
+  "engine": {
+    "backend": "WebGPU",
+    "adapter": "lovelace",
+    "pipeline": "deferred_screen_space",
+    "passes": [
+      "P00_Update",
+      "P01_Shadow",
+      "P02_GBuffer",
+      "P03_Velocity",
+      "P04a_AODepth",
+      "P04d_AreaLightPrefilter",
+      "P04e_ReflectionProbe",
+      "P04c_LightCull",
+      "P05a_DirectDiffuse",
+      "P10_OpaqueCompose",
+      "P10v_AlpineWeather",
+      "P14a_OITBoundsWarp",
+      "P14b_OITExtinctionSplat",
+      "P14c_OITIntegrate",
+      "P14d_OITAccumulateResolve",
+      "P15_TemporalOutput",
+      "P16_HistoryCopy",
+      "P17_Present",
+      "P18_Metrics"
+    ],
+    "frameCount": 2,
+    "danceFrames": 745,
+    "near": 0.04,
+    "far": 512,
+    "opaqueMeshes": 30,
+    "size": [
+      1040,
+      585
+    ],
+    "nearTriangles": 213792,
+    "farTriangles": 80100,
+    "projectionErrorPx": 0.00020076404417382015,
+    "vegetationInstances": 1993,
+    "sunDirection": [
+      -0.6859536209379677,
+      0.6004653010152461,
+      -0.4109854647049707
+    ],
+    "dancerChestUV": [
+      0.5162669218067056,
+      0.6752289134008393
+    ]
+  },
+  "dancerMaskPixels": 5420,
+  "transmission": [
+    {
+      "time": 0,
+      "peak": 0.03686809539794922,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 2,
+      "peak": 0.01936934675489153,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 4,
+      "peak": 0.006558469363621303,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 6,
+      "peak": 0.008833442415509905,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 8,
+      "peak": 0.045614821570260186,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 10,
+      "peak": 0.26118734904697966,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 12,
+      "peak": 0.6222305297851562,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 14,
+      "peak": 0.886505126953125,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 16,
+      "peak": 0.9954049246651786,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 18,
+      "peak": 1,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 20,
+      "peak": 1,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 22,
+      "peak": 1,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 24,
+      "peak": 1,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 26,
+      "peak": 1,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 28,
+      "peak": 1,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 30,
+      "peak": 1,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 32,
+      "peak": 1,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 34,
+      "peak": 1,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 36,
+      "peak": 1,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 38,
+      "peak": 1,
+      "valley": 0.9999593098958334,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 40,
+      "peak": 1,
+      "valley": 0.7985636393229166,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 42,
+      "peak": 1,
+      "valley": 0.69432373046875,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 44,
+      "peak": 1,
+      "valley": 0.6002115885416667,
+      "dancer": 0.3646392033988699,
+      "cairn": 0.2586877970147717,
+      "chest": 0.34198434012276785
+    },
+    {
+      "time": 46,
+      "peak": 1,
+      "valley": 0.05556157430013021,
+      "dancer": 0.02104014998432455,
+      "cairn": 0.015109581237907913,
+      "chest": 0.019257409232003347
+    },
+    {
+      "time": 48,
+      "peak": 1,
+      "valley": 0.017881139119466146,
+      "dancer": 0.007211757673988483,
+      "cairn": 0.006245564606230138,
+      "chest": 0.006983961377825055
+    },
+    {
+      "time": 50,
+      "peak": 1,
+      "valley": 0.009745216369628907,
+      "dancer": 0.016750788952591675,
+      "cairn": 0.01905398180255782,
+      "chest": 0.016809191022600447
+    },
+    {
+      "time": 52,
+      "peak": 1,
+      "valley": 0.00727081298828125,
+      "dancer": 0.01837059950036756,
+      "cairn": 0.019168681344070005,
+      "chest": 0.018407549176897322
+    },
+    {
+      "time": 54,
+      "peak": 1,
+      "valley": 0.03931706746419271,
+      "dancer": 0.008794507241337061,
+      "cairn": 0.009085890487986994,
+      "chest": 0.008984838213239397
+    },
+    {
+      "time": 56,
+      "peak": 1,
+      "valley": 0.69920654296875,
+      "dancer": 0.0037714166394898813,
+      "cairn": 0.0023883650756376163,
+      "chest": 0.0034001554761614117
+    },
+    {
+      "time": 58,
+      "peak": 1,
+      "valley": 0.8793986002604167,
+      "dancer": 0.009056077232220076,
+      "cairn": 0.009970781717821254,
+      "chest": 0.00919491904122489
+    },
+    {
+      "time": 60,
+      "peak": 1,
+      "valley": 0.9639892578125,
+      "dancer": 0.06595109890307888,
+      "cairn": 0.062265687069650424,
+      "chest": 0.06374904087611608
+    },
+    {
+      "time": 62,
+      "peak": 1,
+      "valley": 1,
+      "dancer": 0.3276779794165129,
+      "cairn": 0.3815039798140301,
+      "chest": 0.3319309779575893
+    },
+    {
+      "time": 64,
+      "peak": 1,
+      "valley": 1,
+      "dancer": 0.722370668530904,
+      "cairn": 0.7430693488112052,
+      "chest": 0.7185145786830357
+    },
+    {
+      "time": 66,
+      "peak": 1,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 68,
+      "peak": 1,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 70,
+      "peak": 1,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 72,
+      "peak": 1,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 74,
+      "peak": 1,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 76,
+      "peak": 1,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 78,
+      "peak": 1,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 80,
+      "peak": 1,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 82,
+      "peak": 1,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 84,
+      "peak": 1,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    },
+    {
+      "time": 86,
+      "peak": 1,
+      "valley": 1,
+      "dancer": 1,
+      "cairn": 1,
+      "chest": 1
+    }
+  ],
+  "cloudAt": {
+    "peak": {
+      "time": 5,
+      "world": [
+        142.00713127932664,
+        172.11313174775978,
+        -255.90901210621843
+      ],
+      "projected": [
+        50.74560604516077,
+        -310.58844359191926
+      ],
+      "cell": [
+        0,
+        0
+      ],
+      "transmission": 0.006236570222037179,
+      "clearTime": 18,
+      "clearTransmission": 1,
+      "shadowLuma": 0.02979808957236154,
+      "uncoveredLuma": 0.31383201182229176
+    },
+    "valley": {
+      "time": 52,
+      "world": [
+        -1.3859802721620458,
+        -0.5613141732334197,
+        -41.15107391276716
+      ],
+      "projected": [
+        -289.9081272890879,
+        -214.0193985374043
+      ],
+      "cell": [
+        0,
+        0
+      ],
+      "transmission": 0.00727081298828125,
+      "clearTime": 0,
+      "clearTransmission": 1,
+      "shadowLuma": 0.008206462861696878,
+      "uncoveredLuma": 0.08677846054077147
+    },
+    "dancer": {
+      "time": 56,
+      "world": [
+        0.21656651872220253,
+        1.1795023573515442,
+        -5.9500728277046635
+      ],
+      "projected": [
+        -286.3168985632402,
+        -177.6268767394163
+      ],
+      "cell": [
+        0,
+        0
+      ],
+      "transmission": 0.0037714166394898813,
+      "clearTime": 0,
+      "clearTransmission": 1,
+      "shadowLuma": 0.00872782486018222,
+      "uncoveredLuma": 0.027792631297375425
+    }
+  },
+  "flash": {
+    "cloud": {
+      "pixels": 92209,
+      "before": 0.37310836556501026,
+      "during": 1.074677635839609,
+      "factor": 2.8803364786854604
+    },
+    "fog": {
+      "pixels": 38344,
+      "before": 0.112989107154959,
+      "during": 0.40577618920278136,
+      "factor": 3.5912859161395025
+    },
+    "wetStone": {
+      "pixels": 4129,
+      "before": 0.005867912480331115,
+      "during": 0.023235251964908374,
+      "factor": 3.959713448827249
+    }
+  },
+  "precipitation": {
+    "clear": {
+      "rainPixels": 0,
+      "snowPixels": 0,
+      "wetPixels": 0,
+      "pixels": 609440
+    },
+    "snow": {
+      "rainPixels": 0,
+      "snowPixels": 21332,
+      "wetPixels": 0,
+      "pixels": 609440
+    },
+    "rain": {
+      "rainPixels": 39142,
+      "snowPixels": 0,
+      "wetPixels": 475993,
+      "pixels": 609440
+    },
+    "both": {
+      "rainPixels": 39142,
+      "snowPixels": 21329,
+      "wetPixels": 475993,
+      "pixels": 609440
+    }
+  }
+}

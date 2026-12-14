@@ -1,0 +1,2055 @@
+{
+  "testedTimes": 744,
+  "changedTimes": 36,
+  "unchangedTimes": 708,
+  "unchangedFrameIndices": [
+    0.5,
+    1.5,
+    2.5,
+    3.5,
+    4.5,
+    5.5,
+    6.5,
+    7.5,
+    8.5,
+    9.5,
+    10.5,
+    11.5,
+    12.5,
+    13.5,
+    14.5,
+    15.5,
+    16.5,
+    17.5,
+    18.5,
+    19.5,
+    20.5,
+    21.5,
+    22.5,
+    23.5,
+    24.5,
+    25.5,
+    26.5,
+    27.5,
+    28.5,
+    29.5,
+    30.5,
+    31.5,
+    32.5,
+    33.5,
+    34.5,
+    35.5,
+    36.5,
+    37.5,
+    38.5,
+    39.5,
+    40.5,
+    41.5,
+    42.5,
+    43.5,
+    44.5,
+    45.5,
+    46.5,
+    47.5,
+    48.5,
+    49.5,
+    50.5,
+    51.5,
+    52.5,
+    53.5,
+    54.5,
+    55.5,
+    56.5,
+    57.5,
+    58.5,
+    59.5,
+    60.5,
+    61.5,
+    62.5,
+    63.5,
+    64.5,
+    65.5,
+    66.5,
+    67.5,
+    68.5,
+    69.5,
+    70.5,
+    71.5,
+    72.5,
+    73.5,
+    74.5,
+    75.5,
+    76.5,
+    77.5,
+    78.5,
+    79.5,
+    80.5,
+    81.5,
+    82.5,
+    83.5,
+    84.5,
+    85.5,
+    86.5,
+    87.5,
+    88.5,
+    89.5,
+    90.5,
+    91.5,
+    92.5,
+    93.5,
+    94.5,
+    95.5,
+    96.5,
+    97.5,
+    98.5,
+    99.5,
+    100.5,
+    101.5,
+    102.5,
+    103.5,
+    104.5,
+    105.5,
+    106.5,
+    107.5,
+    108.5,
+    109.5,
+    110.5,
+    111.5,
+    112.5,
+    113.5,
+    114.5,
+    115.5,
+    116.5,
+    117.5,
+    118.5,
+    119.5,
+    120.5,
+    121.5,
+    122.5,
+    123.5,
+    124.5,
+    125.5,
+    126.5,
+    127.5,
+    128.5,
+    129.5,
+    130.5,
+    131.5,
+    132.5,
+    133.5,
+    134.5,
+    135.5,
+    136.5,
+    137.5,
+    138.5,
+    139.5,
+    140.5,
+    141.5,
+    142.5,
+    143.5,
+    144.5,
+    145.5,
+    146.5,
+    147.5,
+    148.5,
+    149.5,
+    150.5,
+    151.5,
+    152.5,
+    153.5,
+    154.5,
+    155.5,
+    156.5,
+    157.5,
+    158.5,
+    159.5,
+    160.5,
+    161.5,
+    162.5,
+    163.5,
+    164.5,
+    165.5,
+    166.5,
+    167.5,
+    168.5,
+    169.5,
+    170.5,
+    171.5,
+    172.5,
+    173.5,
+    174.5,
+    175.5,
+    176.5,
+    177.5,
+    178.5,
+    179.5,
+    180.5,
+    181.5,
+    182.5,
+    183.5,
+    184.5,
+    185.5,
+    186.5,
+    187.5,
+    188.5,
+    189.5,
+    190.5,
+    191.5,
+    192.5,
+    193.5,
+    194.5,
+    195.5,
+    196.5,
+    197.5,
+    198.5,
+    199.5,
+    200.5,
+    201.5,
+    202.5,
+    203.5,
+    204.5,
+    205.5,
+    206.5,
+    207.5,
+    208.5,
+    209.5,
+    210.5,
+    211.5,
+    212.5,
+    213.5,
+    214.5,
+    215.5,
+    216.5,
+    217.5,
+    218.5,
+    219.5,
+    220.5,
+    221.5,
+    222.5,
+    223.5,
+    224.5,
+    225.5,
+    226.5,
+    227.5,
+    228.5,
+    229.5,
+    230.5,
+    231.5,
+    232.5,
+    233.5,
+    234.5,
+    235.5,
+    236.5,
+    237.5,
+    238.5,
+    239.5,
+    240.5,
+    241.5,
+    242.5,
+    243.5,
+    244.5,
+    245.5,
+    246.5,
+    247.5,
+    248.5,
+    249.5,
+    250.5,
+    251.5,
+    252.5,
+    253.5,
+    254.5,
+    255.5,
+    256.5,
+    257.5,
+    258.5,
+    259.5,
+    260.5,
+    261.5,
+    262.5,
+    263.5,
+    264.5,
+    265.5,
+    266.5,
+    267.5,
+    268.5,
+    269.5,
+    270.5,
+    271.5,
+    272.5,
+    273.5,
+    274.5,
+    275.5,
+    276.5,
+    277.5,
+    278.5,
+    279.5,
+    280.5,
+    281.5,
+    282.5,
+    283.5,
+    284.5,
+    285.5,
+    286.5,
+    287.5,
+    288.5,
+    289.5,
+    290.5,
+    291.5,
+    292.5,
+    293.5,
+    294.5,
+    295.5,
+    296.5,
+    297.5,
+    298.5,
+    299.5,
+    300.5,
+    301.5,
+    302.5,
+    303.5,
+    304.5,
+    305.5,
+    306.5,
+    307.5,
+    308.5,
+    309.5,
+    310.5,
+    311.5,
+    312.5,
+    313.5,
+    314.5,
+    315.5,
+    316.5,
+    317.5,
+    318.5,
+    319.5,
+    320.5,
+    321.5,
+    322.5,
+    323.5,
+    324.5,
+    325.5,
+    326.5,
+    327.5,
+    328.5,
+    329.5,
+    330.5,
+    331.5,
+    332.5,
+    333.5,
+    334.5,
+    335.5,
+    362.5,
+    373.5,
+    374.5,
+    375.5,
+    376.5,
+    377.5,
+    378.5,
+    379.5,
+    380.5,
+    381.5,
+    382.5,
+    383.5,
+    384.5,
+    385.5,
+    386.5,
+    387.5,
+    388.5,
+    389.5,
+    390.5,
+    391.5,
+    392.5,
+    393.5,
+    394.5,
+    395.5,
+    396.5,
+    397.5,
+    398.5,
+    399.5,
+    400.5,
+    401.5,
+    402.5,
+    403.5,
+    404.5,
+    405.5,
+    406.5,
+    407.5,
+    408.5,
+    409.5,
+    410.5,
+    411.5,
+    412.5,
+    413.5,
+    414.5,
+    415.5,
+    416.5,
+    417.5,
+    418.5,
+    419.5,
+    420.5,
+    421.5,
+    422.5,
+    423.5,
+    424.5,
+    425.5,
+    426.5,
+    427.5,
+    428.5,
+    429.5,
+    430.5,
+    431.5,
+    432.5,
+    433.5,
+    434.5,
+    435.5,
+    436.5,
+    437.5,
+    438.5,
+    439.5,
+    440.5,
+    441.5,
+    442.5,
+    443.5,
+    444.5,
+    445.5,
+    446.5,
+    447.5,
+    448.5,
+    449.5,
+    450.5,
+    451.5,
+    452.5,
+    453.5,
+    454.5,
+    455.5,
+    456.5,
+    457.5,
+    458.5,
+    459.5,
+    460.5,
+    461.5,
+    462.5,
+    463.5,
+    464.5,
+    465.5,
+    466.5,
+    467.5,
+    468.5,
+    469.5,
+    470.5,
+    471.5,
+    472.5,
+    473.5,
+    474.5,
+    475.5,
+    476.5,
+    477.5,
+    478.5,
+    479.5,
+    480.5,
+    481.5,
+    482.5,
+    483.5,
+    484.5,
+    485.5,
+    486.5,
+    487.5,
+    488.5,
+    489.5,
+    490.5,
+    491.5,
+    492.5,
+    493.5,
+    494.5,
+    495.5,
+    496.5,
+    497.5,
+    498.5,
+    499.5,
+    500.5,
+    501.5,
+    502.5,
+    503.5,
+    504.5,
+    505.5,
+    506.5,
+    507.5,
+    508.5,
+    509.5,
+    510.5,
+    511.5,
+    512.5,
+    513.5,
+    514.5,
+    515.5,
+    516.5,
+    517.5,
+    518.5,
+    519.5,
+    520.5,
+    521.5,
+    522.5,
+    523.5,
+    524.5,
+    525.5,
+    526.5,
+    527.5,
+    528.5,
+    529.5,
+    530.5,
+    531.5,
+    532.5,
+    533.5,
+    534.5,
+    535.5,
+    536.5,
+    537.5,
+    538.5,
+    539.5,
+    540.5,
+    541.5,
+    542.5,
+    543.5,
+    544.5,
+    545.5,
+    546.5,
+    547.5,
+    548.5,
+    549.5,
+    550.5,
+    551.5,
+    552.5,
+    553.5,
+    554.5,
+    555.5,
+    556.5,
+    557.5,
+    558.5,
+    559.5,
+    560.5,
+    561.5,
+    562.5,
+    563.5,
+    564.5,
+    565.5,
+    566.5,
+    567.5,
+    568.5,
+    569.5,
+    570.5,
+    571.5,
+    572.5,
+    573.5,
+    574.5,
+    575.5,
+    576.5,
+    577.5,
+    578.5,
+    579.5,
+    580.5,
+    581.5,
+    582.5,
+    583.5,
+    584.5,
+    585.5,
+    586.5,
+    587.5,
+    588.5,
+    589.5,
+    590.5,
+    591.5,
+    592.5,
+    593.5,
+    594.5,
+    595.5,
+    596.5,
+    597.5,
+    598.5,
+    599.5,
+    600.5,
+    601.5,
+    602.5,
+    603.5,
+    604.5,
+    605.5,
+    606.5,
+    607.5,
+    608.5,
+    609.5,
+    610.5,
+    611.5,
+    612.5,
+    613.5,
+    614.5,
+    615.5,
+    616.5,
+    617.5,
+    618.5,
+    619.5,
+    620.5,
+    621.5,
+    622.5,
+    623.5,
+    624.5,
+    625.5,
+    626.5,
+    627.5,
+    628.5,
+    629.5,
+    630.5,
+    631.5,
+    632.5,
+    633.5,
+    634.5,
+    635.5,
+    636.5,
+    637.5,
+    638.5,
+    639.5,
+    640.5,
+    641.5,
+    642.5,
+    643.5,
+    644.5,
+    645.5,
+    646.5,
+    647.5,
+    648.5,
+    649.5,
+    650.5,
+    651.5,
+    652.5,
+    653.5,
+    654.5,
+    655.5,
+    656.5,
+    657.5,
+    658.5,
+    659.5,
+    660.5,
+    661.5,
+    662.5,
+    663.5,
+    664.5,
+    665.5,
+    666.5,
+    667.5,
+    668.5,
+    669.5,
+    670.5,
+    671.5,
+    672.5,
+    673.5,
+    674.5,
+    675.5,
+    676.5,
+    677.5,
+    678.5,
+    679.5,
+    680.5,
+    681.5,
+    682.5,
+    683.5,
+    684.5,
+    685.5,
+    686.5,
+    687.5,
+    688.5,
+    689.5,
+    690.5,
+    691.5,
+    692.5,
+    693.5,
+    694.5,
+    695.5,
+    696.5,
+    697.5,
+    698.5,
+    699.5,
+    700.5,
+    701.5,
+    702.5,
+    703.5,
+    704.5,
+    705.5,
+    706.5,
+    707.5,
+    708.5,
+    709.5,
+    710.5,
+    711.5,
+    712.5,
+    713.5,
+    714.5,
+    715.5,
+    716.5,
+    717.5,
+    718.5,
+    719.5,
+    720.5,
+    721.5,
+    722.5,
+    723.5,
+    724.5,
+    725.5,
+    726.5,
+    727.5,
+    728.5,
+    729.5,
+    730.5,
+    731.5,
+    732.5,
+    733.5,
+    734.5,
+    735.5,
+    736.5,
+    737.5,
+    738.5,
+    739.5,
+    740.5,
+    741.5,
+    742.5,
+    743.5
+  ],
+  "allChangesSummary": {
+    "band": {
+      "previous": {
+        "edges": 3620,
+        "maxMm": 6.12,
+        "verticesOver2mm": 15
+      },
+      "candidate": {
+        "edges": 3336,
+        "maxMm": 6.12,
+        "verticesOver2mm": 15
+      }
+    },
+    "leftSleeve": {
+      "previous": {
+        "edges": 2374,
+        "maxMm": 55.923,
+        "verticesOver2mm": 1905
+      },
+      "candidate": {
+        "edges": 1785,
+        "maxMm": 23.398,
+        "verticesOver2mm": 130
+      }
+    },
+    "rightSleeve": {
+      "previous": {
+        "edges": 2637,
+        "maxMm": 31.987,
+        "verticesOver2mm": 662
+      },
+      "candidate": {
+        "edges": 2602,
+        "maxMm": 31.92,
+        "verticesOver2mm": 656
+      }
+    }
+  },
+  "regressedFrameRegions": [],
+  "frames": {
+    "336.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 57
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 12
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 57
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 12
+        }
+      }
+    },
+    "337.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 53
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 2
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 53
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 2
+        }
+      }
+    },
+    "338.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 72
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 2
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 72
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 2
+        }
+      }
+    },
+    "339.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 132
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 11
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 132
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 8
+        }
+      }
+    },
+    "340.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 196
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 24
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 196
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 23
+        }
+      }
+    },
+    "341.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 206
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 22
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 206
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 22
+        }
+      }
+    },
+    "342.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 166
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 22
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 166
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 20
+        }
+      }
+    },
+    "343.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 153
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 24
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 153
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 24
+        }
+      }
+    },
+    "344.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 173
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 1
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 29
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 173
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 27
+        }
+      }
+    },
+    "345.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 141
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 26
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 141
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 22
+        }
+      }
+    },
+    "346.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 91
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 17
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 78
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 17
+        }
+      }
+    },
+    "347.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 87
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 15
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 87
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 13
+        }
+      }
+    },
+    "348.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 63
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 2
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 9
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 2
+        }
+      }
+    },
+    "349.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 70
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 2
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 26
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 2
+        }
+      }
+    },
+    "350.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 70
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 6
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 2
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 21
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 2
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        }
+      }
+    },
+    "351.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 91
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 12
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 2
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 31
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 2
+        }
+      }
+    },
+    "352.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 165
+        },
+        "leftSleeve": {
+          "maxMm": 1.249,
+          "verticesOver2mm": 0,
+          "edges": 50
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 2
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 165
+        },
+        "leftSleeve": {
+          "maxMm": 0.39,
+          "verticesOver2mm": 0,
+          "edges": 18
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 2
+        }
+      }
+    },
+    "353.5": {
+      "previous": {
+        "band": {
+          "maxMm": 2.336,
+          "verticesOver2mm": 2,
+          "edges": 205
+        },
+        "leftSleeve": {
+          "maxMm": 25.233,
+          "verticesOver2mm": 132,
+          "edges": 256
+        },
+        "rightSleeve": {
+          "maxMm": 0.782,
+          "verticesOver2mm": 0,
+          "edges": 15
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 2.336,
+          "verticesOver2mm": 2,
+          "edges": 205
+        },
+        "leftSleeve": {
+          "maxMm": 23.398,
+          "verticesOver2mm": 33,
+          "edges": 234
+        },
+        "rightSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 3
+        }
+      }
+    },
+    "354.5": {
+      "previous": {
+        "band": {
+          "maxMm": 6.12,
+          "verticesOver2mm": 13,
+          "edges": 192
+        },
+        "leftSleeve": {
+          "maxMm": 28.625,
+          "verticesOver2mm": 200,
+          "edges": 294
+        },
+        "rightSleeve": {
+          "maxMm": 3.376,
+          "verticesOver2mm": 6,
+          "edges": 68
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 6.12,
+          "verticesOver2mm": 13,
+          "edges": 192
+        },
+        "leftSleeve": {
+          "maxMm": 20.035,
+          "verticesOver2mm": 6,
+          "edges": 256
+        },
+        "rightSleeve": {
+          "maxMm": 2.577,
+          "verticesOver2mm": 3,
+          "edges": 62
+        }
+      }
+    },
+    "355.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 110
+        },
+        "leftSleeve": {
+          "maxMm": 37.924,
+          "verticesOver2mm": 253,
+          "edges": 300
+        },
+        "rightSleeve": {
+          "maxMm": 7.439,
+          "verticesOver2mm": 5,
+          "edges": 49
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 110
+        },
+        "leftSleeve": {
+          "maxMm": 12.064,
+          "verticesOver2mm": 15,
+          "edges": 298
+        },
+        "rightSleeve": {
+          "maxMm": 6.21,
+          "verticesOver2mm": 4,
+          "edges": 48
+        }
+      }
+    },
+    "356.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 93
+        },
+        "leftSleeve": {
+          "maxMm": 47.079,
+          "verticesOver2mm": 299,
+          "edges": 308
+        },
+        "rightSleeve": {
+          "maxMm": 4.816,
+          "verticesOver2mm": 2,
+          "edges": 16
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 93
+        },
+        "leftSleeve": {
+          "maxMm": 13.784,
+          "verticesOver2mm": 21,
+          "edges": 251
+        },
+        "rightSleeve": {
+          "maxMm": 4.552,
+          "verticesOver2mm": 2,
+          "edges": 16
+        }
+      }
+    },
+    "357.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 94
+        },
+        "leftSleeve": {
+          "maxMm": 53.851,
+          "verticesOver2mm": 314,
+          "edges": 330
+        },
+        "rightSleeve": {
+          "maxMm": 9.997,
+          "verticesOver2mm": 6,
+          "edges": 59
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 94
+        },
+        "leftSleeve": {
+          "maxMm": 17.405,
+          "verticesOver2mm": 6,
+          "edges": 235
+        },
+        "rightSleeve": {
+          "maxMm": 9.997,
+          "verticesOver2mm": 6,
+          "edges": 59
+        }
+      }
+    },
+    "358.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 132
+        },
+        "leftSleeve": {
+          "maxMm": 54.283,
+          "verticesOver2mm": 321,
+          "edges": 337
+        },
+        "rightSleeve": {
+          "maxMm": 9.594,
+          "verticesOver2mm": 13,
+          "edges": 86
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 132
+        },
+        "leftSleeve": {
+          "maxMm": 4.074,
+          "verticesOver2mm": 10,
+          "edges": 141
+        },
+        "rightSleeve": {
+          "maxMm": 9.594,
+          "verticesOver2mm": 13,
+          "edges": 86
+        }
+      }
+    },
+    "359.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 96
+        },
+        "leftSleeve": {
+          "maxMm": 55.923,
+          "verticesOver2mm": 326,
+          "edges": 237
+        },
+        "rightSleeve": {
+          "maxMm": 11.972,
+          "verticesOver2mm": 18,
+          "edges": 122
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 96
+        },
+        "leftSleeve": {
+          "maxMm": 12.917,
+          "verticesOver2mm": 32,
+          "edges": 201
+        },
+        "rightSleeve": {
+          "maxMm": 11.972,
+          "verticesOver2mm": 18,
+          "edges": 122
+        }
+      }
+    },
+    "360.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 73
+        },
+        "leftSleeve": {
+          "maxMm": 21.396,
+          "verticesOver2mm": 60,
+          "edges": 140
+        },
+        "rightSleeve": {
+          "maxMm": 14.305,
+          "verticesOver2mm": 20,
+          "edges": 138
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 73
+        },
+        "leftSleeve": {
+          "maxMm": 10.46,
+          "verticesOver2mm": 7,
+          "edges": 73
+        },
+        "rightSleeve": {
+          "maxMm": 14.305,
+          "verticesOver2mm": 20,
+          "edges": 138
+        }
+      }
+    },
+    "361.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 58
+        },
+        "leftSleeve": {
+          "maxMm": 1.322,
+          "verticesOver2mm": 0,
+          "edges": 49
+        },
+        "rightSleeve": {
+          "maxMm": 21.051,
+          "verticesOver2mm": 29,
+          "edges": 151
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 58
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 22
+        },
+        "rightSleeve": {
+          "maxMm": 21.051,
+          "verticesOver2mm": 29,
+          "edges": 151
+        }
+      }
+    },
+    "363.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 58
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 21
+        },
+        "rightSleeve": {
+          "maxMm": 28.101,
+          "verticesOver2mm": 40,
+          "edges": 149
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 56
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 21
+        },
+        "rightSleeve": {
+          "maxMm": 28.101,
+          "verticesOver2mm": 40,
+          "edges": 149
+        }
+      }
+    },
+    "364.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 58
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 12
+        },
+        "rightSleeve": {
+          "maxMm": 27.469,
+          "verticesOver2mm": 50,
+          "edges": 157
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 49
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 12
+        },
+        "rightSleeve": {
+          "maxMm": 27.469,
+          "verticesOver2mm": 50,
+          "edges": 157
+        }
+      }
+    },
+    "365.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 57
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 3
+        },
+        "rightSleeve": {
+          "maxMm": 26.893,
+          "verticesOver2mm": 52,
+          "edges": 172
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 48
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 3
+        },
+        "rightSleeve": {
+          "maxMm": 26.893,
+          "verticesOver2mm": 52,
+          "edges": 172
+        }
+      }
+    },
+    "366.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 58
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 7
+        },
+        "rightSleeve": {
+          "maxMm": 29.141,
+          "verticesOver2mm": 64,
+          "edges": 204
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 50
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 7
+        },
+        "rightSleeve": {
+          "maxMm": 29.141,
+          "verticesOver2mm": 64,
+          "edges": 204
+        }
+      }
+    },
+    "367.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 56
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 3
+        },
+        "rightSleeve": {
+          "maxMm": 29.142,
+          "verticesOver2mm": 70,
+          "edges": 195
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 47
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 3
+        },
+        "rightSleeve": {
+          "maxMm": 29.142,
+          "verticesOver2mm": 70,
+          "edges": 195
+        }
+      }
+    },
+    "368.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 55
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 6
+        },
+        "rightSleeve": {
+          "maxMm": 28.811,
+          "verticesOver2mm": 67,
+          "edges": 191
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 46
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 6
+        },
+        "rightSleeve": {
+          "maxMm": 28.811,
+          "verticesOver2mm": 67,
+          "edges": 191
+        }
+      }
+    },
+    "369.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 62
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 2
+        },
+        "rightSleeve": {
+          "maxMm": 28.662,
+          "verticesOver2mm": 66,
+          "edges": 182
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 54
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 2
+        },
+        "rightSleeve": {
+          "maxMm": 28.662,
+          "verticesOver2mm": 66,
+          "edges": 182
+        }
+      }
+    },
+    "370.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 58
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 28.238,
+          "verticesOver2mm": 53,
+          "edges": 169
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 50
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 28.046,
+          "verticesOver2mm": 53,
+          "edges": 169
+        }
+      }
+    },
+    "371.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 57
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 27.316,
+          "verticesOver2mm": 50,
+          "edges": 151
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 55
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 27.153,
+          "verticesOver2mm": 48,
+          "edges": 151
+        }
+      }
+    },
+    "372.5": {
+      "previous": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 62
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 31.987,
+          "verticesOver2mm": 51,
+          "edges": 147
+        }
+      },
+      "candidate": {
+        "band": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 62
+        },
+        "leftSleeve": {
+          "maxMm": 0.0,
+          "verticesOver2mm": 0,
+          "edges": 0
+        },
+        "rightSleeve": {
+          "maxMm": 31.92,
+          "verticesOver2mm": 51,
+          "edges": 147
+        }
+      }
+    }
+  },
+  "frameTime": 0.033333,
+  "sha": "451ca98e26526ad8cbcf4d19cf59e7f4a9c788c9f525d21e331380d390d82fec",
+  "method": "Compared all selected render positions byte for byte at every tested time. For changed poses, measured all labelled render vertices and all selected same-label edges against the actual continuous animation and skin. A depth requires three-ray occupancy and an inward nearest normal. Edge hits exclude 0.1 mm endpoint margins. Summary totals cover changed times only. A regression increases an edge/vertex count or adds more than 0.05 mm to worst depth."
+}

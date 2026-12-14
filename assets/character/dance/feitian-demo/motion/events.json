@@ -1,0 +1,29 @@
+{
+  "events": [
+    {
+      "id": "leftRaise",
+      "frame": 195,
+      "time": 6.499935,
+      "value": 0.4932495042484067,
+      "unit": "m",
+      "label": "左腕抬高"
+    },
+    {
+      "id": "rightRaise",
+      "frame": 297,
+      "time": 9.899901,
+      "value": 0.5024981777737108,
+      "unit": "m",
+      "label": "右腕抬高"
+    },
+    {
+      "id": "turn",
+      "frame": 348,
+      "time": 11.599884,
+      "value": 209.19791776689303,
+      "unit": "deg/s",
+      "label": "快速转身"
+    }
+  ],
+  "turnWindowSeconds": 0.533328
+}

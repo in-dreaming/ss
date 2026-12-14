@@ -1,0 +1,95 @@
+{
+  "skyGain": 0.10434591626211745,
+  "sunGain": 1.479600774227001,
+  "referenceSize": [
+    1440,
+    810
+  ],
+  "source": "Same camera and reference solar direction as camera.json. Fit two global scene-linear gains from source JPEG and the final de-lit albedo. Vegetation and dancer omitted during calibration.",
+  "estimator": "Alternating median of paired albedo-normalized samples. Hold out every third 22-pixel-wide spatial block. Interior ±8 reference pixels and flanks 30–49 pixels from the observed cast centreline, x 1208–1408. Train shadow visibility <0.10, lit >0.94, checked using the reconstructed depth surface shadow map.",
+  "sourceModel": "src/render/atmosphere/hillaireAtmosphere.ts#evalTodLightingFromElevationCpu",
+  "geometryCoverage": {
+    "insideMatched": 681,
+    "insideTotal": 791,
+    "flankClear": 1330,
+    "flankTotal": 1459
+  },
+  "training": {
+    "shadow": {
+      "n": 431,
+      "observed": 0.0132542227647963,
+      "baseAlbedo": 0.23266307493156535,
+      "initial": 0.13360442918363394,
+      "recovered": 0.014185880097465863,
+      "linearAbsMedianError": 0.0035876304021550424
+    },
+    "lit": {
+      "n": 884,
+      "observed": 0.17196234714000033,
+      "baseAlbedo": 0.24110896194349118,
+      "initial": 0.2508381963162974,
+      "recovered": 0.17988565865986558,
+      "linearAbsMedianError": 0.037389108056600506
+    },
+    "ratios": {
+      "observed": 0.07707630760590627,
+      "baseAlbedo": 0.9649706632891344,
+      "initial": 0.5326319162938161,
+      "recovered": 0.07886053954022565
+    }
+  },
+  "holdout": {
+    "shadow": {
+      "n": 250,
+      "observed": 0.013773415000726034,
+      "baseAlbedo": 0.23633787456787742,
+      "initial": 0.13740180208201863,
+      "recovered": 0.014425132315713908,
+      "linearAbsMedianError": 0.0030030517559455853
+    },
+    "lit": {
+      "n": 446,
+      "observed": 0.18202495038720687,
+      "baseAlbedo": 0.25595240943518455,
+      "initial": 0.2666502049641336,
+      "recovered": 0.19360412358242884,
+      "linearAbsMedianError": 0.03761041095212983
+    },
+    "ratios": {
+      "observed": 0.07566773110733979,
+      "baseAlbedo": 0.9233664769533096,
+      "initial": 0.5152885672842448,
+      "recovered": 0.07450839397835587
+    }
+  },
+  "wholeStrip": {
+    "shadow": {
+      "n": 791,
+      "observed": 0.013810847392609668,
+      "baseAlbedo": 0.23869426687869755,
+      "initial": 0.1432736332996878,
+      "recovered": 0.016107063447939246,
+      "linearAbsMedianError": 0.004205781721964714
+    },
+    "lit": {
+      "n": 1459,
+      "observed": 0.1756629751849418,
+      "baseAlbedo": 0.24887946664402533,
+      "initial": 0.2494329231776109,
+      "recovered": 0.1758045671388767,
+      "linearAbsMedianError": 0.03892513526431423
+    },
+    "ratios": {
+      "observed": 0.07862127678339335,
+      "baseAlbedo": 0.9590757730934237,
+      "initial": 0.5743974431060512,
+      "recovered": 0.09161914112968113
+    }
+  },
+  "inputSha256": {
+    "original": "b8489080aad7bd7e5b387be68a7091e99c449d1732666317a72b350fc3fa1ba3",
+    "albedo": "ba1522e5db51af13f56728b6627eb20f56f690293fb1c342aa7eef94c35d7fdb",
+    "depth": "6129289ccae09b9cf9c67ebcdb4b36154fc170ddee4be3506f5eba3ccadb317e",
+    "modelLookup": "4a6795ce33b2eb1fa570d03054463e96c7eab741f862b7bb898c20458a09e5de"
+  }
+}

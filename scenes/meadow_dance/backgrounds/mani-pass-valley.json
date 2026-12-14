@@ -1,0 +1,14 @@
+{
+  "image": "mani-pass-valley.jpg",
+  "prompt": "mani-pass-valley.prompt.txt",
+  "generator": "gflow-cli",
+  "generatorVersion": "0.116.0",
+  "model": "BELUGA_THINKING_MED",
+  "aspect": "16:9",
+  "width": 2720,
+  "height": 1530,
+  "seed": 431554475,
+  "mediaId": "45851c80-6510-43ba-ad1c-b6cb7e4fc8b8",
+  "sha256": "b8489080aad7bd7e5b387be68a7091e99c449d1732666317a72b350fc3fa1ba3",
+  "role": "RGB background plate viewed from a high mountain pass."
+}

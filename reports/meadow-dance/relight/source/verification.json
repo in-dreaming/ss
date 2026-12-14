@@ -1,0 +1,160 @@
+{
+  "sourceSize": [
+    2720,
+    1530
+  ],
+  "referenceFrame": [
+    1440,
+    810
+  ],
+  "shadowProfiles": [
+    {
+      "x": 1240,
+      "insideY": [
+        737,
+        779
+      ],
+      "insideLinearY": 0.24633714643562946,
+      "outsideLinearY": 0.26086449209143403,
+      "insideToOutside": 0.9443107586650288
+    },
+    {
+      "x": 1280,
+      "insideY": [
+        742,
+        787
+      ],
+      "insideLinearY": 0.2375350031955744,
+      "outsideLinearY": 0.22519403957240502,
+      "insideToOutside": 1.0548014665334935
+    },
+    {
+      "x": 1320,
+      "insideY": [
+        753,
+        786
+      ],
+      "insideLinearY": 0.2332674098908589,
+      "outsideLinearY": 0.20917447004212436,
+      "insideToOutside": 1.1151810727374263
+    },
+    {
+      "x": 1360,
+      "insideY": [
+        763,
+        789
+      ],
+      "insideLinearY": 0.23252069806015957,
+      "outsideLinearY": 0.27755251283525006,
+      "insideToOutside": 0.8377538927135546
+    }
+  ],
+  "photoShadowProfiles": [
+    {
+      "x": 1240,
+      "insideY": [
+        737,
+        779
+      ],
+      "insideLinearY": 0.012108115936136692,
+      "outsideLinearY": 0.17602696249045688,
+      "insideToOutside": 0.06878557560063062
+    },
+    {
+      "x": 1280,
+      "insideY": [
+        742,
+        787
+      ],
+      "insideLinearY": 0.012916905835622458,
+      "outsideLinearY": 0.1655013366555127,
+      "insideToOutside": 0.07804713905428272
+    },
+    {
+      "x": 1320,
+      "insideY": [
+        753,
+        786
+      ],
+      "insideLinearY": 0.0160007216415172,
+      "outsideLinearY": 0.16450585032630127,
+      "insideToOutside": 0.0972653653944792
+    },
+    {
+      "x": 1360,
+      "insideY": [
+        763,
+        789
+      ],
+      "insideLinearY": 0.01437923930990145,
+      "outsideLinearY": 0.2057944940685779,
+      "insideToOutside": 0.06987183682917089
+    }
+  ],
+  "independentEdges": {
+    "primaryTopEdge": {
+      "samples": 65,
+      "medianSignedMichelsonPhotoVsCandidate": [
+        0.8527172803878784,
+        0.18171632289886475
+      ]
+    },
+    "secondaryFlagCast": {
+      "centres": [
+        [
+          1388,
+          661
+        ],
+        [
+          1402,
+          663
+        ],
+        [
+          1419,
+          666
+        ]
+      ],
+      "medianCentreToFlankRatioPhotoVsCandidate": [
+        0.06701374053955078,
+        0.8396402597427368
+      ]
+    }
+  },
+  "materialChecks": {
+    "stoneFacingContrast": {
+      "description": "Median linear luminance of sun-facing / away-facing rock pixels; mixes physical albedo and occlusion.",
+      "facePixels": 28174,
+      "sidePixels": 44870,
+      "photoVsEdited": [
+        16.190853118896484,
+        3.285147190093994
+      ]
+    }
+  },
+  "featureRegistration": {
+    "engravedLetters": {
+      "uniqueInliers": 19,
+      "units": "pixels at 1440x810",
+      "median": 0.25502725517248176,
+      "p90": 0.6761541493841197
+    },
+    "prayerFlags": {
+      "uniqueInliers": 281,
+      "units": "pixels at 1440x810",
+      "median": 0.2808885119861783,
+      "p90": 0.6522465117260268
+    },
+    "centralPass": {
+      "uniqueInliers": 1380,
+      "units": "pixels at 1440x810",
+      "median": 0.23068980312237583,
+      "p90": 0.49842733471012307
+    },
+    "distantRidges": {
+      "uniqueInliers": 787,
+      "units": "pixels at 1440x810",
+      "median": 0.25449567565715797,
+      "p90": 0.5711989942837724
+    }
+  }
+}

@@ -245,6 +245,8 @@ export interface WeatherStats {
  * so roofs, overhangs, awnings, and balconies keep sheltered ground dry.
  */
 export class WeatherWetnessSystem {
+  /** Optional water supply for a scene with persistent, spatially varying meltwater. */
+  surfaceWetness?: (worldNormal: TslNode, packedMaterial: TslNode) => TslNode;
   readonly rainOcclusionRT: RenderTarget;
   readonly rainCamera: OrthographicCamera;
   readonly uniforms: {
@@ -421,6 +423,7 @@ export class WeatherWetnessSystem {
     materialAO: TslNode,
     worldPos: TslNode,
     worldN: TslNode,
+    packedMaterial?: TslNode,
   ): {
     readonly outAlbedo: TslNode;
     readonly outRoughness: TslNode;
@@ -454,7 +457,9 @@ export class WeatherWetnessSystem {
     const skyFacing = smoothstepTsl(float(-0.08), float(0.35), worldN.y);
     const aoAccess = float(0.35).add(clamp(materialAO, float(0), float(1)).mul(0.65));
     const exposedMask = clamp(float(1).sub(shelterBlocked).mul(skyFacing).mul(aoAccess), float(0), float(1));
-    const effWet = clamp(u.wetness.mul(exposedMask).mul(u.enabled), float(0), float(1));
+    const supply = packedMaterial && this.surfaceWetness
+      ? this.surfaceWetness(worldN, packedMaterial) : u.wetness;
+    const effWet = clamp(supply.mul(exposedMask).mul(u.enabled), float(0), float(1));
 
     // 2. Porous wet linear albedo darkening (Lekner-Dorf internal reflection)
     const porosity = clamp(

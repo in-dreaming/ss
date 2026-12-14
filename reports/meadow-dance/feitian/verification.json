@@ -1,0 +1,897 @@
+{
+  "url": "http://127.0.0.1:5237/scenes/meadow_dance/index.html?qa=1",
+  "browser": "158.0.8127.108",
+  "checks": [
+    {
+      "name": "All 745 source poses visited with skirt and ribbon",
+      "passed": true
+    },
+    {
+      "name": "Soles stay above the fitted stage reference plane within 3 mm",
+      "passed": true
+    },
+    {
+      "name": "Visible gravel and cairn project into their reference pixels on the rendered surface",
+      "passed": true
+    },
+    {
+      "name": "Sky samples have neither valid depth nor a reconstructed triangle",
+      "passed": true
+    },
+    {
+      "name": "Both supporting soles meet reconstructed triangles within 10 mm",
+      "passed": true
+    },
+    {
+      "name": "Independent all-vertex shoe scan agrees with calibrated sole points within 2 mm",
+      "passed": true
+    },
+    {
+      "name": "Lower shoe follows the BVH-derived contact/lift curve within 3 mm",
+      "passed": true
+    },
+    {
+      "name": "Both support and leg lifts are represented",
+      "passed": true
+    },
+    {
+      "name": "Calibrated shadow direction matches photographed cairn across every pose",
+      "passed": true
+    },
+    {
+      "name": "Skirt, ribbon and tracked joints remain in frame",
+      "passed": true
+    },
+    {
+      "name": "Uninterrupted 1x playback reaches final pose",
+      "passed": true
+    },
+    {
+      "name": "Shoes and hem are each partly occluded by actual vegetation in the one-second sweep",
+      "passed": true
+    },
+    {
+      "name": "Rendered shadow extends along the calibrated direction",
+      "passed": true
+    },
+    {
+      "name": "Rendered shadow reaches the immediate foot region",
+      "passed": true
+    },
+    {
+      "name": "Encoded full motion contains every source pose and its full native duration",
+      "passed": true
+    },
+    {
+      "name": "No browser resource or shader errors",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "fullSurvey": {
+    "surfaceProjection": {
+      "plateSize": [
+        2720,
+        1530
+      ],
+      "probes": [
+        {
+          "name": "gravel-centre",
+          "kind": "ground",
+          "plateXY": [
+            1322.2222222222222,
+            1380.7777777777778
+          ],
+          "inputDepthZMetres": 4.603625297546387,
+          "rawDepthReprojectionPx": 1.6986412276764895e-13,
+          "surfaceReprojectionPx": 1.6986412276764895e-13,
+          "meshRayReprojectionPx": 8.493206138382448e-13,
+          "surfaceToMeshMm": 3.135921162820943e-10,
+          "surfaceWorld": [
+            -0.11485112348693963,
+            -2.4313143720533503e-8,
+            -4.8379336897871275
+          ]
+        },
+        {
+          "name": "gravel-left",
+          "kind": "ground",
+          "plateXY": [
+            1150.3333333333333,
+            1350.5555555555557
+          ],
+          "inputDepthZMetres": 4.906947135925293,
+          "rawDepthReprojectionPx": 2.2727054442780339e-13,
+          "surfaceReprojectionPx": 1.509903313490213e-13,
+          "meshRayReprojectionPx": 1.0303085011254213e-12,
+          "surfaceToMeshMm": 5.20461802100002e-10,
+          "surfaceWorld": [
+            -0.7979579809625256,
+            1.8193623052553676e-8,
+            -5.16530070123243
+          ]
+        },
+        {
+          "name": "gravel-right",
+          "kind": "ground",
+          "plateXY": [
+            1514.888888888889,
+            1409.111111111111
+          ],
+          "inputDepthZMetres": 4.274809837341309,
+          "rawDepthReprojectionPx": 0,
+          "surfaceReprojectionPx": 1.6986412276764895e-13,
+          "meshRayReprojectionPx": 8.493206138382448e-13,
+          "surfaceToMeshMm": 6.041272238096282e-10,
+          "surfaceWorld": [
+            0.5570025826989774,
+            -4.629148753210188e-8,
+            -4.571307388271137
+          ]
+        },
+        {
+          "name": "cairn-upper",
+          "kind": "stone",
+          "plateXY": [
+            1977.6666666666665,
+            1127.6666666666667
+          ],
+          "inputDepthZMetres": 4.592615604400635,
+          "rawDepthReprojectionPx": 0,
+          "surfaceReprojectionPx": 3.019806626980426e-13,
+          "meshRayReprojectionPx": 8.493206138382448e-13,
+          "surfaceToMeshMm": 0.00015581967015566186,
+          "surfaceWorld": [
+            2.295594514905776,
+            0.9346461723939334,
+            -4.740616533599807
+          ]
+        },
+        {
+          "name": "cairn-middle",
+          "kind": "stone",
+          "plateXY": [
+            2032.4444444444446,
+            1210.7777777777778
+          ],
+          "inputDepthZMetres": 4.336318016052246,
+          "rawDepthReprojectionPx": 3.019806626980426e-13,
+          "surfaceReprojectionPx": 3.019806626980426e-13,
+          "meshRayReprojectionPx": 5.923484637239765e-13,
+          "surfaceToMeshMm": 0.00003564529367697582,
+          "surfaceWorld": [
+            2.3604361518408408,
+            0.6847215939636836,
+            -4.51689219879397
+          ]
+        },
+        {
+          "name": "cairn-base",
+          "kind": "stone",
+          "plateXY": [
+            2051.3333333333335,
+            1358.111111111111
+          ],
+          "inputDepthZMetres": 4.121280193328857,
+          "rawDepthReprojectionPx": 6.039613253960852e-13,
+          "surfaceReprojectionPx": 3.464767536894386e-13,
+          "meshRayReprojectionPx": 8.493206138382448e-13,
+          "surfaceToMeshMm": 0.00004730005800104026,
+          "surfaceWorld": [
+            2.310704251517464,
+            0.24575913876064948,
+            -4.365040257125424
+          ]
+        },
+        {
+          "name": "sky-centre",
+          "kind": "missing",
+          "plateXY": [
+            1360,
+            75.55555555555556
+          ],
+          "inputDepthZMetres": null,
+          "rawDepthReprojectionPx": null,
+          "surfaceReprojectionPx": null,
+          "meshRayReprojectionPx": null,
+          "surfaceToMeshMm": null,
+          "surfaceWorld": null
+        },
+        {
+          "name": "sky-left",
+          "kind": "missing",
+          "plateXY": [
+            160.55555555555554,
+            47.22222222222222
+          ],
+          "inputDepthZMetres": null,
+          "rawDepthReprojectionPx": null,
+          "surfaceReprojectionPx": null,
+          "meshRayReprojectionPx": null,
+          "surfaceToMeshMm": null,
+          "surfaceWorld": null
+        }
+      ]
+    },
+    "directionErrorMaxDeg": 8.537736462515939e-7,
+    "soleProbeError": 4.569617739758058e-9,
+    "extremities": {
+      "uMin": 0.35797764952336364,
+      "uMax": 0.5946459004558791,
+      "vMin": 0.553938486600439,
+      "vMax": 0.8599785069810941
+    },
+    "checkedTimes": 745,
+    "duration": 24.799752,
+    "frameTime": 0.033333,
+    "visibleGarments": [
+      "long-ribbon",
+      "split-skirt"
+    ],
+    "checkedBones": [
+      "pelvis",
+      "head",
+      "hand_l",
+      "hand_r",
+      "foot_l",
+      "foot_r"
+    ],
+    "cache": "tiny_nedo_v3_w32",
+    "cacheSha256": "c9bc916d1e1002c4e0ef50fc0187a45f3398ea8a63c9256ced448a4f1a83cdc6",
+    "source": "skinned stage soles; all vertices of skirt/ribbon and named body joints"
+  },
+  "floor": {
+    "minimumSoleMm": 0,
+    "maximumLowerSoleMm": 60.1,
+    "maximumSourceDifferenceMm": 0,
+    "supportCounts": {
+      "right": 262,
+      "airborne": 179,
+      "left": 302,
+      "both": 2
+    },
+    "maxLeftFootHeight": 0.934245,
+    "maxRightFootHeight": 0.723046,
+    "supportSurface": {
+      "definition": "Signed sole Y minus uppermost reconstructed triangle at the same world XZ, only during source support. Negative = penetration. Foot and surface heights are metres; gaps are mm.",
+      "left": {
+        "supports": 304,
+        "hits": 304,
+        "missing": 0,
+        "minGapMm": -0.000051,
+        "maxGapMm": 2.000021,
+        "medianGapMm": 0.000006,
+        "p95AbsGapMm": 0.10002,
+        "worst": {
+          "frame": 673,
+          "t": 22.399776,
+          "gap": 2.000021
+        },
+        "beyond10mm": 0
+      },
+      "right": {
+        "supports": 264,
+        "hits": 264,
+        "missing": 0,
+        "minGapMm": -0.000047,
+        "maxGapMm": 1.999999,
+        "medianGapMm": -0.000014,
+        "p95AbsGapMm": 1.099994,
+        "worst": {
+          "frame": 583,
+          "t": 19.399806,
+          "gap": 1.999999
+        },
+        "beyond10mm": 0
+      }
+    },
+    "nearFloorTangentialSpeed": {
+      "unit": "m/s",
+      "definition": "Per side and native step, median velocity of identical shoe vertices within 6 mm of the floor at both endpoints (includes pivots and travelling steps).",
+      "samples": 616,
+      "median": 0.042549,
+      "p95": 0.198573
+    }
+  },
+  "playback": {
+    "elapsed": 24.783500000011923,
+    "endTime": 24.799752,
+    "stopped": true,
+    "reversals": 0,
+    "renderedFrames": 1489,
+    "uniqueNearestSourceFrames": 745,
+    "medianIntervalMs": 16.699999999999818,
+    "p95IntervalMs": 16.799999999999272
+  },
+  "poses": [
+    {
+      "t": 0,
+      "shoes": [
+        "dance-slipper-left",
+        "dance-slipper-right"
+      ],
+      "skirts": [
+        "split-skirt"
+      ],
+      "shoe": {
+        "covered": 0,
+        "visibleWithoutGrass": 211
+      },
+      "hem": {
+        "covered": 24,
+        "visibleWithoutGrass": 570
+      },
+      "left": [
+        0.4051169918197939,
+        0.8450641334193094
+      ],
+      "right": [
+        0.3883025871315502,
+        0.8487544602342167
+      ],
+      "origin": [
+        0.39670513493183246,
+        0.8482379970661498
+      ],
+      "projected": [
+        0.4887750885285813,
+        0.8812582309042324
+      ],
+      "shadow": {
+        "pixels": 3814,
+        "forwardFraction": 0.9701101206082853,
+        "pixelsNearSoles": 823,
+        "predictedDeg": 11.401777460158616,
+        "tipDeg": 11.70132191007412,
+        "angleErrorDeg": 0.29954444991550283
+      }
+    },
+    {
+      "t": 3.17,
+      "shoes": [
+        "dance-slipper-left",
+        "dance-slipper-right"
+      ],
+      "skirts": [
+        "split-skirt"
+      ],
+      "shoe": {
+        "covered": 25,
+        "visibleWithoutGrass": 226
+      },
+      "hem": {
+        "covered": 1,
+        "visibleWithoutGrass": 795
+      },
+      "left": [
+        0.42112030392888805,
+        0.8495480001111844
+      ],
+      "right": [
+        0.38414065378864404,
+        0.8386776416421475
+      ],
+      "origin": [
+        0.42112030392888805,
+        0.8495480001111844
+      ],
+      "projected": [
+        0.5169636164659898,
+        0.8828915053340294
+      ],
+      "shadow": {
+        "pixels": 4016,
+        "forwardFraction": 0.9282868525896414,
+        "pixelsNearSoles": 991,
+        "predictedDeg": 11.068680831959474,
+        "tipDeg": 12.000120137908498,
+        "angleErrorDeg": 0.9314393059490231
+      }
+    },
+    {
+      "t": 7.8,
+      "shoes": [
+        "dance-slipper-left",
+        "dance-slipper-right"
+      ],
+      "skirts": [
+        "split-skirt"
+      ],
+      "shoe": {
+        "covered": 0,
+        "visibleWithoutGrass": 158
+      },
+      "hem": {
+        "covered": 0,
+        "visibleWithoutGrass": 902
+      },
+      "left": [
+        0.41243181802159273,
+        0.8465037098310645
+      ],
+      "right": [
+        0.4471822140114938,
+        0.8490635126578798
+      ],
+      "origin": [
+        0.4471822140114938,
+        0.8490635126578798
+      ],
+      "projected": [
+        0.5461520681792965,
+        0.8821798939902226
+      ],
+      "shadow": {
+        "pixels": 5334,
+        "forwardFraction": 0.9405699287589051,
+        "pixelsNearSoles": 875,
+        "predictedDeg": 10.655862122517634,
+        "tipDeg": 11.320443263424579,
+        "angleErrorDeg": 0.6645811409069455
+      }
+    },
+    {
+      "t": 11.77,
+      "shoes": [
+        "dance-slipper-left",
+        "dance-slipper-right"
+      ],
+      "skirts": [
+        "split-skirt"
+      ],
+      "shoe": {
+        "covered": 52,
+        "visibleWithoutGrass": 94
+      },
+      "hem": {
+        "covered": 16,
+        "visibleWithoutGrass": 938
+      },
+      "left": [
+        0.4697487616695032,
+        0.8317567424280654
+      ],
+      "right": [
+        0.49008315610639475,
+        0.8492887885460929
+      ],
+      "origin": [
+        0.4900807553720371,
+        0.8496216763332314
+      ],
+      "projected": [
+        0.594833523770457,
+        0.8827761229577276
+      ],
+      "shadow": {
+        "pixels": 3345,
+        "forwardFraction": 0.9584454409566517,
+        "pixelsNearSoles": 674,
+        "predictedDeg": 10.091353358709334,
+        "tipDeg": 9.552299114108264,
+        "angleErrorDeg": 0.5390542446010711
+      }
+    },
+    {
+      "t": 14.6,
+      "shoes": [
+        "dance-slipper-left",
+        "dance-slipper-right"
+      ],
+      "skirts": [
+        "split-skirt"
+      ],
+      "shoe": {
+        "covered": 36,
+        "visibleWithoutGrass": 163
+      },
+      "hem": {
+        "covered": 2,
+        "visibleWithoutGrass": 122
+      },
+      "left": [
+        0.520221730517859,
+        0.8448648203446321
+      ],
+      "right": [
+        0.47822603736512986,
+        0.7517289934238792
+      ],
+      "origin": [
+        0.520221730517859,
+        0.8448648203446321
+      ],
+      "projected": [
+        0.6262297758973018,
+        0.8765029548873499
+      ],
+      "shadow": {
+        "pixels": 5204,
+        "forwardFraction": 0.9992313604919293,
+        "pixelsNearSoles": 369,
+        "predictedDeg": 9.526655909879489,
+        "tipDeg": 7.051012580247837,
+        "angleErrorDeg": 2.475643329631651
+      }
+    },
+    {
+      "t": 19.266474,
+      "shoes": [
+        "dance-slipper-left",
+        "dance-slipper-right"
+      ],
+      "skirts": [
+        "split-skirt"
+      ],
+      "shoe": {
+        "covered": 33,
+        "visibleWithoutGrass": 226
+      },
+      "hem": {
+        "covered": 7,
+        "visibleWithoutGrass": 108
+      },
+      "left": [
+        0.5845501728794376,
+        0.7142124456881807
+      ],
+      "right": [
+        0.5065223851524302,
+        0.8509206868917917
+      ],
+      "origin": [
+        0.5065223851524302,
+        0.8509206868917917
+      ],
+      "projected": [
+        0.6140699303106611,
+        0.8844200996215863
+      ],
+      "shadow": {
+        "pixels": 5812,
+        "forwardFraction": 1,
+        "pixelsNearSoles": 198,
+        "predictedDeg": 9.93459716646982,
+        "tipDeg": 10.910129276472611,
+        "angleErrorDeg": 0.9755321100027925
+      }
+    },
+    {
+      "t": 24.799752,
+      "shoes": [
+        "dance-slipper-left",
+        "dance-slipper-right"
+      ],
+      "skirts": [
+        "split-skirt"
+      ],
+      "shoe": {
+        "covered": 45,
+        "visibleWithoutGrass": 218
+      },
+      "hem": {
+        "covered": 61,
+        "visibleWithoutGrass": 799
+      },
+      "left": [
+        0.5571792112340956,
+        0.854706035236376
+      ],
+      "right": [
+        0.5759073518318152,
+        0.8514294751805314
+      ],
+      "origin": [
+        0.5571792112340956,
+        0.854706035236376
+      ],
+      "projected": [
+        0.6733592246615352,
+        0.8892133869367866
+      ],
+      "shadow": {
+        "pixels": 4773,
+        "forwardFraction": 0.9964382987638801,
+        "pixelsNearSoles": 959,
+        "predictedDeg": 9.481713038966705,
+        "tipDeg": 9.709377749177934,
+        "angleErrorDeg": 0.2276647102112287
+      }
+    }
+  ],
+  "vegetationSweep": [
+    {
+      "t": 0,
+      "shoe": {
+        "covered": 0,
+        "visibleWithoutGrass": 211
+      },
+      "hem": {
+        "covered": 24,
+        "visibleWithoutGrass": 570
+      }
+    },
+    {
+      "t": 1,
+      "shoe": {
+        "covered": 11,
+        "visibleWithoutGrass": 226
+      },
+      "hem": {
+        "covered": 26,
+        "visibleWithoutGrass": 674
+      }
+    },
+    {
+      "t": 2,
+      "shoe": {
+        "covered": 27,
+        "visibleWithoutGrass": 234
+      },
+      "hem": {
+        "covered": 18,
+        "visibleWithoutGrass": 671
+      }
+    },
+    {
+      "t": 3,
+      "shoe": {
+        "covered": 21,
+        "visibleWithoutGrass": 212
+      },
+      "hem": {
+        "covered": 1,
+        "visibleWithoutGrass": 827
+      }
+    },
+    {
+      "t": 4,
+      "shoe": {
+        "covered": 32,
+        "visibleWithoutGrass": 197
+      },
+      "hem": {
+        "covered": 3,
+        "visibleWithoutGrass": 956
+      }
+    },
+    {
+      "t": 5,
+      "shoe": {
+        "covered": 14,
+        "visibleWithoutGrass": 178
+      },
+      "hem": {
+        "covered": 3,
+        "visibleWithoutGrass": 1107
+      }
+    },
+    {
+      "t": 6,
+      "shoe": {
+        "covered": 11,
+        "visibleWithoutGrass": 224
+      },
+      "hem": {
+        "covered": 1,
+        "visibleWithoutGrass": 432
+      }
+    },
+    {
+      "t": 7,
+      "shoe": {
+        "covered": 0,
+        "visibleWithoutGrass": 248
+      },
+      "hem": {
+        "covered": 0,
+        "visibleWithoutGrass": 637
+      }
+    },
+    {
+      "t": 8,
+      "shoe": {
+        "covered": 0,
+        "visibleWithoutGrass": 147
+      },
+      "hem": {
+        "covered": 0,
+        "visibleWithoutGrass": 927
+      }
+    },
+    {
+      "t": 9,
+      "shoe": {
+        "covered": 0,
+        "visibleWithoutGrass": 87
+      },
+      "hem": {
+        "covered": 0,
+        "visibleWithoutGrass": 926
+      }
+    },
+    {
+      "t": 10,
+      "shoe": {
+        "covered": 0,
+        "visibleWithoutGrass": 91
+      },
+      "hem": {
+        "covered": 0,
+        "visibleWithoutGrass": 801
+      }
+    },
+    {
+      "t": 11,
+      "shoe": {
+        "covered": 0,
+        "visibleWithoutGrass": 122
+      },
+      "hem": {
+        "covered": 0,
+        "visibleWithoutGrass": 607
+      }
+    },
+    {
+      "t": 12,
+      "shoe": {
+        "covered": 78,
+        "visibleWithoutGrass": 173
+      },
+      "hem": {
+        "covered": 45,
+        "visibleWithoutGrass": 764
+      }
+    },
+    {
+      "t": 13,
+      "shoe": {
+        "covered": 61,
+        "visibleWithoutGrass": 218
+      },
+      "hem": {
+        "covered": 102,
+        "visibleWithoutGrass": 842
+      }
+    },
+    {
+      "t": 14,
+      "shoe": {
+        "covered": 38,
+        "visibleWithoutGrass": 192
+      },
+      "hem": {
+        "covered": 8,
+        "visibleWithoutGrass": 243
+      }
+    },
+    {
+      "t": 15,
+      "shoe": {
+        "covered": 40,
+        "visibleWithoutGrass": 166
+      },
+      "hem": {
+        "covered": 2,
+        "visibleWithoutGrass": 115
+      }
+    },
+    {
+      "t": 16,
+      "shoe": {
+        "covered": 49,
+        "visibleWithoutGrass": 141
+      },
+      "hem": {
+        "covered": 80,
+        "visibleWithoutGrass": 715
+      }
+    },
+    {
+      "t": 17,
+      "shoe": {
+        "covered": 90,
+        "visibleWithoutGrass": 217
+      },
+      "hem": {
+        "covered": 76,
+        "visibleWithoutGrass": 1028
+      }
+    },
+    {
+      "t": 18,
+      "shoe": {
+        "covered": 36,
+        "visibleWithoutGrass": 233
+      },
+      "hem": {
+        "covered": 13,
+        "visibleWithoutGrass": 349
+      }
+    },
+    {
+      "t": 19,
+      "shoe": {
+        "covered": 38,
+        "visibleWithoutGrass": 216
+      },
+      "hem": {
+        "covered": 9,
+        "visibleWithoutGrass": 131
+      }
+    },
+    {
+      "t": 20,
+      "shoe": {
+        "covered": 36,
+        "visibleWithoutGrass": 233
+      },
+      "hem": {
+        "covered": 9,
+        "visibleWithoutGrass": 147
+      }
+    },
+    {
+      "t": 21,
+      "shoe": {
+        "covered": 59,
+        "visibleWithoutGrass": 234
+      },
+      "hem": {
+        "covered": 52,
+        "visibleWithoutGrass": 776
+      }
+    },
+    {
+      "t": 22,
+      "shoe": {
+        "covered": 48,
+        "visibleWithoutGrass": 229
+      },
+      "hem": {
+        "covered": 17,
+        "visibleWithoutGrass": 596
+      }
+    },
+    {
+      "t": 23,
+      "shoe": {
+        "covered": 49,
+        "visibleWithoutGrass": 215
+      },
+      "hem": {
+        "covered": 66,
+        "visibleWithoutGrass": 790
+      }
+    },
+    {
+      "t": 24,
+      "shoe": {
+        "covered": 47,
+        "visibleWithoutGrass": 215
+      },
+      "hem": {
+        "covered": 50,
+        "visibleWithoutGrass": 810
+      }
+    }
+  ],
+  "video": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 720,
+        "nb_read_packets": "745",
+        "side_data_list": [
+          {}
+        ]
+      }
+    ],
+    "format": {
+      "duration": "24.833085"
+    }
+  }
+}

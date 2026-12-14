@@ -1,0 +1,20 @@
+{
+  "status": "ok",
+  "model": "BELUGA_THINKING_MED",
+  "image": "a2ecc2a8-b3d6-41eb-bb96-20726087e719_1.jpg",
+  "mediaId": "a2ecc2a8-b3d6-41eb-bb96-20726087e719",
+  "seed": 985238120,
+  "size": {
+    "width": 2720,
+    "height": 1530
+  },
+  "prompt": "cairn-prompt.txt",
+  "reference": "cairn-reference.jpg",
+  "originalRect": [
+    1696,
+    954,
+    1024,
+    576
+  ],
+  "sha256": "4274D1EC6E7E670B17367F28E2A53F239D83CC776E152575E7D791804AE9F213"
+}

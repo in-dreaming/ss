@@ -11,11 +11,13 @@ import {
 } from 'three/webgpu';
 import {
   abs,
+  attribute,
   assignMaterialNodes,
   clamp,
   color,
   dotMatrixRows,
   float,
+  instanceColor,
   makeFullscreenMaterial,
   max,
   mix,
@@ -106,7 +108,7 @@ export interface GBufferMaterialBuildResult {
  *  - G3 (`g3`,     rg16float)   : Unclamped signed float UV object/POM velocity.rg
  */
 export function buildGBufferMaterialSet(
-  options: Record<string, unknown>,
+  options: Record<string, unknown> & Pick<PbrSurfaceDesc, 'normalScale'>,
   depthScaleUniform: TslUniform<number>,
   session?: RenderSession,
 ): GBufferMaterialBuildResult {
@@ -164,6 +166,8 @@ export function buildGBufferMaterialSet(
     : color(options['baseColor'] ?? new Color(0.8, 0.8, 0.8));
   const [fr, fg, fb, fa] = factorRGBA(options['baseColorFactor'], [1, 1, 1, 1]);
   if (options['baseColorFactor']) base = base.mul(vec3(fr, fg, fb));
+  if (options['vertexColors'] === true) base = base.mul(attribute('color', 'vec3'));
+  if (options['instanceColors'] === true) base = base.mul(instanceColor);
 
   const mr = options['metallicRoughnessMap'] ? texture(options['metallicRoughnessMap'], surfaceUV) : null;
   const roughness = mr ? mr.g : uniform((options['roughness'] as number | undefined) ?? 0.8);
@@ -214,7 +218,8 @@ export function buildGBufferMaterialSet(
   const viewNormal = pomNormalView
     ? pomNormalView
     : (options['normalMap']
-        ? normalMap(texture(options['normalMap'], surfaceUV).xyz)
+        ? normalMap(texture(options['normalMap'], surfaceUV).xyz,
+            options.normalScale ? vec2(...options.normalScale) : undefined)
         : normalView);
 
   // Encode contact-shadow caster bit (`casterFlag` = 0 or 1) into the sign of
@@ -361,7 +366,10 @@ export function createDeferredMaterialAdapter(
         {
           map: desc.map,
           normalMap: desc.normalMap,
+          normalScale: desc.normalScale,
           metallicRoughnessMap: desc.metallicRoughnessMap,
+          vertexColors: desc.vertexColors,
+          instanceColors: desc.instanceColors,
           emissiveMap: desc.emissiveMap,
           aoMap: desc.aoMap,
           aoMapIntensity: desc.aoMapIntensity,

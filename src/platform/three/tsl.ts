@@ -187,8 +187,9 @@ const tsl = rawTsl as unknown as {
   modelViewProjection: TslNode;
   mrt: (outputs: Record<string, TslNode>) => unknown;
   struct: (membersLayout: Record<string, string>, name?: string) => (...params: TslInput[]) => TslNode;
-  normalMap: (node: TslNode) => TslNode;
+  normalMap: (node: TslNode, scale?: TslNode) => TslNode;
   normalView: TslNode;
+  instanceColor: TslNode;
   normalWorld: TslNode;
   normalGeometry: TslNode;
   tangentView: TslNode;
@@ -375,6 +376,7 @@ export const positionWorld = tsl.positionWorld;
 export const modelWorldMatrix = tsl.modelWorldMatrix;
 export const batchIndirectIndex = tsl.batchIndirectIndex;
 export const attribute = tsl.attribute;
+export const instanceColor = tsl.instanceColor;
 export const reference = tsl.reference;
 export const mat4 = tsl.mat4;
 export const pow = tsl.pow;

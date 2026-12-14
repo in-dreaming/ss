@@ -268,7 +268,7 @@ async function loadSceneLightRig(
   return resolved.lights;
 }
 
-function populateQueues(platform: ThreePlatformContext, items: readonly MeshRenderItem[]): void {
+export function populateQueues(platform: ThreePlatformContext, items: readonly MeshRenderItem[]): void {
   platform.queues.all = [...items];
   platform.queues.refractive = items.filter((item) => isRefractiveOrWaterDesc(item.desc));
   platform.queues.opaque = items.filter(

@@ -1,0 +1,17 @@
+{
+  "status": "rejected_not_published",
+  "reason": "More pre-existing non-local garment self crossings at 225 checked poses. An increased count does not imply all are contacts in previously clean poses.",
+  "cacheSha": "d82f29190904fbebcfc553d204132b0b9cc9db34dcd16f6a8474425efd777194",
+  "sourceCache": "c9bc916d1e1002c4e0ef50fc0187a45f3398ea8a63c9256ced448a4f1a83cdc6",
+  "gridPoses": 1489,
+  "rawTriggeredPoses": 363,
+  "rawUnresolved": 0,
+  "finalPossibleChangePosesChecked": 449,
+  "quantizedNonzeroPoses": 444,
+  "finalRemainingSkinCrossingPoses": 0,
+  "selfCountIncreased": 225,
+  "selfCountDecreased": 112,
+  "worstAdditionalSelfPairs": 10,
+  "maxOffsetMetres": 0.2194,
+  "method": "Two-sided garment/posed calibrated lower-limb and thigh segment crossings. Full temporal grid represented; unchanged poses without an original lower-limb crossing retain the source. Self count uses original non-neighboring skirt material patches. Triangle-interior signed occupancy and intersample collision freedom are not claimed."
+}

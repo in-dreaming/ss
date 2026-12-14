@@ -39,6 +39,7 @@ export interface RawGltfMaterialLike {
   readonly emissiveIntensity?: number;
   readonly map?: (Texture & { readonly name?: string }) | null;
   readonly normalMap?: Texture | null;
+  readonly normalScale?: { readonly x: number; readonly y: number };
   readonly roughnessMap?: Texture | null;
   readonly metalnessMap?: Texture | null;
   readonly emissiveMap?: Texture | null;
@@ -155,6 +156,7 @@ export function extractGltfSurfaceDesc(
     noShadowCast,
     map: source?.map ?? null,
     normalMap: source?.normalMap ?? null,
+    normalScale: source?.normalScale ? [source.normalScale.x, source.normalScale.y] : undefined,
     metallicRoughnessMap: source?.roughnessMap ?? source?.metalnessMap ?? null,
     emissiveMap: source?.emissiveMap ?? null,
     aoMap: source?.aoMap ?? null,

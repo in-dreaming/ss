@@ -1,0 +1,56 @@
+{
+  "joints": 1046,
+  "oneSkin": true,
+  "primitives": {
+    "Body|Body skin": {
+      "verts": 32334,
+      "maxBindDiff_m": 7.603938238196485e-07,
+      "maxHeadPoseDisplacement_m": 0.0,
+      "minHeadPoseDisplacement_m": 0.0
+    },
+    "Face|Face skin": {
+      "verts": 24408,
+      "maxBindDiff_m": 9.226661815851295e-07,
+      "maxHeadPoseDisplacement_m": 0.0466663785181594,
+      "minHeadPoseDisplacement_m": 0.0
+    },
+    "Face|Teeth": {
+      "verts": 4595,
+      "maxBindDiff_m": 6.146251154295758e-07,
+      "maxHeadPoseDisplacement_m": 0.038274489797412097,
+      "minHeadPoseDisplacement_m": 0.007994743240047538
+    },
+    "Face|Eyes": {
+      "verts": 770,
+      "maxBindDiff_m": 5.94038445889731e-07,
+      "maxHeadPoseDisplacement_m": 0.03877418735201898,
+      "minHeadPoseDisplacement_m": 0.02760462800582054
+    },
+    "Face|Eyelashes": {
+      "verts": 2144,
+      "maxBindDiff_m": 9.622449684790193e-07,
+      "maxHeadPoseDisplacement_m": 0.043541851523173226,
+      "minHeadPoseDisplacement_m": 0.03573782297164835
+    },
+    "Hair_MH_UpdoBuns_Cards|Hair | UpdoBuns dark strands": {
+      "verts": 46918,
+      "maxBindDiff_m": 4.822989802028709e-07,
+      "maxHeadPoseDisplacement_m": 0.08238560412650074,
+      "minHeadPoseDisplacement_m": 0.00033942621589127544
+    },
+    "Hairpin_Celadon_Plum|Hairpin | antique gold": {
+      "verts": 400,
+      "maxBindDiff_m": 4.784439803627402e-07,
+      "maxHeadPoseDisplacement_m": 0.04001409777618457,
+      "minHeadPoseDisplacement_m": 0.03562290477072179
+    },
+    "Hairpin_Celadon_Plum|Hairpin | celadon": {
+      "verts": 1820,
+      "maxBindDiff_m": 4.807450064575994e-07,
+      "maxHeadPoseDisplacement_m": 0.041431831517439795,
+      "minHeadPoseDisplacement_m": 0.03753687879356333
+    }
+  },
+  "nImages": 8,
+  "allEmbedded": true
+}

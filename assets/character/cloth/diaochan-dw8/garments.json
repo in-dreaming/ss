@@ -1,0 +1,187 @@
+{
+  "model": "DW8 default Diaochan",
+  "source": "Love2Raid / Sticklove XNALara port, Koei Tecmo / Omega Force",
+  "coords": "Aera actor world bind; metres, Y up, Z forward",
+  "garments": [
+    {
+      "node": "DW8_belt",
+      "costumePart": "ornament",
+      "vertices": 850,
+      "triangles": 1312
+    },
+    {
+      "node": "DW8_metal",
+      "costumePart": "ornament",
+      "vertices": 4379,
+      "triangles": 6720
+    },
+    {
+      "node": "DW8_metalin",
+      "costumePart": "ornament",
+      "vertices": 329,
+      "triangles": 388
+    },
+    {
+      "node": "DW8_skirt3",
+      "costumePart": "skirt",
+      "vertices": 48,
+      "triangles": 56
+    },
+    {
+      "node": "DW8_skirt3in",
+      "costumePart": "skirt",
+      "vertices": 48,
+      "triangles": 56
+    },
+    {
+      "node": "DW8_skirt4",
+      "costumePart": "skirt",
+      "vertices": 108,
+      "triangles": 144
+    },
+    {
+      "node": "DW8_skirt4in",
+      "costumePart": "skirt",
+      "vertices": 108,
+      "triangles": 144
+    },
+    {
+      "node": "DW8_suit",
+      "costumePart": "bodice",
+      "vertices": 2942,
+      "triangles": 5440
+    },
+    {
+      "node": "DW8_flowers",
+      "costumePart": "ornament",
+      "vertices": 1433,
+      "triangles": 1848
+    },
+    {
+      "node": "DW8_flowersin",
+      "costumePart": "ornament",
+      "vertices": 1433,
+      "triangles": 1848
+    },
+    {
+      "node": "DW8_metal2",
+      "costumePart": "ornament",
+      "vertices": 4097,
+      "triangles": 6208
+    },
+    {
+      "node": "DW8_metal2in",
+      "costumePart": "ornament",
+      "vertices": 4097,
+      "triangles": 6208
+    },
+    {
+      "node": "DW8_sash",
+      "costumePart": "sash",
+      "vertices": 2200,
+      "triangles": 3744
+    },
+    {
+      "node": "DW8_sashin",
+      "costumePart": "sash",
+      "vertices": 2766,
+      "triangles": 4736
+    },
+    {
+      "node": "DW8_skirt1a",
+      "costumePart": "skirt",
+      "vertices": 44,
+      "triangles": 52
+    },
+    {
+      "node": "DW8_skirt1ain",
+      "costumePart": "skirt",
+      "vertices": 44,
+      "triangles": 52
+    },
+    {
+      "node": "DW8_skirt1b",
+      "costumePart": "skirt",
+      "vertices": 44,
+      "triangles": 52
+    },
+    {
+      "node": "DW8_skirt1bin",
+      "costumePart": "skirt",
+      "vertices": 44,
+      "triangles": 52
+    },
+    {
+      "node": "DW8_skirt2a",
+      "costumePart": "skirt",
+      "vertices": 42,
+      "triangles": 56
+    },
+    {
+      "node": "DW8_skirt2ain",
+      "costumePart": "skirt",
+      "vertices": 42,
+      "triangles": 56
+    },
+    {
+      "node": "DW8_skirt2b",
+      "costumePart": "skirt",
+      "vertices": 42,
+      "triangles": 56
+    },
+    {
+      "node": "DW8_skirt2bin",
+      "costumePart": "skirt",
+      "vertices": 42,
+      "triangles": 56
+    },
+    {
+      "node": "DW8_skirt5",
+      "costumePart": "skirt",
+      "vertices": 45,
+      "triangles": 50
+    },
+    {
+      "node": "DW8_skirt5in",
+      "costumePart": "skirt",
+      "vertices": 45,
+      "triangles": 50
+    },
+    {
+      "node": "DW8_sleeves1",
+      "costumePart": "sleeve",
+      "vertices": 822,
+      "triangles": 1432
+    },
+    {
+      "node": "DW8_sleeves2",
+      "costumePart": "sleeve",
+      "vertices": 325,
+      "triangles": 456
+    },
+    {
+      "node": "DW8_sleeves2in",
+      "costumePart": "sleeve",
+      "vertices": 325,
+      "triangles": 456
+    },
+    {
+      "node": "DW8_xropes1ain",
+      "costumePart": "ornament",
+      "vertices": 532,
+      "triangles": 864
+    },
+    {
+      "node": "DW8_xropes1b",
+      "costumePart": "ornament",
+      "vertices": 448,
+      "triangles": 768
+    },
+    {
+      "node": "DW8_xropes2",
+      "costumePart": "ornament",
+      "vertices": 1444,
+      "triangles": 2688
+    }
+  ]
+}

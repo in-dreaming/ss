@@ -1,0 +1,29 @@
+{
+  "timeS": 11.899881,
+  "triangleIds": [
+    849,
+    926
+  ],
+  "sharedVertexIds": [
+    607,
+    609
+  ],
+  "before": {
+    "dihedralDegrees": 9.533743323265881,
+    "faceAreaMm2": [
+      193.68286311679717,
+      2120.286726738507
+    ],
+    "edgeLengthMm": 61.41835078597069,
+    "asset": "c9bc916d1e1002c4e0ef50fc0187a45f3398ea8a63c9256ced448a4f1a83cdc6"
+  },
+  "after": {
+    "dihedralDegrees": 141.59578157624517,
+    "faceAreaMm2": [
+      19.919696319985956,
+      1424.4008315375686
+    ],
+    "edgeLengthMm": 79.1621133685112,
+    "asset": "faf9381dc552761a74ff6773839fd4e195cd93663bbd62e447530d2309d93bbf"
+  }
+}

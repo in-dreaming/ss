@@ -1,0 +1,9 @@
+{
+  "file": "../slit-repair/belt/waist.i16.bin",
+  "vertexCount": 66,
+  "frameCount": 745,
+  "frameTime": 0.033333,
+  "metresPerUnit": 0.0001,
+  "source": "08d55215e8c41bbe0f16f529e7d71dbdd41460fa585018267d61af9f3015a8e5",
+  "sha256": "8ca8add5d56de437ec6d03e4485ced6b105da17e98b09c808a1249c3ac431f83"
+}

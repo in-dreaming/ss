@@ -1,0 +1,2298 @@
+{
+  "sampleCount": 1513,
+  "identicalCapturedPoses": 1304,
+  "changedCapturedPoses": 209,
+  "changedRuns": [
+    [
+      17.8831545,
+      21.3497865,
+      209
+    ]
+  ],
+  "skinningAndArmsChange": {
+    "max": 0.0,
+    "time": 0.0,
+    "p95": 0.0,
+    "p99": 0.0
+  },
+  "ribbonChangeMm": {
+    "max": 0.0,
+    "time": 0.0,
+    "p95": 0.0,
+    "p99": 0.0
+  },
+  "skirtChangeMm": {
+    "max": 488.287567,
+    "time": 20.399796,
+    "p95": 433.951105,
+    "p99": 458.919465
+  },
+  "belt": {
+    "vertices": 1154,
+    "poseVertexMeasurements": 1746002,
+    "maxDisplacementMm": {
+      "max": 0.0,
+      "time": 0.0,
+      "p95": 0.0,
+      "p99": 0.0
+    },
+    "changedPoses": 0,
+    "baselineSha256": "d31b519762e959f1c8835c65b157793faa5cd8a3919fed647fe00f7b81744e26",
+    "candidateSha256": "d31b519762e959f1c8835c65b157793faa5cd8a3919fed647fe00f7b81744e26"
+  },
+  "contactChanges": {
+    "skirtThigh": {
+      "left": {
+        "previousContactSamples": 0,
+        "candidateContactSamples": 0,
+        "newlyContactingSamples": 0,
+        "resolvedSamples": 0,
+        "remaining": 0,
+        "newContactRuns": [],
+        "currentContactRuns": [],
+        "depthWorseSamplesTolerance01mm": 0,
+        "depthReallyWorseSamplesTolerance1mm": 0,
+        "peakDepthMm": {
+          "max": 0.0,
+          "time": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "maxDepthIncreaseMm": {
+          "max": 0.0,
+          "time": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "beforePeakDepthMm": {
+          "max": 0.0,
+          "time": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        }
+      },
+      "right": {
+        "previousContactSamples": 0,
+        "candidateContactSamples": 0,
+        "newlyContactingSamples": 0,
+        "resolvedSamples": 0,
+        "remaining": 0,
+        "newContactRuns": [],
+        "currentContactRuns": [],
+        "depthWorseSamplesTolerance01mm": 0,
+        "depthReallyWorseSamplesTolerance1mm": 0,
+        "peakDepthMm": {
+          "max": 0.0,
+          "time": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "maxDepthIncreaseMm": {
+          "max": 0.0,
+          "time": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "beforePeakDepthMm": {
+          "max": 0.0,
+          "time": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        }
+      }
+    },
+    "ribbonArm": {
+      "left": {
+        "previousContactSamples": 0,
+        "candidateContactSamples": 0,
+        "newlyContactingSamples": 0,
+        "resolvedSamples": 0,
+        "remaining": 0,
+        "newContactRuns": [],
+        "currentContactRuns": [],
+        "depthWorseSamplesTolerance01mm": 0,
+        "depthReallyWorseSamplesTolerance1mm": 0,
+        "peakDepthMm": {
+          "max": 0.0,
+          "time": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "maxDepthIncreaseMm": {
+          "max": 0.0,
+          "time": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "beforePeakDepthMm": {
+          "max": 0.0,
+          "time": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "maxWindingChangeDeg": 0.0
+      },
+      "right": {
+        "previousContactSamples": 9,
+        "candidateContactSamples": 9,
+        "newlyContactingSamples": 0,
+        "resolvedSamples": 0,
+        "remaining": 9,
+        "newContactRuns": [],
+        "currentContactRuns": [
+          [
+            2.533308,
+            2.5833075,
+            4
+          ],
+          [
+            20.766459,
+            20.833125,
+            5
+          ]
+        ],
+        "depthWorseSamplesTolerance01mm": 0,
+        "depthReallyWorseSamplesTolerance1mm": 0,
+        "peakDepthMm": {
+          "max": 1.306,
+          "time": 20.799792,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "maxDepthIncreaseMm": {
+          "max": 0.0,
+          "time": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "beforePeakDepthMm": {
+          "max": 1.306,
+          "time": 20.799792,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "maxWindingChangeDeg": 0.0
+      }
+    }
+  },
+  "provenance": {
+    "baselineRenderSnapshotSha256": "123e21ce1ddf7a4951f468b6e9623a00fbac891b67e00d9d786492492b7c687d",
+    "newRenderSnapshotSha256": "86d68ffddcf190d76064ef46220be0e60cc9fddcf472389c682b704747b58d3d",
+    "baselineReportSha256": "c630c406c10168edb568225d34e1e61681d5f9075b64a07016495ab15514b1b6",
+    "matchingPoses": 1304,
+    "retainedIdentical": true,
+    "method": "Exactly equal skeleton, arm, skirt and ribbon bytes may reuse known verdict. Recast actual skin triangles and measure patch interiors for every changed pose."
+  },
+  "deformation": [
+    {
+      "t": 17.8831545,
+      "maxGarmentDisplacementMm": 0.071,
+      "p01EdgeFactor": 0.9998,
+      "p99EdgeFactor": 1.0003,
+      "maxEdgeFactor": 1.0007,
+      "maxEdgeBaselineMm": 40.48,
+      "maxEdgeNewMm": 40.51,
+      "minAreaFactor": 0.9988
+    },
+    {
+      "t": 17.899821,
+      "maxGarmentDisplacementMm": 0.141,
+      "p01EdgeFactor": 0.9997,
+      "p99EdgeFactor": 1.0007,
+      "maxEdgeFactor": 1.0014,
+      "maxEdgeBaselineMm": 40.41,
+      "maxEdgeNewMm": 40.47,
+      "minAreaFactor": 0.9976
+    },
+    {
+      "t": 17.9164875,
+      "maxGarmentDisplacementMm": 0.212,
+      "p01EdgeFactor": 0.9996,
+      "p99EdgeFactor": 1.0006,
+      "maxEdgeFactor": 1.0021,
+      "maxEdgeBaselineMm": 40.73,
+      "maxEdgeNewMm": 40.81,
+      "minAreaFactor": 0.9983
+    },
+    {
+      "t": 17.933154,
+      "maxGarmentDisplacementMm": 0.313,
+      "p01EdgeFactor": 0.9995,
+      "p99EdgeFactor": 1.0009,
+      "maxEdgeFactor": 1.0028,
+      "maxEdgeBaselineMm": 41.04,
+      "maxEdgeNewMm": 41.15,
+      "minAreaFactor": 0.9937
+    },
+    {
+      "t": 17.9498205,
+      "maxGarmentDisplacementMm": 0.503,
+      "p01EdgeFactor": 0.9993,
+      "p99EdgeFactor": 1.0011,
+      "maxEdgeFactor": 1.0053,
+      "maxEdgeBaselineMm": 40.9,
+      "maxEdgeNewMm": 41.12,
+      "minAreaFactor": 0.9963
+    },
+    {
+      "t": 17.966487,
+      "maxGarmentDisplacementMm": 0.728,
+      "p01EdgeFactor": 0.9991,
+      "p99EdgeFactor": 1.0015,
+      "maxEdgeFactor": 1.0079,
+      "maxEdgeBaselineMm": 40.76,
+      "maxEdgeNewMm": 41.08,
+      "minAreaFactor": 0.9947
+    },
+    {
+      "t": 17.9831535,
+      "maxGarmentDisplacementMm": 1.202,
+      "p01EdgeFactor": 0.9988,
+      "p99EdgeFactor": 1.0023,
+      "maxEdgeFactor": 1.0124,
+      "maxEdgeBaselineMm": 40.71,
+      "maxEdgeNewMm": 41.21,
+      "minAreaFactor": 0.9916
+    },
+    {
+      "t": 17.99982,
+      "maxGarmentDisplacementMm": 1.675,
+      "p01EdgeFactor": 0.9983,
+      "p99EdgeFactor": 1.0032,
+      "maxEdgeFactor": 1.017,
+      "maxEdgeBaselineMm": 40.65,
+      "maxEdgeNewMm": 41.34,
+      "minAreaFactor": 0.9851
+    },
+    {
+      "t": 18.0164865,
+      "maxGarmentDisplacementMm": 2.508,
+      "p01EdgeFactor": 0.998,
+      "p99EdgeFactor": 1.0048,
+      "maxEdgeFactor": 1.025,
+      "maxEdgeBaselineMm": 40.81,
+      "maxEdgeNewMm": 41.83,
+      "minAreaFactor": 0.9817
+    },
+    {
+      "t": 18.033153,
+      "maxGarmentDisplacementMm": 3.343,
+      "p01EdgeFactor": 0.9972,
+      "p99EdgeFactor": 1.0063,
+      "maxEdgeFactor": 1.0329,
+      "maxEdgeBaselineMm": 40.96,
+      "maxEdgeNewMm": 42.31,
+      "minAreaFactor": 0.9755
+    },
+    {
+      "t": 18.0498195,
+      "maxGarmentDisplacementMm": 4.751,
+      "p01EdgeFactor": 0.996,
+      "p99EdgeFactor": 1.0087,
+      "maxEdgeFactor": 1.0209,
+      "maxEdgeBaselineMm": 40.93,
+      "maxEdgeNewMm": 41.79,
+      "minAreaFactor": 0.9644
+    },
+    {
+      "t": 18.066486,
+      "maxGarmentDisplacementMm": 6.161,
+      "p01EdgeFactor": 0.9948,
+      "p99EdgeFactor": 1.011,
+      "maxEdgeFactor": 1.0184,
+      "maxEdgeBaselineMm": 16.27,
+      "maxEdgeNewMm": 16.57,
+      "minAreaFactor": 0.9534
+    },
+    {
+      "t": 18.0831525,
+      "maxGarmentDisplacementMm": 8.381,
+      "p01EdgeFactor": 0.9929,
+      "p99EdgeFactor": 1.0147,
+      "maxEdgeFactor": 1.0249,
+      "maxEdgeBaselineMm": 16.3,
+      "maxEdgeNewMm": 16.7,
+      "minAreaFactor": 0.9368
+    },
+    {
+      "t": 18.099819,
+      "maxGarmentDisplacementMm": 10.603,
+      "p01EdgeFactor": 0.9909,
+      "p99EdgeFactor": 1.0183,
+      "maxEdgeFactor": 1.0316,
+      "maxEdgeBaselineMm": 16.32,
+      "maxEdgeNewMm": 16.84,
+      "minAreaFactor": 0.9208
+    },
+    {
+      "t": 18.1164855,
+      "maxGarmentDisplacementMm": 13.689,
+      "p01EdgeFactor": 0.9888,
+      "p99EdgeFactor": 1.0232,
+      "maxEdgeFactor": 1.0444,
+      "maxEdgeBaselineMm": 135.33,
+      "maxEdgeNewMm": 141.34,
+      "minAreaFactor": 0.9284
+    },
+    {
+      "t": 18.133152,
+      "maxGarmentDisplacementMm": 16.775,
+      "p01EdgeFactor": 0.9861,
+      "p99EdgeFactor": 1.0285,
+      "maxEdgeFactor": 1.0649,
+      "maxEdgeBaselineMm": 135.76,
+      "maxEdgeNewMm": 144.57,
+      "minAreaFactor": 0.8586
+    },
+    {
+      "t": 18.1498185,
+      "maxGarmentDisplacementMm": 20.821,
+      "p01EdgeFactor": 0.981,
+      "p99EdgeFactor": 1.0354,
+      "maxEdgeFactor": 1.0811,
+      "maxEdgeBaselineMm": 135.48,
+      "maxEdgeNewMm": 146.47,
+      "minAreaFactor": 0.8133
+    },
+    {
+      "t": 18.166485,
+      "maxGarmentDisplacementMm": 24.869,
+      "p01EdgeFactor": 0.9755,
+      "p99EdgeFactor": 1.0428,
+      "maxEdgeFactor": 1.0972,
+      "maxEdgeBaselineMm": 135.21,
+      "maxEdgeNewMm": 148.36,
+      "minAreaFactor": 0.7719
+    },
+    {
+      "t": 18.1831515,
+      "maxGarmentDisplacementMm": 29.993,
+      "p01EdgeFactor": 0.9707,
+      "p99EdgeFactor": 1.0518,
+      "maxEdgeFactor": 1.0866,
+      "maxEdgeBaselineMm": 142.08,
+      "maxEdgeNewMm": 154.39,
+      "minAreaFactor": 0.8336
+    },
+    {
+      "t": 18.199818,
+      "maxGarmentDisplacementMm": 35.118,
+      "p01EdgeFactor": 0.9575,
+      "p99EdgeFactor": 1.0603,
+      "maxEdgeFactor": 1.1338,
+      "maxEdgeBaselineMm": 8.59,
+      "maxEdgeNewMm": 9.74,
+      "minAreaFactor": 0.6714
+    },
+    {
+      "t": 18.2164845,
+      "maxGarmentDisplacementMm": 41.863,
+      "p01EdgeFactor": 0.9535,
+      "p99EdgeFactor": 1.0705,
+      "maxEdgeFactor": 1.1619,
+      "maxEdgeBaselineMm": 8.59,
+      "maxEdgeNewMm": 9.98,
+      "minAreaFactor": 0.6977
+    },
+    {
+      "t": 18.233151,
+      "maxGarmentDisplacementMm": 48.613,
+      "p01EdgeFactor": 0.9449,
+      "p99EdgeFactor": 1.0822,
+      "maxEdgeFactor": 1.1902,
+      "maxEdgeBaselineMm": 8.58,
+      "maxEdgeNewMm": 10.21,
+      "minAreaFactor": 0.6417
+    },
+    {
+      "t": 18.2498175,
+      "maxGarmentDisplacementMm": 56.955,
+      "p01EdgeFactor": 0.9331,
+      "p99EdgeFactor": 1.0959,
+      "maxEdgeFactor": 1.2311,
+      "maxEdgeBaselineMm": 8.54,
+      "maxEdgeNewMm": 10.51,
+      "minAreaFactor": 0.5951
+    },
+    {
+      "t": 18.266484,
+      "maxGarmentDisplacementMm": 65.307,
+      "p01EdgeFactor": 0.9185,
+      "p99EdgeFactor": 1.1103,
+      "maxEdgeFactor": 1.279,
+      "maxEdgeBaselineMm": 7.97,
+      "maxEdgeNewMm": 10.2,
+      "minAreaFactor": 0.4631
+    },
+    {
+      "t": 18.2831505,
+      "maxGarmentDisplacementMm": 74.936,
+      "p01EdgeFactor": 0.9052,
+      "p99EdgeFactor": 1.1268,
+      "maxEdgeFactor": 1.2857,
+      "maxEdgeBaselineMm": 8.11,
+      "maxEdgeNewMm": 10.42,
+      "minAreaFactor": 0.4113
+    },
+    {
+      "t": 18.299817,
+      "maxGarmentDisplacementMm": 84.589,
+      "p01EdgeFactor": 0.896,
+      "p99EdgeFactor": 1.1434,
+      "maxEdgeFactor": 1.2919,
+      "maxEdgeBaselineMm": 8.24,
+      "maxEdgeNewMm": 10.65,
+      "minAreaFactor": 0.358
+    },
+    {
+      "t": 18.3164835,
+      "maxGarmentDisplacementMm": 95.538,
+      "p01EdgeFactor": 0.897,
+      "p99EdgeFactor": 1.162,
+      "maxEdgeFactor": 1.2903,
+      "maxEdgeBaselineMm": 8.28,
+      "maxEdgeNewMm": 10.69,
+      "minAreaFactor": 0.2101
+    },
+    {
+      "t": 18.33315,
+      "maxGarmentDisplacementMm": 106.527,
+      "p01EdgeFactor": 0.8511,
+      "p99EdgeFactor": 1.1842,
+      "maxEdgeFactor": 1.2886,
+      "maxEdgeBaselineMm": 8.33,
+      "maxEdgeNewMm": 10.73,
+      "minAreaFactor": 0.0659
+    },
+    {
+      "t": 18.3498165,
+      "maxGarmentDisplacementMm": 117.181,
+      "p01EdgeFactor": 0.8706,
+      "p99EdgeFactor": 1.2066,
+      "maxEdgeFactor": 1.3142,
+      "maxEdgeBaselineMm": 7.9,
+      "maxEdgeNewMm": 10.39,
+      "minAreaFactor": 0.1326
+    },
+    {
+      "t": 18.366483,
+      "maxGarmentDisplacementMm": 129.323,
+      "p01EdgeFactor": 0.8663,
+      "p99EdgeFactor": 1.2294,
+      "maxEdgeFactor": 1.6388,
+      "maxEdgeBaselineMm": 7.89,
+      "maxEdgeNewMm": 12.93,
+      "minAreaFactor": 0.0932
+    },
+    {
+      "t": 18.3831495,
+      "maxGarmentDisplacementMm": 134.211,
+      "p01EdgeFactor": 0.8627,
+      "p99EdgeFactor": 1.2513,
+      "maxEdgeFactor": 1.7421,
+      "maxEdgeBaselineMm": 7.86,
+      "maxEdgeNewMm": 13.7,
+      "minAreaFactor": 0.0563
+    },
+    {
+      "t": 18.399816,
+      "maxGarmentDisplacementMm": 145.321,
+      "p01EdgeFactor": 0.8562,
+      "p99EdgeFactor": 1.2681,
+      "maxEdgeFactor": 1.8467,
+      "maxEdgeBaselineMm": 7.84,
+      "maxEdgeNewMm": 14.48,
+      "minAreaFactor": 0.0755
+    },
+    {
+      "t": 18.4164825,
+      "maxGarmentDisplacementMm": 157.87,
+      "p01EdgeFactor": 0.8452,
+      "p99EdgeFactor": 1.2862,
+      "maxEdgeFactor": 1.5082,
+      "maxEdgeBaselineMm": 8.95,
+      "maxEdgeNewMm": 13.5,
+      "minAreaFactor": 0.0555
+    },
+    {
+      "t": 18.433149,
+      "maxGarmentDisplacementMm": 170.465,
+      "p01EdgeFactor": 0.8185,
+      "p99EdgeFactor": 1.3113,
+      "maxEdgeFactor": 1.7392,
+      "maxEdgeBaselineMm": 79.97,
+      "maxEdgeNewMm": 139.09,
+      "minAreaFactor": 0.0574
+    },
+    {
+      "t": 18.4498155,
+      "maxGarmentDisplacementMm": 181.466,
+      "p01EdgeFactor": 0.8107,
+      "p99EdgeFactor": 1.3329,
+      "maxEdgeFactor": 1.8019,
+      "maxEdgeBaselineMm": 79.57,
+      "maxEdgeNewMm": 143.38,
+      "minAreaFactor": 0.0523
+    },
+    {
+      "t": 18.466482,
+      "maxGarmentDisplacementMm": 192.505,
+      "p01EdgeFactor": 0.8054,
+      "p99EdgeFactor": 1.3567,
+      "maxEdgeFactor": 1.8654,
+      "maxEdgeBaselineMm": 79.17,
+      "maxEdgeNewMm": 147.68,
+      "minAreaFactor": 0.0786
+    },
+    {
+      "t": 18.4831485,
+      "maxGarmentDisplacementMm": 202.172,
+      "p01EdgeFactor": 0.7951,
+      "p99EdgeFactor": 1.3817,
+      "maxEdgeFactor": 1.762,
+      "maxEdgeBaselineMm": 78.92,
+      "maxEdgeNewMm": 139.06,
+      "minAreaFactor": 0.0118
+    },
+    {
+      "t": 18.499815,
+      "maxGarmentDisplacementMm": 212.23,
+      "p01EdgeFactor": 0.768,
+      "p99EdgeFactor": 1.4024,
+      "maxEdgeFactor": 1.6611,
+      "maxEdgeBaselineMm": 78.68,
+      "maxEdgeNewMm": 130.69,
+      "minAreaFactor": 0.0659
+    },
+    {
+      "t": 18.5164815,
+      "maxGarmentDisplacementMm": 220.487,
+      "p01EdgeFactor": 0.7562,
+      "p99EdgeFactor": 1.4125,
+      "maxEdgeFactor": 1.4814,
+      "maxEdgeBaselineMm": 106.3,
+      "maxEdgeNewMm": 157.47,
+      "minAreaFactor": 0.0636
+    },
+    {
+      "t": 18.533148,
+      "maxGarmentDisplacementMm": 228.822,
+      "p01EdgeFactor": 0.7434,
+      "p99EdgeFactor": 1.4328,
+      "maxEdgeFactor": 1.5033,
+      "maxEdgeBaselineMm": 106.8,
+      "maxEdgeNewMm": 160.55,
+      "minAreaFactor": 0.0684
+    },
+    {
+      "t": 18.5498145,
+      "maxGarmentDisplacementMm": 237.539,
+      "p01EdgeFactor": 0.7369,
+      "p99EdgeFactor": 1.4492,
+      "maxEdgeFactor": 1.5223,
+      "maxEdgeBaselineMm": 107.32,
+      "maxEdgeNewMm": 163.38,
+      "minAreaFactor": 0.0365
+    },
+    {
+      "t": 18.566481,
+      "maxGarmentDisplacementMm": 246.766,
+      "p01EdgeFactor": 0.7283,
+      "p99EdgeFactor": 1.4672,
+      "maxEdgeFactor": 1.7264,
+      "maxEdgeBaselineMm": 7.54,
+      "maxEdgeNewMm": 13.01,
+      "minAreaFactor": 0.0113
+    },
+    {
+      "t": 18.5831475,
+      "maxGarmentDisplacementMm": 254.405,
+      "p01EdgeFactor": 0.7394,
+      "p99EdgeFactor": 1.4841,
+      "maxEdgeFactor": 1.6657,
+      "maxEdgeBaselineMm": 7.51,
+      "maxEdgeNewMm": 12.52,
+      "minAreaFactor": 0.049
+    },
+    {
+      "t": 18.599814,
+      "maxGarmentDisplacementMm": 262.043,
+      "p01EdgeFactor": 0.7438,
+      "p99EdgeFactor": 1.502,
+      "maxEdgeFactor": 1.6044,
+      "maxEdgeBaselineMm": 7.49,
+      "maxEdgeNewMm": 12.02,
+      "minAreaFactor": 0.0878
+    },
+    {
+      "t": 18.6164805,
+      "maxGarmentDisplacementMm": 269.586,
+      "p01EdgeFactor": 0.7281,
+      "p99EdgeFactor": 1.5218,
+      "maxEdgeFactor": 1.63,
+      "maxEdgeBaselineMm": 98.59,
+      "maxEdgeNewMm": 160.71,
+      "minAreaFactor": 0.1066
+    },
+    {
+      "t": 18.633147,
+      "maxGarmentDisplacementMm": 277.164,
+      "p01EdgeFactor": 0.7169,
+      "p99EdgeFactor": 1.5495,
+      "maxEdgeFactor": 1.6622,
+      "maxEdgeBaselineMm": 98.55,
+      "maxEdgeNewMm": 163.81,
+      "minAreaFactor": 0.106
+    },
+    {
+      "t": 18.6498135,
+      "maxGarmentDisplacementMm": 285.895,
+      "p01EdgeFactor": 0.6777,
+      "p99EdgeFactor": 1.5586,
+      "maxEdgeFactor": 1.6987,
+      "maxEdgeBaselineMm": 98.31,
+      "maxEdgeNewMm": 167.0,
+      "minAreaFactor": 0.0804
+    },
+    {
+      "t": 18.66648,
+      "maxGarmentDisplacementMm": 294.703,
+      "p01EdgeFactor": 0.6758,
+      "p99EdgeFactor": 1.5766,
+      "maxEdgeFactor": 1.7361,
+      "maxEdgeBaselineMm": 98.07,
+      "maxEdgeNewMm": 170.26,
+      "minAreaFactor": 0.06
+    },
+    {
+      "t": 18.6831465,
+      "maxGarmentDisplacementMm": 301.959,
+      "p01EdgeFactor": 0.6939,
+      "p99EdgeFactor": 1.5974,
+      "maxEdgeFactor": 1.7617,
+      "maxEdgeBaselineMm": 97.76,
+      "maxEdgeNewMm": 172.21,
+      "minAreaFactor": 0.0549
+    },
+    {
+      "t": 18.699813,
+      "maxGarmentDisplacementMm": 309.282,
+      "p01EdgeFactor": 0.7045,
+      "p99EdgeFactor": 1.6186,
+      "maxEdgeFactor": 1.7879,
+      "maxEdgeBaselineMm": 97.44,
+      "maxEdgeNewMm": 174.21,
+      "minAreaFactor": 0.0637
+    },
+    {
+      "t": 18.7164795,
+      "maxGarmentDisplacementMm": 318.743,
+      "p01EdgeFactor": 0.6893,
+      "p99EdgeFactor": 1.6343,
+      "maxEdgeFactor": 1.8062,
+      "maxEdgeBaselineMm": 97.31,
+      "maxEdgeNewMm": 175.77,
+      "minAreaFactor": 0.074
+    },
+    {
+      "t": 18.733146,
+      "maxGarmentDisplacementMm": 329.064,
+      "p01EdgeFactor": 0.6758,
+      "p99EdgeFactor": 1.6481,
+      "maxEdgeFactor": 1.8248,
+      "maxEdgeBaselineMm": 97.19,
+      "maxEdgeNewMm": 177.35,
+      "minAreaFactor": 0.1033
+    },
+    {
+      "t": 18.7498125,
+      "maxGarmentDisplacementMm": 338.127,
+      "p01EdgeFactor": 0.6613,
+      "p99EdgeFactor": 1.652,
+      "maxEdgeFactor": 1.8333,
+      "maxEdgeBaselineMm": 96.95,
+      "maxEdgeNewMm": 177.73,
+      "minAreaFactor": 0.1173
+    },
+    {
+      "t": 18.766479,
+      "maxGarmentDisplacementMm": 347.282,
+      "p01EdgeFactor": 0.6472,
+      "p99EdgeFactor": 1.6559,
+      "maxEdgeFactor": 1.8418,
+      "maxEdgeBaselineMm": 96.71,
+      "maxEdgeNewMm": 178.12,
+      "minAreaFactor": 0.0821
+    },
+    {
+      "t": 18.7831455,
+      "maxGarmentDisplacementMm": 363.931,
+      "p01EdgeFactor": 0.6247,
+      "p99EdgeFactor": 1.6645,
+      "maxEdgeFactor": 1.8412,
+      "maxEdgeBaselineMm": 96.02,
+      "maxEdgeNewMm": 176.8,
+      "minAreaFactor": 0.055
+    },
+    {
+      "t": 18.799812,
+      "maxGarmentDisplacementMm": 380.677,
+      "p01EdgeFactor": 0.5985,
+      "p99EdgeFactor": 1.6766,
+      "maxEdgeFactor": 1.8403,
+      "maxEdgeBaselineMm": 95.36,
+      "maxEdgeNewMm": 175.49,
+      "minAreaFactor": 0.0558
+    },
+    {
+      "t": 18.8164785,
+      "maxGarmentDisplacementMm": 394.326,
+      "p01EdgeFactor": 0.5702,
+      "p99EdgeFactor": 1.6826,
+      "maxEdgeFactor": 1.8521,
+      "maxEdgeBaselineMm": 114.01,
+      "maxEdgeNewMm": 211.16,
+      "minAreaFactor": 0.0332
+    },
+    {
+      "t": 18.833145,
+      "maxGarmentDisplacementMm": 412.152,
+      "p01EdgeFactor": 0.5403,
+      "p99EdgeFactor": 1.6918,
+      "maxEdgeFactor": 1.867,
+      "maxEdgeBaselineMm": 112.63,
+      "maxEdgeNewMm": 210.29,
+      "minAreaFactor": 0.0134
+    },
+    {
+      "t": 18.8498115,
+      "maxGarmentDisplacementMm": 418.269,
+      "p01EdgeFactor": 0.5321,
+      "p99EdgeFactor": 1.6959,
+      "maxEdgeFactor": 1.8688,
+      "maxEdgeBaselineMm": 112.29,
+      "maxEdgeNewMm": 209.85,
+      "minAreaFactor": 0.0442
+    },
+    {
+      "t": 18.866478,
+      "maxGarmentDisplacementMm": 424.514,
+      "p01EdgeFactor": 0.4938,
+      "p99EdgeFactor": 1.7038,
+      "maxEdgeFactor": 1.8705,
+      "maxEdgeBaselineMm": 111.95,
+      "maxEdgeNewMm": 209.41,
+      "minAreaFactor": 0.0867
+    },
+    {
+      "t": 18.8831445,
+      "maxGarmentDisplacementMm": 434.223,
+      "p01EdgeFactor": 0.5048,
+      "p99EdgeFactor": 1.7024,
+      "maxEdgeFactor": 1.8753,
+      "maxEdgeBaselineMm": 110.99,
+      "maxEdgeNewMm": 208.14,
+      "minAreaFactor": 0.1509
+    },
+    {
+      "t": 18.899811,
+      "maxGarmentDisplacementMm": 443.996,
+      "p01EdgeFactor": 0.4933,
+      "p99EdgeFactor": 1.7008,
+      "maxEdgeFactor": 1.8796,
+      "maxEdgeBaselineMm": 110.08,
+      "maxEdgeNewMm": 206.9,
+      "minAreaFactor": 0.1354
+    },
+    {
+      "t": 18.9164775,
+      "maxGarmentDisplacementMm": 444.23,
+      "p01EdgeFactor": 0.4655,
+      "p99EdgeFactor": 1.7031,
+      "maxEdgeFactor": 1.8824,
+      "maxEdgeBaselineMm": 109.42,
+      "maxEdgeNewMm": 205.97,
+      "minAreaFactor": 0.0432
+    },
+    {
+      "t": 18.933144,
+      "maxGarmentDisplacementMm": 444.66,
+      "p01EdgeFactor": 0.4553,
+      "p99EdgeFactor": 1.7052,
+      "maxEdgeFactor": 1.8847,
+      "maxEdgeBaselineMm": 108.81,
+      "maxEdgeNewMm": 205.06,
+      "minAreaFactor": 0.1327
+    },
+    {
+      "t": 18.9498105,
+      "maxGarmentDisplacementMm": 446.173,
+      "p01EdgeFactor": 0.4423,
+      "p99EdgeFactor": 1.7132,
+      "maxEdgeFactor": 1.8863,
+      "maxEdgeBaselineMm": 108.62,
+      "maxEdgeNewMm": 204.89,
+      "minAreaFactor": 0.1231
+    },
+    {
+      "t": 18.966477,
+      "maxGarmentDisplacementMm": 447.936,
+      "p01EdgeFactor": 0.4268,
+      "p99EdgeFactor": 1.7212,
+      "maxEdgeFactor": 1.8877,
+      "maxEdgeBaselineMm": 108.45,
+      "maxEdgeNewMm": 204.72,
+      "minAreaFactor": 0.1116
+    },
+    {
+      "t": 18.9831435,
+      "maxGarmentDisplacementMm": 442.069,
+      "p01EdgeFactor": 0.4138,
+      "p99EdgeFactor": 1.7275,
+      "maxEdgeFactor": 1.8853,
+      "maxEdgeBaselineMm": 107.82,
+      "maxEdgeNewMm": 203.27,
+      "minAreaFactor": 0.1003
+    },
+    {
+      "t": 18.99981,
+      "maxGarmentDisplacementMm": 435.939,
+      "p01EdgeFactor": 0.4033,
+      "p99EdgeFactor": 1.7336,
+      "maxEdgeFactor": 1.8826,
+      "maxEdgeBaselineMm": 107.21,
+      "maxEdgeNewMm": 201.84,
+      "minAreaFactor": 0.0943
+    },
+    {
+      "t": 19.0164765,
+      "maxGarmentDisplacementMm": 438.323,
+      "p01EdgeFactor": 0.3899,
+      "p99EdgeFactor": 1.726,
+      "maxEdgeFactor": 1.8752,
+      "maxEdgeBaselineMm": 107.43,
+      "maxEdgeNewMm": 201.44,
+      "minAreaFactor": 0.1003
+    },
+    {
+      "t": 19.033143,
+      "maxGarmentDisplacementMm": 440.737,
+      "p01EdgeFactor": 0.3816,
+      "p99EdgeFactor": 1.7197,
+      "maxEdgeFactor": 1.8679,
+      "maxEdgeBaselineMm": 107.64,
+      "maxEdgeNewMm": 201.07,
+      "minAreaFactor": 0.1088
+    },
+    {
+      "t": 19.0498095,
+      "maxGarmentDisplacementMm": 428.406,
+      "p01EdgeFactor": 0.3847,
+      "p99EdgeFactor": 1.7146,
+      "maxEdgeFactor": 1.87,
+      "maxEdgeBaselineMm": 104.88,
+      "maxEdgeNewMm": 196.12,
+      "minAreaFactor": 0.1126
+    },
+    {
+      "t": 19.066476,
+      "maxGarmentDisplacementMm": 413.392,
+      "p01EdgeFactor": 0.3883,
+      "p99EdgeFactor": 1.7187,
+      "maxEdgeFactor": 1.8714,
+      "maxEdgeBaselineMm": 102.16,
+      "maxEdgeNewMm": 191.18,
+      "minAreaFactor": 0.1097
+    },
+    {
+      "t": 19.0831425,
+      "maxGarmentDisplacementMm": 421.894,
+      "p01EdgeFactor": 0.3813,
+      "p99EdgeFactor": 1.7314,
+      "maxEdgeFactor": 1.8758,
+      "maxEdgeBaselineMm": 103.25,
+      "maxEdgeNewMm": 193.68,
+      "minAreaFactor": 0.094
+    },
+    {
+      "t": 19.099809,
+      "maxGarmentDisplacementMm": 428.551,
+      "p01EdgeFactor": 0.3737,
+      "p99EdgeFactor": 1.7437,
+      "maxEdgeFactor": 1.88,
+      "maxEdgeBaselineMm": 104.35,
+      "maxEdgeNewMm": 196.17,
+      "minAreaFactor": 0.0789
+    },
+    {
+      "t": 19.1164755,
+      "maxGarmentDisplacementMm": 428.916,
+      "p01EdgeFactor": 0.374,
+      "p99EdgeFactor": 1.7508,
+      "maxEdgeFactor": 1.8851,
+      "maxEdgeBaselineMm": 104.32,
+      "maxEdgeNewMm": 196.66,
+      "minAreaFactor": 0.0587
+    },
+    {
+      "t": 19.133142,
+      "maxGarmentDisplacementMm": 429.267,
+      "p01EdgeFactor": 0.3732,
+      "p99EdgeFactor": 1.7579,
+      "maxEdgeFactor": 1.8902,
+      "maxEdgeBaselineMm": 104.3,
+      "maxEdgeNewMm": 197.14,
+      "minAreaFactor": 0.0418
+    },
+    {
+      "t": 19.1498085,
+      "maxGarmentDisplacementMm": 423.303,
+      "p01EdgeFactor": 0.3586,
+      "p99EdgeFactor": 1.7558,
+      "maxEdgeFactor": 1.8962,
+      "maxEdgeBaselineMm": 103.43,
+      "maxEdgeNewMm": 196.13,
+      "minAreaFactor": 0.0342
+    },
+    {
+      "t": 19.166475,
+      "maxGarmentDisplacementMm": 417.224,
+      "p01EdgeFactor": 0.3477,
+      "p99EdgeFactor": 1.7532,
+      "maxEdgeFactor": 1.9022,
+      "maxEdgeBaselineMm": 102.57,
+      "maxEdgeNewMm": 195.12,
+      "minAreaFactor": 0.0448
+    },
+    {
+      "t": 19.1831415,
+      "maxGarmentDisplacementMm": 420.028,
+      "p01EdgeFactor": 0.3428,
+      "p99EdgeFactor": 1.7565,
+      "maxEdgeFactor": 1.9023,
+      "maxEdgeBaselineMm": 102.56,
+      "maxEdgeNewMm": 195.1,
+      "minAreaFactor": 0.0547
+    },
+    {
+      "t": 19.199808,
+      "maxGarmentDisplacementMm": 422.852,
+      "p01EdgeFactor": 0.3422,
+      "p99EdgeFactor": 1.7564,
+      "maxEdgeFactor": 1.9026,
+      "maxEdgeBaselineMm": 102.54,
+      "maxEdgeNewMm": 195.09,
+      "minAreaFactor": 0.0666
+    },
+    {
+      "t": 19.2164745,
+      "maxGarmentDisplacementMm": 422.328,
+      "p01EdgeFactor": 0.3359,
+      "p99EdgeFactor": 1.7565,
+      "maxEdgeFactor": 1.9059,
+      "maxEdgeBaselineMm": 102.57,
+      "maxEdgeNewMm": 195.48,
+      "minAreaFactor": 0.076
+    },
+    {
+      "t": 19.233141,
+      "maxGarmentDisplacementMm": 421.813,
+      "p01EdgeFactor": 0.3348,
+      "p99EdgeFactor": 1.7567,
+      "maxEdgeFactor": 1.9093,
+      "maxEdgeBaselineMm": 102.59,
+      "maxEdgeNewMm": 195.88,
+      "minAreaFactor": 0.0741
+    },
+    {
+      "t": 19.2498075,
+      "maxGarmentDisplacementMm": 423.974,
+      "p01EdgeFactor": 0.3331,
+      "p99EdgeFactor": 1.7596,
+      "maxEdgeFactor": 1.917,
+      "maxEdgeBaselineMm": 102.71,
+      "maxEdgeNewMm": 196.89,
+      "minAreaFactor": 0.0702
+    },
+    {
+      "t": 19.266474,
+      "maxGarmentDisplacementMm": 426.152,
+      "p01EdgeFactor": 0.3312,
+      "p99EdgeFactor": 1.7631,
+      "maxEdgeFactor": 1.9246,
+      "maxEdgeBaselineMm": 102.82,
+      "maxEdgeNewMm": 197.89,
+      "minAreaFactor": 0.07
+    },
+    {
+      "t": 19.2831405,
+      "maxGarmentDisplacementMm": 424.506,
+      "p01EdgeFactor": 0.3313,
+      "p99EdgeFactor": 1.7563,
+      "maxEdgeFactor": 1.9226,
+      "maxEdgeBaselineMm": 102.77,
+      "maxEdgeNewMm": 197.6,
+      "minAreaFactor": 0.0586
+    },
+    {
+      "t": 19.299807,
+      "maxGarmentDisplacementMm": 424.369,
+      "p01EdgeFactor": 0.3309,
+      "p99EdgeFactor": 1.7496,
+      "maxEdgeFactor": 1.9207,
+      "maxEdgeBaselineMm": 102.73,
+      "maxEdgeNewMm": 197.31,
+      "minAreaFactor": 0.0465
+    },
+    {
+      "t": 19.3164735,
+      "maxGarmentDisplacementMm": 427.53,
+      "p01EdgeFactor": 0.341,
+      "p99EdgeFactor": 1.7505,
+      "maxEdgeFactor": 1.9231,
+      "maxEdgeBaselineMm": 102.72,
+      "maxEdgeNewMm": 197.55,
+      "minAreaFactor": 0.0429
+    },
+    {
+      "t": 19.33314,
+      "maxGarmentDisplacementMm": 430.692,
+      "p01EdgeFactor": 0.3512,
+      "p99EdgeFactor": 1.7511,
+      "maxEdgeFactor": 1.9255,
+      "maxEdgeBaselineMm": 102.71,
+      "maxEdgeNewMm": 197.78,
+      "minAreaFactor": 0.0379
+    },
+    {
+      "t": 19.3498065,
+      "maxGarmentDisplacementMm": 432.231,
+      "p01EdgeFactor": 0.3531,
+      "p99EdgeFactor": 1.7521,
+      "maxEdgeFactor": 1.9285,
+      "maxEdgeBaselineMm": 102.77,
+      "maxEdgeNewMm": 198.2,
+      "minAreaFactor": 0.0283
+    },
+    {
+      "t": 19.366473,
+      "maxGarmentDisplacementMm": 433.77,
+      "p01EdgeFactor": 0.3504,
+      "p99EdgeFactor": 1.7534,
+      "maxEdgeFactor": 1.9314,
+      "maxEdgeBaselineMm": 102.83,
+      "maxEdgeNewMm": 198.62,
+      "minAreaFactor": 0.0363
+    },
+    {
+      "t": 19.3831395,
+      "maxGarmentDisplacementMm": 433.48,
+      "p01EdgeFactor": 0.3508,
+      "p99EdgeFactor": 1.753,
+      "maxEdgeFactor": 1.937,
+      "maxEdgeBaselineMm": 102.83,
+      "maxEdgeNewMm": 199.18,
+      "minAreaFactor": 0.0291
+    },
+    {
+      "t": 19.399806,
+      "maxGarmentDisplacementMm": 433.192,
+      "p01EdgeFactor": 0.3535,
+      "p99EdgeFactor": 1.7538,
+      "maxEdgeFactor": 1.9425,
+      "maxEdgeBaselineMm": 102.82,
+      "maxEdgeNewMm": 199.74,
+      "minAreaFactor": 0.0529
+    },
+    {
+      "t": 19.4164725,
+      "maxGarmentDisplacementMm": 434.439,
+      "p01EdgeFactor": 0.3548,
+      "p99EdgeFactor": 1.7546,
+      "maxEdgeFactor": 1.9461,
+      "maxEdgeBaselineMm": 102.85,
+      "maxEdgeNewMm": 200.15,
+      "minAreaFactor": 0.0185
+    },
+    {
+      "t": 19.433139,
+      "maxGarmentDisplacementMm": 435.69,
+      "p01EdgeFactor": 0.3562,
+      "p99EdgeFactor": 1.7566,
+      "maxEdgeFactor": 1.9497,
+      "maxEdgeBaselineMm": 102.87,
+      "maxEdgeNewMm": 200.56,
+      "minAreaFactor": 0.0178
+    },
+    {
+      "t": 19.4498055,
+      "maxGarmentDisplacementMm": 435.905,
+      "p01EdgeFactor": 0.3552,
+      "p99EdgeFactor": 1.7629,
+      "maxEdgeFactor": 1.9518,
+      "maxEdgeBaselineMm": 102.92,
+      "maxEdgeNewMm": 200.88,
+      "minAreaFactor": 0.0412
+    },
+    {
+      "t": 19.466472,
+      "maxGarmentDisplacementMm": 437.564,
+      "p01EdgeFactor": 0.3548,
+      "p99EdgeFactor": 1.7694,
+      "maxEdgeFactor": 1.9539,
+      "maxEdgeBaselineMm": 102.97,
+      "maxEdgeNewMm": 201.2,
+      "minAreaFactor": 0.0628
+    },
+    {
+      "t": 19.4831385,
+      "maxGarmentDisplacementMm": 440.825,
+      "p01EdgeFactor": 0.3592,
+      "p99EdgeFactor": 1.7685,
+      "maxEdgeFactor": 1.9575,
+      "maxEdgeBaselineMm": 102.81,
+      "maxEdgeNewMm": 201.24,
+      "minAreaFactor": 0.0808
+    },
+    {
+      "t": 19.499805,
+      "maxGarmentDisplacementMm": 444.09,
+      "p01EdgeFactor": 0.3672,
+      "p99EdgeFactor": 1.7717,
+      "maxEdgeFactor": 1.9611,
+      "maxEdgeBaselineMm": 102.64,
+      "maxEdgeNewMm": 201.29,
+      "minAreaFactor": 0.0997
+    },
+    {
+      "t": 19.5164715,
+      "maxGarmentDisplacementMm": 446.583,
+      "p01EdgeFactor": 0.365,
+      "p99EdgeFactor": 1.7746,
+      "maxEdgeFactor": 1.9625,
+      "maxEdgeBaselineMm": 85.95,
+      "maxEdgeNewMm": 168.67,
+      "minAreaFactor": 0.1292
+    },
+    {
+      "t": 19.533138,
+      "maxGarmentDisplacementMm": 449.079,
+      "p01EdgeFactor": 0.3665,
+      "p99EdgeFactor": 1.7778,
+      "maxEdgeFactor": 1.9676,
+      "maxEdgeBaselineMm": 85.89,
+      "maxEdgeNewMm": 169.0,
+      "minAreaFactor": 0.1589
+    },
+    {
+      "t": 19.5498045,
+      "maxGarmentDisplacementMm": 448.675,
+      "p01EdgeFactor": 0.3691,
+      "p99EdgeFactor": 1.776,
+      "maxEdgeFactor": 1.9706,
+      "maxEdgeBaselineMm": 85.75,
+      "maxEdgeNewMm": 168.97,
+      "minAreaFactor": 0.1287
+    },
+    {
+      "t": 19.566471,
+      "maxGarmentDisplacementMm": 448.271,
+      "p01EdgeFactor": 0.3661,
+      "p99EdgeFactor": 1.7698,
+      "maxEdgeFactor": 1.9737,
+      "maxEdgeBaselineMm": 85.6,
+      "maxEdgeNewMm": 168.95,
+      "minAreaFactor": 0.0993
+    },
+    {
+      "t": 19.5831375,
+      "maxGarmentDisplacementMm": 448.938,
+      "p01EdgeFactor": 0.3608,
+      "p99EdgeFactor": 1.7708,
+      "maxEdgeFactor": 1.9739,
+      "maxEdgeBaselineMm": 85.51,
+      "maxEdgeNewMm": 168.78,
+      "minAreaFactor": 0.0965
+    },
+    {
+      "t": 19.599804,
+      "maxGarmentDisplacementMm": 449.605,
+      "p01EdgeFactor": 0.3739,
+      "p99EdgeFactor": 1.7647,
+      "maxEdgeFactor": 1.974,
+      "maxEdgeBaselineMm": 85.41,
+      "maxEdgeNewMm": 168.6,
+      "minAreaFactor": 0.0937
+    },
+    {
+      "t": 19.6164705,
+      "maxGarmentDisplacementMm": 450.964,
+      "p01EdgeFactor": 0.3683,
+      "p99EdgeFactor": 1.7686,
+      "maxEdgeFactor": 1.9742,
+      "maxEdgeBaselineMm": 85.35,
+      "maxEdgeNewMm": 168.49,
+      "minAreaFactor": 0.0705
+    },
+    {
+      "t": 19.633137,
+      "maxGarmentDisplacementMm": 452.326,
+      "p01EdgeFactor": 0.3683,
+      "p99EdgeFactor": 1.7726,
+      "maxEdgeFactor": 1.9743,
+      "maxEdgeBaselineMm": 85.29,
+      "maxEdgeNewMm": 168.39,
+      "minAreaFactor": 0.0474
+    },
+    {
+      "t": 19.6498035,
+      "maxGarmentDisplacementMm": 452.988,
+      "p01EdgeFactor": 0.3652,
+      "p99EdgeFactor": 1.7732,
+      "maxEdgeFactor": 1.9722,
+      "maxEdgeBaselineMm": 103.19,
+      "maxEdgeNewMm": 203.5,
+      "minAreaFactor": 0.0909
+    },
+    {
+      "t": 19.66647,
+      "maxGarmentDisplacementMm": 453.65,
+      "p01EdgeFactor": 0.3669,
+      "p99EdgeFactor": 1.781,
+      "maxEdgeFactor": 1.974,
+      "maxEdgeBaselineMm": 103.32,
+      "maxEdgeNewMm": 203.95,
+      "minAreaFactor": 0.1193
+    },
+    {
+      "t": 19.6831365,
+      "maxGarmentDisplacementMm": 453.748,
+      "p01EdgeFactor": 0.3663,
+      "p99EdgeFactor": 1.7769,
+      "maxEdgeFactor": 1.972,
+      "maxEdgeBaselineMm": 103.42,
+      "maxEdgeNewMm": 203.95,
+      "minAreaFactor": 0.1085
+    },
+    {
+      "t": 19.699803,
+      "maxGarmentDisplacementMm": 453.846,
+      "p01EdgeFactor": 0.3686,
+      "p99EdgeFactor": 1.7739,
+      "maxEdgeFactor": 1.9699,
+      "maxEdgeBaselineMm": 103.54,
+      "maxEdgeNewMm": 203.95,
+      "minAreaFactor": 0.0869
+    },
+    {
+      "t": 19.7164695,
+      "maxGarmentDisplacementMm": 451.217,
+      "p01EdgeFactor": 0.3663,
+      "p99EdgeFactor": 1.7707,
+      "maxEdgeFactor": 1.9704,
+      "maxEdgeBaselineMm": 103.26,
+      "maxEdgeNewMm": 203.46,
+      "minAreaFactor": 0.0757
+    },
+    {
+      "t": 19.733136,
+      "maxGarmentDisplacementMm": 448.592,
+      "p01EdgeFactor": 0.3686,
+      "p99EdgeFactor": 1.7601,
+      "maxEdgeFactor": 1.9709,
+      "maxEdgeBaselineMm": 102.98,
+      "maxEdgeNewMm": 202.96,
+      "minAreaFactor": 0.0686
+    },
+    {
+      "t": 19.7498025,
+      "maxGarmentDisplacementMm": 448.408,
+      "p01EdgeFactor": 0.3756,
+      "p99EdgeFactor": 1.7601,
+      "maxEdgeFactor": 1.9655,
+      "maxEdgeBaselineMm": 102.78,
+      "maxEdgeNewMm": 202.01,
+      "minAreaFactor": 0.0961
+    },
+    {
+      "t": 19.766469,
+      "maxGarmentDisplacementMm": 449.519,
+      "p01EdgeFactor": 0.3822,
+      "p99EdgeFactor": 1.7605,
+      "maxEdgeFactor": 1.96,
+      "maxEdgeBaselineMm": 102.59,
+      "maxEdgeNewMm": 201.07,
+      "minAreaFactor": 0.1154
+    },
+    {
+      "t": 19.7831355,
+      "maxGarmentDisplacementMm": 450.324,
+      "p01EdgeFactor": 0.3866,
+      "p99EdgeFactor": 1.7579,
+      "maxEdgeFactor": 1.9588,
+      "maxEdgeBaselineMm": 102.48,
+      "maxEdgeNewMm": 200.74,
+      "minAreaFactor": 0.108
+    },
+    {
+      "t": 19.799802,
+      "maxGarmentDisplacementMm": 451.143,
+      "p01EdgeFactor": 0.3865,
+      "p99EdgeFactor": 1.7563,
+      "maxEdgeFactor": 1.9576,
+      "maxEdgeBaselineMm": 102.38,
+      "maxEdgeNewMm": 200.41,
+      "minAreaFactor": 0.1007
+    },
+    {
+      "t": 19.8164685,
+      "maxGarmentDisplacementMm": 452.511,
+      "p01EdgeFactor": 0.3893,
+      "p99EdgeFactor": 1.7491,
+      "maxEdgeFactor": 1.9545,
+      "maxEdgeBaselineMm": 102.17,
+      "maxEdgeNewMm": 199.69,
+      "minAreaFactor": 0.0901
+    },
+    {
+      "t": 19.833135,
+      "maxGarmentDisplacementMm": 453.885,
+      "p01EdgeFactor": 0.3925,
+      "p99EdgeFactor": 1.7445,
+      "maxEdgeFactor": 1.9513,
+      "maxEdgeBaselineMm": 101.97,
+      "maxEdgeNewMm": 198.97,
+      "minAreaFactor": 0.0794
+    },
+    {
+      "t": 19.8498015,
+      "maxGarmentDisplacementMm": 454.117,
+      "p01EdgeFactor": 0.394,
+      "p99EdgeFactor": 1.7451,
+      "maxEdgeFactor": 1.9515,
+      "maxEdgeBaselineMm": 101.74,
+      "maxEdgeNewMm": 198.54,
+      "minAreaFactor": 0.0664
+    },
+    {
+      "t": 19.866468,
+      "maxGarmentDisplacementMm": 454.366,
+      "p01EdgeFactor": 0.3864,
+      "p99EdgeFactor": 1.7463,
+      "maxEdgeFactor": 1.9533,
+      "maxEdgeBaselineMm": 84.76,
+      "maxEdgeNewMm": 165.55,
+      "minAreaFactor": 0.0535
+    },
+    {
+      "t": 19.8831345,
+      "maxGarmentDisplacementMm": 452.735,
+      "p01EdgeFactor": 0.3804,
+      "p99EdgeFactor": 1.7526,
+      "maxEdgeFactor": 1.9604,
+      "maxEdgeBaselineMm": 84.66,
+      "maxEdgeNewMm": 165.96,
+      "minAreaFactor": 0.0319
+    },
+    {
+      "t": 19.899801,
+      "maxGarmentDisplacementMm": 451.11,
+      "p01EdgeFactor": 0.3813,
+      "p99EdgeFactor": 1.7571,
+      "maxEdgeFactor": 1.9673,
+      "maxEdgeBaselineMm": 84.57,
+      "maxEdgeNewMm": 166.38,
+      "minAreaFactor": 0.0397
+    },
+    {
+      "t": 19.9164675,
+      "maxGarmentDisplacementMm": 449.936,
+      "p01EdgeFactor": 0.3878,
+      "p99EdgeFactor": 1.7674,
+      "maxEdgeFactor": 1.9708,
+      "maxEdgeBaselineMm": 84.52,
+      "maxEdgeNewMm": 166.56,
+      "minAreaFactor": 0.0567
+    },
+    {
+      "t": 19.933134,
+      "maxGarmentDisplacementMm": 449.209,
+      "p01EdgeFactor": 0.38,
+      "p99EdgeFactor": 1.7787,
+      "maxEdgeFactor": 1.9742,
+      "maxEdgeBaselineMm": 84.46,
+      "maxEdgeNewMm": 166.74,
+      "minAreaFactor": 0.0757
+    },
+    {
+      "t": 19.9498005,
+      "maxGarmentDisplacementMm": 451.189,
+      "p01EdgeFactor": 0.3848,
+      "p99EdgeFactor": 1.7719,
+      "maxEdgeFactor": 1.9768,
+      "maxEdgeBaselineMm": 84.51,
+      "maxEdgeNewMm": 167.05,
+      "minAreaFactor": 0.0763
+    },
+    {
+      "t": 19.966467,
+      "maxGarmentDisplacementMm": 453.617,
+      "p01EdgeFactor": 0.3834,
+      "p99EdgeFactor": 1.7653,
+      "maxEdgeFactor": 1.9791,
+      "maxEdgeBaselineMm": 84.56,
+      "maxEdgeNewMm": 167.36,
+      "minAreaFactor": 0.0863
+    },
+    {
+      "t": 19.9831335,
+      "maxGarmentDisplacementMm": 454.642,
+      "p01EdgeFactor": 0.3875,
+      "p99EdgeFactor": 1.755,
+      "maxEdgeFactor": 1.9745,
+      "maxEdgeBaselineMm": 84.53,
+      "maxEdgeNewMm": 166.91,
+      "minAreaFactor": 0.0852
+    },
+    {
+      "t": 19.9998,
+      "maxGarmentDisplacementMm": 455.686,
+      "p01EdgeFactor": 0.3853,
+      "p99EdgeFactor": 1.7523,
+      "maxEdgeFactor": 1.97,
+      "maxEdgeBaselineMm": 84.5,
+      "maxEdgeNewMm": 166.46,
+      "minAreaFactor": 0.0853
+    },
+    {
+      "t": 20.0164665,
+      "maxGarmentDisplacementMm": 457.18,
+      "p01EdgeFactor": 0.3878,
+      "p99EdgeFactor": 1.7439,
+      "maxEdgeFactor": 1.9667,
+      "maxEdgeBaselineMm": 84.73,
+      "maxEdgeNewMm": 166.63,
+      "minAreaFactor": 0.105
+    },
+    {
+      "t": 20.033133,
+      "maxGarmentDisplacementMm": 458.676,
+      "p01EdgeFactor": 0.3961,
+      "p99EdgeFactor": 1.7387,
+      "maxEdgeFactor": 1.9635,
+      "maxEdgeBaselineMm": 84.96,
+      "maxEdgeNewMm": 166.82,
+      "minAreaFactor": 0.1253
+    },
+    {
+      "t": 20.0497995,
+      "maxGarmentDisplacementMm": 453.952,
+      "p01EdgeFactor": 0.3894,
+      "p99EdgeFactor": 1.7522,
+      "maxEdgeFactor": 1.9623,
+      "maxEdgeBaselineMm": 84.71,
+      "maxEdgeNewMm": 166.21,
+      "minAreaFactor": 0.1169
+    },
+    {
+      "t": 20.066466,
+      "maxGarmentDisplacementMm": 453.855,
+      "p01EdgeFactor": 0.3794,
+      "p99EdgeFactor": 1.7839,
+      "maxEdgeFactor": 1.9611,
+      "maxEdgeBaselineMm": 84.45,
+      "maxEdgeNewMm": 165.62,
+      "minAreaFactor": 0.0995
+    },
+    {
+      "t": 20.0831325,
+      "maxGarmentDisplacementMm": 454.92,
+      "p01EdgeFactor": 0.3757,
+      "p99EdgeFactor": 1.7957,
+      "maxEdgeFactor": 1.9621,
+      "maxEdgeBaselineMm": 84.24,
+      "maxEdgeNewMm": 165.3,
+      "minAreaFactor": 0.0958
+    },
+    {
+      "t": 20.099799,
+      "maxGarmentDisplacementMm": 455.989,
+      "p01EdgeFactor": 0.366,
+      "p99EdgeFactor": 1.8072,
+      "maxEdgeFactor": 1.9634,
+      "maxEdgeBaselineMm": 84.04,
+      "maxEdgeNewMm": 165.0,
+      "minAreaFactor": 0.0664
+    },
+    {
+      "t": 20.1164655,
+      "maxGarmentDisplacementMm": 458.497,
+      "p01EdgeFactor": 0.3636,
+      "p99EdgeFactor": 1.8113,
+      "maxEdgeFactor": 1.9609,
+      "maxEdgeBaselineMm": 84.12,
+      "maxEdgeNewMm": 164.94,
+      "minAreaFactor": 0.0462
+    },
+    {
+      "t": 20.133132,
+      "maxGarmentDisplacementMm": 461.042,
+      "p01EdgeFactor": 0.3631,
+      "p99EdgeFactor": 1.8172,
+      "maxEdgeFactor": 1.9584,
+      "maxEdgeBaselineMm": 84.19,
+      "maxEdgeNewMm": 164.89,
+      "minAreaFactor": 0.0378
+    },
+    {
+      "t": 20.1497985,
+      "maxGarmentDisplacementMm": 461.352,
+      "p01EdgeFactor": 0.3671,
+      "p99EdgeFactor": 1.8115,
+      "maxEdgeFactor": 1.9554,
+      "maxEdgeBaselineMm": 84.22,
+      "maxEdgeNewMm": 164.68,
+      "minAreaFactor": 0.0435
+    },
+    {
+      "t": 20.166465,
+      "maxGarmentDisplacementMm": 461.663,
+      "p01EdgeFactor": 0.3715,
+      "p99EdgeFactor": 1.8032,
+      "maxEdgeFactor": 1.9523,
+      "maxEdgeBaselineMm": 84.25,
+      "maxEdgeNewMm": 164.48,
+      "minAreaFactor": 0.05
+    },
+    {
+      "t": 20.1831315,
+      "maxGarmentDisplacementMm": 459.598,
+      "p01EdgeFactor": 0.3788,
+      "p99EdgeFactor": 1.7918,
+      "maxEdgeFactor": 1.954,
+      "maxEdgeBaselineMm": 84.28,
+      "maxEdgeNewMm": 164.69,
+      "minAreaFactor": 0.0981
+    },
+    {
+      "t": 20.199798,
+      "maxGarmentDisplacementMm": 457.551,
+      "p01EdgeFactor": 0.3858,
+      "p99EdgeFactor": 1.7845,
+      "maxEdgeFactor": 1.9557,
+      "maxEdgeBaselineMm": 84.32,
+      "maxEdgeNewMm": 164.91,
+      "minAreaFactor": 0.1064
+    },
+    {
+      "t": 20.2164645,
+      "maxGarmentDisplacementMm": 458.953,
+      "p01EdgeFactor": 0.4016,
+      "p99EdgeFactor": 1.7743,
+      "maxEdgeFactor": 1.9533,
+      "maxEdgeBaselineMm": 84.79,
+      "maxEdgeNewMm": 165.62,
+      "minAreaFactor": 0.1143
+    },
+    {
+      "t": 20.233131,
+      "maxGarmentDisplacementMm": 458.405,
+      "p01EdgeFactor": 0.4116,
+      "p99EdgeFactor": 1.7714,
+      "maxEdgeFactor": 1.9507,
+      "maxEdgeBaselineMm": 85.27,
+      "maxEdgeNewMm": 166.34,
+      "minAreaFactor": 0.1008
+    },
+    {
+      "t": 20.2497975,
+      "maxGarmentDisplacementMm": 451.888,
+      "p01EdgeFactor": 0.4236,
+      "p99EdgeFactor": 1.7726,
+      "maxEdgeFactor": 1.9522,
+      "maxEdgeBaselineMm": 85.65,
+      "maxEdgeNewMm": 167.21,
+      "minAreaFactor": 0.1175
+    },
+    {
+      "t": 20.266464,
+      "maxGarmentDisplacementMm": 446.334,
+      "p01EdgeFactor": 0.4163,
+      "p99EdgeFactor": 1.7736,
+      "maxEdgeFactor": 1.9534,
+      "maxEdgeBaselineMm": 86.06,
+      "maxEdgeNewMm": 168.1,
+      "minAreaFactor": 0.0661
+    },
+    {
+      "t": 20.2831305,
+      "maxGarmentDisplacementMm": 468.736,
+      "p01EdgeFactor": 0.4128,
+      "p99EdgeFactor": 1.7802,
+      "maxEdgeFactor": 1.9558,
+      "maxEdgeBaselineMm": 86.2,
+      "maxEdgeNewMm": 168.59,
+      "minAreaFactor": 0.1376
+    },
+    {
+      "t": 20.299797,
+      "maxGarmentDisplacementMm": 486.699,
+      "p01EdgeFactor": 0.4188,
+      "p99EdgeFactor": 1.7869,
+      "maxEdgeFactor": 1.958,
+      "maxEdgeBaselineMm": 86.36,
+      "maxEdgeNewMm": 169.09,
+      "minAreaFactor": 0.0628
+    },
+    {
+      "t": 20.3164635,
+      "maxGarmentDisplacementMm": 471.8,
+      "p01EdgeFactor": 0.4309,
+      "p99EdgeFactor": 1.7893,
+      "maxEdgeFactor": 1.9535,
+      "maxEdgeBaselineMm": 86.77,
+      "maxEdgeNewMm": 169.5,
+      "minAreaFactor": 0.0603
+    },
+    {
+      "t": 20.33313,
+      "maxGarmentDisplacementMm": 455.905,
+      "p01EdgeFactor": 0.4504,
+      "p99EdgeFactor": 1.7915,
+      "maxEdgeFactor": 1.9491,
+      "maxEdgeBaselineMm": 87.18,
+      "maxEdgeNewMm": 169.92,
+      "minAreaFactor": 0.1588
+    },
+    {
+      "t": 20.3497965,
+      "maxGarmentDisplacementMm": 469.446,
+      "p01EdgeFactor": 0.4727,
+      "p99EdgeFactor": 1.779,
+      "maxEdgeFactor": 1.9479,
+      "maxEdgeBaselineMm": 88.21,
+      "maxEdgeNewMm": 171.81,
+      "minAreaFactor": 0.1769
+    },
+    {
+      "t": 20.366463,
+      "maxGarmentDisplacementMm": 487.122,
+      "p01EdgeFactor": 0.4869,
+      "p99EdgeFactor": 1.7742,
+      "maxEdgeFactor": 1.9454,
+      "maxEdgeBaselineMm": 89.3,
+      "maxEdgeNewMm": 173.72,
+      "minAreaFactor": 0.1414
+    },
+    {
+      "t": 20.3831295,
+      "maxGarmentDisplacementMm": 487.819,
+      "p01EdgeFactor": 0.4949,
+      "p99EdgeFactor": 1.7821,
+      "maxEdgeFactor": 1.9512,
+      "maxEdgeBaselineMm": 89.21,
+      "maxEdgeNewMm": 174.06,
+      "minAreaFactor": 0.1475
+    },
+    {
+      "t": 20.399796,
+      "maxGarmentDisplacementMm": 488.288,
+      "p01EdgeFactor": 0.5051,
+      "p99EdgeFactor": 1.8077,
+      "maxEdgeFactor": 1.9569,
+      "maxEdgeBaselineMm": 89.14,
+      "maxEdgeNewMm": 174.43,
+      "minAreaFactor": 0.1379
+    },
+    {
+      "t": 20.4164625,
+      "maxGarmentDisplacementMm": 483.007,
+      "p01EdgeFactor": 0.5171,
+      "p99EdgeFactor": 1.791,
+      "maxEdgeFactor": 1.9602,
+      "maxEdgeBaselineMm": 90.31,
+      "maxEdgeNewMm": 177.03,
+      "minAreaFactor": 0.1405
+    },
+    {
+      "t": 20.433129,
+      "maxGarmentDisplacementMm": 477.833,
+      "p01EdgeFactor": 0.5314,
+      "p99EdgeFactor": 1.7979,
+      "maxEdgeFactor": 1.9616,
+      "maxEdgeBaselineMm": 91.57,
+      "maxEdgeNewMm": 179.63,
+      "minAreaFactor": 0.161
+    },
+    {
+      "t": 20.4497955,
+      "maxGarmentDisplacementMm": 466.346,
+      "p01EdgeFactor": 0.5395,
+      "p99EdgeFactor": 1.817,
+      "maxEdgeFactor": 1.9627,
+      "maxEdgeBaselineMm": 15.85,
+      "maxEdgeNewMm": 31.1,
+      "minAreaFactor": 0.2362
+    },
+    {
+      "t": 20.466462,
+      "maxGarmentDisplacementMm": 461.104,
+      "p01EdgeFactor": 0.5502,
+      "p99EdgeFactor": 1.811,
+      "maxEdgeFactor": 2.1013,
+      "maxEdgeBaselineMm": 6.5,
+      "maxEdgeNewMm": 13.65,
+      "minAreaFactor": 0.1961
+    },
+    {
+      "t": 20.4831285,
+      "maxGarmentDisplacementMm": 450.24,
+      "p01EdgeFactor": 0.5654,
+      "p99EdgeFactor": 1.8115,
+      "maxEdgeFactor": 2.204,
+      "maxEdgeBaselineMm": 6.51,
+      "maxEdgeNewMm": 14.34,
+      "minAreaFactor": 0.1803
+    },
+    {
+      "t": 20.499795,
+      "maxGarmentDisplacementMm": 439.679,
+      "p01EdgeFactor": 0.5801,
+      "p99EdgeFactor": 1.8056,
+      "maxEdgeFactor": 2.3075,
+      "maxEdgeBaselineMm": 6.52,
+      "maxEdgeNewMm": 15.05,
+      "minAreaFactor": 0.1304
+    },
+    {
+      "t": 20.5164615,
+      "maxGarmentDisplacementMm": 427.724,
+      "p01EdgeFactor": 0.5919,
+      "p99EdgeFactor": 1.7986,
+      "maxEdgeFactor": 2.386,
+      "maxEdgeBaselineMm": 6.54,
+      "maxEdgeNewMm": 15.59,
+      "minAreaFactor": 0.0482
+    },
+    {
+      "t": 20.533128,
+      "maxGarmentDisplacementMm": 422.164,
+      "p01EdgeFactor": 0.599,
+      "p99EdgeFactor": 1.7919,
+      "maxEdgeFactor": 2.4641,
+      "maxEdgeBaselineMm": 6.55,
+      "maxEdgeNewMm": 16.15,
+      "minAreaFactor": 0.1341
+    },
+    {
+      "t": 20.5497945,
+      "maxGarmentDisplacementMm": 404.833,
+      "p01EdgeFactor": 0.6353,
+      "p99EdgeFactor": 1.7834,
+      "maxEdgeFactor": 2.572,
+      "maxEdgeBaselineMm": 6.77,
+      "maxEdgeNewMm": 17.42,
+      "minAreaFactor": 0.1207
+    },
+    {
+      "t": 20.566461,
+      "maxGarmentDisplacementMm": 387.769,
+      "p01EdgeFactor": 0.6602,
+      "p99EdgeFactor": 1.7726,
+      "maxEdgeFactor": 2.6675,
+      "maxEdgeBaselineMm": 7.01,
+      "maxEdgeNewMm": 18.71,
+      "minAreaFactor": 0.1081
+    },
+    {
+      "t": 20.5831275,
+      "maxGarmentDisplacementMm": 377.175,
+      "p01EdgeFactor": 0.6751,
+      "p99EdgeFactor": 1.7632,
+      "maxEdgeFactor": 2.6673,
+      "maxEdgeBaselineMm": 7.31,
+      "maxEdgeNewMm": 19.49,
+      "minAreaFactor": 0.1713
+    },
+    {
+      "t": 20.599794,
+      "maxGarmentDisplacementMm": 371.053,
+      "p01EdgeFactor": 0.6981,
+      "p99EdgeFactor": 1.7406,
+      "maxEdgeFactor": 2.6543,
+      "maxEdgeBaselineMm": 7.64,
+      "maxEdgeNewMm": 20.27,
+      "minAreaFactor": 0.1425
+    },
+    {
+      "t": 20.6164605,
+      "maxGarmentDisplacementMm": 361.738,
+      "p01EdgeFactor": 0.7075,
+      "p99EdgeFactor": 1.7324,
+      "maxEdgeFactor": 2.6002,
+      "maxEdgeBaselineMm": 7.76,
+      "maxEdgeNewMm": 20.18,
+      "minAreaFactor": 0.1464
+    },
+    {
+      "t": 20.633127,
+      "maxGarmentDisplacementMm": 352.458,
+      "p01EdgeFactor": 0.6852,
+      "p99EdgeFactor": 1.7244,
+      "maxEdgeFactor": 2.5477,
+      "maxEdgeBaselineMm": 7.88,
+      "maxEdgeNewMm": 20.08,
+      "minAreaFactor": 0.1437
+    },
+    {
+      "t": 20.6497935,
+      "maxGarmentDisplacementMm": 336.575,
+      "p01EdgeFactor": 0.717,
+      "p99EdgeFactor": 1.7068,
+      "maxEdgeFactor": 2.4062,
+      "maxEdgeBaselineMm": 8.1,
+      "maxEdgeNewMm": 19.49,
+      "minAreaFactor": 0.096
+    },
+    {
+      "t": 20.66646,
+      "maxGarmentDisplacementMm": 321.017,
+      "p01EdgeFactor": 0.7334,
+      "p99EdgeFactor": 1.6934,
+      "maxEdgeFactor": 2.2733,
+      "maxEdgeBaselineMm": 8.32,
+      "maxEdgeNewMm": 18.9,
+      "minAreaFactor": 0.0186
+    },
+    {
+      "t": 20.6831265,
+      "maxGarmentDisplacementMm": 300.174,
+      "p01EdgeFactor": 0.746,
+      "p99EdgeFactor": 1.6702,
+      "maxEdgeFactor": 1.8451,
+      "maxEdgeBaselineMm": 14.96,
+      "maxEdgeNewMm": 27.6,
+      "minAreaFactor": 0.0417
+    },
+    {
+      "t": 20.699793,
+      "maxGarmentDisplacementMm": 290.841,
+      "p01EdgeFactor": 0.7601,
+      "p99EdgeFactor": 1.6588,
+      "maxEdgeFactor": 1.8394,
+      "maxEdgeBaselineMm": 10.59,
+      "maxEdgeNewMm": 19.47,
+      "minAreaFactor": 0.0988
+    },
+    {
+      "t": 20.7164595,
+      "maxGarmentDisplacementMm": 280.826,
+      "p01EdgeFactor": 0.7648,
+      "p99EdgeFactor": 1.6375,
+      "maxEdgeFactor": 1.7778,
+      "maxEdgeBaselineMm": 84.35,
+      "maxEdgeNewMm": 149.96,
+      "minAreaFactor": 0.1368
+    },
+    {
+      "t": 20.733126,
+      "maxGarmentDisplacementMm": 270.898,
+      "p01EdgeFactor": 0.7755,
+      "p99EdgeFactor": 1.6312,
+      "maxEdgeFactor": 1.7423,
+      "maxEdgeBaselineMm": 83.34,
+      "maxEdgeNewMm": 145.19,
+      "minAreaFactor": 0.1352
+    },
+    {
+      "t": 20.7497925,
+      "maxGarmentDisplacementMm": 257.753,
+      "p01EdgeFactor": 0.7965,
+      "p99EdgeFactor": 1.6085,
+      "maxEdgeFactor": 1.7122,
+      "maxEdgeBaselineMm": 9.51,
+      "maxEdgeNewMm": 16.29,
+      "minAreaFactor": 0.1246
+    },
+    {
+      "t": 20.766459,
+      "maxGarmentDisplacementMm": 245.816,
+      "p01EdgeFactor": 0.7953,
+      "p99EdgeFactor": 1.5822,
+      "maxEdgeFactor": 1.7652,
+      "maxEdgeBaselineMm": 94.43,
+      "maxEdgeNewMm": 166.69,
+      "minAreaFactor": 0.2967
+    },
+    {
+      "t": 20.7831255,
+      "maxGarmentDisplacementMm": 233.61,
+      "p01EdgeFactor": 0.7927,
+      "p99EdgeFactor": 1.5297,
+      "maxEdgeFactor": 1.7777,
+      "maxEdgeBaselineMm": 95.44,
+      "maxEdgeNewMm": 169.66,
+      "minAreaFactor": 0.3285
+    },
+    {
+      "t": 20.799792,
+      "maxGarmentDisplacementMm": 221.442,
+      "p01EdgeFactor": 0.7928,
+      "p99EdgeFactor": 1.5217,
+      "maxEdgeFactor": 1.7919,
+      "maxEdgeBaselineMm": 96.46,
+      "maxEdgeNewMm": 172.84,
+      "minAreaFactor": 0.3073
+    },
+    {
+      "t": 20.8164585,
+      "maxGarmentDisplacementMm": 203.861,
+      "p01EdgeFactor": 0.7697,
+      "p99EdgeFactor": 1.4458,
+      "maxEdgeFactor": 1.5963,
+      "maxEdgeBaselineMm": 96.6,
+      "maxEdgeNewMm": 154.21,
+      "minAreaFactor": 0.2844
+    },
+    {
+      "t": 20.833125,
+      "maxGarmentDisplacementMm": 187.761,
+      "p01EdgeFactor": 0.7591,
+      "p99EdgeFactor": 1.42,
+      "maxEdgeFactor": 1.6801,
+      "maxEdgeBaselineMm": 8.3,
+      "maxEdgeNewMm": 13.95,
+      "minAreaFactor": 0.2771
+    },
+    {
+      "t": 20.8497915,
+      "maxGarmentDisplacementMm": 172.302,
+      "p01EdgeFactor": 0.7916,
+      "p99EdgeFactor": 1.3881,
+      "maxEdgeFactor": 1.5688,
+      "maxEdgeBaselineMm": 96.71,
+      "maxEdgeNewMm": 151.72,
+      "minAreaFactor": 0.2608
+    },
+    {
+      "t": 20.866458,
+      "maxGarmentDisplacementMm": 161.857,
+      "p01EdgeFactor": 0.8331,
+      "p99EdgeFactor": 1.3644,
+      "maxEdgeFactor": 1.8815,
+      "maxEdgeBaselineMm": 59.48,
+      "maxEdgeNewMm": 111.91,
+      "minAreaFactor": 0.2388
+    },
+    {
+      "t": 20.8831245,
+      "maxGarmentDisplacementMm": 149.315,
+      "p01EdgeFactor": 0.8127,
+      "p99EdgeFactor": 1.3326,
+      "maxEdgeFactor": 1.559,
+      "maxEdgeBaselineMm": 8.26,
+      "maxEdgeNewMm": 12.87,
+      "minAreaFactor": 0.2052
+    },
+    {
+      "t": 20.899791,
+      "maxGarmentDisplacementMm": 144.043,
+      "p01EdgeFactor": 0.8123,
+      "p99EdgeFactor": 1.3287,
+      "maxEdgeFactor": 1.9465,
+      "maxEdgeBaselineMm": 8.18,
+      "maxEdgeNewMm": 15.93,
+      "minAreaFactor": 0.1651
+    },
+    {
+      "t": 20.9164575,
+      "maxGarmentDisplacementMm": 128.095,
+      "p01EdgeFactor": 0.8428,
+      "p99EdgeFactor": 1.2858,
+      "maxEdgeFactor": 1.8279,
+      "maxEdgeBaselineMm": 8.11,
+      "maxEdgeNewMm": 14.82,
+      "minAreaFactor": 0.2543
+    },
+    {
+      "t": 20.933124,
+      "maxGarmentDisplacementMm": 112.25,
+      "p01EdgeFactor": 0.8469,
+      "p99EdgeFactor": 1.2469,
+      "maxEdgeFactor": 1.7088,
+      "maxEdgeBaselineMm": 8.03,
+      "maxEdgeNewMm": 13.73,
+      "minAreaFactor": 0.3438
+    },
+    {
+      "t": 20.9497905,
+      "maxGarmentDisplacementMm": 98.725,
+      "p01EdgeFactor": 0.8599,
+      "p99EdgeFactor": 1.2104,
+      "maxEdgeFactor": 1.6229,
+      "maxEdgeBaselineMm": 7.85,
+      "maxEdgeNewMm": 12.75,
+      "minAreaFactor": 0.4715
+    },
+    {
+      "t": 20.966457,
+      "maxGarmentDisplacementMm": 85.906,
+      "p01EdgeFactor": 0.875,
+      "p99EdgeFactor": 1.1797,
+      "maxEdgeFactor": 1.533,
+      "maxEdgeBaselineMm": 7.69,
+      "maxEdgeNewMm": 11.78,
+      "minAreaFactor": 0.5644
+    },
+    {
+      "t": 20.9831235,
+      "maxGarmentDisplacementMm": 74.812,
+      "p01EdgeFactor": 0.9169,
+      "p99EdgeFactor": 1.1536,
+      "maxEdgeFactor": 1.4612,
+      "maxEdgeBaselineMm": 7.46,
+      "maxEdgeNewMm": 10.9,
+      "minAreaFactor": 0.6747
+    },
+    {
+      "t": 20.99979,
+      "maxGarmentDisplacementMm": 63.732,
+      "p01EdgeFactor": 0.9147,
+      "p99EdgeFactor": 1.1265,
+      "maxEdgeFactor": 1.3831,
+      "maxEdgeBaselineMm": 7.27,
+      "maxEdgeNewMm": 10.06,
+      "minAreaFactor": 0.6795
+    },
+    {
+      "t": 21.0164565,
+      "maxGarmentDisplacementMm": 54.506,
+      "p01EdgeFactor": 0.9231,
+      "p99EdgeFactor": 1.1056,
+      "maxEdgeFactor": 1.3191,
+      "maxEdgeBaselineMm": 7.16,
+      "maxEdgeNewMm": 9.44,
+      "minAreaFactor": 0.6996
+    },
+    {
+      "t": 21.033123,
+      "maxGarmentDisplacementMm": 45.277,
+      "p01EdgeFactor": 0.9356,
+      "p99EdgeFactor": 1.0926,
+      "maxEdgeFactor": 1.2535,
+      "maxEdgeBaselineMm": 7.07,
+      "maxEdgeNewMm": 8.86,
+      "minAreaFactor": 0.742
+    },
+    {
+      "t": 21.0497895,
+      "maxGarmentDisplacementMm": 37.993,
+      "p01EdgeFactor": 0.9493,
+      "p99EdgeFactor": 1.0719,
+      "maxEdgeFactor": 1.205,
+      "maxEdgeBaselineMm": 7.01,
+      "maxEdgeNewMm": 8.45,
+      "minAreaFactor": 0.7826
+    },
+    {
+      "t": 21.066456,
+      "maxGarmentDisplacementMm": 30.713,
+      "p01EdgeFactor": 0.962,
+      "p99EdgeFactor": 1.0639,
+      "maxEdgeFactor": 1.1569,
+      "maxEdgeBaselineMm": 6.96,
+      "maxEdgeNewMm": 8.05,
+      "minAreaFactor": 0.7794
+    },
+    {
+      "t": 21.0831225,
+      "maxGarmentDisplacementMm": 25.157,
+      "p01EdgeFactor": 0.9752,
+      "p99EdgeFactor": 1.052,
+      "maxEdgeFactor": 1.1247,
+      "maxEdgeBaselineMm": 6.87,
+      "maxEdgeNewMm": 7.72,
+      "minAreaFactor": 0.822
+    },
+    {
+      "t": 21.099789,
+      "maxGarmentDisplacementMm": 19.604,
+      "p01EdgeFactor": 0.9809,
+      "p99EdgeFactor": 1.041,
+      "maxEdgeFactor": 1.0925,
+      "maxEdgeBaselineMm": 6.77,
+      "maxEdgeNewMm": 7.39,
+      "minAreaFactor": 0.8653
+    },
+    {
+      "t": 21.1164555,
+      "maxGarmentDisplacementMm": 15.669,
+      "p01EdgeFactor": 0.9847,
+      "p99EdgeFactor": 1.0332,
+      "maxEdgeFactor": 1.0735,
+      "maxEdgeBaselineMm": 6.66,
+      "maxEdgeNewMm": 7.15,
+      "minAreaFactor": 0.8938
+    },
+    {
+      "t": 21.133122,
+      "maxGarmentDisplacementMm": 11.736,
+      "p01EdgeFactor": 0.9887,
+      "p99EdgeFactor": 1.0253,
+      "maxEdgeFactor": 1.0541,
+      "maxEdgeBaselineMm": 6.55,
+      "maxEdgeNewMm": 6.91,
+      "minAreaFactor": 0.9221
+    },
+    {
+      "t": 21.1497885,
+      "maxGarmentDisplacementMm": 9.08,
+      "p01EdgeFactor": 0.9913,
+      "p99EdgeFactor": 1.0198,
+      "maxEdgeFactor": 1.0397,
+      "maxEdgeBaselineMm": 6.23,
+      "maxEdgeNewMm": 6.48,
+      "minAreaFactor": 0.9521
+    },
+    {
+      "t": 21.166455,
+      "maxGarmentDisplacementMm": 6.425,
+      "p01EdgeFactor": 0.9946,
+      "p99EdgeFactor": 1.0143,
+      "maxEdgeFactor": 1.0341,
+      "maxEdgeBaselineMm": 45.04,
+      "maxEdgeNewMm": 46.57,
+      "minAreaFactor": 0.9615
+    },
+    {
+      "t": 21.1831215,
+      "maxGarmentDisplacementMm": 4.821,
+      "p01EdgeFactor": 0.9956,
+      "p99EdgeFactor": 1.0107,
+      "maxEdgeFactor": 1.0181,
+      "maxEdgeBaselineMm": 5.58,
+      "maxEdgeNewMm": 5.68,
+      "minAreaFactor": 0.9619
+    },
+    {
+      "t": 21.199788,
+      "maxGarmentDisplacementMm": 3.219,
+      "p01EdgeFactor": 0.9962,
+      "p99EdgeFactor": 1.0075,
+      "maxEdgeFactor": 1.0171,
+      "maxEdgeBaselineMm": 7.87,
+      "maxEdgeNewMm": 8.01,
+      "minAreaFactor": 0.9624
+    },
+    {
+      "t": 21.2164545,
+      "maxGarmentDisplacementMm": 2.338,
+      "p01EdgeFactor": 0.9973,
+      "p99EdgeFactor": 1.0055,
+      "maxEdgeFactor": 1.0122,
+      "maxEdgeBaselineMm": 10.84,
+      "maxEdgeNewMm": 10.98,
+      "minAreaFactor": 0.9728
+    },
+    {
+      "t": 21.233121,
+      "maxGarmentDisplacementMm": 1.456,
+      "p01EdgeFactor": 0.9984,
+      "p99EdgeFactor": 1.0039,
+      "maxEdgeFactor": 1.0085,
+      "maxEdgeBaselineMm": 10.82,
+      "maxEdgeNewMm": 10.91,
+      "minAreaFactor": 0.9836
+    },
+    {
+      "t": 21.2497875,
+      "maxGarmentDisplacementMm": 1.031,
+      "p01EdgeFactor": 0.9989,
+      "p99EdgeFactor": 1.0026,
+      "maxEdgeFactor": 1.0069,
+      "maxEdgeBaselineMm": 10.8,
+      "maxEdgeNewMm": 10.87,
+      "minAreaFactor": 0.9892
+    },
+    {
+      "t": 21.266454,
+      "maxGarmentDisplacementMm": 0.608,
+      "p01EdgeFactor": 0.9993,
+      "p99EdgeFactor": 1.0017,
+      "maxEdgeFactor": 1.0053,
+      "maxEdgeBaselineMm": 10.77,
+      "maxEdgeNewMm": 10.82,
+      "minAreaFactor": 0.9951
+    },
+    {
+      "t": 21.2831205,
+      "maxGarmentDisplacementMm": 0.403,
+      "p01EdgeFactor": 0.9996,
+      "p99EdgeFactor": 1.0012,
+      "maxEdgeFactor": 1.0027,
+      "maxEdgeBaselineMm": 10.71,
+      "maxEdgeNewMm": 10.74,
+      "minAreaFactor": 0.9985
+    },
+    {
+      "t": 21.299787,
+      "maxGarmentDisplacementMm": 0.222,
+      "p01EdgeFactor": 0.9996,
+      "p99EdgeFactor": 1.001,
+      "maxEdgeFactor": 1.0021,
+      "maxEdgeBaselineMm": 8.89,
+      "maxEdgeNewMm": 8.9,
+      "minAreaFactor": 0.9986
+    },
+    {
+      "t": 21.3164535,
+      "maxGarmentDisplacementMm": 0.158,
+      "p01EdgeFactor": 0.9999,
+      "p99EdgeFactor": 1.0008,
+      "maxEdgeFactor": 1.0022,
+      "maxEdgeBaselineMm": 8.48,
+      "maxEdgeNewMm": 8.5,
+      "minAreaFactor": 0.9987
+    },
+    {
+      "t": 21.33312,
+      "maxGarmentDisplacementMm": 0.1,
+      "p01EdgeFactor": 1.0,
+      "p99EdgeFactor": 1.0008,
+      "maxEdgeFactor": 1.0023,
+      "maxEdgeBaselineMm": 8.07,
+      "maxEdgeNewMm": 8.09,
+      "minAreaFactor": 0.9987
+    },
+    {
+      "t": 21.3497865,
+      "maxGarmentDisplacementMm": 0.05,
+      "p01EdgeFactor": 1.0,
+      "p99EdgeFactor": 1.0004,
+      "maxEdgeFactor": 1.0011,
+      "maxEdgeBaselineMm": 8.28,
+      "maxEdgeNewMm": 8.29,
+      "minAreaFactor": 0.9994
+    }
+  ],
+  "temporal": {
+    "maxDifferenceInDisplacementMmPerNativeFrame": {
+      "max": 100.494919,
+      "time": 20.599794,
+      "p95": 23.030032,
+      "p99": 58.628306
+    },
+    "maxBaselineVertexStepMm": {
+      "max": 82.335541,
+      "time": 19.066476,
+      "p95": 55.118287,
+      "p99": 70.457603
+    },
+    "maxCandidateVertexStepMm": {
+      "max": 113.441254,
+      "time": 20.599794,
+      "p95": 59.739513,
+      "p99": 79.171329
+    }
+  }
+}

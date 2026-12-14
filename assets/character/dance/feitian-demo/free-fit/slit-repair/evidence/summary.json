@@ -1,0 +1,37 @@
+{
+  "cacheSha256": "f827e35afc64bbed09595b8e986e12556741f49b8793edae30d6690eda057404",
+  "renderSha256": "6f45c061fc57707900b56f2697f731467da1c72b4cbd995188ee56df41611094",
+  "text": "14.600 秒高抬右腿，右大腿实测穿入从 75.2 毫米降为 0。整段右大腿相交姿态从 105 个降为 0 个。腰带的 1,154 个显示顶点逐姿态保持原位。",
+  "exactRightThigh": {
+    "14.599854": {
+      "beforeMm": 75.274,
+      "afterMm": 0,
+      "closestGarmentVertexMm": 25.545
+    },
+    "14.6": {
+      "beforeMm": 75.237,
+      "afterMm": 0,
+      "closestGarmentVertexMm": 25.574
+    }
+  },
+  "primarySampleCount": 1513,
+  "kickSampleCountIncludingReference": 255,
+  "waistVertices": 1154,
+  "waistDisplacementMm": 0.0,
+  "rightOpeningAtProxyRow2Mm": [
+    169.1,
+    365.1
+  ],
+  "selfIntersection": {
+    "pairsIncreasedAtPoses": 12,
+    "previouslyClearWithPair": 1,
+    "maxBefore": 31,
+    "maxAfter": 20,
+    "worstIncreasePose": 14.5831875,
+    "pairsAtWorstIncrease": [
+      5,
+      15
+    ]
+  },
+  "tradeoffs": "排除缝在同一腰口的相邻布片后，裙片自交在 12 个测点有所增加。14.583 秒从 5 对三角面增至 15 对，全片单姿态峰值从 31 对降至 20 对。另有少量裙布偏离腰带，全片上缘最远距离从 13.96 增至 15.37 毫米。"
+}

@@ -1,0 +1,10 @@
+{
+  "units": "millimetres",
+  "frames": 745,
+  "bridgeRimSamples": 136,
+  "lowerSamples": 92,
+  "upperSamples": 44,
+  "maxEdgeSeparation": 0.00005484263454453213,
+  "worstDisplayFrame": 183,
+  "turnMaxEdgeSeparation": 0.000054842633313024854
+}

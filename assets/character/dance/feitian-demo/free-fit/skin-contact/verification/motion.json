@@ -1,0 +1,115 @@
+{
+  "sourceSha256": {
+    "garment/ribbon-path.json": "c6c4ec378eb71b1c8fd417bbe00349e19d3948359cc66e9bc7f3908072f25c7a",
+    "garment/proxy.json": "7043b3e7416081c79597ff8f6f2620d4bda5dffadaa596c2febfe57c722c1b5d",
+    "physics/cache.json": "fdcb116083fd5fc9f1c08d65be8178dd12cc0ef42126a65bf161272b136c38d4",
+    "physics/positions.i16.bin": "c9bc916d1e1002c4e0ef50fc0187a45f3398ea8a63c9256ced448a4f1a83cdc6",
+    "../motion/clip.json": "fea90d21f03a947b0fc20746c7c9884add8ddc55c217ec5d11cab4a17c5e5b73",
+    "../motion/feitian.bin": "513ae6ef3a5da738a2f60bc69cd4d10797347a801b7dfb753eb6cf8603bd8e3b",
+    "../wardrobe-study/feitian-garments.glb": "2201790257c2128a0188d876ee452717a2a3fcbfa9d97a68d29c62ee7efc5a3c",
+    "../../../body/metahuman_hanfu/hanfu-dancer.glb": "1b71d554f23d7520cf2cd86de684a5ef6006d1183d0ad58d4b1594d2965aa5b0",
+    "garment/garment.mjs": "e307f19c719179b021553b6ad845cafd6b3c913cc5351d84902b49ea28876731",
+    "garment/render.mjs": "6f45c061fc57707900b56f2697f731467da1c72b4cbd995188ee56df41611094",
+    "garment/transfer.bin": "32e55dac417f2266852916f59ea14ccd465b6d8c3f96ad303e1a0181b202c0a0",
+    "garment/transfer.json": "a636e25fa42eaeaa88a3b2fd1634b3acbd5f33a2cb0f2eddb18d00f8436dea78",
+    "physics/playback.js": "450bc5555b799b2afb87474e799ff0d7e941270a3f71703fb18bfae2287e073d",
+    "../physics/playback.js": "6d66de249a048c0fdbd3de575766e15c308093147ff697a9ec0edbfa47d8ace3",
+    "../motion/player.js": "7c3e82d56937489ed827629eee75ab5bff273dee6ee40523f65bcb46c74c68f2",
+    "player.mjs": "e7a06a254a720c8c1019cf0300a5de866a27b8f15a7fa1b92a793d538c0bef6a",
+    "skin-contact/playback.mjs": "6d6169e5c3adf8bac74f08f018f4a103417402577fca4b2c05768c168de80dfb",
+    "skin-contact/cache.json": "ac926161615ee0cfafbde4f8dc328d97dc2b5939b62675c93ebf4a30f6570fae",
+    "skin-contact/displacements.bin": "faf9381dc552761a74ff6773839fd4e195cd93663bbd62e447530d2309d93bbf",
+    "slit-repair/belt/waist.i16.bin": "8ca8add5d56de437ec6d03e4485ced6b105da17e98b09c808a1249c3ac431f83"
+  },
+  "samples": 2982,
+  "captureSha256": "8fe954f40a6b2286b330c4606c2c308bb4a13687b85198593d0fca0f55c9df59",
+  "baselineCaptureSha256": "c00d22114dcf71a37b81fa70d734d377380c5173bf8d111ac7892cc6d1d9ba59",
+  "identicalSkeletonAndBodyRows": 2982,
+  "identicalRibbonRows": 2982,
+  "beltVertices": 1154,
+  "beltTotalVertexComparisons": 3441228,
+  "beltIdentical": true,
+  "beltBaselineSha256": "8e1d4d0f0bd13cdc6ddf12f1e5e25830d03c5b0f07aa3c02a95f80de810f0091",
+  "beltSha256": "8e1d4d0f0bd13cdc6ddf12f1e5e25830d03c5b0f07aa3c02a95f80de810f0091",
+  "topSkirtVertices": 92,
+  "maxTopSkirtDisplacementMm": {
+    "max": 0.0,
+    "time": 0.0,
+    "index": 0
+  },
+  "changedSkirtPoses": 951,
+  "maxSkirtDisplacementMm": {
+    "max": 238.0347,
+    "time": 11.899881,
+    "index": 309
+  },
+  "focalPoses": [
+    {
+      "t": 3.17,
+      "maxCorrectionMm": 146.26,
+      "changedVertices": 252
+    },
+    {
+      "t": 11.77,
+      "maxCorrectionMm": 176.5773,
+      "changedVertices": 304
+    },
+    {
+      "t": 14.6,
+      "maxCorrectionMm": 0.0,
+      "changedVertices": 0
+    },
+    {
+      "t": 19.266474,
+      "maxCorrectionMm": 0.0,
+      "changedVertices": 0
+    }
+  ],
+  "deformation": {
+    "worstSingleEdge": {
+      "factor": 2.881788969039917,
+      "t": 16.366503,
+      "verts": [
+        608,
+        609
+      ],
+      "baselineMm": 4.555,
+      "currentMm": 13.125
+    },
+    "minP01": 0.3648363196849823,
+    "maxP99": 1.5101304125785828
+  },
+  "motion": {
+    "method": "World-space distance per adjacent native-frame step (mm/frame) and magnitude of its second finite difference (mm/frame^2), maximum across rendered skirt vertices. Only full or dense, contiguous clips have meaningful motion statistics.",
+    "baselineMaxStep": {
+      "max": 113.4413,
+      "time": 20.599794,
+      "index": 603
+    },
+    "currentMaxStep": {
+      "max": 117.6364,
+      "time": 11.966547,
+      "index": 393
+    },
+    "correctionMaxStep": {
+      "max": 83.0675,
+      "time": 11.966547,
+      "index": 393
+    },
+    "baselineMaxSecondDiff": {
+      "max": 128.0499,
+      "time": 20.899791,
+      "index": 426
+    },
+    "currentMaxSecondDiff": {
+      "max": 128.0499,
+      "time": 20.899791,
+      "index": 426
+    },
+    "correctionMaxSecondDiff": {
+      "max": 55.3785,
+      "time": 5.399946,
+      "index": 138
+    }
+  }
+}

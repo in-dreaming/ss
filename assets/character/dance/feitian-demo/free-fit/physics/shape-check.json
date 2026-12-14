@@ -1,0 +1,369 @@
+{
+  "cacheSha256": "c9bc916d1e1002c4e0ef50fc0187a45f3398ea8a63c9256ced448a4f1a83cdc6",
+  "metrics": {
+    "skirt": {
+      "kinematic": {
+        "strain": {
+          "p50": 0.966,
+          "p95": 1.2541,
+          "p99": 1.9106,
+          "p999": 2.9199,
+          "max": 4.3525,
+          "worstFrame": 449,
+          "worstIndex": 1179
+        },
+        "edge_m": {
+          "p50": 0.0685,
+          "p95": 0.09,
+          "p99": 0.1163,
+          "p999": 0.1682,
+          "max": 0.2628,
+          "worstFrame": 448,
+          "worstIndex": 1115
+        },
+        "velocity_m_per_frame": {
+          "p50": 0.0049,
+          "p95": 0.0218,
+          "p99": 0.0359,
+          "p999": 0.0534,
+          "max": 0.0857,
+          "worstFrame": 352,
+          "worstIndex": 403
+        },
+        "offset_m": {
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "p999": 0.0,
+          "max": 0.0,
+          "worstFrame": 0,
+          "worstIndex": 0
+        },
+        "worstEdge": [
+          411,
+          412
+        ],
+        "focusStrain": {
+          "p50": 0.9339,
+          "p95": 1.141,
+          "p99": 1.4768,
+          "p999": 1.7103,
+          "max": 1.8057,
+          "worstFrame": 0,
+          "worstIndex": 1067
+        },
+        "arcLengthRatio": {
+          "p50": 1.0003,
+          "p95": 1.2949,
+          "p99": 1.3538,
+          "p999": 1.371,
+          "max": 1.3729,
+          "worstFrame": 454,
+          "worstIndex": 12
+        },
+        "focusArc": {
+          "p50": 0.9808,
+          "p95": 1.0155,
+          "p99": 1.0262,
+          "p999": 1.029,
+          "max": 1.0293,
+          "worstFrame": 12,
+          "worstIndex": 8
+        }
+      },
+      "contactGuide": {
+        "strain": {
+          "p50": 0.9956,
+          "p95": 1.5914,
+          "p99": 2.6061,
+          "p999": 4.3258,
+          "max": 5.7475,
+          "worstFrame": 619,
+          "worstIndex": 1111
+        },
+        "edge_m": {
+          "p50": 0.0705,
+          "p95": 0.1029,
+          "p99": 0.1515,
+          "p999": 0.2319,
+          "max": 0.3254,
+          "worstFrame": 619,
+          "worstIndex": 1115
+        },
+        "velocity_m_per_frame": {
+          "p50": 0.005,
+          "p95": 0.0243,
+          "p99": 0.0405,
+          "p999": 0.0603,
+          "max": 0.0988,
+          "worstFrame": 340,
+          "worstIndex": 411
+        },
+        "offset_m": {
+          "p50": 0.006,
+          "p95": 0.1258,
+          "p99": 0.165,
+          "p999": 0.165,
+          "max": 0.165,
+          "worstFrame": 491,
+          "worstIndex": 404
+        },
+        "worstEdge": [
+          378,
+          379
+        ],
+        "focusStrain": {
+          "p50": 0.9601,
+          "p95": 1.4196,
+          "p99": 2.1661,
+          "p999": 2.7749,
+          "max": 3.0764,
+          "worstFrame": 12,
+          "worstIndex": 582
+        },
+        "arcLengthRatio": {
+          "p50": 1.1864,
+          "p95": 1.577,
+          "p99": 1.7486,
+          "p999": 1.7874,
+          "max": 1.7956,
+          "worstFrame": 576,
+          "worstIndex": 6
+        },
+        "focusArc": {
+          "p50": 1.1431,
+          "p95": 1.2712,
+          "p99": 1.288,
+          "p999": 1.2961,
+          "max": 1.2972,
+          "worstFrame": 12,
+          "worstIndex": 4
+        }
+      },
+      "final": {
+        "strain": {
+          "p50": 1.0207,
+          "p95": 1.2457,
+          "p99": 1.5373,
+          "p999": 2.47,
+          "max": 3.0828,
+          "worstFrame": 563,
+          "worstIndex": 832
+        },
+        "edge_m": {
+          "p50": 0.0717,
+          "p95": 0.0934,
+          "p99": 0.1014,
+          "p999": 0.1271,
+          "max": 0.1706,
+          "worstFrame": 621,
+          "worstIndex": 733
+        },
+        "velocity_m_per_frame": {
+          "p50": 0.0054,
+          "p95": 0.0266,
+          "p99": 0.0429,
+          "p999": 0.0633,
+          "max": 0.1201,
+          "worstFrame": 617,
+          "worstIndex": 375
+        },
+        "offset_m": {
+          "p50": 0.0509,
+          "p95": 0.1891,
+          "p99": 0.2926,
+          "p999": 0.3981,
+          "max": 0.4886,
+          "worstFrame": 601,
+          "worstIndex": 396
+        },
+        "worstEdge": [
+          283,
+          284
+        ],
+        "focusStrain": {
+          "p50": 1.0,
+          "p95": 1.1819,
+          "p99": 1.1931,
+          "p999": 1.2052,
+          "max": 1.2189,
+          "worstFrame": 9,
+          "worstIndex": 405
+        },
+        "arcLengthRatio": {
+          "p50": 1.0916,
+          "p95": 1.3844,
+          "p99": 1.4743,
+          "p999": 1.552,
+          "max": 1.5825,
+          "worstFrame": 619,
+          "worstIndex": 9
+        },
+        "focusArc": {
+          "p50": 1.0591,
+          "p95": 1.1359,
+          "p99": 1.1442,
+          "p999": 1.1462,
+          "max": 1.1463,
+          "worstFrame": 11,
+          "worstIndex": 1
+        }
+      }
+    },
+    "ribbon": {
+      "kinematic": {
+        "strain": {
+          "p50": 0.9992,
+          "p95": 1.0943,
+          "p99": 1.2225,
+          "p999": 1.4815,
+          "max": 1.6352,
+          "worstFrame": 328,
+          "worstIndex": 237
+        },
+        "edge_m": {
+          "p50": 0.0368,
+          "p95": 0.0593,
+          "p99": 0.0681,
+          "p999": 0.0747,
+          "max": 0.0881,
+          "worstFrame": 513,
+          "worstIndex": 234
+        },
+        "velocity_m_per_frame": {
+          "p50": 0.0061,
+          "p95": 0.0289,
+          "p99": 0.0628,
+          "p999": 0.0884,
+          "max": 0.106,
+          "worstFrame": 188,
+          "worstIndex": 156
+        },
+        "offset_m": {
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "p999": 0.0,
+          "max": 0.0,
+          "worstFrame": 0,
+          "worstIndex": 0
+        },
+        "worstEdge": [
+          530,
+          533
+        ],
+        "focusStrain": {
+          "p50": 1.0047,
+          "p95": 1.1098,
+          "p99": 1.245,
+          "p999": 1.3118,
+          "max": 1.3249,
+          "worstFrame": 0,
+          "worstIndex": 237
+        }
+      },
+      "contactGuide": {
+        "strain": {
+          "p50": 1.0003,
+          "p95": 1.452,
+          "p99": 1.8718,
+          "p999": 2.3786,
+          "max": 2.7384,
+          "worstFrame": 469,
+          "worstIndex": 139
+        },
+        "edge_m": {
+          "p50": 0.0378,
+          "p95": 0.0632,
+          "p99": 0.0801,
+          "p999": 0.105,
+          "max": 0.1247,
+          "worstFrame": 326,
+          "worstIndex": 234
+        },
+        "velocity_m_per_frame": {
+          "p50": 0.0062,
+          "p95": 0.0294,
+          "p99": 0.0628,
+          "p999": 0.0884,
+          "max": 0.106,
+          "worstFrame": 188,
+          "worstIndex": 156
+        },
+        "offset_m": {
+          "p50": 0.0,
+          "p95": 0.0429,
+          "p99": 0.0595,
+          "p999": 0.0899,
+          "max": 0.1043,
+          "worstFrame": 469,
+          "worstIndex": 65
+        },
+        "worstEdge": [
+          488,
+          491
+        ],
+        "focusStrain": {
+          "p50": 1.0105,
+          "p95": 1.4513,
+          "p99": 1.775,
+          "p999": 2.0477,
+          "max": 2.1701,
+          "worstFrame": 12,
+          "worstIndex": 153
+        }
+      },
+      "final": {
+        "strain": {
+          "p50": 1.0058,
+          "p95": 1.4241,
+          "p99": 1.7616,
+          "p999": 2.1033,
+          "max": 2.413,
+          "worstFrame": 470,
+          "worstIndex": 139
+        },
+        "edge_m": {
+          "p50": 0.0378,
+          "p95": 0.063,
+          "p99": 0.0757,
+          "p999": 0.0965,
+          "max": 0.1048,
+          "worstFrame": 534,
+          "worstIndex": 229
+        },
+        "velocity_m_per_frame": {
+          "p50": 0.007,
+          "p95": 0.0275,
+          "p99": 0.0538,
+          "p999": 0.0752,
+          "max": 0.0928,
+          "worstFrame": 188,
+          "worstIndex": 156
+        },
+        "offset_m": {
+          "p50": 0.1358,
+          "p95": 0.1632,
+          "p99": 0.1637,
+          "p999": 0.1638,
+          "max": 0.1865,
+          "worstFrame": 609,
+          "worstIndex": 0
+        },
+        "worstEdge": [
+          488,
+          491
+        ],
+        "focusStrain": {
+          "p50": 1.0095,
+          "p95": 1.3928,
+          "p99": 1.5342,
+          "p999": 1.9123,
+          "max": 1.9796,
+          "worstFrame": 12,
+          "worstIndex": 153
+        }
+      }
+    }
+  }
+}

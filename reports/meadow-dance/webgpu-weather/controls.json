@@ -1,0 +1,14 @@
+{
+  "mobileWidth": 390,
+  "mobileScroll": 390,
+  "canvasSize": [
+    368,
+    207
+  ],
+  "thunderDelaySeconds": 0.6845727051917032,
+  "sequenceCompleted": true,
+  "sequencePausedAt": 0.15371111111111113,
+  "snowOnClear": true,
+  "dancePlays": true,
+  "errors": []
+}

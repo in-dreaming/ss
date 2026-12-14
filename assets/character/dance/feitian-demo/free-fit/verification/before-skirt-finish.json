@@ -1,0 +1,200 @@
+{
+  "mode": "nedo",
+  "clipFrames": 745,
+  "frameTimeS": 0.033333,
+  "sourceSha256": {
+    "garment/ribbon-path.json": "c6c4ec378eb71b1c8fd417bbe00349e19d3948359cc66e9bc7f3908072f25c7a",
+    "garment/proxy.json": "7043b3e7416081c79597ff8f6f2620d4bda5dffadaa596c2febfe57c722c1b5d",
+    "physics/cache.json": "04fe8ca16a28e87d917f3bccd5dd5d6d60950fa7261565f963acc50619487c5a",
+    "physics/positions.i16.bin": "b1bb8cb508e0652e05e7a0d273b18599ffe8a97377051a13b360291e61208614",
+    "../motion/clip.json": "fea90d21f03a947b0fc20746c7c9884add8ddc55c217ec5d11cab4a17c5e5b73",
+    "../motion/feitian.bin": "513ae6ef3a5da738a2f60bc69cd4d10797347a801b7dfb753eb6cf8603bd8e3b",
+    "../wardrobe-study/feitian-garments.glb": "2201790257c2128a0188d876ee452717a2a3fcbfa9d97a68d29c62ee7efc5a3c",
+    "../../../body/metahuman_hanfu/hanfu-dancer.glb": "1b71d554f23d7520cf2cd86de684a5ef6006d1183d0ad58d4b1594d2965aa5b0",
+    "garment/garment.mjs": "e307f19c719179b021553b6ad845cafd6b3c913cc5351d84902b49ea28876731",
+    "garment/render.mjs": "65dce2a604c6ced372b344596cd5c990a824dd5ab70084ef978b632cae7aac94",
+    "garment/transfer.bin": "fffc00076c0e9e1525cfbff27758b3341288b400bcad6e1b331f8677b259625b",
+    "garment/transfer.json": "a636e25fa42eaeaa88a3b2fd1634b3acbd5f33a2cb0f2eddb18d00f8436dea78",
+    "physics/playback.js": "3a599ac0f914ddffadedc6423afe53b5a0affa280c6ccb484882555abd81ce02",
+    "../physics/playback.js": "6d66de249a048c0fdbd3de575766e15c308093147ff697a9ec0edbfa47d8ace3",
+    "../motion/player.js": "7c3e82d56937489ed827629eee75ab5bff273dee6ee40523f65bcb46c74c68f2",
+    "player.mjs": "92c577c733ae7320fd692e51bf33890fc61dea63d157fc69bcc09f3000bb0486"
+  },
+  "method": "Rendered garment triangles vs posed, unmasked Body and Face skin together (the body material alone has an open neckline). Region labels use dominant aggregate skinning influence of each body triangle. All edges in both directions raycast, ignoring contacts within 0.05 mm of endpoints, and ignoring coplanar overlapping surfaces. Depth uses all garment vertices, inward closest body face plus 3-ray body occupancy. On crossing clothing faces patchDepthMm supplements this with surface probes on a barycentric grid (up to 14 steps per edge, up to 70 in the focus turn). Contact and winding are independent. Maximum angular sweep of the ordered render ribbon centerline while continuously within finite upper-arm, forearm or hand neighborhoods of radii 150,110,85 mm, with 20 mm axial padding; segments resampled at ≤5 mm, sweep resets on leaving neighborhood. 180° means a close half-turn, 270° is a wrap warning. Open strip; this is not a knot or temporal self-contact proof. Exact endpoints and quarter-frame times in the turn alongside native frames.",
+  "skinTriangles": 108820,
+  "regionTriangles": {
+    "leftArm": 16937,
+    "rightArm": 16937,
+    "leftThigh": 2621,
+    "rightThigh": 2621
+  },
+  "garmentTriangles": {
+    "long-ribbon": 2040,
+    "split-skirt": 1024
+  },
+  "summary": {
+    "full": {
+      "sampleCount": 745,
+      "ribbonArm": {
+        "maxDepthMm": 0.939,
+        "maxDepthTimeS": 20.799792,
+        "maxDepthSide": "right",
+        "intersectionSamples": 5,
+        "samplesOver2mm": 0,
+        "maxPatchDepthMm": 1.306,
+        "maxPatchDepthTimeS": 20.799792,
+        "maxPatchDepthSide": "right",
+        "minVertexClearanceMm": 0.0,
+        "minClearanceTimeS": 2.533308,
+        "minClearanceSide": "right",
+        "longestIntersectionRun": {
+          "secondsBetweenSamples": 0.066666,
+          "fromS": 20.766459,
+          "toS": 20.833125,
+          "side": "right"
+        },
+        "anyContactSamples": 5,
+        "longestNearWrap180Run": {
+          "secondsBetweenSamples": 0.0,
+          "fromS": null,
+          "toS": null,
+          "side": null
+        },
+        "maxWindingDeg": 78.52,
+        "maxWindingTimeS": 7.99992,
+        "maxWindingSide": "left",
+        "samplesNearWrap180": 0,
+        "samplesWrap270": 0
+      },
+      "skirtThigh": {
+        "maxDepthMm": 72.59,
+        "maxDepthTimeS": 15.533178,
+        "maxDepthSide": "right",
+        "intersectionSamples": 179,
+        "samplesOver2mm": 125,
+        "maxPatchDepthMm": 74.747,
+        "maxPatchDepthTimeS": 14.499855,
+        "maxPatchDepthSide": "right",
+        "minVertexClearanceMm": 0.0,
+        "minClearanceTimeS": 7.99992,
+        "minClearanceSide": "left",
+        "longestIntersectionRun": {
+          "secondsBetweenSamples": 2.699973,
+          "fromS": 7.99992,
+          "toS": 10.699893,
+          "side": "left"
+        },
+        "anyContactSamples": 179
+      }
+    },
+    "turn": {
+      "sampleCount": 46,
+      "ribbonArm": {
+        "maxDepthMm": 0.0,
+        "maxDepthTimeS": 11.6,
+        "maxDepthSide": "left",
+        "intersectionSamples": 0,
+        "samplesOver2mm": 0,
+        "maxPatchDepthMm": 0,
+        "maxPatchDepthTimeS": 11.6,
+        "maxPatchDepthSide": "left",
+        "minVertexClearanceMm": 4.179,
+        "minClearanceTimeS": 11.833215,
+        "minClearanceSide": "left",
+        "longestIntersectionRun": {
+          "secondsBetweenSamples": 0.0,
+          "fromS": null,
+          "toS": null,
+          "side": null
+        },
+        "anyContactSamples": 0,
+        "longestNearWrap180Run": {
+          "secondsBetweenSamples": 0.0,
+          "fromS": null,
+          "toS": null,
+          "side": null
+        },
+        "maxWindingDeg": 35.62,
+        "maxWindingTimeS": 11.633217,
+        "maxWindingSide": "left",
+        "samplesNearWrap180": 0,
+        "samplesWrap270": 0
+      },
+      "skirtThigh": {
+        "maxDepthMm": 0.0,
+        "maxDepthTimeS": 11.6,
+        "maxDepthSide": "left",
+        "intersectionSamples": 0,
+        "samplesOver2mm": 0,
+        "maxPatchDepthMm": 0,
+        "maxPatchDepthTimeS": 11.6,
+        "maxPatchDepthSide": "left",
+        "minVertexClearanceMm": 7.605,
+        "minClearanceTimeS": 11.933214,
+        "minClearanceSide": "left",
+        "longestIntersectionRun": {
+          "secondsBetweenSamples": 0.0,
+          "fromS": null,
+          "toS": null,
+          "side": null
+        },
+        "anyContactSamples": 0
+      }
+    },
+    "midpoints": {
+      "sampleCount": 744,
+      "ribbonArm": {
+        "maxDepthMm": 0.628,
+        "maxDepthTimeS": 20.7831255,
+        "maxDepthSide": "right",
+        "intersectionSamples": 4,
+        "samplesOver2mm": 0,
+        "maxPatchDepthMm": 0.887,
+        "maxPatchDepthTimeS": 20.8164585,
+        "maxPatchDepthSide": "right",
+        "minVertexClearanceMm": 0.0,
+        "minClearanceTimeS": 2.5499745,
+        "minClearanceSide": "right",
+        "longestIntersectionRun": {
+          "secondsBetweenSamples": 0.033333,
+          "fromS": 2.5499745,
+          "toS": 2.5833075,
+          "side": "right"
+        },
+        "anyContactSamples": 4,
+        "longestNearWrap180Run": {
+          "secondsBetweenSamples": 0.0,
+          "fromS": null,
+          "toS": null,
+          "side": null
+        },
+        "maxWindingDeg": 78.41,
+        "maxWindingTimeS": 8.0165865,
+        "maxWindingSide": "left",
+        "samplesNearWrap180": 0,
+        "samplesWrap270": 0
+      },
+      "skirtThigh": {
+        "maxDepthMm": 70.706,
+        "maxDepthTimeS": 14.7165195,
+        "maxDepthSide": "right",
+        "intersectionSamples": 179,
+        "samplesOver2mm": 126,
+        "maxPatchDepthMm": 75.648,
+        "maxPatchDepthTimeS": 15.5831775,
+        "maxPatchDepthSide": "right",
+        "minVertexClearanceMm": 0.0,
+        "minClearanceTimeS": 8.0165865,
+        "minClearanceSide": "left",
+        "longestIntersectionRun": {
+          "secondsBetweenSamples": 2.66664,
+          "fromS": 8.0165865,
+          "toS": 10.6832265,
+          "side": "left"
+        },
+        "anyContactSamples": 179
+      }
+    }
+  },
+  "stage": "v5-bridge before the render-surface contact finishing of the skirt"
+}

@@ -1,0 +1,134 @@
+{
+  "Object_2": {
+    "cage": 0,
+    "n": 7359,
+    "rest": 7360,
+    "joints": 95668,
+    "weights": 125104,
+    "near": 154540,
+    "pweights": 213412,
+    "gain": 242848,
+    "audit": 250208
+  },
+  "Object_3": {
+    "cage": 257568,
+    "n": 6319,
+    "rest": 263888,
+    "joints": 339716,
+    "weights": 364992,
+    "near": 390268,
+    "pweights": 440820,
+    "gain": 466096,
+    "audit": 472416
+  },
+  "Object_4": {
+    "cage": 478736,
+    "n": 8751,
+    "rest": 487488,
+    "joints": 592500,
+    "weights": 627504,
+    "near": 662508,
+    "pweights": 732516,
+    "gain": 767520,
+    "audit": 776272
+  },
+  "Object_5": {
+    "cage": 785024,
+    "n": 7700,
+    "rest": 792724,
+    "joints": 885124,
+    "weights": 915924,
+    "near": 946724,
+    "pweights": 1008324,
+    "gain": 1039124,
+    "audit": 1046824
+  },
+  "Object_6": {
+    "cage": 1054524,
+    "n": 6572,
+    "rest": 1061096,
+    "joints": 1139960,
+    "weights": 1166248,
+    "near": 1192536,
+    "pweights": 1245112,
+    "gain": 1271400,
+    "audit": 1277972
+  },
+  "Object_7": {
+    "cage": 1284544,
+    "n": 8475,
+    "rest": 1293020,
+    "joints": 1394720,
+    "weights": 1428620,
+    "near": 1462520,
+    "pweights": 1530320,
+    "gain": 1564220,
+    "audit": 1572696
+  },
+  "Object_8": {
+    "cage": 1581172,
+    "n": 8199,
+    "rest": 1589372,
+    "joints": 1687760,
+    "weights": 1720556,
+    "near": 1753352,
+    "pweights": 1818944,
+    "gain": 1851740,
+    "audit": 1859940
+  },
+  "Object_9": {
+    "cage": 1868140,
+    "n": 9783,
+    "rest": 1877924,
+    "joints": 1995320,
+    "weights": 2034452,
+    "near": 2073584,
+    "pweights": 2151848,
+    "gain": 2190980,
+    "audit": 2200764
+  },
+  "Object_10": {
+    "cage": 2210548,
+    "n": 8410,
+    "rest": 2218960,
+    "joints": 2319880,
+    "weights": 2353520,
+    "near": 2387160,
+    "pweights": 2454440,
+    "gain": 2488080,
+    "audit": 2496492
+  },
+  "Object_11": {
+    "cage": 2504904,
+    "n": 6015,
+    "rest": 2510920,
+    "joints": 2583100,
+    "weights": 2607160,
+    "near": 2631220,
+    "pweights": 2679340,
+    "gain": 2703400,
+    "audit": 2709416
+  },
+  "Object_12": {
+    "cage": 2715432,
+    "n": 8504,
+    "rest": 2723936,
+    "joints": 2825984,
+    "weights": 2860000,
+    "near": 2894016,
+    "pweights": 2962048,
+    "gain": 2996064,
+    "audit": 3004568
+  },
+  "Object_13": {
+    "cage": 3013072,
+    "n": 8504,
+    "rest": 3021576,
+    "joints": 3123624,
+    "weights": 3157640,
+    "near": 3191656,
+    "pweights": 3259688,
+    "gain": 3293704,
+    "audit": 3302208
+  }
+}

@@ -33,11 +33,18 @@ import type { AdaptedMeshMaterials } from '../../render/graph/types.js';
  * re-parsing glTF assets.
  */
 export interface PbrSurfaceDesc {
+  /** Optional stable identity for passes selecting a surface in the deferred G-buffer. */
+  readonly materialRecordTag?: string;
   readonly transparent: boolean;
   readonly implicitGlass: boolean;
   readonly opacity: number;
   readonly baseColor: readonly [number, number, number];
   readonly baseColorFactor?: readonly [number, number, number, number] | undefined;
+  /** Multiply base reflectance by the linear COLOR_0 attribute when supplied by the mesh. */
+  readonly vertexColors?: boolean;
+  readonly instanceColors?: boolean;
+  /** Diffuse backlighting coefficient for thin, two-sided leaves. */
+  readonly thinDiffuseTransmission?: number;
   readonly roughness: number;
   readonly metallic: number;
   readonly emissive: readonly [number, number, number];
@@ -49,6 +56,8 @@ export interface PbrSurfaceDesc {
   readonly noContactShadow?: boolean | undefined;
   readonly map: Texture | null;
   readonly normalMap: Texture | null;
+  /** Tangent-space XY scale as decoded by GLTFLoader, including handedness. */
+  readonly normalScale?: readonly [number, number] | undefined;
   readonly metallicRoughnessMap: Texture | null;
   readonly emissiveMap: Texture | null;
   readonly flags: number;
@@ -254,15 +263,16 @@ export interface ThreePlatformContext {
 }
 
 export function createThreePlatform(host: HTMLElement): ThreePlatformContext {
-  const width = Math.max(2, Math.floor(host.clientWidth || 960));
-  const height = Math.max(2, Math.floor(host.clientHeight || 540));
+  const canvas = host instanceof HTMLCanvasElement ? host : undefined;
+  const width = Math.max(2, Math.floor(canvas?.width ?? (host.clientWidth || 960)));
+  const height = Math.max(2, Math.floor(canvas?.height ?? (host.clientHeight || 540)));
 
-  const renderer = new WebGPURenderer({ antialias: false, trackTimestamp: true });
+  const renderer = new WebGPURenderer({ ...(canvas ? { canvas } : {}), antialias: false, trackTimestamp: !canvas });
   renderer.setPixelRatio(1);
-  renderer.setSize(width, height);
+  renderer.setSize(width, height, !canvas);
   renderer.toneMapping = NoToneMapping;
   renderer.outputColorSpace = LinearSRGBColorSpace;
-  host.prepend(renderer.domElement);
+  if (!canvas) host.prepend(renderer.domElement);
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(60, width / height, 0.05, 10000);
@@ -371,7 +381,7 @@ export function createThreePlatform(host: HTMLElement): ThreePlatformContext {
       camera.aspect = w / h;
       camera.coordinateSystem = WebGPUCoordinateSystem;
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      renderer.setSize(w, h, !canvas);
     },
     dispose() {
       fallbacks.zero.dispose();

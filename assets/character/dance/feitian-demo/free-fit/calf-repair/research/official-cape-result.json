@@ -1,0 +1,3110 @@
+{
+  "commit": "d191873e9884e951caafde9fc64914d63d9a00c0",
+  "htmlSha256": "663df7c543a50781b4a7bf7c17236b47a0930236394df772adfde4f1bd752186",
+  "three": "0.174.0",
+  "frames": 180,
+  "dt": 0.016666666666666666,
+  "clothVertices": 1015,
+  "triangles": 1904,
+  "sides": {
+    "left": {
+      "visibleShinSurfaceGapEstimateMm": [
+        23.2061,
+        153
+      ],
+      "colliderSurfaceGapEstimateMm": [
+        10.2061,
+        153
+      ],
+      "colliderVertexGapMm": [
+        11.4939,
+        153
+      ],
+      "centerlineErrorBoundMm": [
+        0.199765,
+        1
+      ]
+    },
+    "right": {
+      "visibleShinSurfaceGapEstimateMm": [
+        131.6492,
+        1
+      ],
+      "colliderSurfaceGapEstimateMm": [
+        118.6492,
+        1
+      ],
+      "colliderVertexGapMm": [
+        118.6665,
+        1
+      ],
+      "centerlineErrorBoundMm": [
+        0.199765,
+        1
+      ]
+    }
+  },
+  "method": "Unmodified upstream simulation steps, only reading GPU output. Closest distance from each shin capsule axis to the whole triangulated cape, sampled at \u22640.4 mm along the axis. The analytical surface gap lies in estimate minus 0.20 mm through estimate. Visible shin is a faceted mesh inscribed in a 62-mm-radius capsule with the same centerline as its 75-mm collision capsule. Positive lower bound rules out penetration of its entire visible shin. Only shins and these poses were tested.",
+  "samples": [
+    {
+      "step": 1,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 99.4275,
+          "colliderSurfaceGapEstimateMm": 86.4275,
+          "colliderVertexGapMm": 86.4443,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 131.6492,
+          "colliderSurfaceGapEstimateMm": 118.6492,
+          "colliderVertexGapMm": 118.6665,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 2,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 90.1869,
+          "colliderSurfaceGapEstimateMm": 77.1869,
+          "colliderVertexGapMm": 77.1967,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 154.8394,
+          "colliderSurfaceGapEstimateMm": 141.8394,
+          "colliderVertexGapMm": 141.8731,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 3,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 85.6221,
+          "colliderSurfaceGapEstimateMm": 72.6221,
+          "colliderVertexGapMm": 72.6361,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 180.3401,
+          "colliderSurfaceGapEstimateMm": 167.3401,
+          "colliderVertexGapMm": 167.5722,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 4,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 85.0392,
+          "colliderSurfaceGapEstimateMm": 72.0392,
+          "colliderVertexGapMm": 72.0506,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 203.135,
+          "colliderSurfaceGapEstimateMm": 190.135,
+          "colliderVertexGapMm": 190.4429,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 5,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 88.638,
+          "colliderSurfaceGapEstimateMm": 75.638,
+          "colliderVertexGapMm": 75.6792,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 229.2771,
+          "colliderSurfaceGapEstimateMm": 216.2771,
+          "colliderVertexGapMm": 216.4261,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 6,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 94.5508,
+          "colliderSurfaceGapEstimateMm": 81.5508,
+          "colliderVertexGapMm": 81.624,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 257.7988,
+          "colliderSurfaceGapEstimateMm": 244.7988,
+          "colliderVertexGapMm": 245.1127,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 7,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 101.3904,
+          "colliderSurfaceGapEstimateMm": 88.3904,
+          "colliderVertexGapMm": 88.5267,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 288.0002,
+          "colliderSurfaceGapEstimateMm": 275.0002,
+          "colliderVertexGapMm": 275.2528,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 8,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 109.2741,
+          "colliderSurfaceGapEstimateMm": 96.2741,
+          "colliderVertexGapMm": 96.5747,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 319.6541,
+          "colliderSurfaceGapEstimateMm": 306.6541,
+          "colliderVertexGapMm": 306.7598,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 9,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 119.0139,
+          "colliderSurfaceGapEstimateMm": 106.0139,
+          "colliderVertexGapMm": 106.6414,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 352.4961,
+          "colliderSurfaceGapEstimateMm": 339.4961,
+          "colliderVertexGapMm": 339.5381,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 10,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 130.255,
+          "colliderSurfaceGapEstimateMm": 117.255,
+          "colliderVertexGapMm": 117.5422,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 386.4925,
+          "colliderSurfaceGapEstimateMm": 373.4925,
+          "colliderVertexGapMm": 373.5255,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 11,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 143.0413,
+          "colliderSurfaceGapEstimateMm": 130.0413,
+          "colliderVertexGapMm": 130.0797,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 421.6432,
+          "colliderSurfaceGapEstimateMm": 408.6432,
+          "colliderVertexGapMm": 408.6478,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 12,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 157.6175,
+          "colliderSurfaceGapEstimateMm": 144.6175,
+          "colliderVertexGapMm": 144.7093,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 457.9139,
+          "colliderSurfaceGapEstimateMm": 444.9139,
+          "colliderVertexGapMm": 444.9475,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 13,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 173.7676,
+          "colliderSurfaceGapEstimateMm": 160.7676,
+          "colliderVertexGapMm": 161.1073,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 494.7676,
+          "colliderSurfaceGapEstimateMm": 481.7676,
+          "colliderVertexGapMm": 481.84,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 14,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 191.4762,
+          "colliderSurfaceGapEstimateMm": 178.4762,
+          "colliderVertexGapMm": 178.5271,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 531.9269,
+          "colliderSurfaceGapEstimateMm": 518.9269,
+          "colliderVertexGapMm": 518.9953,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 15,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 210.2569,
+          "colliderSurfaceGapEstimateMm": 197.2569,
+          "colliderVertexGapMm": 197.2569,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 568.6321,
+          "colliderSurfaceGapEstimateMm": 555.6321,
+          "colliderVertexGapMm": 555.755,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 16,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 229.6464,
+          "colliderSurfaceGapEstimateMm": 216.6464,
+          "colliderVertexGapMm": 216.6464,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 603.84,
+          "colliderSurfaceGapEstimateMm": 590.84,
+          "colliderVertexGapMm": 591.1022,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 17,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 249.7207,
+          "colliderSurfaceGapEstimateMm": 236.7207,
+          "colliderVertexGapMm": 236.7556,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 637.853,
+          "colliderSurfaceGapEstimateMm": 624.853,
+          "colliderVertexGapMm": 624.9297,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 18,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 270.5179,
+          "colliderSurfaceGapEstimateMm": 257.5179,
+          "colliderVertexGapMm": 257.6566,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 670.9712,
+          "colliderSurfaceGapEstimateMm": 657.9712,
+          "colliderVertexGapMm": 658.1684,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 19,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 292.188,
+          "colliderSurfaceGapEstimateMm": 279.188,
+          "colliderVertexGapMm": 279.4885,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 703.6524,
+          "colliderSurfaceGapEstimateMm": 690.6524,
+          "colliderVertexGapMm": 690.8277,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 20,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 314.7897,
+          "colliderSurfaceGapEstimateMm": 301.7897,
+          "colliderVertexGapMm": 301.9513,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 729.4242,
+          "colliderSurfaceGapEstimateMm": 716.4242,
+          "colliderVertexGapMm": 716.5387,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 21,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 338.3724,
+          "colliderSurfaceGapEstimateMm": 325.3724,
+          "colliderVertexGapMm": 325.4179,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 744.7081,
+          "colliderSurfaceGapEstimateMm": 731.7081,
+          "colliderVertexGapMm": 731.7222,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 22,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 362.913,
+          "colliderSurfaceGapEstimateMm": 349.913,
+          "colliderVertexGapMm": 349.9139,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 759.647,
+          "colliderSurfaceGapEstimateMm": 746.647,
+          "colliderVertexGapMm": 746.73,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 23,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 388.441,
+          "colliderSurfaceGapEstimateMm": 375.441,
+          "colliderVertexGapMm": 375.4419,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 774.5469,
+          "colliderSurfaceGapEstimateMm": 761.5469,
+          "colliderVertexGapMm": 761.7368,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 24,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 414.9856,
+          "colliderSurfaceGapEstimateMm": 401.9856,
+          "colliderVertexGapMm": 402.0202,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 788.913,
+          "colliderSurfaceGapEstimateMm": 775.913,
+          "colliderVertexGapMm": 775.9305,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 25,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 442.5376,
+          "colliderSurfaceGapEstimateMm": 429.5376,
+          "colliderVertexGapMm": 429.6431,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 800.5499,
+          "colliderSurfaceGapEstimateMm": 787.5499,
+          "colliderVertexGapMm": 787.5879,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 26,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 471.1444,
+          "colliderSurfaceGapEstimateMm": 458.1444,
+          "colliderVertexGapMm": 458.3301,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 808.9988,
+          "colliderSurfaceGapEstimateMm": 795.9988,
+          "colliderVertexGapMm": 796.0221,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 27,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 500.7761,
+          "colliderSurfaceGapEstimateMm": 487.7761,
+          "colliderVertexGapMm": 487.942,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 816.0771,
+          "colliderSurfaceGapEstimateMm": 803.0771,
+          "colliderVertexGapMm": 803.1857,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 28,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 528.7226,
+          "colliderSurfaceGapEstimateMm": 515.7226,
+          "colliderVertexGapMm": 515.814,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 822.133,
+          "colliderSurfaceGapEstimateMm": 809.133,
+          "colliderVertexGapMm": 809.1367,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 29,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 538.6584,
+          "colliderSurfaceGapEstimateMm": 525.6584,
+          "colliderVertexGapMm": 525.7763,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 827.3848,
+          "colliderSurfaceGapEstimateMm": 814.3848,
+          "colliderVertexGapMm": 814.441,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 30,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 547.7518,
+          "colliderSurfaceGapEstimateMm": 534.7518,
+          "colliderVertexGapMm": 534.8206,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 831.926,
+          "colliderSurfaceGapEstimateMm": 818.926,
+          "colliderVertexGapMm": 819.0046,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 31,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 556.328,
+          "colliderSurfaceGapEstimateMm": 543.328,
+          "colliderVertexGapMm": 543.5181,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 835.8766,
+          "colliderSurfaceGapEstimateMm": 822.8766,
+          "colliderVertexGapMm": 822.8983,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 32,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 564.5833,
+          "colliderSurfaceGapEstimateMm": 551.5833,
+          "colliderVertexGapMm": 551.684,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 839.2597,
+          "colliderSurfaceGapEstimateMm": 826.2597,
+          "colliderVertexGapMm": 826.2695,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 33,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 572.6712,
+          "colliderSurfaceGapEstimateMm": 559.6712,
+          "colliderVertexGapMm": 559.6838,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 842.1327,
+          "colliderSurfaceGapEstimateMm": 829.1327,
+          "colliderVertexGapMm": 829.1496,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 34,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 580.6369,
+          "colliderSurfaceGapEstimateMm": 567.6369,
+          "colliderVertexGapMm": 567.6641,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 844.4971,
+          "colliderSurfaceGapEstimateMm": 831.4971,
+          "colliderVertexGapMm": 831.5206,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 35,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 588.4967,
+          "colliderSurfaceGapEstimateMm": 575.4967,
+          "colliderVertexGapMm": 575.6304,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 841.8313,
+          "colliderSurfaceGapEstimateMm": 828.8313,
+          "colliderVertexGapMm": 828.8527,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 36,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 596.241,
+          "colliderSurfaceGapEstimateMm": 583.241,
+          "colliderVertexGapMm": 583.3926,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 838.008,
+          "colliderSurfaceGapEstimateMm": 825.008,
+          "colliderVertexGapMm": 825.0092,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 37,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 603.8024,
+          "colliderSurfaceGapEstimateMm": 590.8024,
+          "colliderVertexGapMm": 590.8429,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 833.9196,
+          "colliderSurfaceGapEstimateMm": 820.9196,
+          "colliderVertexGapMm": 820.9204,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 38,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 611.1243,
+          "colliderSurfaceGapEstimateMm": 598.1243,
+          "colliderVertexGapMm": 598.1598,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 828.828,
+          "colliderSurfaceGapEstimateMm": 815.828,
+          "colliderVertexGapMm": 815.828,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 39,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 618.316,
+          "colliderSurfaceGapEstimateMm": 605.316,
+          "colliderVertexGapMm": 605.4674,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 824.0974,
+          "colliderSurfaceGapEstimateMm": 811.0974,
+          "colliderVertexGapMm": 811.113,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 40,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 625.404,
+          "colliderSurfaceGapEstimateMm": 612.404,
+          "colliderVertexGapMm": 612.5368,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 819.7936,
+          "colliderSurfaceGapEstimateMm": 806.7936,
+          "colliderVertexGapMm": 806.7937,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 41,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 632.4701,
+          "colliderSurfaceGapEstimateMm": 619.4701,
+          "colliderVertexGapMm": 619.4992,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 815.1338,
+          "colliderSurfaceGapEstimateMm": 802.1338,
+          "colliderVertexGapMm": 802.1338,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 42,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 639.6598,
+          "colliderSurfaceGapEstimateMm": 626.6598,
+          "colliderVertexGapMm": 626.6607,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 809.7003,
+          "colliderSurfaceGapEstimateMm": 796.7003,
+          "colliderVertexGapMm": 796.7378,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 43,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 646.9451,
+          "colliderSurfaceGapEstimateMm": 633.9451,
+          "colliderVertexGapMm": 633.9836,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 804.1165,
+          "colliderSurfaceGapEstimateMm": 791.1165,
+          "colliderVertexGapMm": 791.1165,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 44,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 654.333,
+          "colliderSurfaceGapEstimateMm": 641.333,
+          "colliderVertexGapMm": 641.3619,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 797.681,
+          "colliderSurfaceGapEstimateMm": 784.681,
+          "colliderVertexGapMm": 784.681,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 45,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 661.8721,
+          "colliderSurfaceGapEstimateMm": 648.8721,
+          "colliderVertexGapMm": 648.8842,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 790.7518,
+          "colliderSurfaceGapEstimateMm": 777.7518,
+          "colliderVertexGapMm": 777.7518,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 46,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 669.4809,
+          "colliderSurfaceGapEstimateMm": 656.4809,
+          "colliderVertexGapMm": 656.5255,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 784.2064,
+          "colliderSurfaceGapEstimateMm": 771.2064,
+          "colliderVertexGapMm": 771.3207,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 47,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 677.5276,
+          "colliderSurfaceGapEstimateMm": 664.5276,
+          "colliderVertexGapMm": 664.6166,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 776.6624,
+          "colliderSurfaceGapEstimateMm": 763.6624,
+          "colliderVertexGapMm": 763.6625,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 48,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 685.5275,
+          "colliderSurfaceGapEstimateMm": 672.5275,
+          "colliderVertexGapMm": 672.6609,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 769.1481,
+          "colliderSurfaceGapEstimateMm": 756.1481,
+          "colliderVertexGapMm": 756.1481,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 49,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 693.4576,
+          "colliderSurfaceGapEstimateMm": 680.4576,
+          "colliderVertexGapMm": 680.6054,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 761.7575,
+          "colliderSurfaceGapEstimateMm": 748.7575,
+          "colliderVertexGapMm": 748.9085,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 50,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 701.2316,
+          "colliderSurfaceGapEstimateMm": 688.2316,
+          "colliderVertexGapMm": 688.3772,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 753.5416,
+          "colliderSurfaceGapEstimateMm": 740.5416,
+          "colliderVertexGapMm": 740.5416,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 51,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 708.9653,
+          "colliderSurfaceGapEstimateMm": 695.9653,
+          "colliderVertexGapMm": 696.0785,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 745.232,
+          "colliderSurfaceGapEstimateMm": 732.232,
+          "colliderVertexGapMm": 732.232,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 52,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 716.4771,
+          "colliderSurfaceGapEstimateMm": 703.4771,
+          "colliderVertexGapMm": 703.5719,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 737.0857,
+          "colliderSurfaceGapEstimateMm": 724.0857,
+          "colliderVertexGapMm": 724.1324,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 53,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 723.5344,
+          "colliderSurfaceGapEstimateMm": 710.5344,
+          "colliderVertexGapMm": 710.6129,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 728.3597,
+          "colliderSurfaceGapEstimateMm": 715.3597,
+          "colliderVertexGapMm": 715.3597,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 54,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 730.1985,
+          "colliderSurfaceGapEstimateMm": 717.1985,
+          "colliderVertexGapMm": 717.2855,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 719.6609,
+          "colliderSurfaceGapEstimateMm": 706.6609,
+          "colliderVertexGapMm": 706.6609,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 55,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 736.6248,
+          "colliderSurfaceGapEstimateMm": 723.6248,
+          "colliderVertexGapMm": 723.6797,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 711.0752,
+          "colliderSurfaceGapEstimateMm": 698.0752,
+          "colliderVertexGapMm": 698.0906,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 56,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 742.6987,
+          "colliderSurfaceGapEstimateMm": 729.6987,
+          "colliderVertexGapMm": 729.7253,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 701.9424,
+          "colliderSurfaceGapEstimateMm": 688.9424,
+          "colliderVertexGapMm": 688.9423,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 57,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 748.4952,
+          "colliderSurfaceGapEstimateMm": 735.4952,
+          "colliderVertexGapMm": 735.4999,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 693.8379,
+          "colliderSurfaceGapEstimateMm": 680.8379,
+          "colliderVertexGapMm": 680.8647,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 58,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 753.9822,
+          "colliderSurfaceGapEstimateMm": 740.9822,
+          "colliderVertexGapMm": 741.0637,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 685.6308,
+          "colliderSurfaceGapEstimateMm": 672.6308,
+          "colliderVertexGapMm": 672.6308,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 59,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 758.0438,
+          "colliderSurfaceGapEstimateMm": 745.0438,
+          "colliderVertexGapMm": 745.0532,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 677.3978,
+          "colliderSurfaceGapEstimateMm": 664.3978,
+          "colliderVertexGapMm": 664.4135,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 60,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 756.3159,
+          "colliderSurfaceGapEstimateMm": 743.3159,
+          "colliderVertexGapMm": 743.3352,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 666.1942,
+          "colliderSurfaceGapEstimateMm": 653.1942,
+          "colliderVertexGapMm": 653.1943,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 61,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 755.323,
+          "colliderSurfaceGapEstimateMm": 742.323,
+          "colliderVertexGapMm": 742.323,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 655.7603,
+          "colliderSurfaceGapEstimateMm": 642.7603,
+          "colliderVertexGapMm": 642.8616,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 62,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 754.9138,
+          "colliderSurfaceGapEstimateMm": 741.9138,
+          "colliderVertexGapMm": 741.9138,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 645.4389,
+          "colliderSurfaceGapEstimateMm": 632.4389,
+          "colliderVertexGapMm": 632.4389,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 63,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 754.9668,
+          "colliderSurfaceGapEstimateMm": 741.9668,
+          "colliderVertexGapMm": 742.1035,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 636.5757,
+          "colliderSurfaceGapEstimateMm": 623.5757,
+          "colliderVertexGapMm": 623.6237,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 64,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 755.5169,
+          "colliderSurfaceGapEstimateMm": 742.5169,
+          "colliderVertexGapMm": 742.5659,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 628.4209,
+          "colliderSurfaceGapEstimateMm": 615.4209,
+          "colliderVertexGapMm": 615.4208,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 65,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 756.6929,
+          "colliderSurfaceGapEstimateMm": 743.6929,
+          "colliderVertexGapMm": 743.6929,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 619.448,
+          "colliderSurfaceGapEstimateMm": 606.448,
+          "colliderVertexGapMm": 606.4891,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 66,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 758.2265,
+          "colliderSurfaceGapEstimateMm": 745.2265,
+          "colliderVertexGapMm": 745.2375,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 609.1573,
+          "colliderSurfaceGapEstimateMm": 596.1573,
+          "colliderVertexGapMm": 596.247,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 67,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 759.838,
+          "colliderSurfaceGapEstimateMm": 746.838,
+          "colliderVertexGapMm": 746.9183,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 597.9373,
+          "colliderSurfaceGapEstimateMm": 584.9373,
+          "colliderVertexGapMm": 584.9373,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 68,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 761.5396,
+          "colliderSurfaceGapEstimateMm": 748.5396,
+          "colliderVertexGapMm": 748.6818,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 587.0635,
+          "colliderSurfaceGapEstimateMm": 574.0635,
+          "colliderVertexGapMm": 574.0802,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 69,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 763.2877,
+          "colliderSurfaceGapEstimateMm": 750.2877,
+          "colliderVertexGapMm": 750.4411,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 576.3685,
+          "colliderSurfaceGapEstimateMm": 563.3685,
+          "colliderVertexGapMm": 563.3685,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 70,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 764.9802,
+          "colliderSurfaceGapEstimateMm": 751.9802,
+          "colliderVertexGapMm": 752.1178,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 566.2884,
+          "colliderSurfaceGapEstimateMm": 553.2884,
+          "colliderVertexGapMm": 553.2904,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 71,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 766.5942,
+          "colliderSurfaceGapEstimateMm": 753.5942,
+          "colliderVertexGapMm": 753.7485,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 557.0803,
+          "colliderSurfaceGapEstimateMm": 544.0803,
+          "colliderVertexGapMm": 544.205,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 72,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 768.195,
+          "colliderSurfaceGapEstimateMm": 755.195,
+          "colliderVertexGapMm": 755.3099,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 548.1211,
+          "colliderSurfaceGapEstimateMm": 535.1211,
+          "colliderVertexGapMm": 535.1864,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 73,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 769.6655,
+          "colliderSurfaceGapEstimateMm": 756.6655,
+          "colliderVertexGapMm": 756.7086,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 539.9384,
+          "colliderSurfaceGapEstimateMm": 526.9384,
+          "colliderVertexGapMm": 526.9625,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 74,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 771.0593,
+          "colliderSurfaceGapEstimateMm": 758.0593,
+          "colliderVertexGapMm": 758.0634,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 532.6104,
+          "colliderSurfaceGapEstimateMm": 519.6104,
+          "colliderVertexGapMm": 519.6497,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 75,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 772.4233,
+          "colliderSurfaceGapEstimateMm": 759.4233,
+          "colliderVertexGapMm": 759.4235,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 525.6967,
+          "colliderSurfaceGapEstimateMm": 512.6967,
+          "colliderVertexGapMm": 512.8638,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 76,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 773.8657,
+          "colliderSurfaceGapEstimateMm": 760.8657,
+          "colliderVertexGapMm": 760.9337,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 519.4528,
+          "colliderSurfaceGapEstimateMm": 506.4528,
+          "colliderVertexGapMm": 506.4553,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 77,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 774.9993,
+          "colliderSurfaceGapEstimateMm": 761.9993,
+          "colliderVertexGapMm": 762.0693,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 513.9113,
+          "colliderSurfaceGapEstimateMm": 500.9113,
+          "colliderVertexGapMm": 500.9113,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 78,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 774.8937,
+          "colliderSurfaceGapEstimateMm": 761.8937,
+          "colliderVertexGapMm": 761.9327,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 509.0787,
+          "colliderSurfaceGapEstimateMm": 496.0787,
+          "colliderVertexGapMm": 496.1008,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 79,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 774.199,
+          "colliderSurfaceGapEstimateMm": 761.199,
+          "colliderVertexGapMm": 761.3075,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 504.8527,
+          "colliderSurfaceGapEstimateMm": 491.8527,
+          "colliderVertexGapMm": 492.0671,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 80,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 773.4989,
+          "colliderSurfaceGapEstimateMm": 760.4989,
+          "colliderVertexGapMm": 760.6392,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 501.3933,
+          "colliderSurfaceGapEstimateMm": 488.3933,
+          "colliderVertexGapMm": 488.4909,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 81,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 772.7005,
+          "colliderSurfaceGapEstimateMm": 759.7005,
+          "colliderVertexGapMm": 759.8566,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 498.6732,
+          "colliderSurfaceGapEstimateMm": 485.6732,
+          "colliderVertexGapMm": 485.7661,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 82,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 771.6052,
+          "colliderSurfaceGapEstimateMm": 758.6052,
+          "colliderVertexGapMm": 758.7184,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 496.4227,
+          "colliderSurfaceGapEstimateMm": 483.4227,
+          "colliderVertexGapMm": 483.616,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 83,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 770.1055,
+          "colliderSurfaceGapEstimateMm": 757.1055,
+          "colliderVertexGapMm": 757.1161,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 494.981,
+          "colliderSurfaceGapEstimateMm": 481.981,
+          "colliderVertexGapMm": 482.1444,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 84,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 768.2515,
+          "colliderSurfaceGapEstimateMm": 755.2515,
+          "colliderVertexGapMm": 755.2573,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 494.4391,
+          "colliderSurfaceGapEstimateMm": 481.4391,
+          "colliderVertexGapMm": 481.5539,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 85,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 766.0987,
+          "colliderSurfaceGapEstimateMm": 753.0987,
+          "colliderVertexGapMm": 753.1013,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 494.5773,
+          "colliderSurfaceGapEstimateMm": 481.5773,
+          "colliderVertexGapMm": 481.7142,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 86,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 764.0779,
+          "colliderSurfaceGapEstimateMm": 751.0779,
+          "colliderVertexGapMm": 751.1018,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 495.5466,
+          "colliderSurfaceGapEstimateMm": 482.5466,
+          "colliderVertexGapMm": 482.7762,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 87,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 762.3416,
+          "colliderSurfaceGapEstimateMm": 749.3416,
+          "colliderVertexGapMm": 749.3596,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 492.9101,
+          "colliderSurfaceGapEstimateMm": 479.9101,
+          "colliderVertexGapMm": 480.158,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 88,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 760.5262,
+          "colliderSurfaceGapEstimateMm": 747.5262,
+          "colliderVertexGapMm": 747.5393,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 490.6303,
+          "colliderSurfaceGapEstimateMm": 477.6303,
+          "colliderVertexGapMm": 477.8754,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 89,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 758.2637,
+          "colliderSurfaceGapEstimateMm": 745.2637,
+          "colliderVertexGapMm": 745.2905,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 489.0099,
+          "colliderSurfaceGapEstimateMm": 476.0099,
+          "colliderVertexGapMm": 476.3027,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 90,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 756.2665,
+          "colliderSurfaceGapEstimateMm": 743.2665,
+          "colliderVertexGapMm": 743.2717,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 487.9442,
+          "colliderSurfaceGapEstimateMm": 474.9442,
+          "colliderVertexGapMm": 475.2316,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 91,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 754.5355,
+          "colliderSurfaceGapEstimateMm": 741.5355,
+          "colliderVertexGapMm": 741.5356,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 487.3749,
+          "colliderSurfaceGapEstimateMm": 474.3749,
+          "colliderVertexGapMm": 474.5853,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 92,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 752.7934,
+          "colliderSurfaceGapEstimateMm": 739.7934,
+          "colliderVertexGapMm": 739.8379,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 487.3623,
+          "colliderSurfaceGapEstimateMm": 474.3623,
+          "colliderVertexGapMm": 474.5439,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 93,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 750.2578,
+          "colliderSurfaceGapEstimateMm": 737.2578,
+          "colliderVertexGapMm": 737.2578,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 487.9971,
+          "colliderSurfaceGapEstimateMm": 474.9971,
+          "colliderVertexGapMm": 475.2252,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 94,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 748.0294,
+          "colliderSurfaceGapEstimateMm": 735.0294,
+          "colliderVertexGapMm": 735.0294,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 489.1811,
+          "colliderSurfaceGapEstimateMm": 476.1811,
+          "colliderVertexGapMm": 476.5231,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 95,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 746.1058,
+          "colliderSurfaceGapEstimateMm": 733.1058,
+          "colliderVertexGapMm": 733.1059,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 490.9552,
+          "colliderSurfaceGapEstimateMm": 477.9552,
+          "colliderVertexGapMm": 478.2745,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 96,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 744.1068,
+          "colliderSurfaceGapEstimateMm": 731.1068,
+          "colliderVertexGapMm": 731.1392,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 493.1962,
+          "colliderSurfaceGapEstimateMm": 480.1962,
+          "colliderVertexGapMm": 480.4244,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 97,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 741.5257,
+          "colliderSurfaceGapEstimateMm": 728.5257,
+          "colliderVertexGapMm": 728.5257,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 495.9285,
+          "colliderSurfaceGapEstimateMm": 482.9285,
+          "colliderVertexGapMm": 483.1313,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 98,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 739.1796,
+          "colliderSurfaceGapEstimateMm": 726.1796,
+          "colliderVertexGapMm": 726.1797,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 498.9682,
+          "colliderSurfaceGapEstimateMm": 485.9682,
+          "colliderVertexGapMm": 486.2133,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 99,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 736.9733,
+          "colliderSurfaceGapEstimateMm": 723.9733,
+          "colliderVertexGapMm": 723.9733,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 502.402,
+          "colliderSurfaceGapEstimateMm": 489.402,
+          "colliderVertexGapMm": 489.7152,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 100,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 734.7312,
+          "colliderSurfaceGapEstimateMm": 721.7312,
+          "colliderVertexGapMm": 721.7768,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 506.1702,
+          "colliderSurfaceGapEstimateMm": 493.1702,
+          "colliderVertexGapMm": 493.4065,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 101,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 731.9467,
+          "colliderSurfaceGapEstimateMm": 718.9467,
+          "colliderVertexGapMm": 719.0456,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 510.2567,
+          "colliderSurfaceGapEstimateMm": 497.2567,
+          "colliderVertexGapMm": 497.4992,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 102,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 728.6436,
+          "colliderSurfaceGapEstimateMm": 715.6436,
+          "colliderVertexGapMm": 715.6625,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 514.7102,
+          "colliderSurfaceGapEstimateMm": 501.7102,
+          "colliderVertexGapMm": 501.9137,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 103,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 724.8692,
+          "colliderSurfaceGapEstimateMm": 711.8692,
+          "colliderVertexGapMm": 711.876,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 519.5585,
+          "colliderSurfaceGapEstimateMm": 506.5585,
+          "colliderVertexGapMm": 506.7166,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 104,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 720.6345,
+          "colliderSurfaceGapEstimateMm": 707.6345,
+          "colliderVertexGapMm": 707.6374,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 519.5784,
+          "colliderSurfaceGapEstimateMm": 506.5784,
+          "colliderVertexGapMm": 506.5784,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 105,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 715.8043,
+          "colliderSurfaceGapEstimateMm": 702.8043,
+          "colliderVertexGapMm": 702.8042,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 519.1416,
+          "colliderSurfaceGapEstimateMm": 506.1416,
+          "colliderVertexGapMm": 506.1415,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 106,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 710.4736,
+          "colliderSurfaceGapEstimateMm": 697.4736,
+          "colliderVertexGapMm": 697.4735,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 518.8507,
+          "colliderSurfaceGapEstimateMm": 505.8507,
+          "colliderVertexGapMm": 505.8507,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 107,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 702.3674,
+          "colliderSurfaceGapEstimateMm": 689.3674,
+          "colliderVertexGapMm": 689.3674,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 518.4724,
+          "colliderSurfaceGapEstimateMm": 505.4724,
+          "colliderVertexGapMm": 505.4724,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 108,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 692.5888,
+          "colliderSurfaceGapEstimateMm": 679.5888,
+          "colliderVertexGapMm": 679.6837,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 518.029,
+          "colliderSurfaceGapEstimateMm": 505.029,
+          "colliderVertexGapMm": 505.0357,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 109,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 682.1656,
+          "colliderSurfaceGapEstimateMm": 669.1656,
+          "colliderVertexGapMm": 669.2094,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 517.3989,
+          "colliderSurfaceGapEstimateMm": 504.3989,
+          "colliderVertexGapMm": 504.5199,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 110,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 671.1128,
+          "colliderSurfaceGapEstimateMm": 658.1128,
+          "colliderVertexGapMm": 658.117,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 516.5744,
+          "colliderSurfaceGapEstimateMm": 503.5744,
+          "colliderVertexGapMm": 503.7032,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 111,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 659.558,
+          "colliderSurfaceGapEstimateMm": 646.558,
+          "colliderVertexGapMm": 646.7468,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 515.5034,
+          "colliderSurfaceGapEstimateMm": 502.5034,
+          "colliderVertexGapMm": 502.5076,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 112,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 647.3449,
+          "colliderSurfaceGapEstimateMm": 634.3449,
+          "colliderVertexGapMm": 634.3457,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 514.1173,
+          "colliderSurfaceGapEstimateMm": 501.1173,
+          "colliderVertexGapMm": 501.1173,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 113,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 634.5037,
+          "colliderSurfaceGapEstimateMm": 621.5037,
+          "colliderVertexGapMm": 621.5672,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 512.6903,
+          "colliderSurfaceGapEstimateMm": 499.6903,
+          "colliderVertexGapMm": 499.6903,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 114,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 620.9796,
+          "colliderSurfaceGapEstimateMm": 607.9796,
+          "colliderVertexGapMm": 608.0548,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 511.1711,
+          "colliderSurfaceGapEstimateMm": 498.1711,
+          "colliderVertexGapMm": 498.1816,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 115,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 606.8022,
+          "colliderSurfaceGapEstimateMm": 593.8022,
+          "colliderVertexGapMm": 593.8022,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 509.361,
+          "colliderSurfaceGapEstimateMm": 496.361,
+          "colliderVertexGapMm": 496.4743,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 116,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 592.0769,
+          "colliderSurfaceGapEstimateMm": 579.0769,
+          "colliderVertexGapMm": 579.2224,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 507.2672,
+          "colliderSurfaceGapEstimateMm": 494.2672,
+          "colliderVertexGapMm": 494.5088,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 117,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 576.7967,
+          "colliderSurfaceGapEstimateMm": 563.7967,
+          "colliderVertexGapMm": 563.816,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 505.0741,
+          "colliderSurfaceGapEstimateMm": 492.0741,
+          "colliderVertexGapMm": 492.295,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 118,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 560.3887,
+          "colliderSurfaceGapEstimateMm": 547.3887,
+          "colliderVertexGapMm": 547.4134,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 501.786,
+          "colliderSurfaceGapEstimateMm": 488.786,
+          "colliderVertexGapMm": 489.035,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 119,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 541.4988,
+          "colliderSurfaceGapEstimateMm": 528.4988,
+          "colliderVertexGapMm": 528.7142,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 495.5727,
+          "colliderSurfaceGapEstimateMm": 482.5727,
+          "colliderVertexGapMm": 482.7164,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 120,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 522.5668,
+          "colliderSurfaceGapEstimateMm": 509.5668,
+          "colliderVertexGapMm": 509.6243,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 489.6037,
+          "colliderSurfaceGapEstimateMm": 476.6037,
+          "colliderVertexGapMm": 476.779,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 121,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 503.3007,
+          "colliderSurfaceGapEstimateMm": 490.3007,
+          "colliderVertexGapMm": 490.3007,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 483.8967,
+          "colliderSurfaceGapEstimateMm": 470.8967,
+          "colliderVertexGapMm": 471.0464,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 122,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 483.6944,
+          "colliderSurfaceGapEstimateMm": 470.6944,
+          "colliderVertexGapMm": 470.7523,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 478.1993,
+          "colliderSurfaceGapEstimateMm": 465.1993,
+          "colliderVertexGapMm": 465.1993,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 123,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 463.8363,
+          "colliderSurfaceGapEstimateMm": 450.8363,
+          "colliderVertexGapMm": 451.0316,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 473.1288,
+          "colliderSurfaceGapEstimateMm": 460.1288,
+          "colliderVertexGapMm": 460.1288,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 124,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 443.9881,
+          "colliderSurfaceGapEstimateMm": 430.9881,
+          "colliderVertexGapMm": 430.9952,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 468.6803,
+          "colliderSurfaceGapEstimateMm": 455.6803,
+          "colliderVertexGapMm": 455.8798,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 125,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 424.3417,
+          "colliderSurfaceGapEstimateMm": 411.3417,
+          "colliderVertexGapMm": 411.3521,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 464.0125,
+          "colliderSurfaceGapEstimateMm": 451.0125,
+          "colliderVertexGapMm": 451.0125,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 126,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 405.0384,
+          "colliderSurfaceGapEstimateMm": 392.0384,
+          "colliderVertexGapMm": 392.2591,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 460.0392,
+          "colliderSurfaceGapEstimateMm": 447.0392,
+          "colliderVertexGapMm": 447.0394,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 127,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 386.1106,
+          "colliderSurfaceGapEstimateMm": 373.1106,
+          "colliderVertexGapMm": 373.2034,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 456.1208,
+          "colliderSurfaceGapEstimateMm": 443.1208,
+          "colliderVertexGapMm": 443.1488,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 128,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 367.6261,
+          "colliderSurfaceGapEstimateMm": 354.6261,
+          "colliderVertexGapMm": 354.6261,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 451.9811,
+          "colliderSurfaceGapEstimateMm": 438.9811,
+          "colliderVertexGapMm": 438.9811,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 129,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 349.7244,
+          "colliderSurfaceGapEstimateMm": 336.7244,
+          "colliderVertexGapMm": 336.73,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 448.7228,
+          "colliderSurfaceGapEstimateMm": 435.7228,
+          "colliderVertexGapMm": 435.7772,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 130,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 332.5085,
+          "colliderSurfaceGapEstimateMm": 319.5085,
+          "colliderVertexGapMm": 319.6508,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 445.2253,
+          "colliderSurfaceGapEstimateMm": 432.2253,
+          "colliderVertexGapMm": 432.2253,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 131,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 315.8474,
+          "colliderSurfaceGapEstimateMm": 302.8474,
+          "colliderVertexGapMm": 303.0413,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 441.9793,
+          "colliderSurfaceGapEstimateMm": 428.9793,
+          "colliderVertexGapMm": 428.9794,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 132,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 299.7067,
+          "colliderSurfaceGapEstimateMm": 286.7067,
+          "colliderVertexGapMm": 286.7074,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 439.5073,
+          "colliderSurfaceGapEstimateMm": 426.5073,
+          "colliderVertexGapMm": 426.654,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 133,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 284.2597,
+          "colliderSurfaceGapEstimateMm": 271.2597,
+          "colliderVertexGapMm": 271.3819,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 436.7008,
+          "colliderSurfaceGapEstimateMm": 423.7008,
+          "colliderVertexGapMm": 423.7008,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 134,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 269.1895,
+          "colliderSurfaceGapEstimateMm": 256.1895,
+          "colliderVertexGapMm": 256.2068,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 434.4159,
+          "colliderSurfaceGapEstimateMm": 421.4159,
+          "colliderVertexGapMm": 421.4159,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 135,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 252.8731,
+          "colliderSurfaceGapEstimateMm": 239.8731,
+          "colliderVertexGapMm": 239.9732,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 432.0634,
+          "colliderSurfaceGapEstimateMm": 419.0634,
+          "colliderVertexGapMm": 419.1454,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 136,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 235.1164,
+          "colliderSurfaceGapEstimateMm": 222.1164,
+          "colliderVertexGapMm": 222.2359,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 429.2156,
+          "colliderSurfaceGapEstimateMm": 416.2156,
+          "colliderVertexGapMm": 416.2156,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 137,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 214.8111,
+          "colliderSurfaceGapEstimateMm": 201.8111,
+          "colliderVertexGapMm": 202.1222,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 426.2938,
+          "colliderSurfaceGapEstimateMm": 413.2938,
+          "colliderVertexGapMm": 413.4873,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 138,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 192.7062,
+          "colliderSurfaceGapEstimateMm": 179.7062,
+          "colliderVertexGapMm": 179.7343,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 423.0167,
+          "colliderSurfaceGapEstimateMm": 410.0167,
+          "colliderVertexGapMm": 410.0167,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 139,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 172.6627,
+          "colliderSurfaceGapEstimateMm": 159.6627,
+          "colliderVertexGapMm": 159.7231,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 419.9708,
+          "colliderSurfaceGapEstimateMm": 406.9708,
+          "colliderVertexGapMm": 407.1999,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 140,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 154.8906,
+          "colliderSurfaceGapEstimateMm": 141.8906,
+          "colliderVertexGapMm": 142.2064,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 416.7816,
+          "colliderSurfaceGapEstimateMm": 403.7816,
+          "colliderVertexGapMm": 403.782,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 141,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 139.2492,
+          "colliderSurfaceGapEstimateMm": 126.2492,
+          "colliderVertexGapMm": 126.2492,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 413.5624,
+          "colliderSurfaceGapEstimateMm": 400.5624,
+          "colliderVertexGapMm": 400.6743,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 142,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 126.4041,
+          "colliderSurfaceGapEstimateMm": 113.4041,
+          "colliderVertexGapMm": 113.5121,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 410.0839,
+          "colliderSurfaceGapEstimateMm": 397.0839,
+          "colliderVertexGapMm": 397.1547,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 143,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 116.0856,
+          "colliderSurfaceGapEstimateMm": 103.0856,
+          "colliderVertexGapMm": 103.3941,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 405.981,
+          "colliderSurfaceGapEstimateMm": 392.981,
+          "colliderVertexGapMm": 393.0641,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 144,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 108.1905,
+          "colliderSurfaceGapEstimateMm": 95.1905,
+          "colliderVertexGapMm": 95.1904,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 400.9074,
+          "colliderSurfaceGapEstimateMm": 387.9074,
+          "colliderVertexGapMm": 388.1169,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 145,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 103.3374,
+          "colliderSurfaceGapEstimateMm": 90.3374,
+          "colliderVertexGapMm": 90.4317,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 394.5247,
+          "colliderSurfaceGapEstimateMm": 381.5247,
+          "colliderVertexGapMm": 381.5731,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 146,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 100.9449,
+          "colliderSurfaceGapEstimateMm": 87.9449,
+          "colliderVertexGapMm": 88.4658,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 387.0615,
+          "colliderSurfaceGapEstimateMm": 374.0615,
+          "colliderVertexGapMm": 374.3629,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 147,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 100.7837,
+          "colliderSurfaceGapEstimateMm": 87.7837,
+          "colliderVertexGapMm": 87.7917,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 379.0731,
+          "colliderSurfaceGapEstimateMm": 366.0731,
+          "colliderVertexGapMm": 366.1327,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 148,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 103.0175,
+          "colliderSurfaceGapEstimateMm": 90.0175,
+          "colliderVertexGapMm": 90.0395,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 370.4078,
+          "colliderSurfaceGapEstimateMm": 357.4078,
+          "colliderVertexGapMm": 357.5883,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 149,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 89.5208,
+          "colliderSurfaceGapEstimateMm": 76.5208,
+          "colliderVertexGapMm": 77.2084,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 357.8205,
+          "colliderSurfaceGapEstimateMm": 344.8205,
+          "colliderVertexGapMm": 344.8205,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 150,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 66.1579,
+          "colliderSurfaceGapEstimateMm": 53.1579,
+          "colliderVertexGapMm": 54.0229,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 339.4733,
+          "colliderSurfaceGapEstimateMm": 326.4733,
+          "colliderVertexGapMm": 326.4732,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 151,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 44.7158,
+          "colliderSurfaceGapEstimateMm": 31.7158,
+          "colliderVertexGapMm": 32.5607,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 323.4074,
+          "colliderSurfaceGapEstimateMm": 310.4074,
+          "colliderVertexGapMm": 310.4074,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 152,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 26.3805,
+          "colliderSurfaceGapEstimateMm": 13.3805,
+          "colliderVertexGapMm": 14.1287,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 309.5993,
+          "colliderSurfaceGapEstimateMm": 296.5993,
+          "colliderVertexGapMm": 296.5993,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 153,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 23.2061,
+          "colliderSurfaceGapEstimateMm": 10.2061,
+          "colliderVertexGapMm": 11.4939,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 297.9599,
+          "colliderSurfaceGapEstimateMm": 284.9599,
+          "colliderVertexGapMm": 284.9599,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 154,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 23.2529,
+          "colliderSurfaceGapEstimateMm": 10.2529,
+          "colliderVertexGapMm": 11.5925,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 289.0423,
+          "colliderSurfaceGapEstimateMm": 276.0423,
+          "colliderVertexGapMm": 276.0423,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 155,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 23.339,
+          "colliderSurfaceGapEstimateMm": 10.339,
+          "colliderVertexGapMm": 11.6052,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 282.6956,
+          "colliderSurfaceGapEstimateMm": 269.6956,
+          "colliderVertexGapMm": 269.6956,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 156,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 23.751,
+          "colliderSurfaceGapEstimateMm": 10.751,
+          "colliderVertexGapMm": 11.7349,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 278.3756,
+          "colliderSurfaceGapEstimateMm": 265.3756,
+          "colliderVertexGapMm": 265.3756,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 157,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 24.006,
+          "colliderSurfaceGapEstimateMm": 11.006,
+          "colliderVertexGapMm": 11.875,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 276.0544,
+          "colliderSurfaceGapEstimateMm": 263.0544,
+          "colliderVertexGapMm": 263.0544,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 158,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 25.4516,
+          "colliderSurfaceGapEstimateMm": 12.4516,
+          "colliderVertexGapMm": 12.8276,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 275.7731,
+          "colliderSurfaceGapEstimateMm": 262.7731,
+          "colliderVertexGapMm": 262.7731,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 159,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 28.1298,
+          "colliderSurfaceGapEstimateMm": 15.1298,
+          "colliderVertexGapMm": 15.7377,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 277.5456,
+          "colliderSurfaceGapEstimateMm": 264.5456,
+          "colliderVertexGapMm": 264.5456,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 160,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 32.6782,
+          "colliderSurfaceGapEstimateMm": 19.6782,
+          "colliderVertexGapMm": 20.0321,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 281.1427,
+          "colliderSurfaceGapEstimateMm": 268.1427,
+          "colliderVertexGapMm": 268.1426,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 161,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 39.4107,
+          "colliderSurfaceGapEstimateMm": 26.4107,
+          "colliderVertexGapMm": 26.8378,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 283.035,
+          "colliderSurfaceGapEstimateMm": 270.035,
+          "colliderVertexGapMm": 270.035,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 162,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 49.1727,
+          "colliderSurfaceGapEstimateMm": 36.1727,
+          "colliderVertexGapMm": 36.2058,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 283.346,
+          "colliderSurfaceGapEstimateMm": 270.346,
+          "colliderVertexGapMm": 270.3552,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 163,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 61.9877,
+          "colliderSurfaceGapEstimateMm": 48.9877,
+          "colliderVertexGapMm": 49.6647,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 282.9042,
+          "colliderSurfaceGapEstimateMm": 269.9042,
+          "colliderVertexGapMm": 269.9462,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 164,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 77.6209,
+          "colliderSurfaceGapEstimateMm": 64.6209,
+          "colliderVertexGapMm": 64.6208,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 282.5008,
+          "colliderSurfaceGapEstimateMm": 269.5008,
+          "colliderVertexGapMm": 269.6221,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 165,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 95.6307,
+          "colliderSurfaceGapEstimateMm": 82.6307,
+          "colliderVertexGapMm": 83.196,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 281.8689,
+          "colliderSurfaceGapEstimateMm": 268.8689,
+          "colliderVertexGapMm": 268.9013,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 166,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 115.4285,
+          "colliderSurfaceGapEstimateMm": 102.4285,
+          "colliderVertexGapMm": 102.4284,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 281.1444,
+          "colliderSurfaceGapEstimateMm": 268.1444,
+          "colliderVertexGapMm": 268.3705,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 167,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 137.6944,
+          "colliderSurfaceGapEstimateMm": 124.6944,
+          "colliderVertexGapMm": 125.2531,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 280.5474,
+          "colliderSurfaceGapEstimateMm": 267.5474,
+          "colliderVertexGapMm": 267.5474,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 168,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 162.0177,
+          "colliderSurfaceGapEstimateMm": 149.0177,
+          "colliderVertexGapMm": 149.0179,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 280.4608,
+          "colliderSurfaceGapEstimateMm": 267.4608,
+          "colliderVertexGapMm": 267.746,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 169,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 188.6563,
+          "colliderSurfaceGapEstimateMm": 175.6563,
+          "colliderVertexGapMm": 175.6563,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 280.7175,
+          "colliderSurfaceGapEstimateMm": 267.7175,
+          "colliderVertexGapMm": 267.7797,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 170,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 217.7728,
+          "colliderSurfaceGapEstimateMm": 204.7728,
+          "colliderVertexGapMm": 204.7742,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 281.823,
+          "colliderSurfaceGapEstimateMm": 268.823,
+          "colliderVertexGapMm": 268.823,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 171,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 248.7993,
+          "colliderSurfaceGapEstimateMm": 235.7993,
+          "colliderVertexGapMm": 235.851,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 283.8141,
+          "colliderSurfaceGapEstimateMm": 270.8141,
+          "colliderVertexGapMm": 270.946,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 172,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 281.178,
+          "colliderSurfaceGapEstimateMm": 268.178,
+          "colliderVertexGapMm": 268.486,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 286.6478,
+          "colliderSurfaceGapEstimateMm": 273.6478,
+          "colliderVertexGapMm": 273.9401,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 173,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 311.5722,
+          "colliderSurfaceGapEstimateMm": 298.5722,
+          "colliderVertexGapMm": 298.6496,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 290.3594,
+          "colliderSurfaceGapEstimateMm": 277.3594,
+          "colliderVertexGapMm": 277.4203,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 174,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 336.822,
+          "colliderSurfaceGapEstimateMm": 323.822,
+          "colliderVertexGapMm": 323.8853,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 295.1717,
+          "colliderSurfaceGapEstimateMm": 282.1717,
+          "colliderVertexGapMm": 282.1763,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 175,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 361.0139,
+          "colliderSurfaceGapEstimateMm": 348.0139,
+          "colliderVertexGapMm": 348.4133,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 300.9954,
+          "colliderSurfaceGapEstimateMm": 287.9954,
+          "colliderVertexGapMm": 287.9954,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 176,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 386.228,
+          "colliderSurfaceGapEstimateMm": 373.228,
+          "colliderVertexGapMm": 373.4384,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 307.9099,
+          "colliderSurfaceGapEstimateMm": 294.9099,
+          "colliderVertexGapMm": 294.9099,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 177,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 412.3707,
+          "colliderSurfaceGapEstimateMm": 399.3707,
+          "colliderVertexGapMm": 399.5409,
+          "centerlineErrorBoundMm": 0.199765
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 315.5406,
+          "colliderSurfaceGapEstimateMm": 302.5406,
+          "colliderVertexGapMm": 302.5406,
+          "centerlineErrorBoundMm": 0.199765
+        }
+      }
+    },
+    {
+      "step": 178,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 438.9762,
+          "colliderSurfaceGapEstimateMm": 425.9762,
+          "colliderVertexGapMm": 426.3341,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 324.0026,
+          "colliderSurfaceGapEstimateMm": 311.0026,
+          "colliderVertexGapMm": 311.0026,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 179,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 466.953,
+          "colliderSurfaceGapEstimateMm": 453.953,
+          "colliderVertexGapMm": 454.1276,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 333.7999,
+          "colliderSurfaceGapEstimateMm": 320.7999,
+          "colliderVertexGapMm": 320.7999,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    },
+    {
+      "step": 180,
+      "sides": {
+        "left": {
+          "visibleShinSurfaceGapEstimateMm": 495.9314,
+          "colliderSurfaceGapEstimateMm": 482.9314,
+          "colliderVertexGapMm": 482.9337,
+          "centerlineErrorBoundMm": 0.2
+        },
+        "right": {
+          "visibleShinSurfaceGapEstimateMm": 344.8618,
+          "colliderSurfaceGapEstimateMm": 331.8618,
+          "colliderVertexGapMm": 331.8618,
+          "centerlineErrorBoundMm": 0.2
+        }
+      }
+    }
+  ]
+}

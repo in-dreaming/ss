@@ -1,0 +1,112 @@
+{
+  "url": "http://127.0.0.1:5237/dist/index.html?scene=alpine-pass&qa=1&still=1&frame=422",
+  "readings": [
+    {
+      "state": {
+        "time": 20,
+        "weather": 2,
+        "snow": true,
+        "loadMm": 16,
+        "meltWaterMm": 0
+      },
+      "display": "16.0 mm",
+      "checked": true
+    },
+    {
+      "state": {
+        "time": 45,
+        "weather": 3,
+        "snow": false,
+        "loadMm": 36,
+        "meltWaterMm": 0
+      },
+      "display": "36.0 mm",
+      "checked": false
+    },
+    {
+      "state": {
+        "time": 60,
+        "weather": 3,
+        "snow": false,
+        "loadMm": 18,
+        "meltWaterMm": 1.2515987064805443
+      },
+      "display": "18.0 mm",
+      "checked": false
+    },
+    {
+      "state": {
+        "time": 75,
+        "weather": 3,
+        "snow": false,
+        "loadMm": 0,
+        "meltWaterMm": 1.7120361391915069
+      },
+      "display": "0.0 mm",
+      "checked": false
+    },
+    {
+      "state": {
+        "time": 12,
+        "weather": 2,
+        "snow": true,
+        "loadMm": 9.600000000000001,
+        "meltWaterMm": 0
+      },
+      "display": "9.6 mm",
+      "checked": true
+    },
+    {
+      "state": {
+        "time": 60,
+        "weather": 3,
+        "snow": false,
+        "loadMm": 18,
+        "meltWaterMm": 1.2515987064805443
+      },
+      "display": "18.0 mm",
+      "checked": false
+    },
+    {
+      "state": {
+        "time": 12,
+        "weather": 2,
+        "snow": true,
+        "loadMm": 9.600000000000001,
+        "meltWaterMm": 0
+      },
+      "display": "9.6 mm",
+      "checked": true
+    },
+    {
+      "state": {
+        "time": 60,
+        "weather": 0,
+        "snow": false,
+        "loadMm": 9.600000000000001,
+        "meltWaterMm": 0
+      },
+      "display": "9.6 mm",
+      "checked": false
+    },
+    {
+      "state": {
+        "time": 62,
+        "weather": 3,
+        "snow": false,
+        "loadMm": 7.200000000000001,
+        "meltWaterMm": 0.24715682829496405
+      },
+      "display": "7.2 mm",
+      "checked": false
+    }
+  ],
+  "manualBranch": true,
+  "pausedWeatherWithDanceAndFlash": true,
+  "mobile": {
+    "scrollWidth": 390,
+    "viewport": 390
+  },
+  "linkedAutoplay": true,
+  "errors": []
+}

@@ -125,6 +125,7 @@ export function createWeatherWetnessFeature(session: RenderSession): RenderFeatu
             materialAO,
             worldPos,
             worldN,
+            snap1.a,
           );
           const hasWet = step(float(0.002), res.maskVec4.r).mul(vp.geom);
           const outViewN = env.worldToViewDir(res.outWorldNormal);
@@ -158,6 +159,7 @@ export function createWeatherWetnessFeature(session: RenderSession): RenderFeatu
           materialAO,
           worldPos,
           worldN,
+          snap1.a,
         );
         return res.maskVec4.mul(vp.geom);
       })());

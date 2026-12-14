@@ -1,0 +1,14 @@
+{
+  "image": "qilian-afternoon.jpg",
+  "prompt": "qilian-afternoon.prompt.txt",
+  "generator": "gflow-cli",
+  "generatorVersion": "0.116.0",
+  "model": "BELUGA_THINKING_MED",
+  "aspect": "16:9",
+  "width": 2720,
+  "height": 1530,
+  "seed": 995991543,
+  "mediaId": "83542ab4-ec68-43fa-bffb-370b99eb4ae0",
+  "sha256": "2ed87e1393d58fc0b06f4779559787e05199b25e7dc753418068fe8ec92c533b",
+  "role": "RGB background plate for a fixed camera. Sky and near ground are baked into this image."
+}

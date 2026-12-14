@@ -1,0 +1,5512 @@
+{
+  "contactSourceSha256": "8f97bbeadd7980d31823bec939de6343b65160ed55c51ae7321616245d50ec59",
+  "traceContactSha256": "b2993a85fee89013ce9e7cd00d3b5e87d858af8fddfa45988b8a68005bf3b2aa",
+  "bakeSourceSha256": "b3c760c5ebc7b43cd74398518de50695eb9d3ad90810fc94b08427fdf83e1047",
+  "traceSourceSha256": "be08d494a087769b1b3f1f0d2b7943eef60acb55ee6d2e78273b21b0a3918e7f",
+  "releaseSha256": "f827e35afc64bbed09595b8e986e12556741f49b8793edae30d6690eda057404",
+  "rawBakePrefixSha256": "28215f06ac2fbc48c9ae273dbab74c2e520b7abd06556df39ba4908e9f7e661b",
+  "adapter": "lovelace",
+  "browser": "158.0.8127.108",
+  "step": {
+    "dt": 0.033333,
+    "substeps": 2,
+    "iterations": 5,
+    "mu": 30,
+    "ka": 30,
+    "gravity": 9.81,
+    "damping": 2.7,
+    "contactRadius": 0.007,
+    "queryRadius": 0.032,
+    "contactStiffness": 18000,
+    "friction": 0.3,
+    "floorY": 0.003,
+    "enableEE": true
+  },
+  "frameTime": 0.033333,
+  "skinCaptureSha": "f827e35afc64bbed09595b8e986e12556741f49b8793edae30d6690eda057404",
+  "method": "Signed distance in mm, positive outside; minimum of point-to-capsule or entire triangle-to-axis minus radius. Face interiors use segment-plane intersection, both endpoint projections and all edge-edge minima. Swept trajectory not measured. Render transfer uses actual captured four waist stitch vertices (their change does not affect calves).",
+  "rows": [
+    {
+      "f": 0,
+      "t": 0.0,
+      "parts": {
+        "guide": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 63.536,
+              "surfaceMinMm": 63.07,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 273,
+              "faceId": 528
+            },
+            "render": {
+              "vertexMinMm": 61.502,
+              "surfaceMinMm": 57.368,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 288,
+              "faceId": 304
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 67.877,
+              "surfaceMinMm": 66.294,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 383,
+              "faceId": 742
+            },
+            "render": {
+              "vertexMinMm": 66.898,
+              "surfaceMinMm": 60.404,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 294,
+              "faceId": 314
+            }
+          }
+        },
+        "drive": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 63.536,
+              "surfaceMinMm": 63.07,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 273,
+              "faceId": 528
+            },
+            "render": {
+              "vertexMinMm": 61.502,
+              "surfaceMinMm": 57.368,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 288,
+              "faceId": 304
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 67.877,
+              "surfaceMinMm": 66.294,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 383,
+              "faceId": 742
+            },
+            "render": {
+              "vertexMinMm": 66.898,
+              "surfaceMinMm": 60.404,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 294,
+              "faceId": 314
+            }
+          }
+        },
+        "postTransport": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 63.536,
+              "surfaceMinMm": 63.07,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 273,
+              "faceId": 528
+            },
+            "render": {
+              "vertexMinMm": 61.502,
+              "surfaceMinMm": 57.368,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 288,
+              "faceId": 304
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 67.877,
+              "surfaceMinMm": 66.294,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 383,
+              "faceId": 742
+            },
+            "render": {
+              "vertexMinMm": 66.898,
+              "surfaceMinMm": 60.404,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 294,
+              "faceId": 314
+            }
+          }
+        },
+        "gpu": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 64.889,
+              "surfaceMinMm": 64.889,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 342,
+              "faceId": 599
+            },
+            "render": {
+              "vertexMinMm": 66.431,
+              "surfaceMinMm": 62.342,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 288,
+              "faceId": 304
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 71.533,
+              "surfaceMinMm": 70.869,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 350,
+              "faceId": 742
+            },
+            "render": {
+              "vertexMinMm": 73.446,
+              "surfaceMinMm": 66.314,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 293,
+              "faceId": 314
+            }
+          }
+        },
+        "afterRadial": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 64.889,
+              "surfaceMinMm": 64.889,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 342,
+              "faceId": 599
+            },
+            "render": {
+              "vertexMinMm": 66.431,
+              "surfaceMinMm": 62.342,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 288,
+              "faceId": 304
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 71.533,
+              "surfaceMinMm": 70.869,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 350,
+              "faceId": 742
+            },
+            "render": {
+              "vertexMinMm": 73.446,
+              "surfaceMinMm": 66.314,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 293,
+              "faceId": 314
+            }
+          }
+        },
+        "afterLengths": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 64.889,
+              "surfaceMinMm": 64.889,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 342,
+              "faceId": 599
+            },
+            "render": {
+              "vertexMinMm": 66.431,
+              "surfaceMinMm": 62.342,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 288,
+              "faceId": 304
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 71.533,
+              "surfaceMinMm": 70.869,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 350,
+              "faceId": 742
+            },
+            "render": {
+              "vertexMinMm": 73.446,
+              "surfaceMinMm": 66.314,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 293,
+              "faceId": 314
+            }
+          }
+        },
+        "postCPU": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 64.889,
+              "surfaceMinMm": 64.889,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 342,
+              "faceId": 599
+            },
+            "render": {
+              "vertexMinMm": 66.431,
+              "surfaceMinMm": 62.342,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 288,
+              "faceId": 304
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 71.533,
+              "surfaceMinMm": 70.869,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 350,
+              "faceId": 742
+            },
+            "render": {
+              "vertexMinMm": 73.446,
+              "surfaceMinMm": 66.314,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 293,
+              "faceId": 314
+            }
+          }
+        },
+        "packedBake": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 64.918,
+              "surfaceMinMm": 64.918,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 342,
+              "faceId": 599
+            },
+            "render": {
+              "vertexMinMm": 66.444,
+              "surfaceMinMm": 62.351,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 288,
+              "faceId": 304
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 71.54,
+              "surfaceMinMm": 70.868,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 350,
+              "faceId": 742
+            },
+            "render": {
+              "vertexMinMm": 73.445,
+              "surfaceMinMm": 66.315,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 293,
+              "faceId": 314
+            }
+          }
+        },
+        "released": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 64.918,
+              "surfaceMinMm": 64.918,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 342,
+              "faceId": 599
+            },
+            "render": {
+              "vertexMinMm": 66.444,
+              "surfaceMinMm": 62.351,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 288,
+              "faceId": 304
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 71.54,
+              "surfaceMinMm": 70.868,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 350,
+              "faceId": 742
+            },
+            "render": {
+              "vertexMinMm": 73.445,
+              "surfaceMinMm": 66.315,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 293,
+              "faceId": 314
+            }
+          }
+        }
+      },
+      "maxRenderDifferenceMm": 9e-05
+    },
+    {
+      "f": 437,
+      "t": 14.566521,
+      "parts": {
+        "guide": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 41.817,
+              "surfaceMinMm": 40.708,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 270,
+              "faceId": 524
+            },
+            "render": {
+              "vertexMinMm": 50.174,
+              "surfaceMinMm": 32.969,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 532,
+              "faceId": 298
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 11.881,
+              "surfaceMinMm": 11.795,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 426,
+              "faceId": 763
+            },
+            "render": {
+              "vertexMinMm": 10.125,
+              "surfaceMinMm": 10.125,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 415,
+              "faceId": 464
+            }
+          }
+        },
+        "drive": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 41.817,
+              "surfaceMinMm": 40.708,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 270,
+              "faceId": 524
+            },
+            "render": {
+              "vertexMinMm": 50.174,
+              "surfaceMinMm": 32.969,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 532,
+              "faceId": 298
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": -41.96,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 3,
+              "trianglesInside": 14,
+              "axisCutTriangles": 1,
+              "vertexId": 327,
+              "faceId": 572
+            },
+            "render": {
+              "vertexMinMm": -38.527,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 4,
+              "trianglesInside": 20,
+              "axisCutTriangles": 2,
+              "vertexId": 577,
+              "faceId": 289
+            }
+          }
+        },
+        "postTransport": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 5.347,
+              "surfaceMinMm": -0.897,
+              "verticesInside": 0,
+              "trianglesInside": 1,
+              "axisCutTriangles": 0,
+              "vertexId": 406,
+              "faceId": 723
+            },
+            "render": {
+              "vertexMinMm": -2.957,
+              "surfaceMinMm": -15.639,
+              "verticesInside": 1,
+              "trianglesInside": 11,
+              "axisCutTriangles": 0,
+              "vertexId": 307,
+              "faceId": 338
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": -2.399,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 3,
+              "trianglesInside": 16,
+              "axisCutTriangles": 1,
+              "vertexId": 326,
+              "faceId": 571
+            },
+            "render": {
+              "vertexMinMm": -4.188,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 2,
+              "trianglesInside": 19,
+              "axisCutTriangles": 2,
+              "vertexId": 299,
+              "faceId": 289
+            }
+          }
+        },
+        "gpu": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 5.674,
+              "surfaceMinMm": -2.392,
+              "verticesInside": 0,
+              "trianglesInside": 6,
+              "axisCutTriangles": 0,
+              "vertexId": 371,
+              "faceId": 721
+            },
+            "render": {
+              "vertexMinMm": -2.493,
+              "surfaceMinMm": -16.357,
+              "verticesInside": 2,
+              "trianglesInside": 21,
+              "axisCutTriangles": 0,
+              "vertexId": 307,
+              "faceId": 338
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 0.366,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 0,
+              "trianglesInside": 12,
+              "axisCutTriangles": 1,
+              "vertexId": 326,
+              "faceId": 571
+            },
+            "render": {
+              "vertexMinMm": -3.314,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 1,
+              "trianglesInside": 22,
+              "axisCutTriangles": 2,
+              "vertexId": 299,
+              "faceId": 288
+            }
+          }
+        },
+        "afterRadial": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 19.852,
+              "surfaceMinMm": 16.51,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 404,
+              "faceId": 721
+            },
+            "render": {
+              "vertexMinMm": 13.333,
+              "surfaceMinMm": 9.378,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 326,
+              "faceId": 338
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": -22.536,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 3,
+              "trianglesInside": 15,
+              "axisCutTriangles": 1,
+              "vertexId": 294,
+              "faceId": 571
+            },
+            "render": {
+              "vertexMinMm": -6.866,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 2,
+              "trianglesInside": 17,
+              "axisCutTriangles": 2,
+              "vertexId": 577,
+              "faceId": 289
+            }
+          }
+        },
+        "afterLengths": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 16.963,
+              "surfaceMinMm": 14.963,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 404,
+              "faceId": 719
+            },
+            "render": {
+              "vertexMinMm": 10.369,
+              "surfaceMinMm": 7.186,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 326,
+              "faceId": 337
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": -42.242,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 3,
+              "trianglesInside": 15,
+              "axisCutTriangles": 1,
+              "vertexId": 327,
+              "faceId": 571
+            },
+            "render": {
+              "vertexMinMm": -37.832,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 3,
+              "trianglesInside": 20,
+              "axisCutTriangles": 2,
+              "vertexId": 577,
+              "faceId": 289
+            }
+          }
+        },
+        "postCPU": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 16.963,
+              "surfaceMinMm": 14.963,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 404,
+              "faceId": 719
+            },
+            "render": {
+              "vertexMinMm": 10.369,
+              "surfaceMinMm": 7.186,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 326,
+              "faceId": 337
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": -42.242,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 3,
+              "trianglesInside": 15,
+              "axisCutTriangles": 1,
+              "vertexId": 327,
+              "faceId": 571
+            },
+            "render": {
+              "vertexMinMm": -37.832,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 3,
+              "trianglesInside": 20,
+              "axisCutTriangles": 2,
+              "vertexId": 577,
+              "faceId": 289
+            }
+          }
+        },
+        "packedBake": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 16.938,
+              "surfaceMinMm": 14.934,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 404,
+              "faceId": 719
+            },
+            "render": {
+              "vertexMinMm": 10.349,
+              "surfaceMinMm": 7.16,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 326,
+              "faceId": 337
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": -42.232,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 3,
+              "trianglesInside": 15,
+              "axisCutTriangles": 1,
+              "vertexId": 327,
+              "faceId": 571
+            },
+            "render": {
+              "vertexMinMm": -37.826,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 3,
+              "trianglesInside": 20,
+              "axisCutTriangles": 2,
+              "vertexId": 577,
+              "faceId": 289
+            }
+          }
+        },
+        "released": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 16.492,
+              "surfaceMinMm": 14.79,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 404,
+              "faceId": 719
+            },
+            "render": {
+              "vertexMinMm": 9.849,
+              "surfaceMinMm": 7.057,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 326,
+              "faceId": 337
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": -40.599,
+              "surfaceMinMm": -40.753,
+              "verticesInside": 4,
+              "trianglesInside": 9,
+              "axisCutTriangles": 0,
+              "vertexId": 329,
+              "faceId": 575
+            },
+            "render": {
+              "vertexMinMm": 17.294,
+              "surfaceMinMm": 13.224,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 301,
+              "faceId": 291
+            }
+          }
+        }
+      },
+      "maxRenderDifferenceMm": 0.00013
+    },
+    {
+      "f": 438,
+      "t": 14.599854,
+      "parts": {
+        "guide": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 40.669,
+              "surfaceMinMm": 39.434,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 270,
+              "faceId": 524
+            },
+            "render": {
+              "vertexMinMm": 48.898,
+              "surfaceMinMm": 31.592,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 532,
+              "faceId": 298
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 18.516,
+              "surfaceMinMm": 18.516,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 426,
+              "faceId": 763
+            },
+            "render": {
+              "vertexMinMm": 17.151,
+              "surfaceMinMm": 17.151,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 415,
+              "faceId": 464
+            }
+          }
+        },
+        "drive": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 40.669,
+              "surfaceMinMm": 39.434,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 270,
+              "faceId": 524
+            },
+            "render": {
+              "vertexMinMm": 48.898,
+              "surfaceMinMm": 31.592,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 532,
+              "faceId": 298
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": -43.539,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 3,
+              "trianglesInside": 15,
+              "axisCutTriangles": 1,
+              "vertexId": 327,
+              "faceId": 636
+            },
+            "render": {
+              "vertexMinMm": -43.871,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 4,
+              "trianglesInside": 19,
+              "axisCutTriangles": 2,
+              "vertexId": 577,
+              "faceId": 290
+            }
+          }
+        },
+        "postTransport": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 6.206,
+              "surfaceMinMm": -1.365,
+              "verticesInside": 0,
+              "trianglesInside": 3,
+              "axisCutTriangles": 0,
+              "vertexId": 373,
+              "faceId": 721
+            },
+            "render": {
+              "vertexMinMm": -2.101,
+              "surfaceMinMm": -15.21,
+              "verticesInside": 1,
+              "trianglesInside": 15,
+              "axisCutTriangles": 0,
+              "vertexId": 307,
+              "faceId": 338
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": -3.172,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 4,
+              "trianglesInside": 16,
+              "axisCutTriangles": 1,
+              "vertexId": 326,
+              "faceId": 571
+            },
+            "render": {
+              "vertexMinMm": -5.546,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 2,
+              "trianglesInside": 18,
+              "axisCutTriangles": 2,
+              "vertexId": 299,
+              "faceId": 289
+            }
+          }
+        },
+        "gpu": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 5.913,
+              "surfaceMinMm": 0.164,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 370,
+              "faceId": 723
+            },
+            "render": {
+              "vertexMinMm": -2.712,
+              "surfaceMinMm": -13.475,
+              "verticesInside": 1,
+              "trianglesInside": 11,
+              "axisCutTriangles": 0,
+              "vertexId": 307,
+              "faceId": 338
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": -0.0,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 1,
+              "trianglesInside": 12,
+              "axisCutTriangles": 1,
+              "vertexId": 326,
+              "faceId": 571
+            },
+            "render": {
+              "vertexMinMm": -3.456,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 1,
+              "trianglesInside": 22,
+              "axisCutTriangles": 2,
+              "vertexId": 299,
+              "faceId": 289
+            }
+          }
+        },
+        "afterRadial": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 19.565,
+              "surfaceMinMm": 16.585,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 404,
+              "faceId": 721
+            },
+            "render": {
+              "vertexMinMm": 12.986,
+              "surfaceMinMm": 9.4,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 326,
+              "faceId": 338
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": -15.376,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 3,
+              "trianglesInside": 16,
+              "axisCutTriangles": 1,
+              "vertexId": 327,
+              "faceId": 571
+            },
+            "render": {
+              "vertexMinMm": -10.43,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 2,
+              "trianglesInside": 18,
+              "axisCutTriangles": 2,
+              "vertexId": 577,
+              "faceId": 289
+            }
+          }
+        },
+        "afterLengths": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 17.011,
+              "surfaceMinMm": 14.881,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 404,
+              "faceId": 719
+            },
+            "render": {
+              "vertexMinMm": 10.44,
+              "surfaceMinMm": 7.121,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 326,
+              "faceId": 337
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": -45.179,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 3,
+              "trianglesInside": 14,
+              "axisCutTriangles": 1,
+              "vertexId": 327,
+              "faceId": 635
+            },
+            "render": {
+              "vertexMinMm": -41.84,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 4,
+              "trianglesInside": 20,
+              "axisCutTriangles": 2,
+              "vertexId": 577,
+              "faceId": 289
+            }
+          }
+        },
+        "postCPU": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 17.011,
+              "surfaceMinMm": 14.881,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 404,
+              "faceId": 719
+            },
+            "render": {
+              "vertexMinMm": 10.44,
+              "surfaceMinMm": 7.121,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 326,
+              "faceId": 337
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": -45.179,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 3,
+              "trianglesInside": 14,
+              "axisCutTriangles": 1,
+              "vertexId": 327,
+              "faceId": 635
+            },
+            "render": {
+              "vertexMinMm": -41.84,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 4,
+              "trianglesInside": 20,
+              "axisCutTriangles": 2,
+              "vertexId": 577,
+              "faceId": 289
+            }
+          }
+        },
+        "packedBake": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 16.989,
+              "surfaceMinMm": 14.859,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 404,
+              "faceId": 719
+            },
+            "render": {
+              "vertexMinMm": 10.42,
+              "surfaceMinMm": 7.089,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 326,
+              "faceId": 337
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": -45.205,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 3,
+              "trianglesInside": 14,
+              "axisCutTriangles": 1,
+              "vertexId": 327,
+              "faceId": 635
+            },
+            "render": {
+              "vertexMinMm": -41.879,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 4,
+              "trianglesInside": 20,
+              "axisCutTriangles": 2,
+              "vertexId": 577,
+              "faceId": 289
+            }
+          }
+        },
+        "released": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 16.615,
+              "surfaceMinMm": 14.803,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 404,
+              "faceId": 719
+            },
+            "render": {
+              "vertexMinMm": 9.982,
+              "surfaceMinMm": 7.08,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 326,
+              "faceId": 337
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": -46.053,
+              "surfaceMinMm": -46.081,
+              "verticesInside": 4,
+              "trianglesInside": 9,
+              "axisCutTriangles": 0,
+              "vertexId": 329,
+              "faceId": 639
+            },
+            "render": {
+              "vertexMinMm": 18.04,
+              "surfaceMinMm": 16.243,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 301,
+              "faceId": 291
+            }
+          }
+        }
+      },
+      "maxRenderDifferenceMm": 0.00012
+    },
+    {
+      "f": 549,
+      "t": 18.299817,
+      "parts": {
+        "guide": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -38.589,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 11,
+              "trianglesInside": 39,
+              "axisCutTriangles": 1,
+              "vertexId": 305,
+              "faceId": 527
+            },
+            "render": {
+              "vertexMinMm": -47.267,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 11,
+              "trianglesInside": 46,
+              "axisCutTriangles": 1,
+              "vertexId": 547,
+              "faceId": 899
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": -2.13,
+              "surfaceMinMm": -2.61,
+              "verticesInside": 1,
+              "trianglesInside": 6,
+              "axisCutTriangles": 0,
+              "vertexId": 292,
+              "faceId": 566
+            },
+            "render": {
+              "vertexMinMm": 9.777,
+              "surfaceMinMm": -9.738,
+              "verticesInside": 0,
+              "trianglesInside": 3,
+              "axisCutTriangles": 0,
+              "vertexId": 560,
+              "faceId": 286
+            }
+          }
+        },
+        "drive": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 29.236,
+              "surfaceMinMm": 29.141,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 339,
+              "faceId": 595
+            },
+            "render": {
+              "vertexMinMm": 36.708,
+              "surfaceMinMm": 27.068,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 287,
+              "faceId": 300
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 34.596,
+              "surfaceMinMm": 32.607,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 324,
+              "faceId": 682
+            },
+            "render": {
+              "vertexMinMm": 40.074,
+              "surfaceMinMm": 32.516,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 295,
+              "faceId": 286
+            }
+          }
+        },
+        "postTransport": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -4.397,
+              "surfaceMinMm": -6.723,
+              "verticesInside": 2,
+              "trianglesInside": 15,
+              "axisCutTriangles": 0,
+              "vertexId": 339,
+              "faceId": 657
+            },
+            "render": {
+              "vertexMinMm": 0.394,
+              "surfaceMinMm": -25.162,
+              "verticesInside": 0,
+              "trianglesInside": 15,
+              "axisCutTriangles": 0,
+              "vertexId": 287,
+              "faceId": 339
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 6.379,
+              "surfaceMinMm": 1.843,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 292,
+              "faceId": 685
+            },
+            "render": {
+              "vertexMinMm": 5.098,
+              "surfaceMinMm": -5.514,
+              "verticesInside": 0,
+              "trianglesInside": 9,
+              "axisCutTriangles": 0,
+              "vertexId": 296,
+              "faceId": 283
+            }
+          }
+        },
+        "gpu": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 3.911,
+              "surfaceMinMm": -8.824,
+              "verticesInside": 0,
+              "trianglesInside": 11,
+              "axisCutTriangles": 0,
+              "vertexId": 372,
+              "faceId": 722
+            },
+            "render": {
+              "vertexMinMm": -0.554,
+              "surfaceMinMm": -32.048,
+              "verticesInside": 1,
+              "trianglesInside": 17,
+              "axisCutTriangles": 0,
+              "vertexId": 306,
+              "faceId": 338
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 5.077,
+              "surfaceMinMm": -2.005,
+              "verticesInside": 0,
+              "trianglesInside": 3,
+              "axisCutTriangles": 0,
+              "vertexId": 354,
+              "faceId": 686
+            },
+            "render": {
+              "vertexMinMm": 0.684,
+              "surfaceMinMm": -8.655,
+              "verticesInside": 0,
+              "trianglesInside": 11,
+              "axisCutTriangles": 0,
+              "vertexId": 296,
+              "faceId": 318
+            }
+          }
+        },
+        "afterRadial": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 52.448,
+              "surfaceMinMm": 50.581,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 340,
+              "faceId": 657
+            },
+            "render": {
+              "vertexMinMm": 49.387,
+              "surfaceMinMm": 42.934,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 287,
+              "faceId": 339
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 29.416,
+              "surfaceMinMm": 27.606,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 387,
+              "faceId": 687
+            },
+            "render": {
+              "vertexMinMm": 31.609,
+              "surfaceMinMm": 21.689,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 296,
+              "faceId": 286
+            }
+          }
+        },
+        "afterLengths": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 25.257,
+              "surfaceMinMm": 23.305,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 338,
+              "faceId": 654
+            },
+            "render": {
+              "vertexMinMm": 20.798,
+              "surfaceMinMm": 18.114,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 306,
+              "faceId": 298
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 28.117,
+              "surfaceMinMm": 25.145,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 387,
+              "faceId": 689
+            },
+            "render": {
+              "vertexMinMm": 30.888,
+              "surfaceMinMm": 17.655,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 297,
+              "faceId": 286
+            }
+          }
+        },
+        "postCPU": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 25.257,
+              "surfaceMinMm": 23.305,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 338,
+              "faceId": 654
+            },
+            "render": {
+              "vertexMinMm": 20.798,
+              "surfaceMinMm": 18.114,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 306,
+              "faceId": 298
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 28.117,
+              "surfaceMinMm": 25.145,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 387,
+              "faceId": 689
+            },
+            "render": {
+              "vertexMinMm": 30.888,
+              "surfaceMinMm": 17.655,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 297,
+              "faceId": 286
+            }
+          }
+        },
+        "packedBake": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 25.243,
+              "surfaceMinMm": 23.298,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 338,
+              "faceId": 654
+            },
+            "render": {
+              "vertexMinMm": 20.79,
+              "surfaceMinMm": 18.109,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 306,
+              "faceId": 336
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 28.113,
+              "surfaceMinMm": 25.119,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 387,
+              "faceId": 689
+            },
+            "render": {
+              "vertexMinMm": 30.892,
+              "surfaceMinMm": 17.667,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 297,
+              "faceId": 286
+            }
+          }
+        },
+        "released": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 25.964,
+              "surfaceMinMm": 23.997,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 338,
+              "faceId": 654
+            },
+            "render": {
+              "vertexMinMm": 21.425,
+              "surfaceMinMm": 18.809,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 306,
+              "faceId": 298
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 28.606,
+              "surfaceMinMm": 25.483,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 387,
+              "faceId": 689
+            },
+            "render": {
+              "vertexMinMm": 31.104,
+              "surfaceMinMm": 17.763,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 297,
+              "faceId": 286
+            }
+          }
+        }
+      },
+      "maxRenderDifferenceMm": 0.00019
+    },
+    {
+      "f": 550,
+      "t": 18.33315,
+      "parts": {
+        "guide": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -38.418,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 11,
+              "trianglesInside": 39,
+              "axisCutTriangles": 1,
+              "vertexId": 305,
+              "faceId": 526
+            },
+            "render": {
+              "vertexMinMm": -43.03,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 11,
+              "trianglesInside": 45,
+              "axisCutTriangles": 1,
+              "vertexId": 547,
+              "faceId": 899
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": -2.011,
+              "surfaceMinMm": -2.39,
+              "verticesInside": 1,
+              "trianglesInside": 6,
+              "axisCutTriangles": 0,
+              "vertexId": 292,
+              "faceId": 568
+            },
+            "render": {
+              "vertexMinMm": 8.225,
+              "surfaceMinMm": -9.546,
+              "verticesInside": 0,
+              "trianglesInside": 3,
+              "axisCutTriangles": 0,
+              "vertexId": 560,
+              "faceId": 287
+            }
+          }
+        },
+        "drive": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 34.714,
+              "surfaceMinMm": 31.558,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 339,
+              "faceId": 595
+            },
+            "render": {
+              "vertexMinMm": 33.856,
+              "surfaceMinMm": 24.203,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 287,
+              "faceId": 300
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 34.783,
+              "surfaceMinMm": 33.724,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 324,
+              "faceId": 567
+            },
+            "render": {
+              "vertexMinMm": 42.388,
+              "surfaceMinMm": 32.663,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 562,
+              "faceId": 286
+            }
+          }
+        },
+        "postTransport": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 0.719,
+              "surfaceMinMm": -7.59,
+              "verticesInside": 0,
+              "trianglesInside": 10,
+              "axisCutTriangles": 0,
+              "vertexId": 372,
+              "faceId": 722
+            },
+            "render": {
+              "vertexMinMm": -1.345,
+              "surfaceMinMm": -29.638,
+              "verticesInside": 2,
+              "trianglesInside": 20,
+              "axisCutTriangles": 0,
+              "vertexId": 287,
+              "faceId": 339
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 6.846,
+              "surfaceMinMm": 3.69,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 292,
+              "faceId": 566
+            },
+            "render": {
+              "vertexMinMm": 5.629,
+              "surfaceMinMm": -6.335,
+              "verticesInside": 0,
+              "trianglesInside": 8,
+              "axisCutTriangles": 0,
+              "vertexId": 296,
+              "faceId": 286
+            }
+          }
+        },
+        "gpu": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 3.718,
+              "surfaceMinMm": -11.379,
+              "verticesInside": 0,
+              "trianglesInside": 14,
+              "axisCutTriangles": 0,
+              "vertexId": 372,
+              "faceId": 721
+            },
+            "render": {
+              "vertexMinMm": 0.483,
+              "surfaceMinMm": -33.082,
+              "verticesInside": 0,
+              "trianglesInside": 19,
+              "axisCutTriangles": 0,
+              "vertexId": 306,
+              "faceId": 338
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 4.752,
+              "surfaceMinMm": 1.355,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 291,
+              "faceId": 566
+            },
+            "render": {
+              "vertexMinMm": 2.051,
+              "surfaceMinMm": -6.835,
+              "verticesInside": 0,
+              "trianglesInside": 10,
+              "axisCutTriangles": 0,
+              "vertexId": 296,
+              "faceId": 283
+            }
+          }
+        },
+        "afterRadial": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 50.411,
+              "surfaceMinMm": 49.443,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 340,
+              "faceId": 595
+            },
+            "render": {
+              "vertexMinMm": 47.757,
+              "surfaceMinMm": 42.41,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 287,
+              "faceId": 300
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 28.194,
+              "surfaceMinMm": 27.21,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 387,
+              "faceId": 689
+            },
+            "render": {
+              "vertexMinMm": 32.986,
+              "surfaceMinMm": 20.992,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 296,
+              "faceId": 286
+            }
+          }
+        },
+        "afterLengths": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 23.358,
+              "surfaceMinMm": 22.703,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 338,
+              "faceId": 654
+            },
+            "render": {
+              "vertexMinMm": 20.075,
+              "surfaceMinMm": 17.595,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 306,
+              "faceId": 298
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 28.556,
+              "surfaceMinMm": 24.604,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 387,
+              "faceId": 689
+            },
+            "render": {
+              "vertexMinMm": 29.182,
+              "surfaceMinMm": 17.232,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 297,
+              "faceId": 286
+            }
+          }
+        },
+        "postCPU": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 23.358,
+              "surfaceMinMm": 22.703,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 338,
+              "faceId": 654
+            },
+            "render": {
+              "vertexMinMm": 20.075,
+              "surfaceMinMm": 17.595,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 306,
+              "faceId": 298
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 28.556,
+              "surfaceMinMm": 24.604,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 387,
+              "faceId": 689
+            },
+            "render": {
+              "vertexMinMm": 29.182,
+              "surfaceMinMm": 17.232,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 297,
+              "faceId": 286
+            }
+          }
+        },
+        "packedBake": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 23.358,
+              "surfaceMinMm": 22.707,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 338,
+              "faceId": 654
+            },
+            "render": {
+              "vertexMinMm": 20.087,
+              "surfaceMinMm": 17.61,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 306,
+              "faceId": 298
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 28.592,
+              "surfaceMinMm": 24.607,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 387,
+              "faceId": 689
+            },
+            "render": {
+              "vertexMinMm": 29.223,
+              "surfaceMinMm": 17.239,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 297,
+              "faceId": 286
+            }
+          }
+        },
+        "released": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 23.288,
+              "surfaceMinMm": 22.722,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 338,
+              "faceId": 654
+            },
+            "render": {
+              "vertexMinMm": 20.051,
+              "surfaceMinMm": 17.689,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 306,
+              "faceId": 298
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 28.264,
+              "surfaceMinMm": 24.75,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 387,
+              "faceId": 689
+            },
+            "render": {
+              "vertexMinMm": 29.318,
+              "surfaceMinMm": 17.466,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 297,
+              "faceId": 286
+            }
+          }
+        }
+      },
+      "maxRenderDifferenceMm": 0.0002
+    },
+    {
+      "f": 564,
+      "t": 18.799812,
+      "parts": {
+        "guide": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 14.668,
+              "surfaceMinMm": 14.319,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 272,
+              "faceId": 527
+            },
+            "render": {
+              "vertexMinMm": 12.708,
+              "surfaceMinMm": 9.159,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 532,
+              "faceId": 899
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": -26.296,
+              "surfaceMinMm": -39.236,
+              "verticesInside": 4,
+              "trianglesInside": 16,
+              "axisCutTriangles": 0,
+              "vertexId": 293,
+              "faceId": 568
+            },
+            "render": {
+              "vertexMinMm": -32.523,
+              "surfaceMinMm": -45.78,
+              "verticesInside": 2,
+              "trianglesInside": 14,
+              "axisCutTriangles": 0,
+              "vertexId": 560,
+              "faceId": 288
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 14,
+              "skinEdges": 85,
+              "vertexDepthMm": 1.68,
+              "patchDepthMm": 33.811,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                297,
+                298,
+                299,
+                528,
+                595,
+                597,
+                763,
+                764,
+                896,
+                897,
+                898,
+                899,
+                900,
+                901,
+                902
+              ],
+              "vertexMaxId": 532,
+              "patchMaxFace": 900
+            },
+            "right": {
+              "garmentEdges": 12,
+              "skinEdges": 208,
+              "vertexDepthMm": 31.81,
+              "patchDepthMm": 43.35,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                285,
+                286,
+                287,
+                288,
+                289,
+                290,
+                806,
+                807,
+                887,
+                947,
+                948,
+                962,
+                963,
+                964
+              ],
+              "vertexMaxId": 559,
+              "patchMaxFace": 288
+            }
+          }
+        },
+        "drive": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -32.548,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 5,
+              "trianglesInside": 22,
+              "axisCutTriangles": 1,
+              "vertexId": 240,
+              "faceId": 403
+            },
+            "render": {
+              "vertexMinMm": -36.397,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 4,
+              "trianglesInside": 22,
+              "axisCutTriangles": 2,
+              "vertexId": 475,
+              "faceId": 262
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 32.684,
+              "surfaceMinMm": 31.761,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 358,
+              "faceId": 694
+            },
+            "render": {
+              "vertexMinMm": 33.414,
+              "surfaceMinMm": 14.567,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 298,
+              "faceId": 288
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 16,
+              "skinEdges": 222,
+              "vertexDepthMm": 34.488,
+              "patchDepthMm": 49.326,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                226,
+                260,
+                261,
+                262,
+                263,
+                264,
+                265,
+                301,
+                530,
+                531,
+                532,
+                594,
+                596,
+                761,
+                762,
+                869
+              ],
+              "vertexMaxId": 475,
+              "patchMaxFace": 263
+            },
+            "right": {
+              "garmentEdges": 0,
+              "skinEdges": 0,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 0.0,
+              "minVertexClearanceMm": 35.016
+            }
+          }
+        },
+        "postTransport": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -28.586,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 5,
+              "trianglesInside": 24,
+              "axisCutTriangles": 1,
+              "vertexId": 273,
+              "faceId": 530
+            },
+            "render": {
+              "vertexMinMm": -12.257,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 7,
+              "trianglesInside": 32,
+              "axisCutTriangles": 2,
+              "vertexId": 531,
+              "faceId": 301
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 6.4,
+              "surfaceMinMm": 0.272,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 388,
+              "faceId": 568
+            },
+            "render": {
+              "vertexMinMm": 5.543,
+              "surfaceMinMm": 0.092,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 297,
+              "faceId": 320
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 31,
+              "skinEdges": 268,
+              "vertexDepthMm": 37.591,
+              "patchDepthMm": 48.832,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                226,
+                258,
+                260,
+                261,
+                262,
+                263,
+                264,
+                265,
+                297,
+                298,
+                299,
+                300,
+                301,
+                530,
+                531,
+                532,
+                594,
+                595,
+                596,
+                761,
+                762,
+                763,
+                764,
+                795,
+                796,
+                797,
+                868,
+                869,
+                896,
+                897,
+                898,
+                901,
+                902
+              ],
+              "vertexMaxId": 531,
+              "patchMaxFace": 902
+            },
+            "right": {
+              "garmentEdges": 11,
+              "skinEdges": 69,
+              "vertexDepthMm": 3.671,
+              "patchDepthMm": 15.806,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                287,
+                288,
+                804,
+                805,
+                806,
+                807,
+                887,
+                946,
+                947,
+                948,
+                963,
+                964
+              ],
+              "vertexMaxId": 559,
+              "patchMaxFace": 288
+            }
+          }
+        },
+        "gpu": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 1.152,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 0,
+              "trianglesInside": 15,
+              "axisCutTriangles": 1,
+              "vertexId": 273,
+              "faceId": 531
+            },
+            "render": {
+              "vertexMinMm": -3.655,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 1,
+              "trianglesInside": 19,
+              "axisCutTriangles": 2,
+              "vertexId": 550,
+              "faceId": 300
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 3.485,
+              "surfaceMinMm": -5.092,
+              "verticesInside": 0,
+              "trianglesInside": 2,
+              "axisCutTriangles": 0,
+              "vertexId": 325,
+              "faceId": 568
+            },
+            "render": {
+              "vertexMinMm": 7.19,
+              "surfaceMinMm": -5.281,
+              "verticesInside": 0,
+              "trianglesInside": 6,
+              "axisCutTriangles": 0,
+              "vertexId": 297,
+              "faceId": 806
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 37,
+              "skinEdges": 290,
+              "vertexDepthMm": 18.466,
+              "patchDepthMm": 48.96,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                226,
+                258,
+                260,
+                262,
+                263,
+                264,
+                265,
+                297,
+                298,
+                299,
+                300,
+                301,
+                530,
+                594,
+                595,
+                596,
+                761,
+                762,
+                763,
+                764,
+                765,
+                766,
+                794,
+                795,
+                796,
+                797,
+                868,
+                869,
+                896,
+                897,
+                898,
+                900,
+                901,
+                902,
+                938,
+                939,
+                940
+              ],
+              "vertexMaxId": 531,
+              "patchMaxFace": 902
+            },
+            "right": {
+              "garmentEdges": 11,
+              "skinEdges": 89,
+              "vertexDepthMm": 10.391,
+              "patchDepthMm": 21.13,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                283,
+                286,
+                287,
+                288,
+                804,
+                805,
+                806,
+                807,
+                887,
+                946,
+                947,
+                948,
+                963,
+                964
+              ],
+              "vertexMaxId": 559,
+              "patchMaxFace": 288
+            }
+          }
+        },
+        "afterRadial": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -43.937,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 5,
+              "trianglesInside": 20,
+              "axisCutTriangles": 1,
+              "vertexId": 274,
+              "faceId": 467
+            },
+            "render": {
+              "vertexMinMm": -36.677,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 4,
+              "trianglesInside": 19,
+              "axisCutTriangles": 2,
+              "vertexId": 531,
+              "faceId": 301
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 24.555,
+              "surfaceMinMm": 23.715,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 389,
+              "faceId": 691
+            },
+            "render": {
+              "vertexMinMm": 26.287,
+              "surfaceMinMm": 13.094,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 298,
+              "faceId": 287
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 19,
+              "skinEdges": 195,
+              "vertexDepthMm": 26.198,
+              "patchDepthMm": 46.5,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                226,
+                262,
+                263,
+                264,
+                265,
+                301,
+                530,
+                531,
+                532,
+                594,
+                595,
+                596,
+                761,
+                762,
+                763,
+                764,
+                868,
+                869,
+                902
+              ],
+              "vertexMaxId": 267,
+              "patchMaxFace": 265
+            },
+            "right": {
+              "garmentEdges": 0,
+              "skinEdges": 0,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 0.0,
+              "minVertexClearanceMm": 23.893
+            }
+          }
+        },
+        "afterLengths": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -31.841,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 4,
+              "trianglesInside": 17,
+              "axisCutTriangles": 1,
+              "vertexId": 240,
+              "faceId": 401
+            },
+            "render": {
+              "vertexMinMm": -14.682,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 5,
+              "trianglesInside": 23,
+              "axisCutTriangles": 2,
+              "vertexId": 286,
+              "faceId": 262
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 24.234,
+              "surfaceMinMm": 23.185,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 389,
+              "faceId": 691
+            },
+            "render": {
+              "vertexMinMm": 25.355,
+              "surfaceMinMm": 10.157,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 298,
+              "faceId": 287
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 15,
+              "skinEdges": 216,
+              "vertexDepthMm": 27.976,
+              "patchDepthMm": 49.046,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                226,
+                260,
+                261,
+                262,
+                263,
+                264,
+                265,
+                301,
+                528,
+                530,
+                531,
+                532,
+                594,
+                595,
+                596
+              ],
+              "vertexMaxId": 475,
+              "patchMaxFace": 530
+            },
+            "right": {
+              "garmentEdges": 0,
+              "skinEdges": 0,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 0.0,
+              "minVertexClearanceMm": 25.969
+            }
+          }
+        },
+        "postCPU": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -31.841,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 4,
+              "trianglesInside": 17,
+              "axisCutTriangles": 1,
+              "vertexId": 240,
+              "faceId": 401
+            },
+            "render": {
+              "vertexMinMm": -14.682,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 5,
+              "trianglesInside": 23,
+              "axisCutTriangles": 2,
+              "vertexId": 286,
+              "faceId": 262
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 24.234,
+              "surfaceMinMm": 23.185,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 389,
+              "faceId": 691
+            },
+            "render": {
+              "vertexMinMm": 25.355,
+              "surfaceMinMm": 10.157,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 298,
+              "faceId": 287
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 15,
+              "skinEdges": 216,
+              "vertexDepthMm": 27.976,
+              "patchDepthMm": 49.046,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                226,
+                260,
+                261,
+                262,
+                263,
+                264,
+                265,
+                301,
+                528,
+                530,
+                531,
+                532,
+                594,
+                595,
+                596
+              ],
+              "vertexMaxId": 475,
+              "patchMaxFace": 530
+            },
+            "right": {
+              "garmentEdges": 0,
+              "skinEdges": 0,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 0.0,
+              "minVertexClearanceMm": 25.969
+            }
+          }
+        },
+        "packedBake": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -31.813,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 4,
+              "trianglesInside": 17,
+              "axisCutTriangles": 1,
+              "vertexId": 240,
+              "faceId": 401
+            },
+            "render": {
+              "vertexMinMm": -14.671,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 5,
+              "trianglesInside": 23,
+              "axisCutTriangles": 2,
+              "vertexId": 286,
+              "faceId": 262
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 24.213,
+              "surfaceMinMm": 23.158,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 389,
+              "faceId": 691
+            },
+            "render": {
+              "vertexMinMm": 25.334,
+              "surfaceMinMm": 10.172,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 298,
+              "faceId": 287
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 15,
+              "skinEdges": 219,
+              "vertexDepthMm": 27.98,
+              "patchDepthMm": 49.034,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                226,
+                260,
+                261,
+                262,
+                263,
+                264,
+                265,
+                301,
+                528,
+                530,
+                531,
+                532,
+                594,
+                595,
+                596
+              ],
+              "vertexMaxId": 475,
+              "patchMaxFace": 530
+            },
+            "right": {
+              "garmentEdges": 0,
+              "skinEdges": 0,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 0.0,
+              "minVertexClearanceMm": 25.976
+            }
+          }
+        },
+        "released": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -32.826,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 4,
+              "trianglesInside": 17,
+              "axisCutTriangles": 1,
+              "vertexId": 240,
+              "faceId": 401
+            },
+            "render": {
+              "vertexMinMm": -13.81,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 5,
+              "trianglesInside": 23,
+              "axisCutTriangles": 2,
+              "vertexId": 286,
+              "faceId": 262
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 25.994,
+              "surfaceMinMm": 24.697,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 389,
+              "faceId": 691
+            },
+            "render": {
+              "vertexMinMm": 26.084,
+              "surfaceMinMm": 10.734,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 298,
+              "faceId": 287
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 15,
+              "skinEdges": 214,
+              "vertexDepthMm": 28.096,
+              "patchDepthMm": 49.5,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                226,
+                260,
+                261,
+                262,
+                263,
+                264,
+                265,
+                301,
+                528,
+                530,
+                531,
+                532,
+                594,
+                595,
+                596
+              ],
+              "vertexMaxId": 475,
+              "patchMaxFace": 531
+            },
+            "right": {
+              "garmentEdges": 0,
+              "skinEdges": 0,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 0.0,
+              "minVertexClearanceMm": 24.533
+            }
+          }
+        }
+      },
+      "maxRenderDifferenceMm": 0.0002
+    },
+    {
+      "f": 576,
+      "t": 19.199808,
+      "parts": {
+        "guide": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 29.256,
+              "surfaceMinMm": 29.239,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 272,
+              "faceId": 463
+            },
+            "render": {
+              "vertexMinMm": 25.944,
+              "surfaceMinMm": 23.974,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 532,
+              "faceId": 901
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": -45.168,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 6,
+              "trianglesInside": 22,
+              "axisCutTriangles": 1,
+              "vertexId": 326,
+              "faceId": 570
+            },
+            "render": {
+              "vertexMinMm": -17.358,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 8,
+              "trianglesInside": 35,
+              "axisCutTriangles": 2,
+              "vertexId": 560,
+              "faceId": 288
+            }
+          }
+        },
+        "drive": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -40.728,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 3,
+              "trianglesInside": 14,
+              "axisCutTriangles": 1,
+              "vertexId": 207,
+              "faceId": 338
+            },
+            "render": {
+              "vertexMinMm": 0.502,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 0,
+              "trianglesInside": 8,
+              "axisCutTriangles": 1,
+              "vertexId": 475,
+              "faceId": 531
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 24.227,
+              "surfaceMinMm": 23.741,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 391,
+              "faceId": 695
+            },
+            "render": {
+              "vertexMinMm": 27.513,
+              "surfaceMinMm": 13.374,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 299,
+              "faceId": 289
+            }
+          }
+        },
+        "postTransport": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -11.183,
+              "surfaceMinMm": -33.669,
+              "verticesInside": 1,
+              "trianglesInside": 8,
+              "axisCutTriangles": 0,
+              "vertexId": 240,
+              "faceId": 401
+            },
+            "render": {
+              "vertexMinMm": 0.23,
+              "surfaceMinMm": -33.873,
+              "verticesInside": 0,
+              "trianglesInside": 11,
+              "axisCutTriangles": 0,
+              "vertexId": 286,
+              "faceId": 530
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 7.155,
+              "surfaceMinMm": -0.472,
+              "verticesInside": 0,
+              "trianglesInside": 1,
+              "axisCutTriangles": 0,
+              "vertexId": 326,
+              "faceId": 569
+            },
+            "render": {
+              "vertexMinMm": 2.576,
+              "surfaceMinMm": -11.14,
+              "verticesInside": 0,
+              "trianglesInside": 7,
+              "axisCutTriangles": 0,
+              "vertexId": 298,
+              "faceId": 287
+            }
+          }
+        },
+        "gpu": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 2.643,
+              "surfaceMinMm": -20.14,
+              "verticesInside": 0,
+              "trianglesInside": 5,
+              "axisCutTriangles": 0,
+              "vertexId": 240,
+              "faceId": 401
+            },
+            "render": {
+              "vertexMinMm": 1.816,
+              "surfaceMinMm": -19.852,
+              "verticesInside": 0,
+              "trianglesInside": 6,
+              "axisCutTriangles": 0,
+              "vertexId": 511,
+              "faceId": 530
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 5.205,
+              "surfaceMinMm": 2.877,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 357,
+              "faceId": 631
+            },
+            "render": {
+              "vertexMinMm": -0.561,
+              "surfaceMinMm": -15.091,
+              "verticesInside": 1,
+              "trianglesInside": 11,
+              "axisCutTriangles": 0,
+              "vertexId": 298,
+              "faceId": 287
+            }
+          }
+        },
+        "afterRadial": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -21.458,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 3,
+              "trianglesInside": 14,
+              "axisCutTriangles": 1,
+              "vertexId": 208,
+              "faceId": 402
+            },
+            "render": {
+              "vertexMinMm": -7.625,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 2,
+              "trianglesInside": 11,
+              "axisCutTriangles": 2,
+              "vertexId": 475,
+              "faceId": 263
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 14.886,
+              "surfaceMinMm": 14.885,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 693
+            },
+            "render": {
+              "vertexMinMm": 18.914,
+              "surfaceMinMm": 6.798,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 317,
+              "faceId": 287
+            }
+          }
+        },
+        "afterLengths": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -27.828,
+              "surfaceMinMm": -40.169,
+              "verticesInside": 2,
+              "trianglesInside": 10,
+              "axisCutTriangles": 0,
+              "vertexId": 207,
+              "faceId": 337
+            },
+            "render": {
+              "vertexMinMm": 17.095,
+              "surfaceMinMm": -40.409,
+              "verticesInside": 0,
+              "trianglesInside": 8,
+              "axisCutTriangles": 0,
+              "vertexId": 472,
+              "faceId": 531
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 14.886,
+              "surfaceMinMm": 14.885,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 693
+            },
+            "render": {
+              "vertexMinMm": 18.917,
+              "surfaceMinMm": 4.45,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 317,
+              "faceId": 287
+            }
+          }
+        },
+        "postCPU": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -27.828,
+              "surfaceMinMm": -40.169,
+              "verticesInside": 2,
+              "trianglesInside": 10,
+              "axisCutTriangles": 0,
+              "vertexId": 207,
+              "faceId": 337
+            },
+            "render": {
+              "vertexMinMm": 17.095,
+              "surfaceMinMm": -40.409,
+              "verticesInside": 0,
+              "trianglesInside": 8,
+              "axisCutTriangles": 0,
+              "vertexId": 472,
+              "faceId": 531
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 14.886,
+              "surfaceMinMm": 14.885,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 693
+            },
+            "render": {
+              "vertexMinMm": 18.917,
+              "surfaceMinMm": 4.45,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 317,
+              "faceId": 287
+            }
+          }
+        },
+        "packedBake": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -27.825,
+              "surfaceMinMm": -40.177,
+              "verticesInside": 2,
+              "trianglesInside": 10,
+              "axisCutTriangles": 0,
+              "vertexId": 207,
+              "faceId": 337
+            },
+            "render": {
+              "vertexMinMm": 17.102,
+              "surfaceMinMm": -40.38,
+              "verticesInside": 0,
+              "trianglesInside": 8,
+              "axisCutTriangles": 0,
+              "vertexId": 472,
+              "faceId": 531
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 14.848,
+              "surfaceMinMm": 14.848,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 693
+            },
+            "render": {
+              "vertexMinMm": 18.901,
+              "surfaceMinMm": 4.424,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 317,
+              "faceId": 287
+            }
+          }
+        },
+        "released": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -42.338,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 3,
+              "trianglesInside": 14,
+              "axisCutTriangles": 1,
+              "vertexId": 207,
+              "faceId": 338
+            },
+            "render": {
+              "vertexMinMm": 16.511,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 0,
+              "trianglesInside": 9,
+              "axisCutTriangles": 1,
+              "vertexId": 475,
+              "faceId": 531
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 15.008,
+              "surfaceMinMm": 14.756,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 695
+            },
+            "render": {
+              "vertexMinMm": 18.063,
+              "surfaceMinMm": 4.458,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 317,
+              "faceId": 287
+            }
+          }
+        }
+      },
+      "maxRenderDifferenceMm": 0.00018
+    },
+    {
+      "f": 577,
+      "t": 19.233141,
+      "parts": {
+        "guide": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 30.393,
+              "surfaceMinMm": 30.367,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 272,
+              "faceId": 463
+            },
+            "render": {
+              "vertexMinMm": 26.977,
+              "surfaceMinMm": 25.122,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 532,
+              "faceId": 901
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": -45.388,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 6,
+              "trianglesInside": 22,
+              "axisCutTriangles": 1,
+              "vertexId": 326,
+              "faceId": 571
+            },
+            "render": {
+              "vertexMinMm": -15.883,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 9,
+              "trianglesInside": 36,
+              "axisCutTriangles": 2,
+              "vertexId": 299,
+              "faceId": 288
+            }
+          }
+        },
+        "drive": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -40.433,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 3,
+              "trianglesInside": 14,
+              "axisCutTriangles": 1,
+              "vertexId": 207,
+              "faceId": 338
+            },
+            "render": {
+              "vertexMinMm": 2.07,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 0,
+              "trianglesInside": 9,
+              "axisCutTriangles": 1,
+              "vertexId": 475,
+              "faceId": 531
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 23.834,
+              "surfaceMinMm": 23.609,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 391,
+              "faceId": 758
+            },
+            "render": {
+              "vertexMinMm": 27.191,
+              "surfaceMinMm": 13.357,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 299,
+              "faceId": 289
+            }
+          }
+        },
+        "postTransport": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -6.778,
+              "surfaceMinMm": -30.322,
+              "verticesInside": 1,
+              "trianglesInside": 9,
+              "axisCutTriangles": 0,
+              "vertexId": 240,
+              "faceId": 401
+            },
+            "render": {
+              "vertexMinMm": -0.286,
+              "surfaceMinMm": -31.928,
+              "verticesInside": 1,
+              "trianglesInside": 12,
+              "axisCutTriangles": 0,
+              "vertexId": 286,
+              "faceId": 530
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 6.352,
+              "surfaceMinMm": 4.919,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 756
+            },
+            "render": {
+              "vertexMinMm": 2.086,
+              "surfaceMinMm": -13.277,
+              "verticesInside": 0,
+              "trianglesInside": 7,
+              "axisCutTriangles": 0,
+              "vertexId": 298,
+              "faceId": 287
+            }
+          }
+        },
+        "gpu": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 3.907,
+              "surfaceMinMm": -12.796,
+              "verticesInside": 0,
+              "trianglesInside": 4,
+              "axisCutTriangles": 0,
+              "vertexId": 240,
+              "faceId": 401
+            },
+            "render": {
+              "vertexMinMm": 7.758,
+              "surfaceMinMm": -15.687,
+              "verticesInside": 0,
+              "trianglesInside": 5,
+              "axisCutTriangles": 0,
+              "vertexId": 511,
+              "faceId": 530
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 5.952,
+              "surfaceMinMm": 3.208,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 631
+            },
+            "render": {
+              "vertexMinMm": 0.112,
+              "surfaceMinMm": -10.708,
+              "verticesInside": 0,
+              "trianglesInside": 10,
+              "axisCutTriangles": 0,
+              "vertexId": 298,
+              "faceId": 287
+            }
+          }
+        },
+        "afterRadial": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -22.369,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 2,
+              "trianglesInside": 12,
+              "axisCutTriangles": 1,
+              "vertexId": 208,
+              "faceId": 402
+            },
+            "render": {
+              "vertexMinMm": -5.648,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 2,
+              "trianglesInside": 11,
+              "axisCutTriangles": 2,
+              "vertexId": 475,
+              "faceId": 263
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 14.83,
+              "surfaceMinMm": 14.669,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 695
+            },
+            "render": {
+              "vertexMinMm": 19.382,
+              "surfaceMinMm": 6.543,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 317,
+              "faceId": 288
+            }
+          }
+        },
+        "afterLengths": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -26.185,
+              "surfaceMinMm": -39.404,
+              "verticesInside": 2,
+              "trianglesInside": 10,
+              "axisCutTriangles": 0,
+              "vertexId": 207,
+              "faceId": 337
+            },
+            "render": {
+              "vertexMinMm": 15.564,
+              "surfaceMinMm": -39.58,
+              "verticesInside": 0,
+              "trianglesInside": 8,
+              "axisCutTriangles": 0,
+              "vertexId": 472,
+              "faceId": 531
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 14.83,
+              "surfaceMinMm": 14.668,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 695
+            },
+            "render": {
+              "vertexMinMm": 19.382,
+              "surfaceMinMm": 4.467,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 317,
+              "faceId": 287
+            }
+          }
+        },
+        "postCPU": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -26.185,
+              "surfaceMinMm": -39.404,
+              "verticesInside": 2,
+              "trianglesInside": 10,
+              "axisCutTriangles": 0,
+              "vertexId": 207,
+              "faceId": 337
+            },
+            "render": {
+              "vertexMinMm": 15.564,
+              "surfaceMinMm": -39.58,
+              "verticesInside": 0,
+              "trianglesInside": 8,
+              "axisCutTriangles": 0,
+              "vertexId": 472,
+              "faceId": 531
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 14.83,
+              "surfaceMinMm": 14.668,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 695
+            },
+            "render": {
+              "vertexMinMm": 19.382,
+              "surfaceMinMm": 4.467,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 317,
+              "faceId": 287
+            }
+          }
+        },
+        "packedBake": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -26.154,
+              "surfaceMinMm": -39.4,
+              "verticesInside": 2,
+              "trianglesInside": 10,
+              "axisCutTriangles": 0,
+              "vertexId": 207,
+              "faceId": 337
+            },
+            "render": {
+              "vertexMinMm": 15.603,
+              "surfaceMinMm": -39.568,
+              "verticesInside": 0,
+              "trianglesInside": 8,
+              "axisCutTriangles": 0,
+              "vertexId": 472,
+              "faceId": 531
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 14.838,
+              "surfaceMinMm": 14.674,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 758
+            },
+            "render": {
+              "vertexMinMm": 19.343,
+              "surfaceMinMm": 4.462,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 317,
+              "faceId": 287
+            }
+          }
+        },
+        "released": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -41.975,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 3,
+              "trianglesInside": 14,
+              "axisCutTriangles": 1,
+              "vertexId": 207,
+              "faceId": 337
+            },
+            "render": {
+              "vertexMinMm": 17.929,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 0,
+              "trianglesInside": 9,
+              "axisCutTriangles": 1,
+              "vertexId": 475,
+              "faceId": 531
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 15.54,
+              "surfaceMinMm": 14.46,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 695
+            },
+            "render": {
+              "vertexMinMm": 19.053,
+              "surfaceMinMm": 5.052,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 317,
+              "faceId": 287
+            }
+          }
+        }
+      },
+      "maxRenderDifferenceMm": 0.00018
+    },
+    {
+      "f": 578,
+      "t": 19.266474000000002,
+      "parts": {
+        "guide": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 31.005,
+              "surfaceMinMm": 30.938,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 272,
+              "faceId": 465
+            },
+            "render": {
+              "vertexMinMm": 27.482,
+              "surfaceMinMm": 25.77,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 532,
+              "faceId": 899
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": -46.356,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 6,
+              "trianglesInside": 22,
+              "axisCutTriangles": 1,
+              "vertexId": 326,
+              "faceId": 570
+            },
+            "render": {
+              "vertexMinMm": -15.107,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 8,
+              "trianglesInside": 36,
+              "axisCutTriangles": 2,
+              "vertexId": 299,
+              "faceId": 288
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 8,
+              "skinEdges": 58,
+              "vertexDepthMm": 0.071,
+              "patchDepthMm": 19.869,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                297,
+                298,
+                299,
+                595,
+                597,
+                764,
+                765,
+                896,
+                900
+              ],
+              "vertexMaxId": 511,
+              "patchMaxFace": 765
+            },
+            "right": {
+              "garmentEdges": 18,
+              "skinEdges": 215,
+              "vertexDepthMm": 31.492,
+              "patchDepthMm": 47.724,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                286,
+                287,
+                288,
+                289,
+                290,
+                325,
+                804,
+                805,
+                806,
+                807,
+                887,
+                888,
+                889,
+                946,
+                947,
+                948,
+                962,
+                963,
+                964
+              ],
+              "vertexMaxId": 560,
+              "patchMaxFace": 288
+            }
+          }
+        },
+        "drive": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -37.97,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 3,
+              "trianglesInside": 14,
+              "axisCutTriangles": 1,
+              "vertexId": 207,
+              "faceId": 338
+            },
+            "render": {
+              "vertexMinMm": 5.037,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 0,
+              "trianglesInside": 10,
+              "axisCutTriangles": 1,
+              "vertexId": 475,
+              "faceId": 531
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 24.378,
+              "surfaceMinMm": 23.795,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 391,
+              "faceId": 695
+            },
+            "render": {
+              "vertexMinMm": 27.476,
+              "surfaceMinMm": 13.727,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 299,
+              "faceId": 289
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 18,
+              "skinEdges": 219,
+              "vertexDepthMm": 11.181,
+              "patchDepthMm": 47.012,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                63,
+                87,
+                88,
+                226,
+                227,
+                260,
+                261,
+                262,
+                263,
+                528,
+                529,
+                530,
+                531,
+                532,
+                533,
+                702,
+                703,
+                704,
+                705
+              ],
+              "vertexMaxId": 476,
+              "patchMaxFace": 531
+            },
+            "right": {
+              "garmentEdges": 0,
+              "skinEdges": 26,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 4.368,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                290
+              ],
+              "vertexMaxId": 0,
+              "patchMaxFace": 290
+            }
+          }
+        },
+        "postTransport": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -11.356,
+              "surfaceMinMm": -26.913,
+              "verticesInside": 1,
+              "trianglesInside": 7,
+              "axisCutTriangles": 0,
+              "vertexId": 240,
+              "faceId": 401
+            },
+            "render": {
+              "vertexMinMm": -1.097,
+              "surfaceMinMm": -29.333,
+              "verticesInside": 1,
+              "trianglesInside": 9,
+              "axisCutTriangles": 0,
+              "vertexId": 475,
+              "faceId": 530
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 6.425,
+              "surfaceMinMm": 3.763,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 326,
+              "faceId": 631
+            },
+            "render": {
+              "vertexMinMm": 1.021,
+              "surfaceMinMm": -9.073,
+              "verticesInside": 0,
+              "trianglesInside": 13,
+              "axisCutTriangles": 0,
+              "vertexId": 298,
+              "faceId": 287
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 26,
+              "skinEdges": 169,
+              "vertexDepthMm": 23.71,
+              "patchDepthMm": 44.336,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                226,
+                262,
+                263,
+                264,
+                265,
+                297,
+                298,
+                299,
+                300,
+                301,
+                528,
+                529,
+                530,
+                531,
+                532,
+                594,
+                595,
+                596,
+                597,
+                763,
+                764,
+                765,
+                766,
+                899,
+                900,
+                901,
+                902
+              ],
+              "vertexMaxId": 286,
+              "patchMaxFace": 530
+            },
+            "right": {
+              "garmentEdges": 6,
+              "skinEdges": 104,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 28.951,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                287,
+                288,
+                289,
+                804,
+                805,
+                946,
+                963,
+                964
+              ],
+              "vertexMaxId": 0,
+              "patchMaxFace": 288
+            }
+          }
+        },
+        "gpu": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 4.436,
+              "surfaceMinMm": -17.635,
+              "verticesInside": 0,
+              "trianglesInside": 3,
+              "axisCutTriangles": 0,
+              "vertexId": 239,
+              "faceId": 401
+            },
+            "render": {
+              "vertexMinMm": 4.262,
+              "surfaceMinMm": -19.475,
+              "verticesInside": 0,
+              "trianglesInside": 5,
+              "axisCutTriangles": 0,
+              "vertexId": 286,
+              "faceId": 530
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 1.423,
+              "surfaceMinMm": -3.498,
+              "verticesInside": 0,
+              "trianglesInside": 3,
+              "axisCutTriangles": 0,
+              "vertexId": 325,
+              "faceId": 569
+            },
+            "render": {
+              "vertexMinMm": 0.356,
+              "surfaceMinMm": -11.848,
+              "verticesInside": 0,
+              "trianglesInside": 13,
+              "axisCutTriangles": 0,
+              "vertexId": 298,
+              "faceId": 287
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 18,
+              "skinEdges": 147,
+              "vertexDepthMm": 23.247,
+              "patchDepthMm": 44.038,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                258,
+                262,
+                297,
+                298,
+                299,
+                300,
+                301,
+                528,
+                529,
+                530,
+                531,
+                595,
+                596,
+                597,
+                599,
+                764,
+                765,
+                766,
+                900
+              ],
+              "vertexMaxId": 286,
+              "patchMaxFace": 262
+            },
+            "right": {
+              "garmentEdges": 8,
+              "skinEdges": 136,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 29.96,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                286,
+                287,
+                288,
+                289,
+                804,
+                805,
+                887,
+                946,
+                963,
+                964
+              ],
+              "vertexMaxId": 0,
+              "patchMaxFace": 288
+            }
+          }
+        },
+        "afterRadial": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -24.812,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 2,
+              "trianglesInside": 11,
+              "axisCutTriangles": 1,
+              "vertexId": 208,
+              "faceId": 402
+            },
+            "render": {
+              "vertexMinMm": 0.429,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 0,
+              "trianglesInside": 8,
+              "axisCutTriangles": 2,
+              "vertexId": 475,
+              "faceId": 263
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 15.171,
+              "surfaceMinMm": 15.17,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 693
+            },
+            "render": {
+              "vertexMinMm": 16.294,
+              "surfaceMinMm": 7.346,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 317,
+              "faceId": 288
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 6,
+              "skinEdges": 196,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 48.455,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                226,
+                227,
+                262,
+                263,
+                530,
+                531,
+                532,
+                533
+              ],
+              "vertexMaxId": 0,
+              "patchMaxFace": 532
+            },
+            "right": {
+              "garmentEdges": 0,
+              "skinEdges": 22,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 1.63,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                288
+              ],
+              "vertexMaxId": 0,
+              "patchMaxFace": 288
+            }
+          }
+        },
+        "afterLengths": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -25.051,
+              "surfaceMinMm": -38.644,
+              "verticesInside": 2,
+              "trianglesInside": 10,
+              "axisCutTriangles": 0,
+              "vertexId": 207,
+              "faceId": 337
+            },
+            "render": {
+              "vertexMinMm": 15.293,
+              "surfaceMinMm": -38.948,
+              "verticesInside": 0,
+              "trianglesInside": 7,
+              "axisCutTriangles": 0,
+              "vertexId": 472,
+              "faceId": 531
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 15.171,
+              "surfaceMinMm": 15.17,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 693
+            },
+            "render": {
+              "vertexMinMm": 16.294,
+              "surfaceMinMm": 5.105,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 317,
+              "faceId": 287
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 19,
+              "skinEdges": 191,
+              "vertexDepthMm": 4.957,
+              "patchDepthMm": 45.106,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                86,
+                87,
+                226,
+                258,
+                259,
+                260,
+                261,
+                262,
+                263,
+                528,
+                529,
+                530,
+                531,
+                532,
+                533,
+                599,
+                704,
+                705,
+                706,
+                707
+              ],
+              "vertexMaxId": 472,
+              "patchMaxFace": 531
+            },
+            "right": {
+              "garmentEdges": 1,
+              "skinEdges": 34,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 3.29,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                288,
+                289
+              ],
+              "vertexMaxId": 0,
+              "patchMaxFace": 288
+            }
+          }
+        },
+        "postCPU": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -25.051,
+              "surfaceMinMm": -38.644,
+              "verticesInside": 2,
+              "trianglesInside": 10,
+              "axisCutTriangles": 0,
+              "vertexId": 207,
+              "faceId": 337
+            },
+            "render": {
+              "vertexMinMm": 15.293,
+              "surfaceMinMm": -38.948,
+              "verticesInside": 0,
+              "trianglesInside": 7,
+              "axisCutTriangles": 0,
+              "vertexId": 472,
+              "faceId": 531
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 15.171,
+              "surfaceMinMm": 15.17,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 693
+            },
+            "render": {
+              "vertexMinMm": 16.294,
+              "surfaceMinMm": 5.105,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 317,
+              "faceId": 287
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 19,
+              "skinEdges": 191,
+              "vertexDepthMm": 4.957,
+              "patchDepthMm": 45.106,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                86,
+                87,
+                226,
+                258,
+                259,
+                260,
+                261,
+                262,
+                263,
+                528,
+                529,
+                530,
+                531,
+                532,
+                533,
+                599,
+                704,
+                705,
+                706,
+                707
+              ],
+              "vertexMaxId": 472,
+              "patchMaxFace": 531
+            },
+            "right": {
+              "garmentEdges": 1,
+              "skinEdges": 34,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 3.29,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                288,
+                289
+              ],
+              "vertexMaxId": 0,
+              "patchMaxFace": 288
+            }
+          }
+        },
+        "packedBake": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -25.082,
+              "surfaceMinMm": -38.656,
+              "verticesInside": 2,
+              "trianglesInside": 10,
+              "axisCutTriangles": 0,
+              "vertexId": 207,
+              "faceId": 337
+            },
+            "render": {
+              "vertexMinMm": 15.293,
+              "surfaceMinMm": -38.936,
+              "verticesInside": 0,
+              "trianglesInside": 7,
+              "axisCutTriangles": 0,
+              "vertexId": 472,
+              "faceId": 531
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 15.231,
+              "surfaceMinMm": 15.23,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 693
+            },
+            "render": {
+              "vertexMinMm": 16.263,
+              "surfaceMinMm": 5.135,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 317,
+              "faceId": 287
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 19,
+              "skinEdges": 193,
+              "vertexDepthMm": 4.976,
+              "patchDepthMm": 45.107,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                86,
+                87,
+                226,
+                258,
+                259,
+                260,
+                261,
+                262,
+                263,
+                528,
+                529,
+                530,
+                531,
+                532,
+                533,
+                599,
+                704,
+                705,
+                706,
+                707
+              ],
+              "vertexMaxId": 472,
+              "patchMaxFace": 531
+            },
+            "right": {
+              "garmentEdges": 1,
+              "skinEdges": 34,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 3.284,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                288,
+                289
+              ],
+              "vertexMaxId": 0,
+              "patchMaxFace": 288
+            }
+          }
+        },
+        "released": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -40.786,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 3,
+              "trianglesInside": 14,
+              "axisCutTriangles": 1,
+              "vertexId": 207,
+              "faceId": 338
+            },
+            "render": {
+              "vertexMinMm": 19.254,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 0,
+              "trianglesInside": 9,
+              "axisCutTriangles": 1,
+              "vertexId": 475,
+              "faceId": 531
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 15.594,
+              "surfaceMinMm": 15.207,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 756
+            },
+            "render": {
+              "vertexMinMm": 16.366,
+              "surfaceMinMm": 5.396,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 317,
+              "faceId": 287
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 10,
+              "skinEdges": 226,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 46.809,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                226,
+                260,
+                261,
+                262,
+                263,
+                528,
+                529,
+                530,
+                531,
+                532,
+                533,
+                704
+              ],
+              "vertexMaxId": 0,
+              "patchMaxFace": 531
+            },
+            "right": {
+              "garmentEdges": 1,
+              "skinEdges": 34,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 3.175,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                288,
+                289
+              ],
+              "vertexMaxId": 0,
+              "patchMaxFace": 288
+            }
+          }
+        }
+      },
+      "maxRenderDifferenceMm": 0.00016
+    },
+    {
+      "f": 579,
+      "t": 19.299807,
+      "parts": {
+        "guide": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 30.578,
+              "surfaceMinMm": 30.481,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 272,
+              "faceId": 465
+            },
+            "render": {
+              "vertexMinMm": 26.974,
+              "surfaceMinMm": 25.363,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 532,
+              "faceId": 901
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": -43.639,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 6,
+              "trianglesInside": 22,
+              "axisCutTriangles": 1,
+              "vertexId": 326,
+              "faceId": 634
+            },
+            "render": {
+              "vertexMinMm": -19.126,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 9,
+              "trianglesInside": 37,
+              "axisCutTriangles": 2,
+              "vertexId": 299,
+              "faceId": 288
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 7,
+              "skinEdges": 58,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 20.033,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                297,
+                298,
+                299,
+                597,
+                765,
+                766,
+                896,
+                900
+              ],
+              "vertexMaxId": 0,
+              "patchMaxFace": 766
+            },
+            "right": {
+              "garmentEdges": 22,
+              "skinEdges": 221,
+              "vertexDepthMm": 27.374,
+              "patchDepthMm": 48.101,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                286,
+                287,
+                288,
+                289,
+                290,
+                325,
+                326,
+                327,
+                804,
+                805,
+                806,
+                807,
+                822,
+                887,
+                888,
+                889,
+                946,
+                947,
+                948,
+                962,
+                963,
+                964
+              ],
+              "vertexMaxId": 560,
+              "patchMaxFace": 288
+            }
+          }
+        },
+        "drive": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -36.893,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 3,
+              "trianglesInside": 14,
+              "axisCutTriangles": 1,
+              "vertexId": 207,
+              "faceId": 338
+            },
+            "render": {
+              "vertexMinMm": 4.151,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 0,
+              "trianglesInside": 9,
+              "axisCutTriangles": 1,
+              "vertexId": 476,
+              "faceId": 531
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 23.658,
+              "surfaceMinMm": 23.41,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 391,
+              "faceId": 695
+            },
+            "render": {
+              "vertexMinMm": 26.862,
+              "surfaceMinMm": 13.756,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 299,
+              "faceId": 289
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 18,
+              "skinEdges": 222,
+              "vertexDepthMm": 12.321,
+              "patchDepthMm": 47.448,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                63,
+                87,
+                88,
+                226,
+                227,
+                260,
+                261,
+                262,
+                263,
+                528,
+                529,
+                530,
+                531,
+                532,
+                533,
+                702,
+                703,
+                704,
+                705
+              ],
+              "vertexMaxId": 476,
+              "patchMaxFace": 531
+            },
+            "right": {
+              "garmentEdges": 0,
+              "skinEdges": 36,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 6.923,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                290
+              ],
+              "vertexMaxId": 0,
+              "patchMaxFace": 290
+            }
+          }
+        },
+        "postTransport": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -6.205,
+              "surfaceMinMm": -26.454,
+              "verticesInside": 1,
+              "trianglesInside": 7,
+              "axisCutTriangles": 0,
+              "vertexId": 240,
+              "faceId": 401
+            },
+            "render": {
+              "vertexMinMm": -1.361,
+              "surfaceMinMm": -29.849,
+              "verticesInside": 1,
+              "trianglesInside": 9,
+              "axisCutTriangles": 0,
+              "vertexId": 475,
+              "faceId": 530
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 5.629,
+              "surfaceMinMm": -0.876,
+              "verticesInside": 0,
+              "trianglesInside": 1,
+              "axisCutTriangles": 0,
+              "vertexId": 325,
+              "faceId": 569
+            },
+            "render": {
+              "vertexMinMm": 3.351,
+              "surfaceMinMm": -9.591,
+              "verticesInside": 0,
+              "trianglesInside": 7,
+              "axisCutTriangles": 0,
+              "vertexId": 298,
+              "faceId": 287
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 24,
+              "skinEdges": 163,
+              "vertexDepthMm": 21.5,
+              "patchDepthMm": 44.109,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                226,
+                258,
+                262,
+                263,
+                264,
+                265,
+                297,
+                298,
+                299,
+                300,
+                301,
+                528,
+                529,
+                530,
+                531,
+                532,
+                594,
+                595,
+                596,
+                597,
+                599,
+                764,
+                765,
+                766,
+                900
+              ],
+              "vertexMaxId": 286,
+              "patchMaxFace": 530
+            },
+            "right": {
+              "garmentEdges": 6,
+              "skinEdges": 115,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 30.262,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                287,
+                288,
+                289,
+                804,
+                805,
+                946,
+                963,
+                964
+              ],
+              "vertexMaxId": 0,
+              "patchMaxFace": 288
+            }
+          }
+        },
+        "gpu": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 5.226,
+              "surfaceMinMm": -10.999,
+              "verticesInside": 0,
+              "trianglesInside": 4,
+              "axisCutTriangles": 0,
+              "vertexId": 240,
+              "faceId": 401
+            },
+            "render": {
+              "vertexMinMm": 8.517,
+              "surfaceMinMm": -12.915,
+              "verticesInside": 0,
+              "trianglesInside": 5,
+              "axisCutTriangles": 0,
+              "vertexId": 471,
+              "faceId": 530
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 4.994,
+              "surfaceMinMm": 1.321,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 326,
+              "faceId": 569
+            },
+            "render": {
+              "vertexMinMm": 0.033,
+              "surfaceMinMm": -9.814,
+              "verticesInside": 0,
+              "trianglesInside": 13,
+              "axisCutTriangles": 0,
+              "vertexId": 298,
+              "faceId": 287
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 18,
+              "skinEdges": 127,
+              "vertexDepthMm": 36.687,
+              "patchDepthMm": 44.165,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                262,
+                297,
+                298,
+                299,
+                300,
+                301,
+                528,
+                529,
+                530,
+                531,
+                532,
+                594,
+                595,
+                596,
+                597,
+                764,
+                765,
+                766,
+                900
+              ],
+              "vertexMaxId": 286,
+              "patchMaxFace": 262
+            },
+            "right": {
+              "garmentEdges": 7,
+              "skinEdges": 139,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 30.175,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                285,
+                286,
+                287,
+                288,
+                289,
+                804,
+                805,
+                946,
+                963,
+                964
+              ],
+              "vertexMaxId": 0,
+              "patchMaxFace": 288
+            }
+          }
+        },
+        "afterRadial": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -26.164,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 2,
+              "trianglesInside": 11,
+              "axisCutTriangles": 1,
+              "vertexId": 208,
+              "faceId": 402
+            },
+            "render": {
+              "vertexMinMm": 2.152,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 0,
+              "trianglesInside": 7,
+              "axisCutTriangles": 2,
+              "vertexId": 475,
+              "faceId": 263
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 15.481,
+              "surfaceMinMm": 13.886,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 756
+            },
+            "render": {
+              "vertexMinMm": 18.223,
+              "surfaceMinMm": 7.089,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 317,
+              "faceId": 288
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 6,
+              "skinEdges": 197,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 48.855,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                226,
+                227,
+                262,
+                263,
+                530,
+                531,
+                532,
+                533
+              ],
+              "vertexMaxId": 0,
+              "patchMaxFace": 532
+            },
+            "right": {
+              "garmentEdges": 1,
+              "skinEdges": 18,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 1.265,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                288,
+                289
+              ],
+              "vertexMaxId": 0,
+              "patchMaxFace": 288
+            }
+          }
+        },
+        "afterLengths": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -25.014,
+              "surfaceMinMm": -38.874,
+              "verticesInside": 2,
+              "trianglesInside": 10,
+              "axisCutTriangles": 0,
+              "vertexId": 207,
+              "faceId": 337
+            },
+            "render": {
+              "vertexMinMm": 15.147,
+              "surfaceMinMm": -39.374,
+              "verticesInside": 0,
+              "trianglesInside": 8,
+              "axisCutTriangles": 0,
+              "vertexId": 472,
+              "faceId": 531
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 15.481,
+              "surfaceMinMm": 13.886,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 756
+            },
+            "render": {
+              "vertexMinMm": 18.309,
+              "surfaceMinMm": 5.274,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 317,
+              "faceId": 288
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 19,
+              "skinEdges": 192,
+              "vertexDepthMm": 4.927,
+              "patchDepthMm": 44.924,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                86,
+                87,
+                226,
+                258,
+                259,
+                260,
+                261,
+                262,
+                263,
+                528,
+                529,
+                530,
+                531,
+                532,
+                533,
+                599,
+                704,
+                705,
+                706,
+                707
+              ],
+              "vertexMaxId": 472,
+              "patchMaxFace": 531
+            },
+            "right": {
+              "garmentEdges": 1,
+              "skinEdges": 30,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 2.604,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                288,
+                289
+              ],
+              "vertexMaxId": 0,
+              "patchMaxFace": 289
+            }
+          }
+        },
+        "postCPU": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -25.014,
+              "surfaceMinMm": -38.874,
+              "verticesInside": 2,
+              "trianglesInside": 10,
+              "axisCutTriangles": 0,
+              "vertexId": 207,
+              "faceId": 337
+            },
+            "render": {
+              "vertexMinMm": 15.147,
+              "surfaceMinMm": -39.374,
+              "verticesInside": 0,
+              "trianglesInside": 8,
+              "axisCutTriangles": 0,
+              "vertexId": 472,
+              "faceId": 531
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 15.481,
+              "surfaceMinMm": 13.886,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 756
+            },
+            "render": {
+              "vertexMinMm": 18.309,
+              "surfaceMinMm": 5.274,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 317,
+              "faceId": 288
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 19,
+              "skinEdges": 192,
+              "vertexDepthMm": 4.927,
+              "patchDepthMm": 44.924,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                86,
+                87,
+                226,
+                258,
+                259,
+                260,
+                261,
+                262,
+                263,
+                528,
+                529,
+                530,
+                531,
+                532,
+                533,
+                599,
+                704,
+                705,
+                706,
+                707
+              ],
+              "vertexMaxId": 472,
+              "patchMaxFace": 531
+            },
+            "right": {
+              "garmentEdges": 1,
+              "skinEdges": 30,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 2.604,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                288,
+                289
+              ],
+              "vertexMaxId": 0,
+              "patchMaxFace": 289
+            }
+          }
+        },
+        "packedBake": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -25.038,
+              "surfaceMinMm": -38.861,
+              "verticesInside": 2,
+              "trianglesInside": 10,
+              "axisCutTriangles": 0,
+              "vertexId": 207,
+              "faceId": 337
+            },
+            "render": {
+              "vertexMinMm": 15.165,
+              "surfaceMinMm": -39.346,
+              "verticesInside": 0,
+              "trianglesInside": 8,
+              "axisCutTriangles": 0,
+              "vertexId": 472,
+              "faceId": 531
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 15.5,
+              "surfaceMinMm": 13.864,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 756
+            },
+            "render": {
+              "vertexMinMm": 18.292,
+              "surfaceMinMm": 5.279,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 317,
+              "faceId": 288
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 19,
+              "skinEdges": 196,
+              "vertexDepthMm": 4.951,
+              "patchDepthMm": 44.918,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                86,
+                87,
+                226,
+                258,
+                259,
+                260,
+                261,
+                262,
+                263,
+                528,
+                529,
+                530,
+                531,
+                532,
+                533,
+                599,
+                704,
+                705,
+                706,
+                707
+              ],
+              "vertexMaxId": 472,
+              "patchMaxFace": 531
+            },
+            "right": {
+              "garmentEdges": 1,
+              "skinEdges": 30,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 2.585,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                288,
+                289
+              ],
+              "vertexMaxId": 0,
+              "patchMaxFace": 289
+            }
+          }
+        },
+        "released": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -39.253,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 3,
+              "trianglesInside": 14,
+              "axisCutTriangles": 1,
+              "vertexId": 207,
+              "faceId": 338
+            },
+            "render": {
+              "vertexMinMm": 18.661,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 0,
+              "trianglesInside": 9,
+              "axisCutTriangles": 1,
+              "vertexId": 476,
+              "faceId": 531
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 15.576,
+              "surfaceMinMm": 14.048,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 756
+            },
+            "render": {
+              "vertexMinMm": 18.42,
+              "surfaceMinMm": 5.624,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 317,
+              "faceId": 288
+            }
+          },
+          "skin": {
+            "left": {
+              "garmentEdges": 10,
+              "skinEdges": 225,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 46.288,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                226,
+                260,
+                261,
+                262,
+                263,
+                528,
+                529,
+                530,
+                531,
+                532,
+                533,
+                704
+              ],
+              "vertexMaxId": 0,
+              "patchMaxFace": 531
+            },
+            "right": {
+              "garmentEdges": 1,
+              "skinEdges": 32,
+              "vertexDepthMm": 0.0,
+              "patchDepthMm": 2.644,
+              "minVertexClearanceMm": 0,
+              "clothFaceIds": [
+                288,
+                289
+              ],
+              "vertexMaxId": 0,
+              "patchMaxFace": 289
+            }
+          }
+        }
+      },
+      "maxRenderDifferenceMm": 0.00018
+    },
+    {
+      "f": 580,
+      "t": 19.33314,
+      "parts": {
+        "guide": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 30.91,
+              "surfaceMinMm": 30.832,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 272,
+              "faceId": 464
+            },
+            "render": {
+              "vertexMinMm": 27.251,
+              "surfaceMinMm": 25.691,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 532,
+              "faceId": 899
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": -40.714,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 6,
+              "trianglesInside": 22,
+              "axisCutTriangles": 1,
+              "vertexId": 326,
+              "faceId": 634
+            },
+            "render": {
+              "vertexMinMm": -21.753,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 9,
+              "trianglesInside": 37,
+              "axisCutTriangles": 2,
+              "vertexId": 299,
+              "faceId": 289
+            }
+          }
+        },
+        "drive": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -37.127,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 3,
+              "trianglesInside": 14,
+              "axisCutTriangles": 1,
+              "vertexId": 207,
+              "faceId": 338
+            },
+            "render": {
+              "vertexMinMm": 4.352,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 0,
+              "trianglesInside": 10,
+              "axisCutTriangles": 1,
+              "vertexId": 476,
+              "faceId": 531
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 23.072,
+              "surfaceMinMm": 22.999,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 391,
+              "faceId": 695
+            },
+            "render": {
+              "vertexMinMm": 26.56,
+              "surfaceMinMm": 13.832,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 299,
+              "faceId": 289
+            }
+          }
+        },
+        "postTransport": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -7.343,
+              "surfaceMinMm": -24.116,
+              "verticesInside": 1,
+              "trianglesInside": 7,
+              "axisCutTriangles": 0,
+              "vertexId": 240,
+              "faceId": 401
+            },
+            "render": {
+              "vertexMinMm": -1.474,
+              "surfaceMinMm": -26.577,
+              "verticesInside": 1,
+              "trianglesInside": 9,
+              "axisCutTriangles": 0,
+              "vertexId": 475,
+              "faceId": 530
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 5.552,
+              "surfaceMinMm": 3.097,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 326,
+              "faceId": 569
+            },
+            "render": {
+              "vertexMinMm": 2.855,
+              "surfaceMinMm": -9.832,
+              "verticesInside": 0,
+              "trianglesInside": 6,
+              "axisCutTriangles": 0,
+              "vertexId": 298,
+              "faceId": 288
+            }
+          }
+        },
+        "gpu": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": 2.05,
+              "surfaceMinMm": -16.778,
+              "verticesInside": 0,
+              "trianglesInside": 4,
+              "axisCutTriangles": 0,
+              "vertexId": 239,
+              "faceId": 401
+            },
+            "render": {
+              "vertexMinMm": 2.72,
+              "surfaceMinMm": -16.829,
+              "verticesInside": 0,
+              "trianglesInside": 6,
+              "axisCutTriangles": 0,
+              "vertexId": 471,
+              "faceId": 530
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 2.665,
+              "surfaceMinMm": -1.866,
+              "verticesInside": 0,
+              "trianglesInside": 2,
+              "axisCutTriangles": 0,
+              "vertexId": 389,
+              "faceId": 755
+            },
+            "render": {
+              "vertexMinMm": -1.604,
+              "surfaceMinMm": -11.287,
+              "verticesInside": 1,
+              "trianglesInside": 14,
+              "axisCutTriangles": 0,
+              "vertexId": 298,
+              "faceId": 288
+            }
+          }
+        },
+        "afterRadial": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -27.032,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 2,
+              "trianglesInside": 11,
+              "axisCutTriangles": 1,
+              "vertexId": 208,
+              "faceId": 402
+            },
+            "render": {
+              "vertexMinMm": 5.364,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 0,
+              "trianglesInside": 7,
+              "axisCutTriangles": 2,
+              "vertexId": 475,
+              "faceId": 263
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 15.572,
+              "surfaceMinMm": 13.75,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 695
+            },
+            "render": {
+              "vertexMinMm": 17.665,
+              "surfaceMinMm": 6.835,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 299,
+              "faceId": 288
+            }
+          }
+        },
+        "afterLengths": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -24.427,
+              "surfaceMinMm": -38.371,
+              "verticesInside": 2,
+              "trianglesInside": 10,
+              "axisCutTriangles": 0,
+              "vertexId": 207,
+              "faceId": 337
+            },
+            "render": {
+              "vertexMinMm": 14.855,
+              "surfaceMinMm": -38.886,
+              "verticesInside": 0,
+              "trianglesInside": 7,
+              "axisCutTriangles": 0,
+              "vertexId": 472,
+              "faceId": 531
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 15.572,
+              "surfaceMinMm": 13.754,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 695
+            },
+            "render": {
+              "vertexMinMm": 18.552,
+              "surfaceMinMm": 5.033,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 299,
+              "faceId": 288
+            }
+          }
+        },
+        "postCPU": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -24.427,
+              "surfaceMinMm": -38.371,
+              "verticesInside": 2,
+              "trianglesInside": 10,
+              "axisCutTriangles": 0,
+              "vertexId": 207,
+              "faceId": 337
+            },
+            "render": {
+              "vertexMinMm": 14.855,
+              "surfaceMinMm": -38.886,
+              "verticesInside": 0,
+              "trianglesInside": 7,
+              "axisCutTriangles": 0,
+              "vertexId": 472,
+              "faceId": 531
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 15.572,
+              "surfaceMinMm": 13.754,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 695
+            },
+            "render": {
+              "vertexMinMm": 18.552,
+              "surfaceMinMm": 5.033,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 299,
+              "faceId": 288
+            }
+          }
+        },
+        "packedBake": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -24.461,
+              "surfaceMinMm": -38.381,
+              "verticesInside": 2,
+              "trianglesInside": 10,
+              "axisCutTriangles": 0,
+              "vertexId": 207,
+              "faceId": 337
+            },
+            "render": {
+              "vertexMinMm": 14.824,
+              "surfaceMinMm": -38.863,
+              "verticesInside": 0,
+              "trianglesInside": 7,
+              "axisCutTriangles": 0,
+              "vertexId": 472,
+              "faceId": 531
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 15.567,
+              "surfaceMinMm": 13.761,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 695
+            },
+            "render": {
+              "vertexMinMm": 18.547,
+              "surfaceMinMm": 5.033,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 299,
+              "faceId": 288
+            }
+          }
+        },
+        "released": {
+          "l calf": {
+            "proxy": {
+              "vertexMinMm": -38.214,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 3,
+              "trianglesInside": 14,
+              "axisCutTriangles": 1,
+              "vertexId": 207,
+              "faceId": 338
+            },
+            "render": {
+              "vertexMinMm": 18.429,
+              "surfaceMinMm": -48.0,
+              "verticesInside": 0,
+              "trianglesInside": 9,
+              "axisCutTriangles": 1,
+              "vertexId": 476,
+              "faceId": 531
+            }
+          },
+          "r calf": {
+            "proxy": {
+              "vertexMinMm": 15.465,
+              "surfaceMinMm": 14.886,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 390,
+              "faceId": 695
+            },
+            "render": {
+              "vertexMinMm": 19.068,
+              "surfaceMinMm": 5.306,
+              "verticesInside": 0,
+              "trianglesInside": 0,
+              "axisCutTriangles": 0,
+              "vertexId": 299,
+              "faceId": 288
+            }
+          }
+        }
+      },
+      "maxRenderDifferenceMm": 0.00016
+    }
+  ]
+}

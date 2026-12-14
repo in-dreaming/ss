@@ -1,0 +1,114 @@
+{
+  "sourceSize": [
+    2720,
+    1530
+  ],
+  "referenceFrame": [
+    1440,
+    810
+  ],
+  "shadowProfiles": [
+    {
+      "x": 1240,
+      "insideY": [
+        737,
+        779
+      ],
+      "insideLinearY": 0.02561874682208557,
+      "outsideLinearY": 0.1632067334243376,
+      "insideToOutside": 0.1569711389019521
+    },
+    {
+      "x": 1280,
+      "insideY": [
+        742,
+        787
+      ],
+      "insideLinearY": 0.027730018754508607,
+      "outsideLinearY": 0.15245392848679837,
+      "insideToOutside": 0.18189113937401663
+    },
+    {
+      "x": 1320,
+      "insideY": [
+        753,
+        786
+      ],
+      "insideLinearY": 0.03312091313663305,
+      "outsideLinearY": 0.1514134126198323,
+      "insideToOutside": 0.21874490881328193
+    },
+    {
+      "x": 1360,
+      "insideY": [
+        763,
+        789
+      ],
+      "insideLinearY": 0.028399624919737486,
+      "outsideLinearY": 0.20711868535230493,
+      "insideToOutside": 0.13711763799306792
+    }
+  ],
+  "photoShadowProfiles": [
+    {
+      "x": 1240,
+      "insideY": [
+        737,
+        779
+      ],
+      "insideLinearY": 0.012108115936136692,
+      "outsideLinearY": 0.17602696249045688,
+      "insideToOutside": 0.06878557560063062
+    },
+    {
+      "x": 1280,
+      "insideY": [
+        742,
+        787
+      ],
+      "insideLinearY": 0.012916905835622458,
+      "outsideLinearY": 0.1655013366555127,
+      "insideToOutside": 0.07804713905428272
+    },
+    {
+      "x": 1320,
+      "insideY": [
+        753,
+        786
+      ],
+      "insideLinearY": 0.0160007216415172,
+      "outsideLinearY": 0.16450585032630127,
+      "insideToOutside": 0.0972653653944792
+    },
+    {
+      "x": 1360,
+      "insideY": [
+        763,
+        789
+      ],
+      "insideLinearY": 0.01437923930990145,
+      "outsideLinearY": 0.2057944940685779,
+      "insideToOutside": 0.06987183682917089
+    }
+  ],
+  "featureRegistration": {
+    "engravedLetters": {
+      "uniqueInliers": 22,
+      "units": "pixels at 1440x810",
+      "median": 0.26840363517382615,
+      "p90": 0.4145251893095393
+    },
+    "prayerFlags": {
+      "uniqueInliers": 666,
+      "units": "pixels at 1440x810",
+      "median": 0.254832333603622,
+      "p90": 0.6121007791657
+    },
+    "centralPass": {
+      "uniqueInliers": 1530,
+      "units": "pixels at 1440x810",
+      "median": 0.2335148105121836,
+      "p90": 0.5030273376614194
+    }
+  }
+}

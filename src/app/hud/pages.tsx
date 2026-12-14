@@ -238,6 +238,7 @@ export function ScenePage({ ctx }: { ctx: PageCtx }): ReactElement {
 
       <Section title="场景列表" defaultOpen badge={`${ctx.scenes.length}`}>
         <DD ctx={ctx} id="sc-scene" label="快速选择" value={ctx.selectedScene} options={sceneOptions(ctx)} onSelect={actions.onSceneSelect} />
+        <a className="entity-btn" href="?scene=alpine-pass">雪山垭口 · 交互天气面板 ↗</a>
         <ul className="entity-list">
           {ctx.scenes.map((scene) => (
             <li key={scene.sceneId} className={`entity-card ${s.sceneId === scene.sceneId ? 'active' : ''}`}>

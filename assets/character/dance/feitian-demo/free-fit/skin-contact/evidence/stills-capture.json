@@ -1,0 +1,48 @@
+{
+  "mode": "stills",
+  "current": {
+    "track": "faf9381dc552761a74ff6773839fd4e195cd93663bbd62e447530d2309d93bbf",
+    "base": "c9bc916d1e1002c4e0ef50fc0187a45f3398ea8a63c9256ced448a4f1a83cdc6",
+    "frames": 745,
+    "step": 0.033333
+  },
+  "previous": {
+    "track": null,
+    "base": "c9bc916d1e1002c4e0ef50fc0187a45f3398ea8a63c9256ced448a4f1a83cdc6",
+    "frames": 745,
+    "step": 0.033333
+  },
+  "views": [
+    [
+      3.17,
+      "rightShin",
+      "右下腿和脚踝",
+      "right-3.17"
+    ],
+    [
+      11.77,
+      "leftShin",
+      "左下腿和脚踝",
+      "left-11.77"
+    ],
+    [
+      14.6,
+      "legs",
+      "高抬右腿",
+      "kick-14.60"
+    ],
+    [
+      19.266474,
+      "calf",
+      "第 579 帧",
+      "frame579"
+    ]
+  ],
+  "renderedFrames": 4,
+  "assets": {
+    "right-3.17.jpg": "2783dbcb25e3554fb51612c4911500af58b2dceb54afe98e6e19f5fb3875ab63",
+    "left-11.77.jpg": "2afb7b37bf35d3e54d88fa8e1acf8862e61afeaf5296d9c31a5fc3f809e23851",
+    "kick-14.60.jpg": "49ee2dfbeab0437dfbd023eb1036aa0458f224fd80d38551a444b44175e0fdff",
+    "frame579.jpg": "9744a6283c47267f2a6501c08860194e4cf19ce681adc8776040a181e6bde597"
+  }
+}

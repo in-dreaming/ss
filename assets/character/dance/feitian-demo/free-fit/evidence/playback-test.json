@@ -1,0 +1,19 @@
+{
+  "frames": 745,
+  "duration": 24.799752,
+  "fullFramesChecked": 745,
+  "vertices": [
+    671,
+    1248
+  ],
+  "modeDifferencePeakMetresAt11_97": {
+    "split-skirt": 0.14843160558246993,
+    "long-ribbon": 0.16341080169003866
+  },
+  "repeatErr": 0,
+  "cacheSha256": "c9bc916d1e1002c4e0ef50fc0187a45f3398ea8a63c9256ced448a4f1a83cdc6",
+  "renderSha256": "6f45c061fc57707900b56f2697f731467da1c72b4cbd995188ee56df41611094",
+  "transferSha256": "32e55dac417f2266852916f59ea14ccd465b6d8c3f96ad303e1a0181b202c0a0",
+  "playerSha256": "ee596751a14965d104a7f256a57e19264fd185e82c5719e73ae7bcdfb3944dd6",
+  "consoleErrors": []
+}

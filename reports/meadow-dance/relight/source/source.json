@@ -1,0 +1,38 @@
+{
+  "role": "Approximate spatially registered sRGB diffuse texture for runtime relighting of the pass.",
+  "input": "scenes/meadow_dance/backgrounds/mani-pass-valley.jpg",
+  "inputSha256": "b8489080aad7bd7e5b387be68a7091e99c449d1732666317a72b350fc3fa1ba3",
+  "output": "scenes/meadow_dance/backgrounds/mani-pass-albedo.jpg",
+  "outputSha256": "ba1522e5db51af13f56728b6627eb20f56f690293fb1c342aa7eef94c35d7fdb",
+  "outputSize": [
+    2720,
+    1530
+  ],
+  "generator": "gflow-cli 0.116.0",
+  "model": "BELUGA_THINKING_MED (Nano Banana 3)",
+  "candidates": [
+    {
+      "receipt": "gflow.json",
+      "selected": false,
+      "reason": "First strict geometry-preservation edit retained the original cast shadow."
+    },
+    {
+      "receipt": "overcast-gflow.json",
+      "selected": true,
+      "role": "Full-frame diffuse weather edit."
+    },
+    {
+      "receipt": "cairn-gflow.json",
+      "selected": true,
+      "role": "Independent 16:9 close-up of the overcast plate, mapped to its known original pixel rectangle."
+    }
+  ],
+  "prepare": "python tools/scene-generation/prepare-pass-albedo.py",
+  "verify": "python tools/scene-generation/verify-pass-albedo.py scenes/meadow_dance/backgrounds/mani-pass-albedo.jpg --output reports/meadow-dance/relight/source/verification.json --comparison reports/meadow-dance/relight/source/final-comparison.jpg",
+  "method": "NB3 full-frame diffuse edit + exposure-matched NB3 close-up. Smooth linear exposure lift estimated from the changes vs the source, same-material floor irradiance estimation and directional thin-shadow removal, and an approximate diffuse inverse based on the registered normals and known morning lighting. No image warp into new camera coordinates.",
+  "limitations": [
+    "Single generated view: reflectance and occlusion are not uniquely determined. Soil/stone/grass changes in the former cairn shadow are model estimates.",
+    "Near-stone cast edges are strongly attenuated rather than perfectly unobservable. The stone-luminance statistics mix stone colours, original lighting remnants, ambient occlusion and relief.",
+    "The second NB3 edit generated an overcast sky. Cloud texture and some distant summit haze differ; close-up flags and engraving and sampled ridge details retain camera registration."
+  ]
+}

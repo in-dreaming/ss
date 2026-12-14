@@ -1,0 +1,274 @@
+{
+  "schema": "ss-eve-ponytail-nedo/1",
+  "file": "centers.f32.bin",
+  "frameCount": 745,
+  "frameTime": 0.033333,
+  "stationCount": 32,
+  "restCenters": [
+    [
+      -0.04948,
+      0.15793,
+      -0.0702
+    ],
+    [
+      -0.0447283,
+      0.1456458,
+      -0.1188843
+    ],
+    [
+      -0.0525512,
+      0.1281712,
+      -0.1642945
+    ],
+    [
+      -0.0677606,
+      0.1076477,
+      -0.2077814
+    ],
+    [
+      -0.0707407,
+      0.0675736,
+      -0.2317282
+    ],
+    [
+      -0.0689638,
+      0.0198945,
+      -0.2480742
+    ],
+    [
+      -0.0662773,
+      -0.0283292,
+      -0.2613214
+    ],
+    [
+      -0.0605878,
+      -0.078351,
+      -0.2643386
+    ],
+    [
+      -0.0548983,
+      -0.1283727,
+      -0.2673557
+    ],
+    [
+      -0.0505554,
+      -0.1784482,
+      -0.2688475
+    ],
+    [
+      -0.0510888,
+      -0.2287185,
+      -0.2648158
+    ],
+    [
+      -0.0516222,
+      -0.2789889,
+      -0.260784
+    ],
+    [
+      -0.0522695,
+      -0.3292568,
+      -0.2568029
+    ],
+    [
+      -0.0566994,
+      -0.3794439,
+      -0.2545067
+    ],
+    [
+      -0.0611293,
+      -0.429631,
+      -0.2522106
+    ],
+    [
+      -0.0654897,
+      -0.4797976,
+      -0.2518315
+    ],
+    [
+      -0.0697029,
+      -0.5299204,
+      -0.2555194
+    ],
+    [
+      -0.073916,
+      -0.5800432,
+      -0.2592074
+    ],
+    [
+      -0.0781291,
+      -0.630166,
+      -0.2628953
+    ],
+    [
+      -0.0820811,
+      -0.6803775,
+      -0.2611015
+    ],
+    [
+      -0.0860018,
+      -0.7305997,
+      -0.2586506
+    ],
+    [
+      -0.0899224,
+      -0.7808219,
+      -0.2561998
+    ],
+    [
+      -0.081373,
+      -0.8295479,
+      -0.2637084
+    ],
+    [
+      -0.0769768,
+      -0.8791404,
+      -0.2663614
+    ],
+    [
+      -0.0746477,
+      -0.9293608,
+      -0.2634746
+    ],
+    [
+      -0.0682198,
+      -0.979042,
+      -0.2582607
+    ],
+    [
+      -0.0590607,
+      -1.0280774,
+      -0.2510095
+    ],
+    [
+      -0.0494234,
+      -1.0774463,
+      -0.24756
+    ],
+    [
+      -0.0507852,
+      -1.1277071,
+      -0.2515147
+    ],
+    [
+      -0.0472327,
+      -1.1770379,
+      -0.2609965
+    ],
+    [
+      -0.060452,
+      -1.2143786,
+      -0.240021
+    ],
+    [
+      -0.0802419,
+      -1.2472508,
+      -0.2072884
+    ]
+  ],
+  "pinCount": 2,
+  "space": "EVE GLB local metres; frame/station/XYZ, float32 little endian",
+  "model": "tiny_nedo_v3_w32",
+  "v3Active": true,
+  "precision": "f16",
+  "adapter": "lovelace",
+  "proxyVertices": 192,
+  "proxyTriangles": 372,
+  "step": {
+    "dt": 0.033333,
+    "substeps": 2,
+    "iterations": 5,
+    "mu": 38,
+    "ka": 38,
+    "gravity": 9.81,
+    "damping": 3.2,
+    "contactRadius": 0.004,
+    "queryRadius": 0.024,
+    "contactStiffness": 15000,
+    "friction": 0.27,
+    "floorY": 0.002,
+    "enableEE": true
+  },
+  "stats": {
+    "maxPinErrorM": 3.652665274577556e-9,
+    "maxSegmentErrorM": 0.001655848480879199,
+    "maxPostContactDepthM": 0.01170174940147782,
+    "maxTipGuideExcursionM": 0.6132376250196596,
+    "rawSolverVsGuideRmsM": 0.18934048422230787,
+    "postCorrectionVsRawRmsM": 0.01633471332277664,
+    "finalVsGuideRmsM": 0.1953756899033654
+  },
+  "sha256": "701b5b5dce46345b4bd294a7913a32c5c61dc916769a074f91b04271a370c2f8",
+  "inputs": {
+    "assets/character/body/eve-screen-test/ponytail/proxy.json": "2622a9676ede9b15324b6e601cdfa6b818a011e5fc0dba9214cda3ab933f3ae4",
+    "assets/character/body/eve-screen-test/anchors.json": "28ecd0ea9da3dcf48bf69a0a1e4b6c102b4a8e78bbb852b13c3a9422ca642e92",
+    "assets/character/body/metahuman_hanfu/hanfu-dancer.glb": "1b71d554f23d7520cf2cd86de684a5ef6006d1183d0ad58d4b1594d2965aa5b0",
+    "scenes/meadow_dance/foot-clearance.json": "fb487440854b5929ff126bae06a20153b2191872846914f3b71f38c0aecb0950",
+    "scenes/meadow_dance/foot-travel.json": "9ed09b69c0429ffdd810bea5d258511cc6db485acf273b11ac65bda3cbb45e6e",
+    "assets/character/dance/feitian-demo/motion/clip.json": "fea90d21f03a947b0fc20746c7c9884add8ddc55c217ec5d11cab4a17c5e5b73",
+    "assets/character/dance/feitian-demo/motion/feitian.bin": "513ae6ef3a5da738a2f60bc69cd4d10797347a801b7dfb753eb6cf8603bd8e3b",
+    "assets/character/dance/feitian-demo/free-fit/physics/positions.i16.bin": "c9bc916d1e1002c4e0ef50fc0187a45f3398ea8a63c9256ced448a4f1a83cdc6",
+    "assets/character/dance/feitian-demo/free-fit/skin-contact/displacements.bin": "faf9381dc552761a74ff6773839fd4e195cd93663bbd62e447530d2309d93bbf",
+    "assets/character/dance/feitian-demo/free-fit/garment/proxy.json": "7043b3e7416081c79597ff8f6f2620d4bda5dffadaa596c2febfe57c722c1b5d",
+    "assets/character/dance/feitian-demo/free-fit/garment/transfer.bin": "32e55dac417f2266852916f59ea14ccd465b6d8c3f96ad303e1a0181b202c0a0",
+    "assets/character/dance/feitian-demo/free-fit/garment/transfer.json": "a636e25fa42eaeaa88a3b2fd1634b3acbd5f33a2cb0f2eddb18d00f8436dea78",
+    "assets/character/dance/feitian-demo/physics/guides.wgsl": "7d5c988893ba4b0bfaf4eaf1b8e76e284e8fb5ef2160816f891d6f553e9e1d81",
+    "assets/character/dance/feitian-demo/physics/colliders.js": "14d3515c4aa48a534ac4d83f6056b2f91e7bfbe0aa53ffc627d036e5cfa54cb3",
+    "assets/character/dance/feitian-demo/physics/vendor/tiny-nedo/engine.js": "51fadf5881b706e216ebb6cb663fbf5ae79d5a6ad4d69811009baa5f0bdf8c92",
+    "assets/character/dance/feitian-demo/physics/vendor/tiny-nedo/weights/tiny_nedo_v3_w32.f16.bin": "d700d18e84e3bcfa5d6d875dee2042414ba02f8734d7bcb8e3e0b428b81731a6",
+    "assets/character/dance/feitian-demo/physics/vendor/tiny-nedo/step_sequence.js": "136c07a97876fc5e4600a446c926735e5998d1a4116dc3d7dbcfdf68b95351c9",
+    "tools/scene-generation/eve-hair-ribbon-contact.mjs": "addd9b28cbee215ed9b062ba7b676ba15b33f47055b2310eaa76e51715591490",
+    "tools/scene-generation/eve-ponytail-solver.mjs": "88b5766e365d3f1aa9fd53caf30dc81f63d279d0b8ab440261b54dc56b021e4f"
+  },
+  "browser": "158.0.8127.108",
+  "midpoints": {
+    "file": "midpoints.f32.bin",
+    "sampleCount": 744,
+    "stepSeconds": 0.0166665,
+    "sha256": "2eb8807ac00ddf4755789c4af102acbda126a1619b5b16e87890c9a20703800d",
+    "nativeSha256": "701b5b5dce46345b4bd294a7913a32c5c61dc916769a074f91b04271a370c2f8",
+    "space": "EVE GLB local metres; frame/station/XYZ, float32 little endian",
+    "method": "interpolated neural centers projected against skinned geometry at the actual half-frame pose",
+    "stats": {
+      "maxMoveM": 0.09080084564038883,
+      "maxTipMoveM": 0.08522542239086654,
+      "maxSegmentErrorM": 0.012626948705972633,
+      "changedSamples": 736,
+      "maxInputContactDepthM": 0.29740198323534206,
+      "maxOutputContactDepthM": 0.004211337371528623,
+      "rmsMoveM": 0.003952573682120354
+    },
+    "inputs": {
+      "assets/character/body/eve-screen-test/ponytail/proxy.json": "2622a9676ede9b15324b6e601cdfa6b818a011e5fc0dba9214cda3ab933f3ae4",
+      "assets/character/body/eve-screen-test/anchors.json": "28ecd0ea9da3dcf48bf69a0a1e4b6c102b4a8e78bbb852b13c3a9422ca642e92",
+      "assets/character/body/eve-screen-test/eve-head.glb": "fde7bd018c90265bea4dd8d42cc1c8905c199d9e4c4808558424fe0796761ea1",
+      "assets/character/body/metahuman_hanfu/hanfu-dancer.glb": "1b71d554f23d7520cf2cd86de684a5ef6006d1183d0ad58d4b1594d2965aa5b0",
+      "assets/character/dance/feitian-demo/wardrobe-study/feitian-garments.glb": "2201790257c2128a0188d876ee452717a2a3fcbfa9d97a68d29c62ee7efc5a3c",
+      "scenes/meadow_dance/dancer.mjs": "68cb61763dfe9723cb516052e8a56bedf6e61da210bb5ed9407d89c2387dc666",
+      "scenes/meadow_dance/eve-neck.mjs": "3bffd1e0343bc193a575a1a451f095e26fc9cf0528b584c8950db1386f917d8f",
+      "scenes/meadow_dance/foot-clearance.json": "fb487440854b5929ff126bae06a20153b2191872846914f3b71f38c0aecb0950",
+      "scenes/meadow_dance/foot-travel.json": "9ed09b69c0429ffdd810bea5d258511cc6db485acf273b11ac65bda3cbb45e6e",
+      "assets/character/dance/feitian-demo/motion/clip.json": "fea90d21f03a947b0fc20746c7c9884add8ddc55c217ec5d11cab4a17c5e5b73",
+      "assets/character/dance/feitian-demo/motion/feitian.bin": "513ae6ef3a5da738a2f60bc69cd4d10797347a801b7dfb753eb6cf8603bd8e3b",
+      "assets/character/dance/feitian-demo/free-fit/physics/positions.i16.bin": "c9bc916d1e1002c4e0ef50fc0187a45f3398ea8a63c9256ced448a4f1a83cdc6",
+      "assets/character/dance/feitian-demo/free-fit/skin-contact/displacements.bin": "faf9381dc552761a74ff6773839fd4e195cd93663bbd62e447530d2309d93bbf",
+      "assets/character/dance/feitian-demo/free-fit/garment/proxy.json": "7043b3e7416081c79597ff8f6f2620d4bda5dffadaa596c2febfe57c722c1b5d",
+      "assets/character/dance/feitian-demo/free-fit/garment/transfer.bin": "32e55dac417f2266852916f59ea14ccd465b6d8c3f96ad303e1a0181b202c0a0",
+      "assets/character/dance/feitian-demo/free-fit/garment/transfer.json": "a636e25fa42eaeaa88a3b2fd1634b3acbd5f33a2cb0f2eddb18d00f8436dea78",
+      "assets/character/dance/feitian-demo/physics/guides.wgsl": "7d5c988893ba4b0bfaf4eaf1b8e76e284e8fb5ef2160816f891d6f553e9e1d81",
+      "assets/character/dance/feitian-demo/physics/colliders.js": "14d3515c4aa48a534ac4d83f6056b2f91e7bfbe0aa53ffc627d036e5cfa54cb3",
+      "assets/character/dance/feitian-demo/physics/vendor/tiny-nedo/engine.js": "51fadf5881b706e216ebb6cb663fbf5ae79d5a6ad4d69811009baa5f0bdf8c92",
+      "assets/character/dance/feitian-demo/physics/vendor/tiny-nedo/mesh.js": "0166f73e9a4edf65b00f4cfbcdaac8168f5ee03c2b4f7d8256f142f28f413596",
+      "assets/character/dance/feitian-demo/physics/vendor/tiny-nedo/uniforms.js": "f91ecf9002dba31b0fedc86b96bb83b839e086e5799dc3245c980c850c74bccc",
+      "assets/character/dance/feitian-demo/physics/vendor/tiny-nedo/shaders/physics_grad.wgsl": "55d38c16927be313f92c9ba204bfbacc2f937f6acb2f5dbab854947c75ae08b9",
+      "assets/character/dance/feitian-demo/physics/vendor/tiny-nedo/shaders/tet_grad.wgsl": "e9e50dd3df1cad849f03d369df26db13848884621879670237f4150934a3042f",
+      "assets/character/dance/feitian-demo/physics/vendor/tiny-nedo/shaders/planar_dat.wgsl": "58f8af79a54c04af274c9e2386835a5eb7823a79fd1e2b6ff4cb43da7df3cdbc",
+      "assets/character/dance/feitian-demo/physics/vendor/tiny-nedo/shaders/tiny_nedo_v3_super.wgsl": "f1889f7c3ff2e92a24cfa90a81a3ae9bc99d311a94fef57dac71142a1debcbb8",
+      "assets/character/dance/feitian-demo/physics/vendor/tiny-nedo/shaders/tiny_nedo_v2_f16.wgsl": "0c1125be8f67068367b5dcd6cd8ab18c4ef8c1406208bc4bf9090a5e9d006269",
+      "assets/character/dance/feitian-demo/physics/vendor/tiny-nedo/weights/tiny_nedo_v3_w32.f16.bin": "d700d18e84e3bcfa5d6d875dee2042414ba02f8734d7bcb8e3e0b428b81731a6",
+      "assets/character/dance/feitian-demo/physics/vendor/tiny-nedo/step_sequence.js": "136c07a97876fc5e4600a446c926735e5998d1a4116dc3d7dbcfdf68b95351c9",
+      "tools/scene-generation/eve-hair-ribbon-contact.mjs": "ded075bab75f0ed5c9a2be267dcaa52624aa90dbf6c44e91db7ca4927479d969",
+      "tools/scene-generation/eve-ponytail-solver.mjs": "1242cbe756824aff405e92e4997affb99018306a5bfb4a02edac5ead0726d8c3"
+    }
+  }
+}

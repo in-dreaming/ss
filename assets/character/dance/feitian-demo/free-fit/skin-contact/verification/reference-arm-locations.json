@@ -1,0 +1,803 @@
+{
+  "sourceSha256": {
+    "garment/ribbon-path.json": "c6c4ec378eb71b1c8fd417bbe00349e19d3948359cc66e9bc7f3908072f25c7a",
+    "garment/proxy.json": "7043b3e7416081c79597ff8f6f2620d4bda5dffadaa596c2febfe57c722c1b5d",
+    "physics/cache.json": "fdcb116083fd5fc9f1c08d65be8178dd12cc0ef42126a65bf161272b136c38d4",
+    "physics/positions.i16.bin": "c9bc916d1e1002c4e0ef50fc0187a45f3398ea8a63c9256ced448a4f1a83cdc6",
+    "../motion/clip.json": "fea90d21f03a947b0fc20746c7c9884add8ddc55c217ec5d11cab4a17c5e5b73",
+    "../motion/feitian.bin": "513ae6ef3a5da738a2f60bc69cd4d10797347a801b7dfb753eb6cf8603bd8e3b",
+    "../wardrobe-study/feitian-garments.glb": "2201790257c2128a0188d876ee452717a2a3fcbfa9d97a68d29c62ee7efc5a3c",
+    "../../../body/metahuman_hanfu/hanfu-dancer.glb": "1b71d554f23d7520cf2cd86de684a5ef6006d1183d0ad58d4b1594d2965aa5b0",
+    "garment/garment.mjs": "e307f19c719179b021553b6ad845cafd6b3c913cc5351d84902b49ea28876731",
+    "garment/render.mjs": "6f45c061fc57707900b56f2697f731467da1c72b4cbd995188ee56df41611094",
+    "garment/transfer.bin": "32e55dac417f2266852916f59ea14ccd465b6d8c3f96ad303e1a0181b202c0a0",
+    "garment/transfer.json": "a636e25fa42eaeaa88a3b2fd1634b3acbd5f33a2cb0f2eddb18d00f8436dea78",
+    "physics/playback.js": "450bc5555b799b2afb87474e799ff0d7e941270a3f71703fb18bfae2287e073d",
+    "../physics/playback.js": "6d66de249a048c0fdbd3de575766e15c308093147ff697a9ec0edbfa47d8ace3",
+    "../motion/player.js": "7c3e82d56937489ed827629eee75ab5bff273dee6ee40523f65bcb46c74c68f2",
+    "player.mjs": "e7a06a254a720c8c1019cf0300a5de866a27b8f15a7fa1b92a793d538c0bef6a",
+    "skin-contact/playback.mjs": "6d6169e5c3adf8bac74f08f018f4a103417402577fca4b2c05768c168de80dfb",
+    "skin-contact/cache.json": "3d7b3652e7c5bdd6242b7c1d56c8d536c6e78b2f9768db8a11eae80284ae41a0",
+    "skin-contact/displacements.bin": "2771b2fcb30965631718cc4edd93a22c71a493ae93a22315b53870f4d04565cc",
+    "slit-repair/belt/waist.i16.bin": "8ca8add5d56de437ec6d03e4485ced6b105da17e98b09c808a1249c3ac431f83"
+  },
+  "method": "Representative worst pose for each contiguous changed interval over 0.5 mm, global worst per region, and first three newly active samples. Face pairs are real garment source face ID and real body source face ID with at least one bidirectional finite edge crossing. Intervals are consecutive on the sampled timeline; zero length denotes a single sampled time.",
+  "samples": 2982,
+  "regions": {
+    "leftArm": {
+      "newFromClean": [
+        [
+          12.25821075,
+          12.25821075,
+          1
+        ]
+      ],
+      "increasedOverHalfMm": [
+        [
+          11.7832155,
+          11.7832155,
+          1
+        ],
+        [
+          12.2498775,
+          12.2498775,
+          1
+        ],
+        [
+          12.30821025,
+          12.3165435,
+          2
+        ],
+        [
+          12.34154325,
+          12.34154325,
+          1
+        ],
+        [
+          12.42487575,
+          12.44154225,
+          3
+        ],
+        [
+          12.4832085,
+          12.49154175,
+          2
+        ]
+      ],
+      "samples": [
+        {
+          "t": 11.7832155,
+          "old": {
+            "edges": 207,
+            "depthMm": 4.697
+          },
+          "current": {
+            "edges": 219,
+            "depthMm": 5.702
+          },
+          "sameExactFacePairs": 82,
+          "oldFacePairs": 211,
+          "newFacePairs": 224,
+          "commonClothFaces": 5,
+          "commonSkinFaces": 80,
+          "oldClothFaces": [
+            259,
+            260,
+            529,
+            598,
+            599,
+            600
+          ],
+          "newClothFaces": [
+            259,
+            260,
+            529,
+            598,
+            600
+          ],
+          "examplesCommon": [
+            [
+              259,
+              4027
+            ],
+            [
+              259,
+              4031
+            ],
+            [
+              259,
+              4046
+            ],
+            [
+              259,
+              4047
+            ],
+            [
+              259,
+              4049
+            ],
+            [
+              259,
+              4072
+            ],
+            [
+              259,
+              4076
+            ],
+            [
+              259,
+              4077
+            ]
+          ],
+          "examplesNew": [
+            [
+              259,
+              4052
+            ],
+            [
+              259,
+              4055
+            ],
+            [
+              259,
+              4056
+            ],
+            [
+              259,
+              4073
+            ],
+            [
+              259,
+              4144
+            ],
+            [
+              259,
+              4145
+            ],
+            [
+              259,
+              4146
+            ],
+            [
+              259,
+              4147
+            ]
+          ]
+        },
+        {
+          "t": 12.2498775,
+          "old": {
+            "edges": 10,
+            "depthMm": 0.136
+          },
+          "current": {
+            "edges": 21,
+            "depthMm": 1.13
+          },
+          "sameExactFacePairs": 5,
+          "oldFacePairs": 11,
+          "newFacePairs": 22,
+          "commonClothFaces": 3,
+          "commonSkinFaces": 7,
+          "oldClothFaces": [
+            489,
+            490,
+            491
+          ],
+          "newClothFaces": [
+            489,
+            490,
+            491
+          ],
+          "examplesCommon": [
+            [
+              491,
+              38879
+            ],
+            [
+              491,
+              38882
+            ],
+            [
+              491,
+              38883
+            ],
+            [
+              491,
+              38888
+            ],
+            [
+              491,
+              54554
+            ]
+          ],
+          "examplesNew": [
+            [
+              489,
+              38937
+            ],
+            [
+              489,
+              54575
+            ],
+            [
+              489,
+              54576
+            ],
+            [
+              490,
+              38937
+            ],
+            [
+              490,
+              54571
+            ],
+            [
+              490,
+              54575
+            ],
+            [
+              491,
+              38890
+            ],
+            [
+              491,
+              38895
+            ]
+          ]
+        },
+        {
+          "t": 12.25821075,
+          "old": {
+            "edges": 0,
+            "depthMm": 0
+          },
+          "current": {
+            "edges": 9,
+            "depthMm": 0
+          },
+          "sameExactFacePairs": 0,
+          "oldFacePairs": 0,
+          "newFacePairs": 10,
+          "commonClothFaces": 0,
+          "commonSkinFaces": 0,
+          "oldClothFaces": [],
+          "newClothFaces": [
+            489,
+            490,
+            491
+          ],
+          "examplesCommon": [],
+          "examplesNew": [
+            [
+              489,
+              38887
+            ],
+            [
+              489,
+              38891
+            ],
+            [
+              489,
+              54546
+            ],
+            [
+              489,
+              54550
+            ],
+            [
+              490,
+              38887
+            ],
+            [
+              490,
+              54545
+            ],
+            [
+              490,
+              54546
+            ],
+            [
+              491,
+              38887
+            ]
+          ]
+        },
+        {
+          "t": 12.3165435,
+          "old": {
+            "edges": 29,
+            "depthMm": 0.985
+          },
+          "current": {
+            "edges": 35,
+            "depthMm": 2.322
+          },
+          "sameExactFacePairs": 11,
+          "oldFacePairs": 30,
+          "newFacePairs": 37,
+          "commonClothFaces": 4,
+          "commonSkinFaces": 12,
+          "oldClothFaces": [
+            489,
+            490,
+            491,
+            930
+          ],
+          "newClothFaces": [
+            489,
+            490,
+            491,
+            930
+          ],
+          "examplesCommon": [
+            [
+              491,
+              39591
+            ],
+            [
+              491,
+              39594
+            ],
+            [
+              491,
+              39597
+            ],
+            [
+              491,
+              39609
+            ],
+            [
+              491,
+              39610
+            ],
+            [
+              491,
+              53734
+            ],
+            [
+              491,
+              53737
+            ],
+            [
+              930,
+              39243
+            ]
+          ],
+          "examplesNew": [
+            [
+              489,
+              39611
+            ],
+            [
+              489,
+              53729
+            ],
+            [
+              489,
+              53787
+            ],
+            [
+              490,
+              39611
+            ],
+            [
+              490,
+              53729
+            ],
+            [
+              490,
+              53730
+            ],
+            [
+              491,
+              39611
+            ],
+            [
+              491,
+              39612
+            ]
+          ]
+        },
+        {
+          "t": 12.34154325,
+          "old": {
+            "edges": 42,
+            "depthMm": 0.7
+          },
+          "current": {
+            "edges": 45,
+            "depthMm": 1.215
+          },
+          "sameExactFacePairs": 15,
+          "oldFacePairs": 40,
+          "newFacePairs": 47,
+          "commonClothFaces": 1,
+          "commonSkinFaces": 15,
+          "oldClothFaces": [
+            930
+          ],
+          "newClothFaces": [
+            930
+          ],
+          "examplesCommon": [
+            [
+              930,
+              39233
+            ],
+            [
+              930,
+              39235
+            ],
+            [
+              930,
+              39238
+            ],
+            [
+              930,
+              39242
+            ],
+            [
+              930,
+              39292
+            ],
+            [
+              930,
+              39305
+            ],
+            [
+              930,
+              39306
+            ],
+            [
+              930,
+              39577
+            ]
+          ],
+          "examplesNew": [
+            [
+              930,
+              39245
+            ],
+            [
+              930,
+              39284
+            ],
+            [
+              930,
+              39285
+            ],
+            [
+              930,
+              39289
+            ],
+            [
+              930,
+              39307
+            ],
+            [
+              930,
+              39308
+            ],
+            [
+              930,
+              39572
+            ],
+            [
+              930,
+              39576
+            ]
+          ]
+        },
+        {
+          "t": 12.42487575,
+          "old": {
+            "edges": 195,
+            "depthMm": 5.402
+          },
+          "current": {
+            "edges": 247,
+            "depthMm": 6.759
+          },
+          "sameExactFacePairs": 86,
+          "oldFacePairs": 199,
+          "newFacePairs": 253,
+          "commonClothFaces": 5,
+          "commonSkinFaces": 84,
+          "oldClothFaces": [
+            382,
+            383,
+            786,
+            787,
+            929
+          ],
+          "newClothFaces": [
+            382,
+            383,
+            786,
+            787,
+            929
+          ],
+          "examplesCommon": [
+            [
+              383,
+              4880
+            ],
+            [
+              383,
+              4881
+            ],
+            [
+              786,
+              3865
+            ],
+            [
+              786,
+              3868
+            ],
+            [
+              786,
+              3869
+            ],
+            [
+              786,
+              3874
+            ],
+            [
+              786,
+              3877
+            ],
+            [
+              786,
+              3880
+            ]
+          ],
+          "examplesNew": [
+            [
+              382,
+              3744
+            ],
+            [
+              382,
+              3747
+            ],
+            [
+              382,
+              3748
+            ],
+            [
+              382,
+              3751
+            ],
+            [
+              382,
+              3754
+            ],
+            [
+              382,
+              3761
+            ],
+            [
+              382,
+              4228
+            ],
+            [
+              382,
+              4236
+            ]
+          ]
+        },
+        {
+          "t": 12.4832085,
+          "old": {
+            "edges": 80,
+            "depthMm": 5.632
+          },
+          "current": {
+            "edges": 132,
+            "depthMm": 6.41
+          },
+          "sameExactFacePairs": 52,
+          "oldFacePairs": 80,
+          "newFacePairs": 137,
+          "commonClothFaces": 2,
+          "commonSkinFaces": 50,
+          "oldClothFaces": [
+            865,
+            929
+          ],
+          "newClothFaces": [
+            254,
+            382,
+            865,
+            929
+          ],
+          "examplesCommon": [
+            [
+              865,
+              3742
+            ],
+            [
+              865,
+              3744
+            ],
+            [
+              865,
+              3835
+            ],
+            [
+              865,
+              3836
+            ],
+            [
+              865,
+              3837
+            ],
+            [
+              865,
+              3840
+            ],
+            [
+              865,
+              3855
+            ],
+            [
+              865,
+              3858
+            ]
+          ],
+          "examplesNew": [
+            [
+              254,
+              3779
+            ],
+            [
+              254,
+              3780
+            ],
+            [
+              254,
+              3783
+            ],
+            [
+              254,
+              3784
+            ],
+            [
+              254,
+              3787
+            ],
+            [
+              254,
+              3788
+            ],
+            [
+              254,
+              3791
+            ],
+            [
+              254,
+              3795
+            ]
+          ]
+        }
+      ]
+    },
+    "rightArm": {
+      "newFromClean": [],
+      "increasedOverHalfMm": [],
+      "samples": [
+        {
+          "t": 16.54150125,
+          "old": {
+            "edges": 142,
+            "depthMm": 6.198
+          },
+          "current": {
+            "edges": 147,
+            "depthMm": 6.337
+          },
+          "sameExactFacePairs": 123,
+          "oldFacePairs": 149,
+          "newFacePairs": 154,
+          "commonClothFaces": 6,
+          "commonSkinFaces": 118,
+          "oldClothFaces": [
+            561,
+            563,
+            726,
+            727,
+            861,
+            862
+          ],
+          "newClothFaces": [
+            561,
+            563,
+            726,
+            727,
+            861,
+            862
+          ],
+          "examplesCommon": [
+            [
+              561,
+              23791
+            ],
+            [
+              561,
+              23794
+            ],
+            [
+              561,
+              23795
+            ],
+            [
+              561,
+              23798
+            ],
+            [
+              561,
+              23799
+            ],
+            [
+              561,
+              23802
+            ],
+            [
+              561,
+              23803
+            ],
+            [
+              561,
+              23806
+            ]
+          ],
+          "examplesNew": [
+            [
+              561,
+              45107
+            ],
+            [
+              563,
+              23648
+            ],
+            [
+              563,
+              23651
+            ],
+            [
+              563,
+              45075
+            ],
+            [
+              563,
+              45076
+            ],
+            [
+              563,
+              45102
+            ],
+            [
+              563,
+              45103
+            ],
+            [
+              563,
+              45106
+            ]
+          ]
+        }
+      ]
+    },
+    "trunk": {
+      "newFromClean": [],
+      "increasedOverHalfMm": [],
+      "samples": []
+    },
+    "headAndNeck": {
+      "newFromClean": [],
+      "increasedOverHalfMm": [],
+      "samples": []
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "head_vertices": 24049,
+  "ref_vertices": 24049,
+  "reference": "preset_aera_24049_template.npz",
+  "source_file": "face.fbx",
+  "reference_space": "centimeters, +Y forward, +Z up",
+  "max_bidirectional_distance_mm": 0.16595871007584828,
+  "bbox_cm": [
+    [
+      -15.619665384292603,
+      -7.799974828958511,
+      137.2676968574524
+    ],
+    [
+      15.621118247509003,
+      12.825699150562286,
+      173.58120679855347
+    ]
+  ]
+}

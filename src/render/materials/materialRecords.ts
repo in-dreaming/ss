@@ -93,7 +93,7 @@ export function hasExtendedSurfaceFeatures(desc: PbrSurfaceDesc): {
     || Math.abs(desc.anisotropy ?? 0) > 0.001
     || (desc.iridescence ?? 0) > 0.001;
   return {
-    needsRecord: isSkin || isHair || isExtendedBrdf,
+    needsRecord: isSkin || isHair || isExtendedBrdf || (desc.thinDiffuseTransmission ?? 0) > 0 || !!desc.materialRecordTag,
     isSkin,
     isHair,
     isExtendedBrdf,
@@ -191,14 +191,18 @@ export class MaterialRecordDatabase {
       iridescence: Math.max(0, Math.min(1, desc.iridescence ?? 0)),
       iridescenceIOR: Math.max(1.0, Math.min(2.6, desc.iridescenceIOR ?? 1.35)),
       iridescenceThickness: Math.max(50, Math.min(1200, desc.iridescenceThickness ?? 380)),
-      subsurfaceRadius: Math.max(0, Math.min(0.25, desc.subsurfaceRadius ?? (flags.isSkin ? 0.025 : 0))),
+      // A positive radius describes a thick subsurface medium. A leaf uses the
+      // negative range to store its thin-sheet diffuse transmission in this slot.
+      subsurfaceRadius: flags.isSkin
+        ? Math.max(0, Math.min(.25, desc.subsurfaceRadius ?? .025))
+        : -Math.min(1, Math.max(0, desc.thinDiffuseTransmission ?? 0)),
       subsurfaceThickness: Math.max(0.005, Math.min(2.0, desc.subsurfaceThickness ?? 0.12)),
       subsurfaceColor: desc.subsurfaceColor ?? [1.0, 0.36, 0.22],
       hairShift: Math.max(-0.5, Math.min(0.5, desc.hairShift ?? 0.1)),
       hairSecondaryTint: Math.max(0, Math.min(1, desc.hairSecondaryTint ?? 0.65)),
     };
 
-    const key = recordKey(params);
+    const key = desc.materialRecordTag ? JSON.stringify([desc.materialRecordTag, recordKey(params)]) : recordKey(params);
     const existing = this.keyToSlot.get(key);
     if (existing !== undefined) return existing;
 

@@ -1,0 +1,21 @@
+{
+  "uvRect": [
+    0.6540441176470588,
+    0.6444444444444445,
+    0.8540441176470588,
+    0.9529411764705882
+  ],
+  "sourceSize": [
+    2720,
+    1530
+  ],
+  "tileSize": [
+    544,
+    472
+  ],
+  "encoding": "RGB data bytes, camera space (+X right, +Y up, +Z toward viewer), nx=1-2r, ny=2g-1, nz=2b-1; normalize",
+  "alpha": "Support weight from silhouette distance, registration landmark coverage and raw normal length",
+  "sourceSha256": "1ffc8c9e41f8134c5d4142c6f42314e3a2124f5c6b908df1fffa1acb345d013d",
+  "sourceFormat": ".jpg",
+  "photoSha256": "b8489080aad7bd7e5b387be68a7091e99c449d1732666317a72b350fc3fa1ba3"
+}

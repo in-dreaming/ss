@@ -1,0 +1,105 @@
+{
+  "reproduce": "node tools/scene-generation/verify-pass-webgpu-assets.mjs",
+  "cameraPixels": [
+    2720,
+    1530
+  ],
+  "poseAudit": {
+    "duration": 24.799752,
+    "frameCount": 745,
+    "invalidVertices": 0,
+    "duplicateFrames": 0,
+    "skirtVertices": 671,
+    "ribbonVertices": 1248,
+    "nearTriangles": 213792,
+    "farTriangles": 80100,
+    "maxReprojectionErrorPx": 0.00020076404417382015,
+    "skinnedMeshes": 11,
+    "vegetationInstances": 1993,
+    "shoeColors": [
+      {
+        "mesh": "dance-slipper-left",
+        "sourceLinearVertexColors": true,
+        "vertices": 1253
+      },
+      {
+        "mesh": "dance-slipper-right",
+        "sourceLinearVertexColors": true,
+        "vertices": 1255
+      }
+    ],
+    "hairMaskCutoff": 0.27000001072883606,
+    "poseBounds": {
+      "339": [
+        0.4270960267097022,
+        0.6103109347002968,
+        0.49527305280802164,
+        0.8500238289233439
+      ],
+      "422": [
+        0.46692333009408216,
+        0.5470937500495255,
+        0.5398818253346127,
+        0.8454426931787029
+      ],
+      "579": [
+        0.4797169288844718,
+        0.5777819392812844,
+        0.5855862853371385,
+        0.8509206868917917
+      ]
+    }
+  },
+  "nativeGraph": {
+    "backend": "WebGPU",
+    "adapter": "lovelace",
+    "pipeline": "deferred_screen_space",
+    "passes": [
+      "P00_Update",
+      "P01_Shadow",
+      "P02_GBuffer",
+      "P03_Velocity",
+      "P04a_AODepth",
+      "P04d_AreaLightPrefilter",
+      "P04e_ReflectionProbe",
+      "P04c_LightCull",
+      "P05a_DirectDiffuse",
+      "P10_OpaqueCompose",
+      "P10v_AlpineWeather",
+      "P14a_OITBoundsWarp",
+      "P14b_OITExtinctionSplat",
+      "P14c_OITIntegrate",
+      "P14d_OITAccumulateResolve",
+      "P15_TemporalOutput",
+      "P16_HistoryCopy",
+      "P17_Present",
+      "P18_Metrics"
+    ],
+    "frameCount": 2,
+    "danceFrames": 745,
+    "near": 0.04,
+    "far": 512,
+    "opaqueMeshes": 30,
+    "size": [
+      1152,
+      648
+    ],
+    "nearTriangles": 213792,
+    "farTriangles": 80100,
+    "projectionErrorPx": 0.00020076404417382015,
+    "vegetationInstances": 1993,
+    "sunDirection": [
+      -0.11979907848670074,
+      0.9725030341598521,
+      0.1997148701114138
+    ],
+    "dancerChestUV": [
+      0.5162669218067056,
+      0.6752289134008393
+    ]
+  },
+  "originalWebGLPlaybackSecondsObserved": 0.18329999999999974,
+  "comparison": "costume-comparison.jpg",
+  "comparisonScenes": "Top: existing WebGL, bottom: native WebGPU deferred. Same noon sun and fixed camera, identical BVH and NeDO pose at each labeled frame.",
+  "errors": []
+}

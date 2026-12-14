@@ -1,0 +1,2942 @@
+{
+  "url": "http://127.0.0.1:5237/dist/index.html?scene=alpine-pass&still=1&qa=1&frame=422&hour=8.16667",
+  "referenceSize": [
+    1440,
+    810
+  ],
+  "boxes": {
+    "crown": [
+      970,
+      532,
+      1173,
+      650
+    ],
+    "top": [
+      1028,
+      622,
+      1050,
+      626
+    ],
+    "lettering": [
+      1035,
+      599,
+      1065,
+      609
+    ],
+    "smallStone": [
+      910,
+      754,
+      930,
+      766
+    ],
+    "boulder": [
+      300,
+      708,
+      395,
+      755
+    ],
+    "grass": [
+      243,
+      682,
+      698,
+      797
+    ],
+    "bottom": [
+      480,
+      807,
+      960,
+      810
+    ],
+    "bottomInward": [
+      480,
+      780,
+      960,
+      783
+    ],
+    "leftFlagGap": [
+      900,
+      543,
+      983,
+      600
+    ],
+    "rightFlagGap": [
+      1124,
+      537,
+      1215,
+      594
+    ],
+    "peakWest": [
+      498,
+      138,
+      520,
+      148
+    ],
+    "peakEast": [
+      1048,
+      94,
+      1070,
+      106
+    ],
+    "valleyUpper": [
+      684,
+      535,
+      708,
+      543
+    ],
+    "river": [
+      740,
+      522,
+      764,
+      530
+    ],
+    "valleyLower": [
+      858,
+      577,
+      886,
+      585
+    ],
+    "shoulder": [
+      800,
+      342,
+      980,
+      472
+    ],
+    "slopeToFloor": [
+      828,
+      402,
+      862,
+      577
+    ],
+    "actor": [
+      738,
+      543,
+      748,
+      551
+    ],
+    "pass": [
+      633,
+      723,
+      669,
+      737
+    ],
+    "sky": [
+      694,
+      55,
+      726,
+      71
+    ]
+  },
+  "errors": [],
+  "checks": {
+    "noShellOnBareGround": true,
+    "matchedDancer": true,
+    "realCapBeyondOriginalEdge": true,
+    "sculptedCrownInDepth": true,
+    "rockRemainsVisible": true,
+    "grassTipsRemainVisibleWhileRootsBuried": true,
+    "grassEmergesDuringMelt": true,
+    "pebbleBuriedByNearerSolidSnow": true,
+    "tallBoulderRetainsOwnDepth": true,
+    "snowBedReachesFrameEdge": true,
+    "fullWidthBottomFreeOfSnowHoles": true,
+    "noUnsupportedSnowAcrossFlagGaps": true,
+    "pebbleEmerges": true,
+    "noInstantSnowLoss": true,
+    "rimRetreatsBeforeMeltout": true,
+    "allOriginalDepthsRecover": true,
+    "grassTipMaterialAndDepthRecover": true,
+    "wetStoneRevealed": true,
+    "valleyOccluded": true,
+    "peaksPassAndDancerClear": true,
+    "cloudSeaIsVolumetric": true,
+    "transitionalSlopes": true,
+    "cloudSeaDensityControl": true,
+    "cloudSeaAltitudeControl": true,
+    "cloudSeaDuringSnowmelt": true,
+    "webgpu": true,
+    "noGpuErrors": true
+  },
+  "snow": {
+    "dry": {
+      "stock": {
+        "time": 0,
+        "weather": 2,
+        "snow": true,
+        "loadMm": 0,
+        "meltWaterMm": 0
+      },
+      "relief": {
+        "sourceGrid": [
+          768,
+          432
+        ],
+        "groundTopTriangles": 155455,
+        "cairnTopTriangles": 1789,
+        "cairnSideTriangles": 2772,
+        "referenceLoadMm": 0,
+        "maxGroundRiseMm": 0,
+        "maxCairnRiseMm": 0
+      },
+      "regions": {
+        "crown": {
+          "pixels": 15228,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 55,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 55,
+          "revealedLeafDepthMatch": 1,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 0.996388232203835,
+          "exposedWetness": 0,
+          "beyondDryOutlinePixels": 0,
+          "beyondDryOutlineP95": 0
+        },
+        "top": {
+          "pixels": 54,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 1,
+          "exposedWetness": 0
+        },
+        "lettering": {
+          "pixels": 192,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 1,
+          "exposedWetness": 0
+        },
+        "smallStone": {
+          "pixels": 160,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 19,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 19,
+          "revealedLeafDepthMatch": 1,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 0.88125,
+          "exposedWetness": 0
+        },
+        "boulder": {
+          "pixels": 2888,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 5,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 5,
+          "revealedLeafDepthMatch": 1,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 0.9982686980609419,
+          "exposedWetness": 0
+        },
+        "grass": {
+          "pixels": 33488,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 8893,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 8893,
+          "revealedLeafDepthMatch": 1,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 0.7344421882465361,
+          "exposedWetness": 0
+        },
+        "actor": {
+          "pixels": 56,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 1,
+          "exposedWetness": 0
+        },
+        "bottom": {
+          "pixels": 768,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 14,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 14,
+          "revealedLeafDepthMatch": 1,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 0.9817708333333334,
+          "exposedWetness": 0
+        },
+        "bottomInward": {
+          "pixels": 768,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 183,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 183,
+          "revealedLeafDepthMatch": 1,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 0.76171875,
+          "exposedWetness": 0
+        }
+      }
+    },
+    "dust": {
+      "stock": {
+        "time": 24,
+        "weather": 2,
+        "snow": true,
+        "loadMm": 19.200000000000003,
+        "meltWaterMm": 0
+      },
+      "relief": {
+        "sourceGrid": [
+          768,
+          432
+        ],
+        "groundTopTriangles": 155455,
+        "cairnTopTriangles": 1789,
+        "cairnSideTriangles": 2772,
+        "referenceLoadMm": 19.200000000000003,
+        "maxGroundRiseMm": 10.207981227611034,
+        "maxCairnRiseMm": 11.81770665388563
+      },
+      "regions": {
+        "crown": {
+          "pixels": 15228,
+          "snowPixels": 1501,
+          "shell": 0.09856842658261097,
+          "closerSnowPixels": 1215,
+          "medianCloserDepthM": 0.01171875,
+          "meanAbsoluteDepthChangeM": 0.06777631049711058,
+          "baselineLeafPixels": 55,
+          "buriedLeafPixels": 6,
+          "buriedLeaves": 0.10909090909090909,
+          "stillVisibleLeaves": 49,
+          "revealedLeafDepthMatch": 0.8909090909090909,
+          "depthRestored": 0.9128578933543473,
+          "bareRockDepthMatches": 0.898213816653533,
+          "exposedWetness": 0,
+          "beyondDryOutlinePixels": 0,
+          "beyondDryOutlineP95": 0
+        },
+        "top": {
+          "pixels": 54,
+          "snowPixels": 48,
+          "shell": 0.8888888888888888,
+          "closerSnowPixels": 44,
+          "medianCloserDepthM": 0.0078125,
+          "meanAbsoluteDepthChangeM": 0.006582754629629629,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 0.18518518518518517,
+          "bareRockDepthMatches": 0.1111111111111111,
+          "exposedWetness": 0
+        },
+        "lettering": {
+          "pixels": 192,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 1,
+          "exposedWetness": 0
+        },
+        "smallStone": {
+          "pixels": 160,
+          "snowPixels": 114,
+          "shell": 0.7125,
+          "closerSnowPixels": 109,
+          "medianCloserDepthM": 0.01953125,
+          "meanAbsoluteDepthChangeM": 0.0120361328125,
+          "baselineLeafPixels": 16,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 16,
+          "revealedLeafDepthMatch": 1,
+          "depthRestored": 0.31875,
+          "bareRockDepthMatches": 0.1875,
+          "exposedWetness": 0
+        },
+        "boulder": {
+          "pixels": 2888,
+          "snowPixels": 298,
+          "shell": 0.10318559556786704,
+          "closerSnowPixels": 155,
+          "medianCloserDepthM": 0.03125,
+          "meanAbsoluteDepthChangeM": 0.21376777289646814,
+          "baselineLeafPixels": 9,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 9,
+          "revealedLeafDepthMatch": 1,
+          "depthRestored": 0.8999307479224377,
+          "bareRockDepthMatches": 0.8936980609418282,
+          "exposedWetness": 0
+        },
+        "grass": {
+          "pixels": 33488,
+          "snowPixels": 17850,
+          "shell": 0.5330267558528428,
+          "closerSnowPixels": 17496,
+          "medianCloserDepthM": 0.02734375,
+          "meanAbsoluteDepthChangeM": 0.03259358996132943,
+          "baselineLeafPixels": 8857,
+          "buriedLeafPixels": 365,
+          "buriedLeaves": 0.04121034210229197,
+          "stillVisibleLeaves": 8441,
+          "revealedLeafDepthMatch": 0.9530315005080727,
+          "depthRestored": 0.47354276158623987,
+          "bareRockDepthMatches": 0.21491280458671763,
+          "exposedWetness": 0
+        },
+        "actor": {
+          "pixels": 56,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 1,
+          "exposedWetness": 0
+        },
+        "bottom": {
+          "pixels": 768,
+          "snowPixels": 761,
+          "shell": 0.9908854166666666,
+          "closerSnowPixels": 761,
+          "medianCloserDepthM": 0.013671875,
+          "meanAbsoluteDepthChangeM": 0.01442718505859375,
+          "baselineLeafPixels": 16,
+          "buriedLeafPixels": 9,
+          "buriedLeaves": 0.5625,
+          "stillVisibleLeaves": 7,
+          "revealedLeafDepthMatch": 0.4375,
+          "depthRestored": 0.009114583333333334,
+          "bareRockDepthMatches": 0,
+          "exposedWetness": 0
+        },
+        "bottomInward": {
+          "pixels": 768,
+          "snowPixels": 596,
+          "shell": 0.7760416666666666,
+          "closerSnowPixels": 596,
+          "medianCloserDepthM": 0.0234375,
+          "meanAbsoluteDepthChangeM": 0.017763773600260418,
+          "baselineLeafPixels": 188,
+          "buriedLeafPixels": 16,
+          "buriedLeaves": 0.0851063829787234,
+          "stillVisibleLeaves": 172,
+          "revealedLeafDepthMatch": 0.9148936170212766,
+          "depthRestored": 0.22395833333333334,
+          "bareRockDepthMatches": 0,
+          "exposedWetness": 0
+        }
+      }
+    },
+    "early": {
+      "stock": {
+        "time": 60,
+        "weather": 2,
+        "snow": true,
+        "loadMm": 48,
+        "meltWaterMm": 0
+      },
+      "relief": {
+        "sourceGrid": [
+          768,
+          432
+        ],
+        "groundTopTriangles": 155455,
+        "cairnTopTriangles": 1789,
+        "cairnSideTriangles": 2772,
+        "referenceLoadMm": 48,
+        "maxGroundRiseMm": 37.99634667274643,
+        "maxCairnRiseMm": 37.69941689711072
+      },
+      "regions": {
+        "crown": {
+          "pixels": 15228,
+          "snowPixels": 2118,
+          "shell": 0.13908589440504335,
+          "closerSnowPixels": 1921,
+          "medianCloserDepthM": 0.0390625,
+          "meanAbsoluteDepthChangeM": 0.08426295311268715,
+          "baselineLeafPixels": 53,
+          "buriedLeafPixels": 13,
+          "buriedLeaves": 0.24528301886792453,
+          "stillVisibleLeaves": 39,
+          "revealedLeafDepthMatch": 0.7358490566037735,
+          "depthRestored": 0.8643288678749672,
+          "bareRockDepthMatches": 0.8583530338849488,
+          "exposedWetness": 0,
+          "beyondDryOutlinePixels": 2,
+          "beyondDryOutlineP95": 1.1713427845506703
+        },
+        "top": {
+          "pixels": 54,
+          "snowPixels": 48,
+          "shell": 0.8888888888888888,
+          "closerSnowPixels": 47,
+          "medianCloserDepthM": 0.02734375,
+          "meanAbsoluteDepthChangeM": 0.022569444444444444,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 0.12962962962962962,
+          "bareRockDepthMatches": 0.1111111111111111,
+          "exposedWetness": 0
+        },
+        "lettering": {
+          "pixels": 192,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 1,
+          "exposedWetness": 0
+        },
+        "smallStone": {
+          "pixels": 160,
+          "snowPixels": 150,
+          "shell": 0.9375,
+          "closerSnowPixels": 150,
+          "medianCloserDepthM": 0.08203125,
+          "meanAbsoluteDepthChangeM": 0.07158203125,
+          "baselineLeafPixels": 19,
+          "buriedLeafPixels": 9,
+          "buriedLeaves": 0.47368421052631576,
+          "stillVisibleLeaves": 10,
+          "revealedLeafDepthMatch": 0.5263157894736842,
+          "depthRestored": 0.0625,
+          "bareRockDepthMatches": 0,
+          "exposedWetness": 0
+        },
+        "boulder": {
+          "pixels": 2888,
+          "snowPixels": 1839,
+          "shell": 0.6367728531855956,
+          "closerSnowPixels": 1674,
+          "medianCloserDepthM": 0.03515625,
+          "meanAbsoluteDepthChangeM": 0.22016276943386426,
+          "baselineLeafPixels": 7,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 7,
+          "revealedLeafDepthMatch": 1,
+          "depthRestored": 0.3739612188365651,
+          "bareRockDepthMatches": 0.360803324099723,
+          "exposedWetness": 0
+        },
+        "grass": {
+          "pixels": 33488,
+          "snowPixels": 21979,
+          "shell": 0.6563246536072623,
+          "closerSnowPixels": 21720,
+          "medianCloserDepthM": 0.091796875,
+          "meanAbsoluteDepthChangeM": 0.07714161369371118,
+          "baselineLeafPixels": 8938,
+          "buriedLeafPixels": 1859,
+          "buriedLeaves": 0.2079883642873126,
+          "stillVisibleLeaves": 7023,
+          "revealedLeafDepthMatch": 0.7857462519579325,
+          "depthRestored": 0.34740802675585286,
+          "bareRockDepthMatches": 0.13395843287147635,
+          "exposedWetness": 0
+        },
+        "actor": {
+          "pixels": 56,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 1,
+          "exposedWetness": 0
+        },
+        "bottom": {
+          "pixels": 768,
+          "snowPixels": 768,
+          "shell": 1,
+          "closerSnowPixels": 768,
+          "medianCloserDepthM": 0.068359375,
+          "meanAbsoluteDepthChangeM": 0.06917572021484375,
+          "baselineLeafPixels": 16,
+          "buriedLeafPixels": 16,
+          "buriedLeaves": 1,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 0,
+          "bareRockDepthMatches": 0,
+          "exposedWetness": 0
+        },
+        "bottomInward": {
+          "pixels": 768,
+          "snowPixels": 632,
+          "shell": 0.8229166666666666,
+          "closerSnowPixels": 631,
+          "medianCloserDepthM": 0.083984375,
+          "meanAbsoluteDepthChangeM": 0.06682332356770833,
+          "baselineLeafPixels": 187,
+          "buriedLeafPixels": 50,
+          "buriedLeaves": 0.26737967914438504,
+          "stillVisibleLeaves": 136,
+          "revealedLeafDepthMatch": 0.7272727272727273,
+          "depthRestored": 0.17838541666666666,
+          "bareRockDepthMatches": 0,
+          "exposedWetness": 0
+        }
+      }
+    },
+    "mid": {
+      "stock": {
+        "time": 115,
+        "weather": 2,
+        "snow": true,
+        "loadMm": 92,
+        "meltWaterMm": 0
+      },
+      "relief": {
+        "sourceGrid": [
+          768,
+          432
+        ],
+        "groundTopTriangles": 155455,
+        "cairnTopTriangles": 1789,
+        "cairnSideTriangles": 2772,
+        "referenceLoadMm": 92,
+        "maxGroundRiseMm": 81.98990293380905,
+        "maxCairnRiseMm": 77.24091865759351
+      },
+      "regions": {
+        "crown": {
+          "pixels": 15228,
+          "snowPixels": 2738,
+          "shell": 0.17980036774363015,
+          "closerSnowPixels": 2454,
+          "medianCloserDepthM": 0.0703125,
+          "meanAbsoluteDepthChangeM": 0.12608019561006042,
+          "baselineLeafPixels": 56,
+          "buriedLeafPixels": 39,
+          "buriedLeaves": 0.6964285714285714,
+          "stillVisibleLeaves": 17,
+          "revealedLeafDepthMatch": 0.30357142857142855,
+          "depthRestored": 0.8233517205148411,
+          "bareRockDepthMatches": 0.819083267664828,
+          "exposedWetness": 0,
+          "beyondDryOutlinePixels": 69,
+          "beyondDryOutlineP95": 4.02062222877366
+        },
+        "top": {
+          "pixels": 54,
+          "snowPixels": 48,
+          "shell": 0.8888888888888888,
+          "closerSnowPixels": 47,
+          "medianCloserDepthM": 0.03515625,
+          "meanAbsoluteDepthChangeM": 0.03074363425925926,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 0.12962962962962962,
+          "bareRockDepthMatches": 0.1111111111111111,
+          "exposedWetness": 0
+        },
+        "lettering": {
+          "pixels": 192,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 1,
+          "exposedWetness": 0
+        },
+        "smallStone": {
+          "pixels": 160,
+          "snowPixels": 160,
+          "shell": 1,
+          "closerSnowPixels": 160,
+          "medianCloserDepthM": 0.1875,
+          "meanAbsoluteDepthChangeM": 0.17791748046875,
+          "baselineLeafPixels": 18,
+          "buriedLeafPixels": 18,
+          "buriedLeaves": 1,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 0,
+          "bareRockDepthMatches": 0,
+          "exposedWetness": 0
+        },
+        "boulder": {
+          "pixels": 2888,
+          "snowPixels": 2062,
+          "shell": 0.71398891966759,
+          "closerSnowPixels": 1908,
+          "medianCloserDepthM": 0.095703125,
+          "meanAbsoluteDepthChangeM": 0.25612989092797783,
+          "baselineLeafPixels": 6,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 6,
+          "revealedLeafDepthMatch": 1,
+          "depthRestored": 0.29293628808864264,
+          "bareRockDepthMatches": 0.2839335180055402,
+          "exposedWetness": 0
+        },
+        "grass": {
+          "pixels": 33488,
+          "snowPixels": 25654,
+          "shell": 0.7660654562828476,
+          "closerSnowPixels": 25415,
+          "medianCloserDepthM": 0.181640625,
+          "meanAbsoluteDepthChangeM": 0.1588941374522217,
+          "baselineLeafPixels": 8949,
+          "buriedLeafPixels": 4616,
+          "buriedLeaves": 0.5158118225500056,
+          "stillVisibleLeaves": 4270,
+          "revealedLeafDepthMatch": 0.47714828472455023,
+          "depthRestored": 0.23706999522216912,
+          "bareRockDepthMatches": 0.10642618251313904,
+          "exposedWetness": 0
+        },
+        "actor": {
+          "pixels": 56,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 1,
+          "exposedWetness": 0
+        },
+        "bottom": {
+          "pixels": 768,
+          "snowPixels": 768,
+          "shell": 1,
+          "closerSnowPixels": 768,
+          "medianCloserDepthM": 0.150390625,
+          "meanAbsoluteDepthChangeM": 0.15199788411458334,
+          "baselineLeafPixels": 12,
+          "buriedLeafPixels": 12,
+          "buriedLeaves": 1,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 0,
+          "bareRockDepthMatches": 0,
+          "exposedWetness": 0
+        },
+        "bottomInward": {
+          "pixels": 768,
+          "snowPixels": 718,
+          "shell": 0.9348958333333334,
+          "closerSnowPixels": 716,
+          "medianCloserDepthM": 0.17578125,
+          "meanAbsoluteDepthChangeM": 0.1471888224283854,
+          "baselineLeafPixels": 185,
+          "buriedLeafPixels": 133,
+          "buriedLeaves": 0.7189189189189189,
+          "stillVisibleLeaves": 50,
+          "revealedLeafDepthMatch": 0.2702702702702703,
+          "depthRestored": 0.06770833333333333,
+          "bareRockDepthMatches": 0,
+          "exposedWetness": 0
+        }
+      }
+    },
+    "deep": {
+      "stock": {
+        "time": 180,
+        "weather": 2,
+        "snow": true,
+        "loadMm": 144,
+        "meltWaterMm": 0
+      },
+      "relief": {
+        "sourceGrid": [
+          768,
+          432
+        ],
+        "groundTopTriangles": 155455,
+        "cairnTopTriangles": 1789,
+        "cairnSideTriangles": 2772,
+        "referenceLoadMm": 144,
+        "maxGroundRiseMm": 133.98228760597397,
+        "maxCairnRiseMm": 124.04594032792136
+      },
+      "flagGaps": {
+        "leftFlagGap": {
+          "farPixels": 2774,
+          "nearSnow": 0,
+          "unsupported": 0,
+          "examples": []
+        },
+        "rightFlagGap": {
+          "farPixels": 1616,
+          "nearSnow": 6,
+          "unsupported": 0,
+          "examples": []
+        }
+      },
+      "bottomScan": {
+        "width": 1152,
+        "bins": [
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.6287518712926793,
+            "innerLuma": 0.3830603591071234,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.5663011045102718,
+            "innerLuma": 0.45262766096327045,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.6295892329463251,
+            "innerLuma": 0.578169569849085,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.6640086561414932,
+            "innerLuma": 0.6383943169487847,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.6675541503906249,
+            "innerLuma": 0.4512541786758988,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.610784572120949,
+            "innerLuma": 0.5350677148607041,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.5946675754123263,
+            "innerLuma": 0.6341660590277778,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.6084408610026042,
+            "innerLuma": 0.6155765606915506,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.634451878978588,
+            "innerLuma": 0.6346255172164352,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.6319688395182291,
+            "innerLuma": 0.643355759910301,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.6126769006799769,
+            "innerLuma": 0.6425471182364003,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.6273500651041666,
+            "innerLuma": 0.59451208948206,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.6879105920862267,
+            "innerLuma": 0.6337107785118951,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.6507285662615742,
+            "innerLuma": 0.6256251338252315,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.634572208658854,
+            "innerLuma": 0.6605580439814815,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.6287718623408565,
+            "innerLuma": 0.6260802445023148,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.61644542010272,
+            "innerLuma": 0.6189554832175924,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.6428054325810186,
+            "innerLuma": 0.6300495779531974,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.6502151746961804,
+            "innerLuma": 0.6514020046657986,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.624502574327257,
+            "innerLuma": 0.6542962691695601,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.5924877414279514,
+            "innerLuma": 0.603650552481192,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.5860592366536457,
+            "innerLuma": 0.61768916015625,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.6542389910662616,
+            "innerLuma": 0.6385939380787037,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.6495544099030672,
+            "innerLuma": 0.6527223013418691,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.6265382279007522,
+            "innerLuma": 0.6333987313729748,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.5917377956814235,
+            "innerLuma": 0.6076066912615741,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.6215877287688079,
+            "innerLuma": 0.6523267017505786,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.6821270905671296,
+            "innerLuma": 0.6422097394024885,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.6151706154152199,
+            "innerLuma": 0.6135376539159705,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.5925866952401618,
+            "innerLuma": 0.5770512188946758,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.5990954815899885,
+            "innerLuma": 0.6400110812717013,
+            "columns": 36
+          },
+          {
+            "observable": 108,
+            "snow": 108,
+            "cover": 1,
+            "luma": 0.6601613651982061,
+            "innerLuma": 0.6712936568648725,
+            "columns": 36
+          }
+        ],
+        "coveredMedian": 0.631583984375,
+        "rectangles": [],
+        "gaps": []
+      },
+      "regions": {
+        "crown": {
+          "pixels": 15228,
+          "snowPixels": 3434,
+          "shell": 0.2255056474914631,
+          "closerSnowPixels": 2994,
+          "medianCloserDepthM": 0.09765625,
+          "meanAbsoluteDepthChangeM": 0.20224719677567637,
+          "baselineLeafPixels": 51,
+          "buriedLeafPixels": 42,
+          "buriedLeaves": 0.8235294117647058,
+          "stillVisibleLeaves": 9,
+          "revealedLeafDepthMatch": 0.17647058823529413,
+          "depthRestored": 0.7775151037562386,
+          "bareRockDepthMatches": 0.7739033359600735,
+          "exposedWetness": 0,
+          "beyondDryOutlinePixels": 230,
+          "beyondDryOutlineP95": 7.823054635085289
+        },
+        "top": {
+          "pixels": 54,
+          "snowPixels": 48,
+          "shell": 0.8888888888888888,
+          "closerSnowPixels": 47,
+          "medianCloserDepthM": 0.03515625,
+          "meanAbsoluteDepthChangeM": 0.033130787037037035,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 0.12962962962962962,
+          "bareRockDepthMatches": 0.1111111111111111,
+          "exposedWetness": 0
+        },
+        "lettering": {
+          "pixels": 192,
+          "snowPixels": 10,
+          "shell": 0.052083333333333336,
+          "closerSnowPixels": 10,
+          "medianCloserDepthM": 0.1015625,
+          "meanAbsoluteDepthChangeM": 0.005208333333333333,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 0.9479166666666666,
+          "bareRockDepthMatches": 0.9479166666666666,
+          "exposedWetness": 0
+        },
+        "smallStone": {
+          "pixels": 160,
+          "snowPixels": 160,
+          "shell": 1,
+          "closerSnowPixels": 160,
+          "medianCloserDepthM": 0.302734375,
+          "meanAbsoluteDepthChangeM": 0.29486083984375,
+          "baselineLeafPixels": 20,
+          "buriedLeafPixels": 20,
+          "buriedLeaves": 1,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 0,
+          "bareRockDepthMatches": 0,
+          "exposedWetness": 0
+        },
+        "boulder": {
+          "pixels": 2888,
+          "snowPixels": 2214,
+          "shell": 0.7666204986149584,
+          "closerSnowPixels": 2044,
+          "medianCloserDepthM": 0.130859375,
+          "meanAbsoluteDepthChangeM": 0.2922390332842798,
+          "baselineLeafPixels": 9,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 9,
+          "revealedLeafDepthMatch": 1,
+          "depthRestored": 0.2458448753462604,
+          "bareRockDepthMatches": 0.23026315789473684,
+          "exposedWetness": 0
+        },
+        "grass": {
+          "pixels": 33488,
+          "snowPixels": 28198,
+          "shell": 0.842032967032967,
+          "closerSnowPixels": 27967,
+          "medianCloserDepthM": 0.287109375,
+          "meanAbsoluteDepthChangeM": 0.2649087919553273,
+          "baselineLeafPixels": 8911,
+          "buriedLeafPixels": 6409,
+          "buriedLeaves": 0.7192234317136124,
+          "stillVisibleLeaves": 2488,
+          "revealedLeafDepthMatch": 0.2792054763775109,
+          "depthRestored": 0.16086359292881033,
+          "bareRockDepthMatches": 0.0836717630195891,
+          "exposedWetness": 0
+        },
+        "actor": {
+          "pixels": 56,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 1,
+          "exposedWetness": 0
+        },
+        "bottom": {
+          "pixels": 768,
+          "snowPixels": 768,
+          "shell": 1,
+          "closerSnowPixels": 768,
+          "medianCloserDepthM": 0.25,
+          "meanAbsoluteDepthChangeM": 0.24894205729166666,
+          "baselineLeafPixels": 16,
+          "buriedLeafPixels": 16,
+          "buriedLeaves": 1,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 0,
+          "bareRockDepthMatches": 0,
+          "exposedWetness": 0
+        },
+        "bottomInward": {
+          "pixels": 768,
+          "snowPixels": 766,
+          "shell": 0.9973958333333334,
+          "closerSnowPixels": 766,
+          "medianCloserDepthM": 0.28125,
+          "meanAbsoluteDepthChangeM": 0.25253550211588544,
+          "baselineLeafPixels": 183,
+          "buriedLeafPixels": 181,
+          "buriedLeaves": 0.9890710382513661,
+          "stillVisibleLeaves": 2,
+          "revealedLeafDepthMatch": 0.01092896174863388,
+          "depthRestored": 0.0026041666666666665,
+          "bareRockDepthMatches": 0,
+          "exposedWetness": 0
+        }
+      }
+    },
+    "rainStart": {
+      "stock": {
+        "time": 180,
+        "weather": 3,
+        "snow": false,
+        "loadMm": 144,
+        "meltWaterMm": 0
+      },
+      "relief": {
+        "sourceGrid": [
+          768,
+          432
+        ],
+        "groundTopTriangles": 155455,
+        "cairnTopTriangles": 1789,
+        "cairnSideTriangles": 2772,
+        "referenceLoadMm": 144,
+        "maxGroundRiseMm": 133.98228760597397,
+        "maxCairnRiseMm": 124.04594032792136
+      },
+      "regions": {
+        "crown": {
+          "pixels": 15228,
+          "snowPixels": 3435,
+          "shell": 0.2255713159968479,
+          "closerSnowPixels": 2996,
+          "medianCloserDepthM": 0.09765625,
+          "meanAbsoluteDepthChangeM": 0.2017013273246651,
+          "baselineLeafPixels": 53,
+          "buriedLeafPixels": 45,
+          "buriedLeaves": 0.8490566037735849,
+          "stillVisibleLeaves": 8,
+          "revealedLeafDepthMatch": 0.1509433962264151,
+          "depthRestored": 0.7774494352508536,
+          "bareRockDepthMatches": 0.7739033359600735,
+          "exposedWetness": 0.2914544854375997,
+          "beyondDryOutlinePixels": 230,
+          "beyondDryOutlineP95": 7.823054635085289
+        },
+        "top": {
+          "pixels": 54,
+          "snowPixels": 48,
+          "shell": 0.8888888888888888,
+          "closerSnowPixels": 47,
+          "medianCloserDepthM": 0.03515625,
+          "meanAbsoluteDepthChangeM": 0.033130787037037035,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 0.12962962962962962,
+          "bareRockDepthMatches": 0.1111111111111111,
+          "exposedWetness": 0.6809895833333334
+        },
+        "lettering": {
+          "pixels": 192,
+          "snowPixels": 10,
+          "shell": 0.052083333333333336,
+          "closerSnowPixels": 10,
+          "medianCloserDepthM": 0.1015625,
+          "meanAbsoluteDepthChangeM": 0.005208333333333333,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 0.9479166666666666,
+          "bareRockDepthMatches": 0.9479166666666666,
+          "exposedWetness": 0.6738247714199863
+        },
+        "smallStone": {
+          "pixels": 160,
+          "snowPixels": 160,
+          "shell": 1,
+          "closerSnowPixels": 160,
+          "medianCloserDepthM": 0.302734375,
+          "meanAbsoluteDepthChangeM": 0.2965087890625,
+          "baselineLeafPixels": 18,
+          "buriedLeafPixels": 18,
+          "buriedLeaves": 1,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 0,
+          "bareRockDepthMatches": 0,
+          "exposedWetness": 0
+        },
+        "boulder": {
+          "pixels": 2888,
+          "snowPixels": 2214,
+          "shell": 0.7666204986149584,
+          "closerSnowPixels": 2043,
+          "medianCloserDepthM": 0.130859375,
+          "meanAbsoluteDepthChangeM": 0.2922342992555402,
+          "baselineLeafPixels": 6,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 6,
+          "revealedLeafDepthMatch": 1,
+          "depthRestored": 0.24619113573407203,
+          "bareRockDepthMatches": 0.23130193905817176,
+          "exposedWetness": 0.7165228330063184
+        },
+        "grass": {
+          "pixels": 33488,
+          "snowPixels": 28233,
+          "shell": 0.8430781175346392,
+          "closerSnowPixels": 27997,
+          "medianCloserDepthM": 0.287109375,
+          "meanAbsoluteDepthChangeM": 0.2650128987435798,
+          "baselineLeafPixels": 8913,
+          "buriedLeafPixels": 6447,
+          "buriedLeaves": 0.7233254796364861,
+          "stillVisibleLeaves": 2448,
+          "revealedLeafDepthMatch": 0.27465499831706497,
+          "depthRestored": 0.1599677496416627,
+          "bareRockDepthMatches": 0.08382107023411371,
+          "exposedWetness": 0.4969002899388605
+        },
+        "actor": {
+          "pixels": 56,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 1,
+          "exposedWetness": 0.028492493288857595
+        },
+        "bottom": {
+          "pixels": 768,
+          "snowPixels": 768,
+          "shell": 1,
+          "closerSnowPixels": 768,
+          "medianCloserDepthM": 0.25,
+          "meanAbsoluteDepthChangeM": 0.2489954630533854,
+          "baselineLeafPixels": 15,
+          "buriedLeafPixels": 15,
+          "buriedLeaves": 1,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 0,
+          "bareRockDepthMatches": 0,
+          "exposedWetness": 0
+        },
+        "bottomInward": {
+          "pixels": 768,
+          "snowPixels": 765,
+          "shell": 0.99609375,
+          "closerSnowPixels": 765,
+          "medianCloserDepthM": 0.28125,
+          "meanAbsoluteDepthChangeM": 0.25115203857421875,
+          "baselineLeafPixels": 188,
+          "buriedLeafPixels": 185,
+          "buriedLeaves": 0.9840425531914894,
+          "stillVisibleLeaves": 3,
+          "revealedLeafDepthMatch": 0.015957446808510637,
+          "depthRestored": 0.00390625,
+          "bareRockDepthMatches": 0,
+          "exposedWetness": 0.23990885416666666
+        }
+      }
+    },
+    "retreat": {
+      "stock": {
+        "time": 215,
+        "weather": 3,
+        "snow": false,
+        "loadMm": 102,
+        "meltWaterMm": 1.7879955036284778
+      },
+      "relief": {
+        "sourceGrid": [
+          768,
+          432
+        ],
+        "groundTopTriangles": 155455,
+        "cairnTopTriangles": 1789,
+        "cairnSideTriangles": 2772,
+        "referenceLoadMm": 102,
+        "maxGroundRiseMm": 91.98843844768692,
+        "maxCairnRiseMm": 86.22762360315778
+      },
+      "regions": {
+        "crown": {
+          "pixels": 15228,
+          "snowPixels": 2872,
+          "shell": 0.1885999474651957,
+          "closerSnowPixels": 2566,
+          "medianCloserDepthM": 0.07421875,
+          "meanAbsoluteDepthChangeM": 0.13590174144667716,
+          "baselineLeafPixels": 59,
+          "buriedLeafPixels": 37,
+          "buriedLeaves": 0.6271186440677966,
+          "stillVisibleLeaves": 22,
+          "revealedLeafDepthMatch": 0.3728813559322034,
+          "depthRestored": 0.8144864722878907,
+          "bareRockDepthMatches": 0.8099553454163383,
+          "exposedWetness": 0.29165100777812974,
+          "beyondDryOutlinePixels": 95,
+          "beyondDryOutlineP95": 4.840260840078766
+        },
+        "top": {
+          "pixels": 54,
+          "snowPixels": 48,
+          "shell": 0.8888888888888888,
+          "closerSnowPixels": 47,
+          "medianCloserDepthM": 0.03515625,
+          "meanAbsoluteDepthChangeM": 0.031684027777777776,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 0.12962962962962962,
+          "bareRockDepthMatches": 0.1111111111111111,
+          "exposedWetness": 0.6809895833333334
+        },
+        "lettering": {
+          "pixels": 192,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 1,
+          "exposedWetness": 0.6757246653238932
+        },
+        "smallStone": {
+          "pixels": 160,
+          "snowPixels": 160,
+          "shell": 1,
+          "closerSnowPixels": 160,
+          "medianCloserDepthM": 0.208984375,
+          "meanAbsoluteDepthChangeM": 0.20162353515625,
+          "baselineLeafPixels": 18,
+          "buriedLeafPixels": 18,
+          "buriedLeaves": 1,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 0,
+          "bareRockDepthMatches": 0,
+          "exposedWetness": 0
+        },
+        "boulder": {
+          "pixels": 2888,
+          "snowPixels": 2095,
+          "shell": 0.725415512465374,
+          "closerSnowPixels": 1934,
+          "medianCloserDepthM": 0.103515625,
+          "meanAbsoluteDepthChangeM": 0.2648344172004848,
+          "baselineLeafPixels": 8,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 8,
+          "revealedLeafDepthMatch": 1,
+          "depthRestored": 0.2839335180055402,
+          "bareRockDepthMatches": 0.27181440443213295,
+          "exposedWetness": 0.7161540431904161
+        },
+        "grass": {
+          "pixels": 33488,
+          "snowPixels": 26286,
+          "shell": 0.7849378881987578,
+          "closerSnowPixels": 26019,
+          "medianCloserDepthM": 0.201171875,
+          "meanAbsoluteDepthChangeM": 0.17852418683558288,
+          "baselineLeafPixels": 8999,
+          "buriedLeafPixels": 5154,
+          "buriedLeaves": 0.5727303033670408,
+          "stillVisibleLeaves": 3778,
+          "revealedLeafDepthMatch": 0.419824424936104,
+          "depthRestored": 0.21903368370759674,
+          "bareRockDepthMatches": 0.10224558050645007,
+          "exposedWetness": 0.4723963320371145
+        },
+        "actor": {
+          "pixels": 56,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 1,
+          "exposedWetness": 0.028492493288857595
+        },
+        "bottom": {
+          "pixels": 768,
+          "snowPixels": 768,
+          "shell": 1,
+          "closerSnowPixels": 768,
+          "medianCloserDepthM": 0.169921875,
+          "meanAbsoluteDepthChangeM": 0.1707000732421875,
+          "baselineLeafPixels": 13,
+          "buriedLeafPixels": 13,
+          "buriedLeaves": 1,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 0,
+          "bareRockDepthMatches": 0,
+          "exposedWetness": 0
+        },
+        "bottomInward": {
+          "pixels": 768,
+          "snowPixels": 732,
+          "shell": 0.953125,
+          "closerSnowPixels": 731,
+          "medianCloserDepthM": 0.197265625,
+          "meanAbsoluteDepthChangeM": 0.167510986328125,
+          "baselineLeafPixels": 183,
+          "buriedLeafPixels": 146,
+          "buriedLeaves": 0.7978142076502732,
+          "stillVisibleLeaves": 36,
+          "revealedLeafDepthMatch": 0.19672131147540983,
+          "depthRestored": 0.048177083333333336,
+          "bareRockDepthMatches": 0,
+          "exposedWetness": 0.3464096917046441
+        }
+      }
+    },
+    "half": {
+      "stock": {
+        "time": 240,
+        "weather": 3,
+        "snow": false,
+        "loadMm": 72,
+        "meltWaterMm": 1.9437350350003062
+      },
+      "relief": {
+        "sourceGrid": [
+          768,
+          432
+        ],
+        "groundTopTriangles": 155455,
+        "cairnTopTriangles": 1789,
+        "cairnSideTriangles": 2772,
+        "referenceLoadMm": 72,
+        "maxGroundRiseMm": 61.99283190605331,
+        "maxCairnRiseMm": 59.26750876646497
+      },
+      "regions": {
+        "crown": {
+          "pixels": 15228,
+          "snowPixels": 2480,
+          "shell": 0.16285789335434725,
+          "closerSnowPixels": 2239,
+          "medianCloserDepthM": 0.05859375,
+          "meanAbsoluteDepthChangeM": 0.10423182213685317,
+          "baselineLeafPixels": 55,
+          "buriedLeafPixels": 33,
+          "buriedLeaves": 0.6,
+          "stillVisibleLeaves": 22,
+          "revealedLeafDepthMatch": 0.4,
+          "depthRestored": 0.8405568689256633,
+          "bareRockDepthMatches": 0.8356973995271868,
+          "exposedWetness": 0.29280972013680734,
+          "beyondDryOutlinePixels": 24,
+          "beyondDryOutlineP95": 2.687581703725708
+        },
+        "top": {
+          "pixels": 54,
+          "snowPixels": 48,
+          "shell": 0.8888888888888888,
+          "closerSnowPixels": 47,
+          "medianCloserDepthM": 0.03125,
+          "meanAbsoluteDepthChangeM": 0.028428819444444444,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 0.12962962962962962,
+          "bareRockDepthMatches": 0.1111111111111111,
+          "exposedWetness": 0.6809895833333334
+        },
+        "lettering": {
+          "pixels": 192,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 1,
+          "exposedWetness": 0.6757246653238932
+        },
+        "smallStone": {
+          "pixels": 160,
+          "snowPixels": 159,
+          "shell": 0.99375,
+          "closerSnowPixels": 159,
+          "medianCloserDepthM": 0.140625,
+          "meanAbsoluteDepthChangeM": 0.13150634765625,
+          "baselineLeafPixels": 15,
+          "buriedLeafPixels": 14,
+          "buriedLeaves": 0.9333333333333333,
+          "stillVisibleLeaves": 1,
+          "revealedLeafDepthMatch": 0.06666666666666667,
+          "depthRestored": 0.00625,
+          "bareRockDepthMatches": 0,
+          "exposedWetness": 0.7197265625
+        },
+        "boulder": {
+          "pixels": 2888,
+          "snowPixels": 1993,
+          "shell": 0.6900969529085873,
+          "closerSnowPixels": 1836,
+          "medianCloserDepthM": 0.068359375,
+          "meanAbsoluteDepthChangeM": 0.23849969161184212,
+          "baselineLeafPixels": 5,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 5,
+          "revealedLeafDepthMatch": 1,
+          "depthRestored": 0.31786703601108035,
+          "bareRockDepthMatches": 0.30817174515235457,
+          "exposedWetness": 0.7181302374301676
+        },
+        "grass": {
+          "pixels": 33488,
+          "snowPixels": 24132,
+          "shell": 0.7206163401815576,
+          "closerSnowPixels": 23866,
+          "medianCloserDepthM": 0.14453125,
+          "meanAbsoluteDepthChangeM": 0.12079274432259317,
+          "baselineLeafPixels": 8839,
+          "buriedLeafPixels": 3344,
+          "buriedLeaves": 0.378323339744315,
+          "stillVisibleLeaves": 5430,
+          "revealedLeafDepthMatch": 0.6143228872044348,
+          "depthRestored": 0.28332537028189203,
+          "bareRockDepthMatches": 0.1172360248447205,
+          "exposedWetness": 0.4565206740072213
+        },
+        "actor": {
+          "pixels": 56,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 1,
+          "exposedWetness": 0.028492493288857595
+        },
+        "bottom": {
+          "pixels": 768,
+          "snowPixels": 768,
+          "shell": 1,
+          "closerSnowPixels": 768,
+          "medianCloserDepthM": 0.11328125,
+          "meanAbsoluteDepthChangeM": 0.11440277099609375,
+          "baselineLeafPixels": 16,
+          "buriedLeafPixels": 16,
+          "buriedLeaves": 1,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 0,
+          "bareRockDepthMatches": 0,
+          "exposedWetness": 0
+        },
+        "bottomInward": {
+          "pixels": 768,
+          "snowPixels": 671,
+          "shell": 0.8736979166666666,
+          "closerSnowPixels": 669,
+          "medianCloserDepthM": 0.1328125,
+          "meanAbsoluteDepthChangeM": 0.10945383707682292,
+          "baselineLeafPixels": 185,
+          "buriedLeafPixels": 86,
+          "buriedLeaves": 0.4648648648648649,
+          "stillVisibleLeaves": 97,
+          "revealedLeafDepthMatch": 0.5243243243243243,
+          "depthRestored": 0.12890625,
+          "bareRockDepthMatches": 0,
+          "exposedWetness": 0.36222841629047986
+        }
+      }
+    },
+    "late": {
+      "stock": {
+        "time": 270,
+        "weather": 3,
+        "snow": false,
+        "loadMm": 36,
+        "meltWaterMm": 1.9750920706902007
+      },
+      "relief": {
+        "sourceGrid": [
+          768,
+          432
+        ],
+        "groundTopTriangles": 155455,
+        "cairnTopTriangles": 1789,
+        "cairnSideTriangles": 2772,
+        "referenceLoadMm": 36,
+        "maxGroundRiseMm": 25.998104056092984,
+        "maxCairnRiseMm": 26.9153709624336
+      },
+      "regions": {
+        "crown": {
+          "pixels": 15228,
+          "snowPixels": 1936,
+          "shell": 0.12713422642500657,
+          "closerSnowPixels": 1736,
+          "medianCloserDepthM": 0.02734375,
+          "meanAbsoluteDepthChangeM": 0.07794543768058838,
+          "baselineLeafPixels": 61,
+          "buriedLeafPixels": 10,
+          "buriedLeaves": 0.16393442622950818,
+          "stillVisibleLeaves": 51,
+          "revealedLeafDepthMatch": 0.8360655737704918,
+          "depthRestored": 0.8773969004465458,
+          "bareRockDepthMatches": 0.8695166798003677,
+          "exposedWetness": 0.29549061030535106,
+          "beyondDryOutlinePixels": 0,
+          "beyondDryOutlineP95": 0
+        },
+        "top": {
+          "pixels": 54,
+          "snowPixels": 48,
+          "shell": 0.8888888888888888,
+          "closerSnowPixels": 47,
+          "medianCloserDepthM": 0.01953125,
+          "meanAbsoluteDepthChangeM": 0.01830150462962963,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 0.12962962962962962,
+          "bareRockDepthMatches": 0.1111111111111111,
+          "exposedWetness": 0.6809895833333334
+        },
+        "lettering": {
+          "pixels": 192,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 1,
+          "exposedWetness": 0.6757246653238932
+        },
+        "smallStone": {
+          "pixels": 160,
+          "snowPixels": 147,
+          "shell": 0.91875,
+          "closerSnowPixels": 147,
+          "medianCloserDepthM": 0.052734375,
+          "meanAbsoluteDepthChangeM": 0.0451416015625,
+          "baselineLeafPixels": 17,
+          "buriedLeafPixels": 4,
+          "buriedLeaves": 0.23529411764705882,
+          "stillVisibleLeaves": 13,
+          "revealedLeafDepthMatch": 0.7647058823529411,
+          "depthRestored": 0.08125,
+          "bareRockDepthMatches": 0,
+          "exposedWetness": 0.5397761418269231
+        },
+        "boulder": {
+          "pixels": 2888,
+          "snowPixels": 1595,
+          "shell": 0.5522853185595568,
+          "closerSnowPixels": 1363,
+          "medianCloserDepthM": 0.01953125,
+          "meanAbsoluteDepthChangeM": 0.213171285275277,
+          "baselineLeafPixels": 4,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 4,
+          "revealedLeafDepthMatch": 1,
+          "depthRestored": 0.48164819944598336,
+          "bareRockDepthMatches": 0.44632963988919666,
+          "exposedWetness": 0.7187149744114946
+        },
+        "grass": {
+          "pixels": 33488,
+          "snowPixels": 21125,
+          "shell": 0.6308229813664596,
+          "closerSnowPixels": 20762,
+          "medianCloserDepthM": 0.06640625,
+          "meanAbsoluteDepthChangeM": 0.05820018551421405,
+          "baselineLeafPixels": 8564,
+          "buriedLeafPixels": 1116,
+          "buriedLeaves": 0.13031293787949555,
+          "stillVisibleLeaves": 7384,
+          "revealedLeafDepthMatch": 0.8622139187295657,
+          "depthRestored": 0.3760152890587673,
+          "bareRockDepthMatches": 0.1486801242236025,
+          "exposedWetness": 0.42402534429708616
+        },
+        "actor": {
+          "pixels": 56,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 1,
+          "exposedWetness": 0.028492493288857595
+        },
+        "bottom": {
+          "pixels": 768,
+          "snowPixels": 768,
+          "shell": 1,
+          "closerSnowPixels": 768,
+          "medianCloserDepthM": 0.046875,
+          "meanAbsoluteDepthChangeM": 0.046429951985677086,
+          "baselineLeafPixels": 14,
+          "buriedLeafPixels": 14,
+          "buriedLeaves": 1,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 0,
+          "bareRockDepthMatches": 0,
+          "exposedWetness": 0
+        },
+        "bottomInward": {
+          "pixels": 768,
+          "snowPixels": 626,
+          "shell": 0.8151041666666666,
+          "closerSnowPixels": 626,
+          "medianCloserDepthM": 0.05859375,
+          "meanAbsoluteDepthChangeM": 0.046376546223958336,
+          "baselineLeafPixels": 177,
+          "buriedLeafPixels": 35,
+          "buriedLeaves": 0.1977401129943503,
+          "stillVisibleLeaves": 142,
+          "revealedLeafDepthMatch": 0.8022598870056498,
+          "depthRestored": 0.18489583333333334,
+          "bareRockDepthMatches": 0,
+          "exposedWetness": 0.3844850567025198
+        }
+      }
+    },
+    "trace": {
+      "stock": {
+        "time": 290,
+        "weather": 3,
+        "snow": false,
+        "loadMm": 12,
+        "meltWaterMm": 1.9787062838798626
+      },
+      "relief": {
+        "sourceGrid": [
+          768,
+          432
+        ],
+        "groundTopTriangles": 155455,
+        "cairnTopTriangles": 1789,
+        "cairnSideTriangles": 2772,
+        "referenceLoadMm": 12,
+        "maxGroundRiseMm": 4.8799536931261684,
+        "maxCairnRiseMm": 5.421651647601948
+      },
+      "regions": {
+        "crown": {
+          "pixels": 15228,
+          "snowPixels": 896,
+          "shell": 0.058838980824796425,
+          "closerSnowPixels": 604,
+          "medianCloserDepthM": 0.0078125,
+          "meanAbsoluteDepthChangeM": 0.062143697054767535,
+          "baselineLeafPixels": 74,
+          "buriedLeafPixels": 4,
+          "buriedLeaves": 0.05405405405405406,
+          "stillVisibleLeaves": 70,
+          "revealedLeafDepthMatch": 0.9459459459459459,
+          "depthRestored": 0.9537037037037037,
+          "bareRockDepthMatches": 0.9365642237982663,
+          "exposedWetness": 0.3204601161346201,
+          "beyondDryOutlinePixels": 0,
+          "beyondDryOutlineP95": 0
+        },
+        "top": {
+          "pixels": 54,
+          "snowPixels": 24,
+          "shell": 0.4444444444444444,
+          "closerSnowPixels": 5,
+          "medianCloserDepthM": 0.00390625,
+          "meanAbsoluteDepthChangeM": 0.0003616898148148148,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 0.9074074074074074,
+          "bareRockDepthMatches": 0.5555555555555556,
+          "exposedWetness": 0.7119791666666667
+        },
+        "lettering": {
+          "pixels": 192,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 1,
+          "exposedWetness": 0.6757246653238932
+        },
+        "smallStone": {
+          "pixels": 160,
+          "snowPixels": 66,
+          "shell": 0.4125,
+          "closerSnowPixels": 59,
+          "medianCloserDepthM": 0.0078125,
+          "meanAbsoluteDepthChangeM": 0.00245361328125,
+          "baselineLeafPixels": 19,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 19,
+          "revealedLeafDepthMatch": 1,
+          "depthRestored": 0.63125,
+          "bareRockDepthMatches": 0.46875,
+          "exposedWetness": 0.6487465716422872
+        },
+        "boulder": {
+          "pixels": 2888,
+          "snowPixels": 246,
+          "shell": 0.08518005540166206,
+          "closerSnowPixels": 104,
+          "medianCloserDepthM": 0.0078125,
+          "meanAbsoluteDepthChangeM": 0.21376168628808864,
+          "baselineLeafPixels": 3,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 3,
+          "revealedLeafDepthMatch": 1,
+          "depthRestored": 0.917590027700831,
+          "bareRockDepthMatches": 0.913781163434903,
+          "exposedWetness": 0.7197152887845383
+        },
+        "grass": {
+          "pixels": 33488,
+          "snowPixels": 15916,
+          "shell": 0.47527472527472525,
+          "closerSnowPixels": 15452,
+          "medianCloserDepthM": 0.009765625,
+          "meanAbsoluteDepthChangeM": 0.023035770275919732,
+          "baselineLeafPixels": 8586,
+          "buriedLeafPixels": 93,
+          "buriedLeaves": 0.010831586303284416,
+          "stillVisibleLeaves": 8459,
+          "revealedLeafDepthMatch": 0.9852084789191707,
+          "depthRestored": 0.5345795508838987,
+          "bareRockDepthMatches": 0.27212732919254656,
+          "exposedWetness": 0.47976370760609177
+        },
+        "actor": {
+          "pixels": 56,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 1,
+          "exposedWetness": 0.028492493288857595
+        },
+        "bottom": {
+          "pixels": 768,
+          "snowPixels": 758,
+          "shell": 0.9869791666666666,
+          "closerSnowPixels": 529,
+          "medianCloserDepthM": 0.005859375,
+          "meanAbsoluteDepthChangeM": 0.00490570068359375,
+          "baselineLeafPixels": 15,
+          "buriedLeafPixels": 2,
+          "buriedLeaves": 0.13333333333333333,
+          "stillVisibleLeaves": 10,
+          "revealedLeafDepthMatch": 0.6666666666666666,
+          "depthRestored": 0.3111979166666667,
+          "bareRockDepthMatches": 0,
+          "exposedWetness": 0.1439453125
+        },
+        "bottomInward": {
+          "pixels": 768,
+          "snowPixels": 587,
+          "shell": 0.7643229166666666,
+          "closerSnowPixels": 584,
+          "medianCloserDepthM": 0.0078125,
+          "meanAbsoluteDepthChangeM": 0.00605010986328125,
+          "baselineLeafPixels": 187,
+          "buriedLeafPixels": 3,
+          "buriedLeaves": 0.016042780748663103,
+          "stillVisibleLeaves": 181,
+          "revealedLeafDepthMatch": 0.9679144385026738,
+          "depthRestored": 0.23958333333333334,
+          "bareRockDepthMatches": 0,
+          "exposedWetness": 0.4428641229703281
+        }
+      }
+    },
+    "wet": {
+      "stock": {
+        "time": 300,
+        "weather": 3,
+        "snow": false,
+        "loadMm": 0,
+        "meltWaterMm": 1.979335783996753
+      },
+      "relief": {
+        "sourceGrid": [
+          768,
+          432
+        ],
+        "groundTopTriangles": 155455,
+        "cairnTopTriangles": 1789,
+        "cairnSideTriangles": 2772,
+        "referenceLoadMm": 0,
+        "maxGroundRiseMm": 0,
+        "maxCairnRiseMm": 0
+      },
+      "regions": {
+        "crown": {
+          "pixels": 15228,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 53,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 53,
+          "revealedLeafDepthMatch": 1,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 0.9965195692146047,
+          "exposedWetness": 0.33474961849282286,
+          "beyondDryOutlinePixels": 0,
+          "beyondDryOutlineP95": 0
+        },
+        "top": {
+          "pixels": 54,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 1,
+          "exposedWetness": 0.7154224537037037
+        },
+        "lettering": {
+          "pixels": 192,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 1,
+          "exposedWetness": 0.6757246653238932
+        },
+        "smallStone": {
+          "pixels": 160,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 14,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 14,
+          "revealedLeafDepthMatch": 1,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 0.9125,
+          "exposedWetness": 0.6846572875976562
+        },
+        "boulder": {
+          "pixels": 2888,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 4,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 4,
+          "revealedLeafDepthMatch": 1,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 0.9986149584487535,
+          "exposedWetness": 0.6860615784441665
+        },
+        "grass": {
+          "pixels": 33488,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 8900,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 8900,
+          "revealedLeafDepthMatch": 1,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 0.7342331581462016,
+          "exposedWetness": 0.5693098682709078
+        },
+        "actor": {
+          "pixels": 56,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 0,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 0,
+          "revealedLeafDepthMatch": 0,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 1,
+          "exposedWetness": 0.028492493288857595
+        },
+        "bottom": {
+          "pixels": 768,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 14,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 14,
+          "revealedLeafDepthMatch": 1,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 0.9817708333333334,
+          "exposedWetness": 0.7110608418782552
+        },
+        "bottomInward": {
+          "pixels": 768,
+          "snowPixels": 0,
+          "shell": 0,
+          "closerSnowPixels": 0,
+          "medianCloserDepthM": 0,
+          "meanAbsoluteDepthChangeM": 0,
+          "baselineLeafPixels": 193,
+          "buriedLeafPixels": 0,
+          "buriedLeaves": 0,
+          "stillVisibleLeaves": 193,
+          "revealedLeafDepthMatch": 1,
+          "depthRestored": 1,
+          "bareRockDepthMatches": 0.7486979166666666,
+          "exposedWetness": 0.6399815147742629
+        }
+      }
+    }
+  },
+  "sea": {
+    "clear": {
+      "peakWest": {
+        "pixels": 144,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "peakEast": {
+        "pixels": 180,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "valleyUpper": {
+        "pixels": 114,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "valleyLower": {
+        "pixels": 138,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "river": {
+        "pixels": 24,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "shoulder": {
+        "pixels": 14976,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "slopeToFloor": {
+        "pixels": 3920,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "sky": {
+        "pixels": 338,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "actor": {
+        "pixels": 56,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "pass": {
+        "pixels": 348,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      }
+    },
+    "half": {
+      "peakWest": {
+        "pixels": 144,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "peakEast": {
+        "pixels": 180,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "valleyUpper": {
+        "pixels": 114,
+        "opacity": 0.9956140350877193,
+        "opacityP05": 0.99462890625,
+        "opacityP95": 0.99658203125,
+        "cloudRadiance": 0.41931366502192985,
+        "rgbDifference": 0.34627323262175613
+      },
+      "valleyLower": {
+        "pixels": 138,
+        "opacity": 0.9932949784873188,
+        "opacityP05": 0.9912109375,
+        "opacityP95": 0.99462890625,
+        "cloudRadiance": 0.3780128368432971,
+        "rgbDifference": 0.2412085049394248
+      },
+      "river": {
+        "pixels": 24,
+        "opacity": 0.9957071940104166,
+        "opacityP05": 0.9951171875,
+        "opacityP95": 0.99609375,
+        "cloudRadiance": 0.8473917643229166,
+        "rgbDifference": 0.6668137444390192
+      },
+      "shoulder": {
+        "pixels": 14976,
+        "opacity": 0.003385061716549417,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0.0025788087628654437,
+        "rgbDifference": 0.0024822693732049696
+      },
+      "slopeToFloor": {
+        "pixels": 3920,
+        "opacity": 0.5319049557861016,
+        "opacityP05": 0,
+        "opacityP95": 0.99609375,
+        "cloudRadiance": 0.30889099076086163,
+        "rgbDifference": 0.253756531586452
+      },
+      "sky": {
+        "pixels": 338,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "actor": {
+        "pixels": 56,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "pass": {
+        "pixels": 348,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      }
+    },
+    "dense": {
+      "peakWest": {
+        "pixels": 144,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "peakEast": {
+        "pixels": 180,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "valleyUpper": {
+        "pixels": 114,
+        "opacity": 0.9963678728070176,
+        "opacityP05": 0.9951171875,
+        "opacityP95": 0.99755859375,
+        "cloudRadiance": 0.4126854612116228,
+        "rgbDifference": 0.33979850902892
+      },
+      "valleyLower": {
+        "pixels": 138,
+        "opacity": 0.9952799479166666,
+        "opacityP05": 0.9951171875,
+        "opacityP95": 0.99560546875,
+        "cloudRadiance": 0.452590721240942,
+        "rgbDifference": 0.3131533267993281
+      },
+      "river": {
+        "pixels": 24,
+        "opacity": 0.9965006510416666,
+        "opacityP05": 0.9951171875,
+        "opacityP95": 0.99755859375,
+        "cloudRadiance": 1.0217692057291667,
+        "rgbDifference": 0.8356030782063804
+      },
+      "shoulder": {
+        "pixels": 14976,
+        "opacity": 0.006208250311036141,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0.004730456667896519,
+        "rgbDifference": 0.00455324033386687
+      },
+      "slopeToFloor": {
+        "pixels": 3920,
+        "opacity": 0.5707054615020752,
+        "opacityP05": 0,
+        "opacityP95": 0.9970703125,
+        "cloudRadiance": 0.3730217359503921,
+        "rgbDifference": 0.31448827148700237
+      },
+      "sky": {
+        "pixels": 338,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "actor": {
+        "pixels": 56,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "pass": {
+        "pixels": 348,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      }
+    },
+    "low": {
+      "peakWest": {
+        "pixels": 144,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "peakEast": {
+        "pixels": 180,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "valleyUpper": {
+        "pixels": 114,
+        "opacity": 0.33475668388500546,
+        "opacityP05": 0.0916748046875,
+        "opacityP95": 0.548828125,
+        "cloudRadiance": 0.30907400030838816,
+        "rgbDifference": 0.27942046226813777
+      },
+      "valleyLower": {
+        "pixels": 138,
+        "opacity": 0.9093990602355072,
+        "opacityP05": 0.8466796875,
+        "opacityP95": 0.95654296875,
+        "cloudRadiance": 0.46498704993206524,
+        "rgbDifference": 0.3358183045318162
+      },
+      "river": {
+        "pixels": 24,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "shoulder": {
+        "pixels": 14976,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "slopeToFloor": {
+        "pixels": 3920,
+        "opacity": 0.13809675112062572,
+        "opacityP05": 0,
+        "opacityP95": 0.9609375,
+        "cloudRadiance": 0.08145577104724183,
+        "rgbDifference": 0.05949739079897097
+      },
+      "sky": {
+        "pixels": 338,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "actor": {
+        "pixels": 56,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "pass": {
+        "pixels": 348,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      }
+    },
+    "high": {
+      "peakWest": {
+        "pixels": 144,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "peakEast": {
+        "pixels": 180,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "valleyUpper": {
+        "pixels": 114,
+        "opacity": 0.9963421737938597,
+        "opacityP05": 0.99462890625,
+        "opacityP95": 0.99755859375,
+        "cloudRadiance": 0.4178809450383772,
+        "rgbDifference": 0.3448305185775312
+      },
+      "valleyLower": {
+        "pixels": 138,
+        "opacity": 0.9959274513134058,
+        "opacityP05": 0.99560546875,
+        "opacityP95": 0.99609375,
+        "cloudRadiance": 0.3966701341711957,
+        "rgbDifference": 0.25894939035609144
+      },
+      "river": {
+        "pixels": 24,
+        "opacity": 0.9961344401041666,
+        "opacityP05": 0.99462890625,
+        "opacityP95": 0.9970703125,
+        "cloudRadiance": 0.89263916015625,
+        "rgbDifference": 0.7106030782063802
+      },
+      "shoulder": {
+        "pixels": 14976,
+        "opacity": 0.6425629502846899,
+        "opacityP05": 0,
+        "opacityP95": 0.998046875,
+        "cloudRadiance": 0.3244361235266631,
+        "rgbDifference": 0.2667243041076888
+      },
+      "slopeToFloor": {
+        "pixels": 3920,
+        "opacity": 0.9962994011080994,
+        "opacityP05": 0.99462890625,
+        "opacityP95": 0.998046875,
+        "cloudRadiance": 0.620286715760523,
+        "rgbDifference": 0.5292416679007667
+      },
+      "sky": {
+        "pixels": 338,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "actor": {
+        "pixels": 56,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "pass": {
+        "pixels": 348,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      }
+    },
+    "rainNoSea": {
+      "peakWest": {
+        "pixels": 144,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "peakEast": {
+        "pixels": 180,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "valleyUpper": {
+        "pixels": 114,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "valleyLower": {
+        "pixels": 138,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "river": {
+        "pixels": 24,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "shoulder": {
+        "pixels": 14976,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "slopeToFloor": {
+        "pixels": 3920,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "sky": {
+        "pixels": 338,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "actor": {
+        "pixels": 56,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "pass": {
+        "pixels": 348,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      }
+    },
+    "rainWithSea": {
+      "peakWest": {
+        "pixels": 144,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "peakEast": {
+        "pixels": 180,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "valleyUpper": {
+        "pixels": 114,
+        "opacity": 0.995935272752193,
+        "opacityP05": 0.99462890625,
+        "opacityP95": 0.9970703125,
+        "cloudRadiance": 0.8058996367872807,
+        "rgbDifference": 0.5826196503220942
+      },
+      "valleyLower": {
+        "pixels": 138,
+        "opacity": 0.9960689821105072,
+        "opacityP05": 0.9951171875,
+        "opacityP95": 0.9970703125,
+        "cloudRadiance": 0.6275139407835145,
+        "rgbDifference": 0.4672127691443994
+      },
+      "river": {
+        "pixels": 24,
+        "opacity": 0.9906209309895834,
+        "opacityP05": 0.9853515625,
+        "opacityP95": 0.994140625,
+        "cloudRadiance": 0.6897176106770834,
+        "rgbDifference": 0.42731391059027773
+      },
+      "shoulder": {
+        "pixels": 14976,
+        "opacity": 0.04058682576665639,
+        "opacityP05": 0,
+        "opacityP95": 0.337646484375,
+        "cloudRadiance": 0.021755612252327878,
+        "rgbDifference": 0.011678335673449074
+      },
+      "slopeToFloor": {
+        "pixels": 3920,
+        "opacity": 0.3924010572840973,
+        "opacityP05": 0,
+        "opacityP95": 0.99658203125,
+        "cloudRadiance": 0.2879983707046022,
+        "rgbDifference": 0.198889546816041
+      },
+      "sky": {
+        "pixels": 338,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "actor": {
+        "pixels": 56,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      },
+      "pass": {
+        "pixels": 348,
+        "opacity": 0,
+        "opacityP05": 0,
+        "opacityP95": 0,
+        "cloudRadiance": 0,
+        "rgbDifference": 0
+      }
+    }
+  },
+  "engine": {
+    "backend": "WebGPU",
+    "groundSnow": {
+      "time": 240,
+      "weather": 3,
+      "snow": false,
+      "loadMm": 72,
+      "meltWaterMm": 1.9437350350003062
+    },
+    "snowRelief": {
+      "sourceGrid": [
+        768,
+        432
+      ],
+      "groundTopTriangles": 155455,
+      "cairnTopTriangles": 1789,
+      "cairnSideTriangles": 2772,
+      "referenceLoadMm": 72,
+      "maxGroundRiseMm": 61.99283190605331,
+      "maxCairnRiseMm": 59.26750876646497
+    },
+    "adapter": "lovelace",
+    "pipeline": "deferred_screen_space",
+    "passes": [
+      "P00_Update",
+      "P01_Shadow",
+      "P02_GBuffer",
+      "P03_Velocity",
+      "P03b_Wetness",
+      "P04a_AODepth",
+      "P04d_AreaLightPrefilter",
+      "P04e_ReflectionProbe",
+      "P04c_LightCull",
+      "P05a_DirectDiffuse",
+      "P10_OpaqueCompose",
+      "P10v_AlpineWeather",
+      "P14a_OITBoundsWarp",
+      "P14b_OITExtinctionSplat",
+      "P14c_OITIntegrate",
+      "P14d_OITAccumulateResolve",
+      "P15_TemporalOutput",
+      "P16_HistoryCopy",
+      "P17_Present",
+      "P18_Metrics"
+    ],
+    "frameCount": 69,
+    "danceFrames": 745,
+    "near": 0.04,
+    "far": 512,
+    "opaqueMeshes": 31,
+    "size": [
+      1152,
+      648
+    ],
+    "nearTriangles": 213792,
+    "farTriangles": 80100,
+    "projectionErrorPx": 0.00020076404417382015,
+    "vegetationInstances": 1993,
+    "sunDirection": [
+      -0.6859553401112697,
+      0.6004599748850823,
+      -0.4109903769358096
+    ],
+    "dancerChestUV": [
+      0.5162669218067056,
+      0.6752289134008393
+    ]
+  }
+}

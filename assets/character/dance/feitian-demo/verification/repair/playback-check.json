@@ -1,0 +1,16 @@
+{
+  "randomSeekMaxMetres": 0,
+  "skinProbeModeChangeM": 0,
+  "sleeveMomentModeChangeM": 0.07732003927230835,
+  "cpuPoseAndGarmentMs": {
+    "median": 18.30000001192093,
+    "p95": 21,
+    "samples": 60
+  },
+  "meshCount": 12,
+  "frames": 745,
+  "mode": "repaired",
+  "displayed": "此时刻实测 · 胸带 0.0 / 左袖 0.0 / 右袖 9.1 mm。相交衣边（胸 / 左 / 右） 123 / 0 / 110",
+  "playAdvancedS": 0.9333999999999971,
+  "pageErrors": []
+}

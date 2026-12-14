@@ -1,0 +1,397 @@
+{
+  "sourceSha256": {
+    "garment/ribbon-path.json": "c6c4ec378eb71b1c8fd417bbe00349e19d3948359cc66e9bc7f3908072f25c7a",
+    "garment/proxy.json": "7043b3e7416081c79597ff8f6f2620d4bda5dffadaa596c2febfe57c722c1b5d",
+    "physics/cache.json": "bbd6ca4addabca84f4feb9258b7ca098d573c17212975d3ef863f4003081784f",
+    "physics/positions.i16.bin": "f827e35afc64bbed09595b8e986e12556741f49b8793edae30d6690eda057404",
+    "../motion/clip.json": "fea90d21f03a947b0fc20746c7c9884add8ddc55c217ec5d11cab4a17c5e5b73",
+    "../motion/feitian.bin": "513ae6ef3a5da738a2f60bc69cd4d10797347a801b7dfb753eb6cf8603bd8e3b",
+    "../wardrobe-study/feitian-garments.glb": "2201790257c2128a0188d876ee452717a2a3fcbfa9d97a68d29c62ee7efc5a3c",
+    "../../../body/metahuman_hanfu/hanfu-dancer.glb": "1b71d554f23d7520cf2cd86de684a5ef6006d1183d0ad58d4b1594d2965aa5b0",
+    "garment/garment.mjs": "e307f19c719179b021553b6ad845cafd6b3c913cc5351d84902b49ea28876731",
+    "garment/render.mjs": "6f45c061fc57707900b56f2697f731467da1c72b4cbd995188ee56df41611094",
+    "garment/transfer.bin": "32e55dac417f2266852916f59ea14ccd465b6d8c3f96ad303e1a0181b202c0a0",
+    "garment/transfer.json": "a636e25fa42eaeaa88a3b2fd1634b3acbd5f33a2cb0f2eddb18d00f8436dea78",
+    "physics/playback.js": "450bc5555b799b2afb87474e799ff0d7e941270a3f71703fb18bfae2287e073d",
+    "../physics/playback.js": "6d66de249a048c0fdbd3de575766e15c308093147ff697a9ec0edbfa47d8ace3",
+    "../motion/player.js": "7c3e82d56937489ed827629eee75ab5bff273dee6ee40523f65bcb46c74c68f2",
+    "player.mjs": "c722ebb2ab6e1903193df1ba4f4823b6de2efb0c0812579183731403bf4ccdb3",
+    "slit-repair/belt/waist.i16.bin": "8ca8add5d56de437ec6d03e4485ced6b105da17e98b09c808a1249c3ac431f83"
+  },
+  "resultFilesSha256": {
+    "calf-repair/baseline/verification/contact.json": "c630c406c10168edb568225d34e1e61681d5f9075b64a07016495ab15514b1b6",
+    "calf-repair/baseline/verification/contact-intervals.json": "d567613d8b4dacc581a5baa100b92f0495cdb93dbecaf84c90b8a5b31f724977",
+    "slit-repair/verification/full-comparison.json": "31f9e679334b92e0c2476858cf77c04722b9a2f14acc768fa45cb41b54b96dfa",
+    "slit-repair/verification/kick-comparison.json": "aab8866e6197dce0051850a756d6ad9b4329af6fa4bcff058e7b2270d9f220c2",
+    "slit-repair/verification/exact-comparison.json": "e861451846b17e1c04089309abc49221a1e54f70a0125be7af4e5afaf0f80e38",
+    "slit-repair/verification/kick-contact.json": "cc0a36a115960bedb31a13c80cc65f24872ea31e4fc1cb0c558eeb60fb3377b7",
+    "slit-repair/verification/exact-contact.json": "d27c7a20967ee761ab6f1e10972a12e6d5690fbf0b9dedda3552f46217b987c6",
+    "slit-repair/verification/belt-gap.json": "70dc8b1b77d5787dde96c32f5930da92b9f2eae357325a089cf93d65057343f6",
+    "slit-repair/verification/other-body.json": "dbd6e1f2ce768c869d0d65ba4a8267324b504d4ce7a24955dc8e94236b783ea6",
+    "slit-repair/verification/other-body-exact.json": "f70d20d636ddab73e32ba1433629c4cfe60aebc89a54562a1082aeafadd4ae5a",
+    "slit-repair/verification/self-contact.json": "ae449ddce15277f08141104420a61eb58f3b2e445b21ca76785b7e7bbfb40950",
+    "slit-repair/verification/self-segments.json": "85f23f3dac25622924cb02f5c181d88c00eae68784d197832b293fdbd12975da",
+    "slit-repair/verification/self-details.py": "5f120d18980c3fe3f5a757d0aeb3cedbfa9eae6272f0c7ecdc9814d036034961",
+    "slit-repair/verification/check-delta.py": "0490d8c66dcd8519c4a1d2d6903612a4a94c2d2472fe85c5c57d49e4b76dfc5b",
+    "slit-repair/verification/delta.py": "7e04f2aff6d9782202f6b49e70ec150a0fab89f52abe266e1c8ff363869f5fc6",
+    "slit-repair/verification/gather.cjs": "e2dbb29d339dd3e4c4984778f655b0221a62ad22c5abd6f292466326fb355849",
+    "slit-repair/verification/belt-gap.py": "c4561e1bf53fc8a81224033deae26f9e37d803cecda2c7b7961508dda9c35ee3",
+    "slit-repair/verification/other-skin.py": "aa4c0dda9422a7a13efd1d14271871f5929cb2c0773dc6e725073021f1008a2c",
+    "slit-repair/verification/self-skin.py": "daa1c937b1431afe5fb7fd4ec34f563cb8ad767eab2fec2c927cf1d325f03acf"
+  },
+  "countsBeforeAfter": {
+    "full": {
+      "skirtThigh": {
+        "left": [
+          0,
+          0
+        ],
+        "right": [
+          105,
+          0
+        ]
+      },
+      "ribbonArm": {
+        "left": [
+          0,
+          0
+        ],
+        "right": [
+          9,
+          9
+        ]
+      }
+    },
+    "kick": {
+      "skirtThigh": {
+        "left": [
+          0,
+          0
+        ],
+        "right": [
+          211,
+          0
+        ]
+      },
+      "ribbonArm": {
+        "left": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          0
+        ]
+      }
+    },
+    "exact": {
+      "skirtThigh": {
+        "left": [
+          0,
+          0
+        ],
+        "right": [
+          2,
+          0
+        ]
+      },
+      "ribbonArm": {
+        "left": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "rightThighFocus": [
+    {
+      "t": 14.599854,
+      "beforeDepthMm": 75.274,
+      "afterDepthMm": 0.0,
+      "afterVertexClearanceMm": 25.545
+    },
+    {
+      "t": 14.6,
+      "beforeDepthMm": 75.237,
+      "afterDepthMm": 0.0,
+      "afterVertexClearanceMm": 25.574
+    }
+  ],
+  "skirtToSelf": {
+    "samples": 1513,
+    "beforeContactPoses": 1513,
+    "afterContactPoses": 1426,
+    "maxBefore": 60,
+    "maxAfter": 20,
+    "worseCount": 0,
+    "worse": [],
+    "newWhereClean": [],
+    "focus": {
+      "t": 14.599854,
+      "beforePairs": 38,
+      "afterPairs": 10
+    },
+    "excludingAdjacentSewnWaist": {
+      "beforeContactPoses": 68,
+      "afterContactPoses": 67,
+      "maxBefore": 31,
+      "maxAfter": 20,
+      "worse": [
+        {
+          "t": 14.099859,
+          "beforePairs": 0,
+          "afterPairs": 1
+        },
+        {
+          "t": 14.5165215,
+          "beforePairs": 11,
+          "afterPairs": 12
+        },
+        {
+          "t": 14.533188,
+          "beforePairs": 10,
+          "afterPairs": 12
+        },
+        {
+          "t": 14.5498545,
+          "beforePairs": 9,
+          "afterPairs": 14
+        },
+        {
+          "t": 14.566521,
+          "beforePairs": 4,
+          "afterPairs": 13
+        },
+        {
+          "t": 14.5831875,
+          "beforePairs": 5,
+          "afterPairs": 15
+        },
+        {
+          "t": 14.66652,
+          "beforePairs": 11,
+          "afterPairs": 13
+        },
+        {
+          "t": 14.6831865,
+          "beforePairs": 11,
+          "afterPairs": 15
+        },
+        {
+          "t": 15.399846,
+          "beforePairs": 7,
+          "afterPairs": 13
+        },
+        {
+          "t": 15.4165125,
+          "beforePairs": 9,
+          "afterPairs": 15
+        },
+        {
+          "t": 15.433179,
+          "beforePairs": 7,
+          "afterPairs": 14
+        },
+        {
+          "t": 15.4498455,
+          "beforePairs": 4,
+          "afterPairs": 7
+        }
+      ],
+      "newWhereClean": [
+        {
+          "t": 14.099859,
+          "beforePairs": 0,
+          "afterPairs": 1
+        }
+      ],
+      "focus": {
+        "t": 14.599854,
+        "beforePairs": 10,
+        "afterPairs": 10
+      }
+    },
+    "newCrossingsOutsideReleaseWindow": {
+      "pairsAtSamples": 656,
+      "distinctPairs": 2,
+      "segmentsResolved": 656,
+      "maxLengthMm": 0.0,
+      "byPair": {
+        "(148, 651)": {
+          "samples": 326,
+          "maxLengthMm": 0.0,
+          "at": 20.7831255
+        },
+        "(148, 665)": {
+          "samples": 330,
+          "maxLengthMm": 0.0,
+          "at": 19.799802
+        }
+      }
+    }
+  },
+  "renderedBelt": {
+    "vertices": 1154,
+    "poseVertexMeasurements": 1746002,
+    "maxDisplacementMm": {
+      "max": 0.0,
+      "time": 0.0,
+      "p95": 0.0,
+      "p99": 0.0
+    },
+    "changedPoses": 0,
+    "baselineSha256": "d31b519762e959f1c8835c65b157793faa5cd8a3919fed647fe00f7b81744e26",
+    "candidateSha256": "d31b519762e959f1c8835c65b157793faa5cd8a3919fed647fe00f7b81744e26"
+  },
+  "skirtTopToBelt": {
+    "vertices": 92,
+    "poses": 1513,
+    "worstIncreaseMm": 4.129999999999999,
+    "worstIncreaseTime": 13.733196,
+    "previousPeakMm": 13.957,
+    "peakMm": 15.37,
+    "focus": {
+      "t": 14.599854,
+      "old": {
+        "t": 14.599854,
+        "median": 1.379,
+        "p95": 11.013,
+        "max": 11.999,
+        "maxVertex": 200
+      },
+      "new": {
+        "t": 14.599854,
+        "median": 1.355,
+        "p95": 11.316,
+        "max": 12.702,
+        "maxVertex": 207
+      }
+    },
+    "at14_166525": {
+      "old": {
+        "t": 14.166525,
+        "median": 1.376,
+        "p95": 10.691,
+        "max": 13.957,
+        "maxVertex": 453
+      },
+      "new": {
+        "t": 14.166525,
+        "median": 1.535,
+        "p95": 10.99,
+        "max": 13.957,
+        "maxVertex": 453
+      }
+    },
+    "rowZero": {
+      "vertices": 34,
+      "previousPeakMm": 12.283,
+      "peakMm": 15.37,
+      "worstIncreaseMm": 4.13,
+      "worst": {
+        "old": {
+          "t": 13.733196,
+          "median": 4.959,
+          "p95": 11.006,
+          "max": 11.24,
+          "maxVertex": 195
+        },
+        "new": {
+          "t": 13.733196,
+          "median": 5.644,
+          "p95": 12.229,
+          "max": 15.37,
+          "maxVertex": 216
+        }
+      },
+      "at14_166525": {
+        "old": {
+          "t": 14.166525,
+          "median": 4.363,
+          "p95": 10.869,
+          "max": 11.237,
+          "maxVertex": 195
+        },
+        "new": {
+          "t": 14.166525,
+          "median": 4.132,
+          "p95": 11.043,
+          "max": 11.594,
+          "maxVertex": 207
+        }
+      }
+    }
+  },
+  "otherBody": {
+    "trunk": {
+      "previousContactPoses": 149,
+      "newContactPoses": 149,
+      "newWhereClean": 0,
+      "changedPosesWorseByOver05mm": 0,
+      "maxDepthIncreaseMm": 0,
+      "maxNewDepthMm": 20.82,
+      "maxOldDepthMm": 28.04,
+      "newContactExamples": [],
+      "worstExample": [
+        835,
+        13.5165315,
+        {
+          "edges": 13,
+          "depthMm": 0.972
+        },
+        {
+          "edges": 13,
+          "depthMm": 0.972
+        }
+      ]
+    },
+    "leftLowerLegAndFoot": {
+      "previousContactPoses": 3,
+      "newContactPoses": 3,
+      "newWhereClean": 0,
+      "changedPosesWorseByOver05mm": 0,
+      "maxDepthIncreaseMm": 0,
+      "maxNewDepthMm": 13.723,
+      "maxOldDepthMm": 13.736,
+      "newContactExamples": [],
+      "worstExample": [
+        981,
+        15.9498405,
+        {
+          "edges": 90,
+          "depthMm": 13.736
+        },
+        {
+          "edges": 90,
+          "depthMm": 13.723
+        }
+      ]
+    },
+    "rightLowerLegAndFoot": {
+      "previousContactPoses": 105,
+      "newContactPoses": 0,
+      "newWhereClean": 0,
+      "changedPosesWorseByOver05mm": 0,
+      "maxDepthIncreaseMm": 0,
+      "maxNewDepthMm": 0,
+      "maxOldDepthMm": 48.991,
+      "newContactExamples": [],
+      "worstExample": [
+        965,
+        15.6831765,
+        {
+          "edges": 5,
+          "depthMm": 0
+        },
+        {
+          "edges": 0,
+          "depthMm": 0
+        }
+      ]
+    }
+  }
+}

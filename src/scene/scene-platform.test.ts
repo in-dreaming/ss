@@ -51,6 +51,12 @@ describe('pipeline-agnostic scene extraction & material adapter seam', () => {
     expect(brass.roughness).toBe(0.28);
   });
 
+  it('preserves signed normal-map scale from the glTF loader', () => {
+    expect(extractGltfSurfaceDesc({ normalScale: { x: 0.7, y: -0.7 } }).normalScale).toEqual([0.7, -0.7]);
+    expect(extractGltfSurfaceDesc({ normalScale: { x: 0, y: 0 } }).normalScale).toEqual([0, 0]);
+    expect(extractGltfSurfaceDesc({}).normalScale).toBeUndefined();
+  });
+
   it('detects San Miguel implicit foliage cutouts and Bistro implicit glass', () => {
     const fakeTex = { name: 'hoja_palm_01' } as unknown as Texture & { name: string };
     const leaf = extractGltfSurfaceDesc({

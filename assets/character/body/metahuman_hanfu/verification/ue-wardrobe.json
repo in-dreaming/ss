@@ -1,0 +1,31 @@
+{
+  "source": "/Game/MetaHumans/HanfuDancer/MH_HanfuDancer.MH_HanfuDancer",
+  "opened": true,
+  "selections": [
+    [
+      "Peachfuzz",
+      "(ParentItemPath=(ParentItems=,Item=(Variation=\"\",PrincipalAssetOrExternalWardrobeItem=(Asset=None,AssetIdentifier=None),bReferencesExternalWardrobeItem=False)),SlotName=\"Peachfuzz\",SelectedItem=(Variation=\"\",PrincipalAssetOrExternalWardrobeItem=(Asset=\"/MetaHumanCharacter/Optional/Grooms/Bindings/Peachfuzz/WI_Peachfuzz_M_Thin.WI_Peachfuzz_M_Thin\",AssetIdentifier=\"/MetaHumanCharacter/Optional/Grooms/Bindings/Peachfuzz/WI_Peachfuzz_M_Thin.WI_Peachfuzz_M_Thin\"),bReferencesExternalWardrobeItem=True))"
+    ],
+    [
+      "Outfits",
+      "(ParentItemPath=(ParentItems=,Item=(Variation=\"\",PrincipalAssetOrExternalWardrobeItem=(Asset=None,AssetIdentifier=None),bReferencesExternalWardrobeItem=False)),SlotName=\"Outfits\",SelectedItem=(Variation=\"\",PrincipalAssetOrExternalWardrobeItem=(Asset=\"/MetaHumanCharacter/Optional/Clothing/WI_DefaultGarment.WI_DefaultGarment\",AssetIdentifier=\"/MetaHumanCharacter/Optional/Clothing/WI_DefaultGarment.WI_DefaultGarment\"),bReferencesExternalWardrobeItem=True))"
+    ],
+    [
+      "Eyebrows",
+      "(ParentItemPath=(ParentItems=,Item=(Variation=\"\",PrincipalAssetOrExternalWardrobeItem=(Asset=None,AssetIdentifier=None),bReferencesExternalWardrobeItem=False)),SlotName=\"Eyebrows\",SelectedItem=(Variation=\"\",PrincipalAssetOrExternalWardrobeItem=(Asset=\"/MetaHumanCharacter/Optional/Grooms/Bindings/Eyebrows/WI_Eyebrows_L_Shaded.WI_Eyebrows_L_Shaded\",AssetIdentifier=\"/MetaHumanCharacter/Optional/Grooms/Bindings/Eyebrows/WI_Eyebrows_L_Shaded.WI_Eyebrows_L_Shaded\"),bReferencesExternalWardrobeItem=True))"
+    ],
+    [
+      "Eyelashes",
+      "(ParentItemPath=(ParentItems=,Item=(Variation=\"\",PrincipalAssetOrExternalWardrobeItem=(Asset=None,AssetIdentifier=None),bReferencesExternalWardrobeItem=False)),SlotName=\"Eyelashes\",SelectedItem=(Variation=\"\",PrincipalAssetOrExternalWardrobeItem=(Asset=\"/MetaHumanCharacter/Optional/Grooms/Bindings/Eyelashes/WI_Eyelashes_L_SlightCurl.WI_Eyelashes_L_SlightCurl\",AssetIdentifier=\"/MetaHumanCharacter/Optional/Grooms/Bindings/Eyelashes/WI_Eyelashes_L_SlightCurl.WI_Eyelashes_L_SlightCurl\"),bReferencesExternalWardrobeItem=True))"
+    ],
+    [
+      "Hair",
+      "(ParentItemPath=(ParentItems=,Item=(Variation=\"\",PrincipalAssetOrExternalWardrobeItem=(Asset=None,AssetIdentifier=None),bReferencesExternalWardrobeItem=False)),SlotName=\"Hair\",SelectedItem=(Variation=\"\",PrincipalAssetOrExternalWardrobeItem=(Asset=\"/MetaHumanCharacter/Optional/Grooms/Bindings/Hair/WI_Hair_S_UpdoBuns.WI_Hair_S_UpdoBuns\",AssetIdentifier=\"/MetaHumanCharacter/Optional/Grooms/Bindings/Hair/WI_Hair_S_UpdoBuns.WI_Hair_S_UpdoBuns\"),bReferencesExternalWardrobeItem=True))"
+    ],
+    [
+      "Character",
+      "(ParentItemPath=(ParentItems=,Item=(Variation=\"\",PrincipalAssetOrExternalWardrobeItem=(Asset=None,AssetIdentifier=None),bReferencesExternalWardrobeItem=False)),SlotName=\"Character\",SelectedItem=(Variation=\"\",PrincipalAssetOrExternalWardrobeItem=(Asset=\"/Game/MetaHumans/HanfuDancer/MH_HanfuDancer.MH_HanfuDancer\",AssetIdentifier=\"/Game/MetaHumans/HanfuDancer/MH_HanfuDancer.MH_HanfuDancer\"),bReferencesExternalWardrobeItem=False))"
+    ]
+  ],
+  "optional_rig_state_query": "The rig state getter is not exposed in UE 5.9 Python. No claim about facial expression support is inferred from this readback."
+}

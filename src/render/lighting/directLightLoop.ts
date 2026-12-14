@@ -133,6 +133,7 @@ export function accumulateDirectLights(
   );
   const worldNormal = session.envState.viewToWorldDir(input.N);
   const matRec = input.materialId ? session.materials.readRecordTsl(input.materialId) : null;
+  const thinTransmission = matRec ? max(matRec.m3.x.negate(), float(0)) : null;
   const runExtPbr = (input.isExtendedBrdf && input.extendedPbrEnabled)
     ? input.isExtendedBrdf.mul(input.extendedPbrEnabled)
     : null;
@@ -239,6 +240,10 @@ export function accumulateDirectLights(
 
     const lightDiffuse = brdf.diffuse.toVar('lightDiffuse');
     const lightSpecular = brdf.specular.toVar('lightSpecular');
+    if (thinTransmission) {
+      const back = max(dot(input.N, L).negate(), float(0)).mul(thinTransmission).mul(1 / Math.PI);
+      lightDiffuse.addAssign(input.albedo.mul(radiance).mul(back));
+    }
 
     // §6.5 Extended PBR lobes (Clearcoat / Sheen / Anisotropy / Iridescence)
     // Branch-guarded so standard PBR pixels pay zero extra ALU.

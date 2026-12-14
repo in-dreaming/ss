@@ -1,0 +1,61 @@
+{
+  "url": "http://127.0.0.1:5237/dist/index.html?scene=alpine-pass&qa=1&still=1&frame=422",
+  "readings": [
+    {
+      "time": 45,
+      "weather": 2,
+      "snow": true,
+      "loadMm": 36,
+      "meltWaterMm": 0
+    },
+    {
+      "time": 180,
+      "weather": 3,
+      "snow": false,
+      "loadMm": 144,
+      "meltWaterMm": 0
+    },
+    {
+      "time": 240,
+      "weather": 3,
+      "snow": false,
+      "loadMm": 72,
+      "meltWaterMm": 1.9437350350003062
+    },
+    {
+      "time": 300,
+      "weather": 3,
+      "snow": false,
+      "loadMm": 0,
+      "meltWaterMm": 1.979335783996753
+    },
+    {
+      "time": 304.9,
+      "weather": 3,
+      "snow": false,
+      "loadMm": 0,
+      "meltWaterMm": 1.427742690750909
+    },
+    {
+      "time": 60,
+      "weather": 2,
+      "snow": true,
+      "loadMm": 48,
+      "meltWaterMm": 0
+    },
+    {
+      "time": 70,
+      "weather": 3,
+      "snow": false,
+      "loadMm": 36,
+      "meltWaterMm": 0.9634341043154677
+    }
+  ],
+  "cloudSeaIndependent": true,
+  "stoppedAtEnd": true,
+  "replayedFromEarlier": true,
+  "manualRainBranch": true,
+  "mobileWidth": 390,
+  "linkedDemo": "http://127.0.0.1:5237/dist/index.html?scene=alpine-pass&snowCycle=1&cloudSea=1",
+  "errors": []
+}

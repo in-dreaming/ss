@@ -1,0 +1,1437 @@
+{
+  "after": "repaired",
+  "measuredFrameCount": 745,
+  "zeroBasedFrameTime": 0.033333,
+  "sampleCounts": [
+    682,
+    1000,
+    1000
+  ],
+  "denseVertexCounts": [
+    3497,
+    4772,
+    4790
+  ],
+  "edgeCounts": [
+    9658,
+    13736,
+    13785
+  ],
+  "frameTimeSeconds": 0.033333,
+  "maximumDepthToleranceMm": 1,
+  "notes": "Each region in every frame compared at identical animation time. Report both any positive difference at 0.01 mm output resolution and depth increases above 1 mm. Edge counts use strict increase (1 edge or more). Distinct intersecting edges are not necessarily distinct holes; deeper/wider can change independently. No cloth self-contact or sub-frame tests.",
+  "against": {
+    "raw": {
+      "regions": {
+        "band": {
+          "maxMm": {
+            "worseFrames": 0,
+            "equalFrames": 342,
+            "improvedFrames": 403,
+            "meanChange": -8.656,
+            "maxBefore": 34.59,
+            "maxAfter": 8.09,
+            "worseOver1mmFrames": 0,
+            "worseOver1mmFrameIds": []
+          },
+          "over2mm": {
+            "worseFrames": 0,
+            "equalFrames": 383,
+            "improvedFrames": 362,
+            "meanChange": -12.462,
+            "maxBefore": 99,
+            "maxAfter": 5,
+            "totalBefore": 9295,
+            "totalAfter": 11
+          },
+          "p95Mm": {
+            "worseFrames": 0,
+            "equalFrames": 634,
+            "improvedFrames": 111,
+            "meanChange": -1.285,
+            "maxBefore": 18.15,
+            "maxAfter": 0.0,
+            "worseOver1mmFrames": 0,
+            "worseOver1mmFrameIds": []
+          },
+          "denseMaxMm": {
+            "worseFrames": 0,
+            "equalFrames": 336,
+            "improvedFrames": 409,
+            "meanChange": -8.805,
+            "maxBefore": 34.88,
+            "maxAfter": 8.19,
+            "worseOver1mmFrames": 0,
+            "worseOver1mmFrameIds": []
+          },
+          "denseOver2mm": {
+            "worseFrames": 0,
+            "equalFrames": 380,
+            "improvedFrames": 365,
+            "meanChange": -59.031,
+            "maxBefore": 437,
+            "maxAfter": 22,
+            "totalBefore": 44028,
+            "totalAfter": 50
+          },
+          "edges": {
+            "worseFrames": 6,
+            "equalFrames": 331,
+            "improvedFrames": 408,
+            "meanChange": -58.626,
+            "maxBefore": 475,
+            "maxAfter": 222,
+            "largestIncrease": {
+              "frame0": 655,
+              "seconds": 21.833115,
+              "delta": 44,
+              "before": 0,
+              "after": 44
+            },
+            "worseFrameIds": [
+              55,
+              507,
+              653,
+              654,
+              655,
+              724
+            ]
+          },
+          "over2mmFramesBefore": 361,
+          "over2mmFramesAfter": 4,
+          "anyEdgeFramesBefore": 409,
+          "anyEdgeFramesAfter": 308
+        },
+        "leftSleeve": {
+          "maxMm": {
+            "worseFrames": 0,
+            "equalFrames": 0,
+            "improvedFrames": 745,
+            "meanChange": -18.73,
+            "maxBefore": 43.44,
+            "maxAfter": 24.34,
+            "worseOver1mmFrames": 0,
+            "worseOver1mmFrameIds": []
+          },
+          "over2mm": {
+            "worseFrames": 0,
+            "equalFrames": 0,
+            "improvedFrames": 745,
+            "meanChange": -53.655,
+            "maxBefore": 147,
+            "maxAfter": 38,
+            "totalBefore": 40430,
+            "totalAfter": 457
+          },
+          "p95Mm": {
+            "worseFrames": 0,
+            "equalFrames": 93,
+            "improvedFrames": 652,
+            "meanChange": -2.94,
+            "maxBefore": 13.04,
+            "maxAfter": 0.0,
+            "worseOver1mmFrames": 0,
+            "worseOver1mmFrameIds": []
+          },
+          "denseMaxMm": {
+            "worseFrames": 0,
+            "equalFrames": 0,
+            "improvedFrames": 745,
+            "meanChange": -20.2,
+            "maxBefore": 43.44,
+            "maxAfter": 24.34,
+            "worseOver1mmFrames": 0,
+            "worseOver1mmFrameIds": []
+          },
+          "denseOver2mm": {
+            "worseFrames": 0,
+            "equalFrames": 0,
+            "improvedFrames": 745,
+            "meanChange": -239.349,
+            "maxBefore": 924,
+            "maxAfter": 352,
+            "totalBefore": 181979,
+            "totalAfter": 3664
+          },
+          "edges": {
+            "worseFrames": 0,
+            "equalFrames": 0,
+            "improvedFrames": 745,
+            "meanChange": -490.66,
+            "maxBefore": 1258,
+            "maxAfter": 351,
+            "worseFrameIds": []
+          },
+          "over2mmFramesBefore": 745,
+          "over2mmFramesAfter": 39,
+          "anyEdgeFramesBefore": 745,
+          "anyEdgeFramesAfter": 343
+        },
+        "rightSleeve": {
+          "maxMm": {
+            "worseFrames": 11,
+            "equalFrames": 20,
+            "improvedFrames": 714,
+            "meanChange": -16.747,
+            "maxBefore": 48.17,
+            "maxAfter": 35.69,
+            "largestIncrease": {
+              "frame0": 372,
+              "seconds": 12.399876,
+              "delta": 8.68,
+              "before": 22.92,
+              "after": 31.6
+            },
+            "worseOver1mmFrames": 10,
+            "worseOver1mmFrameIds": [
+              366,
+              367,
+              368,
+              369,
+              370,
+              371,
+              372,
+              374,
+              375,
+              625
+            ]
+          },
+          "over2mm": {
+            "worseFrames": 0,
+            "equalFrames": 0,
+            "improvedFrames": 745,
+            "meanChange": -37.419,
+            "maxBefore": 92,
+            "maxAfter": 50,
+            "totalBefore": 29978,
+            "totalAfter": 2101
+          },
+          "p95Mm": {
+            "worseFrames": 0,
+            "equalFrames": 394,
+            "improvedFrames": 351,
+            "meanChange": -0.948,
+            "maxBefore": 8.92,
+            "maxAfter": 1.88,
+            "worseOver1mmFrames": 0,
+            "worseOver1mmFrameIds": []
+          },
+          "denseMaxMm": {
+            "worseFrames": 20,
+            "equalFrames": 16,
+            "improvedFrames": 709,
+            "meanChange": -17.533,
+            "maxBefore": 48.17,
+            "maxAfter": 36.3,
+            "largestIncrease": {
+              "frame0": 703,
+              "seconds": 23.433099,
+              "delta": 3.84,
+              "before": 25.55,
+              "after": 29.39
+            },
+            "worseOver1mmFrames": 12,
+            "worseOver1mmFrameIds": [
+              367,
+              368,
+              369,
+              370,
+              372,
+              374,
+              375,
+              666,
+              699,
+              702,
+              703,
+              706
+            ]
+          },
+          "denseOver2mm": {
+            "worseFrames": 0,
+            "equalFrames": 0,
+            "improvedFrames": 745,
+            "meanChange": -162.677,
+            "maxBefore": 429,
+            "maxAfter": 253,
+            "totalBefore": 129682,
+            "totalAfter": 8488
+          },
+          "edges": {
+            "worseFrames": 0,
+            "equalFrames": 0,
+            "improvedFrames": 745,
+            "meanChange": -407.685,
+            "maxBefore": 860,
+            "maxAfter": 448,
+            "worseFrameIds": []
+          },
+          "over2mmFramesBefore": 745,
+          "over2mmFramesAfter": 180,
+          "anyEdgeFramesBefore": 745,
+          "anyEdgeFramesAfter": 742
+        }
+      },
+      "distinctFramesWithIncreasedSampleOrDensePeakAbove1mm": 15,
+      "distinctFramesWithMoreCrossingEdges": 6,
+      "distinctFramesWithMoreVerticesOver2mm": 0,
+      "framesWithAnyOfTheseRegressions": [
+        55,
+        366,
+        367,
+        368,
+        369,
+        370,
+        371,
+        372,
+        374,
+        375,
+        507,
+        625,
+        653,
+        654,
+        655,
+        666,
+        699,
+        702,
+        703,
+        706,
+        724
+      ],
+      "regressionsOutsideTwoTargetFrames": [
+        55,
+        366,
+        367,
+        368,
+        369,
+        370,
+        371,
+        372,
+        374,
+        375,
+        507,
+        625,
+        653,
+        654,
+        655,
+        666,
+        699,
+        702,
+        703,
+        706,
+        724
+      ],
+      "focus": {
+        "195": {
+          "time": 6.499935,
+          "before": {
+            "band": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 0,
+              "edgeRegion": {},
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            },
+            "leftSleeve": {
+              "maxMm": 26.68,
+              "over2mm": 84,
+              "p95Mm": 7.87,
+              "denseMaxMm": 26.72,
+              "denseOver2mm": 332,
+              "edges": 387,
+              "edgeRegion": {
+                "forearm L": 38,
+                "hand L": 116,
+                "upper arm L": 233
+              },
+              "sampleDepthBySkinMm": {
+                "forearm L": 7.32,
+                "hand L": 14.12,
+                "upper arm L": 26.68
+              },
+              "denseDepthBySkinMm": {
+                "forearm L": 7.32,
+                "hand L": 14.29,
+                "upper arm L": 26.72
+              }
+            },
+            "rightSleeve": {
+              "maxMm": 17.46,
+              "over2mm": 25,
+              "p95Mm": 0.0,
+              "denseMaxMm": 17.46,
+              "denseOver2mm": 120,
+              "edges": 336,
+              "edgeRegion": {
+                "forearm R": 9,
+                "hand R": 112,
+                "shoulder R": 44,
+                "trunk R": 21,
+                "upper arm R": 150
+              },
+              "sampleDepthBySkinMm": {
+                "hand R": 4.59,
+                "shoulder R": 7.73,
+                "trunk R": 9.5,
+                "upper arm R": 17.46
+              },
+              "denseDepthBySkinMm": {
+                "forearm R": 0.2,
+                "hand R": 8.86,
+                "shoulder R": 7.73,
+                "trunk R": 13.03,
+                "upper arm R": 17.46
+              }
+            }
+          },
+          "after": {
+            "band": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 0,
+              "edgeRegion": {},
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            },
+            "leftSleeve": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 46,
+              "edgeRegion": {
+                "upper arm L": 46
+              },
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            },
+            "rightSleeve": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 20,
+              "edgeRegion": {
+                "hand R": 2,
+                "upper arm R": 18
+              },
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            }
+          }
+        },
+        "297": {
+          "time": 9.899901,
+          "before": {
+            "band": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 0,
+              "edgeRegion": {},
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            },
+            "leftSleeve": {
+              "maxMm": 11.84,
+              "over2mm": 29,
+              "p95Mm": 0.0,
+              "denseMaxMm": 13.13,
+              "denseOver2mm": 108,
+              "edges": 358,
+              "edgeRegion": {
+                "forearm L": 81,
+                "hand L": 70,
+                "upper arm L": 207
+              },
+              "sampleDepthBySkinMm": {
+                "forearm L": 1.38,
+                "hand L": 1.25,
+                "upper arm L": 11.84
+              },
+              "denseDepthBySkinMm": {
+                "forearm L": 2.6,
+                "hand L": 1.78,
+                "upper arm L": 13.13
+              }
+            },
+            "rightSleeve": {
+              "maxMm": 16.59,
+              "over2mm": 38,
+              "p95Mm": 0.0,
+              "denseMaxMm": 17.11,
+              "denseOver2mm": 131,
+              "edges": 276,
+              "edgeRegion": {
+                "hand R": 12,
+                "upper arm R": 264
+              },
+              "sampleDepthBySkinMm": {
+                "upper arm R": 16.59
+              },
+              "denseDepthBySkinMm": {
+                "upper arm R": 17.11
+              }
+            }
+          },
+          "after": {
+            "band": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 0,
+              "edgeRegion": {},
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            },
+            "leftSleeve": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 0,
+              "edgeRegion": {},
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            },
+            "rightSleeve": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 65,
+              "edgeRegion": {
+                "upper arm R": 65
+              },
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            }
+          }
+        },
+        "348": {
+          "time": 11.599884,
+          "before": {
+            "band": {
+              "maxMm": 18.1,
+              "over2mm": 18,
+              "p95Mm": 0.0,
+              "denseMaxMm": 18.1,
+              "denseOver2mm": 102,
+              "edges": 158,
+              "edgeRegion": {
+                "upper arm L": 32,
+                "upper arm R": 126
+              },
+              "sampleDepthBySkinMm": {
+                "upper arm L": 3.76,
+                "upper arm R": 18.1
+              },
+              "denseDepthBySkinMm": {
+                "upper arm L": 3.79,
+                "upper arm R": 18.1
+              }
+            },
+            "leftSleeve": {
+              "maxMm": 9.43,
+              "over2mm": 10,
+              "p95Mm": 0.0,
+              "denseMaxMm": 12.48,
+              "denseOver2mm": 46,
+              "edges": 336,
+              "edgeRegion": {
+                "forearm L": 101,
+                "hand L": 100,
+                "upper arm L": 135
+              },
+              "sampleDepthBySkinMm": {
+                "forearm L": 2.66,
+                "hand L": 2.34,
+                "upper arm L": 9.43
+              },
+              "denseDepthBySkinMm": {
+                "forearm L": 2.75,
+                "hand L": 5.59,
+                "upper arm L": 12.48
+              }
+            },
+            "rightSleeve": {
+              "maxMm": 31.22,
+              "over2mm": 29,
+              "p95Mm": 0.0,
+              "denseMaxMm": 33.34,
+              "denseOver2mm": 146,
+              "edges": 608,
+              "edgeRegion": {
+                "forearm R": 90,
+                "hand R": 156,
+                "shoulder R": 64,
+                "trunk R": 34,
+                "upper arm R": 264
+              },
+              "sampleDepthBySkinMm": {
+                "forearm R": 5.34,
+                "hand R": 10.48,
+                "shoulder R": 6.29,
+                "trunk R": 11.54,
+                "upper arm R": 31.22
+              },
+              "denseDepthBySkinMm": {
+                "forearm R": 6.5,
+                "hand R": 10.5,
+                "shoulder R": 10.56,
+                "trunk R": 11.54,
+                "upper arm R": 33.34
+              }
+            }
+          },
+          "after": {
+            "band": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 0,
+              "edgeRegion": {},
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            },
+            "leftSleeve": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 0,
+              "edgeRegion": {},
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            },
+            "rightSleeve": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 0,
+              "edgeRegion": {},
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            }
+          }
+        },
+        "359": {
+          "time": 11.966547,
+          "before": {
+            "band": {
+              "maxMm": 30.07,
+              "over2mm": 80,
+              "p95Mm": 15.39,
+              "denseMaxMm": 31.09,
+              "denseOver2mm": 364,
+              "edges": 394,
+              "edgeRegion": {
+                "upper arm L": 208,
+                "upper arm R": 186
+              },
+              "sampleDepthBySkinMm": {
+                "shoulder R": 14.36,
+                "upper arm L": 30.07,
+                "upper arm R": 25.26
+              },
+              "denseDepthBySkinMm": {
+                "shoulder R": 14.36,
+                "upper arm L": 31.09,
+                "upper arm R": 25.26
+              }
+            },
+            "leftSleeve": {
+              "maxMm": 31.58,
+              "over2mm": 84,
+              "p95Mm": 6.71,
+              "denseMaxMm": 31.58,
+              "denseOver2mm": 505,
+              "edges": 657,
+              "edgeRegion": {
+                "forearm L": 136,
+                "hand L": 25,
+                "thigh L": 285,
+                "upper arm L": 211
+              },
+              "sampleDepthBySkinMm": {
+                "forearm L": 17.61,
+                "hand L": 8.08,
+                "thigh L": 31.58,
+                "upper arm L": 24.51
+              },
+              "denseDepthBySkinMm": {
+                "forearm L": 17.61,
+                "hand L": 8.08,
+                "thigh L": 31.58,
+                "upper arm L": 29.86
+              }
+            },
+            "rightSleeve": {
+              "maxMm": 31.39,
+              "over2mm": 24,
+              "p95Mm": 0.0,
+              "denseMaxMm": 31.9,
+              "denseOver2mm": 85,
+              "edges": 326,
+              "edgeRegion": {
+                "forearm R": 23,
+                "hand R": 129,
+                "shoulder R": 66,
+                "trunk R": 1,
+                "upper arm R": 107
+              },
+              "sampleDepthBySkinMm": {
+                "forearm R": 1.53,
+                "hand R": 8.55,
+                "shoulder R": 11.26,
+                "upper arm R": 31.39
+              },
+              "denseDepthBySkinMm": {
+                "forearm R": 2.8,
+                "hand R": 11.66,
+                "shoulder R": 11.26,
+                "upper arm R": 31.9
+              }
+            }
+          },
+          "after": {
+            "band": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 123,
+              "edgeRegion": {
+                "upper arm L": 20,
+                "upper arm R": 103
+              },
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            },
+            "leftSleeve": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 0,
+              "edgeRegion": {},
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            },
+            "rightSleeve": {
+              "maxMm": 8.49,
+              "over2mm": 2,
+              "p95Mm": 0.0,
+              "denseMaxMm": 10.67,
+              "denseOver2mm": 13,
+              "edges": 103,
+              "edgeRegion": {
+                "shoulder R": 87,
+                "upper arm R": 16
+              },
+              "sampleDepthBySkinMm": {
+                "shoulder R": 8.49
+              },
+              "denseDepthBySkinMm": {
+                "shoulder R": 10.67
+              }
+            }
+          }
+        }
+      }
+    },
+    "finished": {
+      "regions": {
+        "band": {
+          "maxMm": {
+            "worseFrames": 0,
+            "equalFrames": 745,
+            "improvedFrames": 0,
+            "meanChange": 0.0,
+            "maxBefore": 8.09,
+            "maxAfter": 8.09,
+            "worseOver1mmFrames": 0,
+            "worseOver1mmFrameIds": []
+          },
+          "over2mm": {
+            "worseFrames": 0,
+            "equalFrames": 745,
+            "improvedFrames": 0,
+            "meanChange": 0,
+            "maxBefore": 5,
+            "maxAfter": 5,
+            "totalBefore": 11,
+            "totalAfter": 11
+          },
+          "p95Mm": {
+            "worseFrames": 0,
+            "equalFrames": 745,
+            "improvedFrames": 0,
+            "meanChange": 0.0,
+            "maxBefore": 0.0,
+            "maxAfter": 0.0,
+            "worseOver1mmFrames": 0,
+            "worseOver1mmFrameIds": []
+          },
+          "denseMaxMm": {
+            "worseFrames": 0,
+            "equalFrames": 745,
+            "improvedFrames": 0,
+            "meanChange": 0.0,
+            "maxBefore": 8.19,
+            "maxAfter": 8.19,
+            "worseOver1mmFrames": 0,
+            "worseOver1mmFrameIds": []
+          },
+          "denseOver2mm": {
+            "worseFrames": 0,
+            "equalFrames": 745,
+            "improvedFrames": 0,
+            "meanChange": 0,
+            "maxBefore": 22,
+            "maxAfter": 22,
+            "totalBefore": 50,
+            "totalAfter": 50
+          },
+          "edges": {
+            "worseFrames": 0,
+            "equalFrames": 730,
+            "improvedFrames": 15,
+            "meanChange": -0.583,
+            "maxBefore": 222,
+            "maxAfter": 222,
+            "worseFrameIds": []
+          },
+          "over2mmFramesBefore": 4,
+          "over2mmFramesAfter": 4,
+          "anyEdgeFramesBefore": 309,
+          "anyEdgeFramesAfter": 308
+        },
+        "leftSleeve": {
+          "maxMm": {
+            "worseFrames": 0,
+            "equalFrames": 736,
+            "improvedFrames": 9,
+            "meanChange": -0.354,
+            "maxBefore": 56.33,
+            "maxAfter": 24.34,
+            "worseOver1mmFrames": 0,
+            "worseOver1mmFrameIds": []
+          },
+          "over2mm": {
+            "worseFrames": 0,
+            "equalFrames": 736,
+            "improvedFrames": 9,
+            "meanChange": -0.395,
+            "maxBefore": 49,
+            "maxAfter": 38,
+            "totalBefore": 751,
+            "totalAfter": 457
+          },
+          "p95Mm": {
+            "worseFrames": 0,
+            "equalFrames": 742,
+            "improvedFrames": 3,
+            "meanChange": -0.003,
+            "maxBefore": 1.29,
+            "maxAfter": 0.0,
+            "worseOver1mmFrames": 0,
+            "worseOver1mmFrameIds": []
+          },
+          "denseMaxMm": {
+            "worseFrames": 0,
+            "equalFrames": 736,
+            "improvedFrames": 9,
+            "meanChange": -0.335,
+            "maxBefore": 62.3,
+            "maxAfter": 24.34,
+            "worseOver1mmFrames": 0,
+            "worseOver1mmFrameIds": []
+          },
+          "denseOver2mm": {
+            "worseFrames": 0,
+            "equalFrames": 736,
+            "improvedFrames": 9,
+            "meanChange": -2.399,
+            "maxBefore": 352,
+            "maxAfter": 352,
+            "totalBefore": 5451,
+            "totalAfter": 3664
+          },
+          "edges": {
+            "worseFrames": 0,
+            "equalFrames": 733,
+            "improvedFrames": 12,
+            "meanChange": -1.346,
+            "maxBefore": 351,
+            "maxAfter": 351,
+            "worseFrameIds": []
+          },
+          "over2mmFramesBefore": 42,
+          "over2mmFramesAfter": 39,
+          "anyEdgeFramesBefore": 345,
+          "anyEdgeFramesAfter": 343
+        },
+        "rightSleeve": {
+          "maxMm": {
+            "worseFrames": 0,
+            "equalFrames": 742,
+            "improvedFrames": 3,
+            "meanChange": -0.001,
+            "maxBefore": 35.69,
+            "maxAfter": 35.69,
+            "worseOver1mmFrames": 0,
+            "worseOver1mmFrameIds": []
+          },
+          "over2mm": {
+            "worseFrames": 0,
+            "equalFrames": 745,
+            "improvedFrames": 0,
+            "meanChange": 0,
+            "maxBefore": 50,
+            "maxAfter": 50,
+            "totalBefore": 2101,
+            "totalAfter": 2101
+          },
+          "p95Mm": {
+            "worseFrames": 0,
+            "equalFrames": 745,
+            "improvedFrames": 0,
+            "meanChange": 0.0,
+            "maxBefore": 1.88,
+            "maxAfter": 1.88,
+            "worseOver1mmFrames": 0,
+            "worseOver1mmFrameIds": []
+          },
+          "denseMaxMm": {
+            "worseFrames": 0,
+            "equalFrames": 740,
+            "improvedFrames": 5,
+            "meanChange": -0.002,
+            "maxBefore": 36.3,
+            "maxAfter": 36.3,
+            "worseOver1mmFrames": 0,
+            "worseOver1mmFrameIds": []
+          },
+          "denseOver2mm": {
+            "worseFrames": 0,
+            "equalFrames": 742,
+            "improvedFrames": 3,
+            "meanChange": -0.004,
+            "maxBefore": 253,
+            "maxAfter": 253,
+            "totalBefore": 8491,
+            "totalAfter": 8488
+          },
+          "edges": {
+            "worseFrames": 0,
+            "equalFrames": 732,
+            "improvedFrames": 13,
+            "meanChange": -0.087,
+            "maxBefore": 448,
+            "maxAfter": 448,
+            "worseFrameIds": []
+          },
+          "over2mmFramesBefore": 180,
+          "over2mmFramesAfter": 180,
+          "anyEdgeFramesBefore": 745,
+          "anyEdgeFramesAfter": 742
+        }
+      },
+      "distinctFramesWithIncreasedSampleOrDensePeakAbove1mm": 0,
+      "distinctFramesWithMoreCrossingEdges": 0,
+      "distinctFramesWithMoreVerticesOver2mm": 0,
+      "framesWithAnyOfTheseRegressions": [],
+      "regressionsOutsideTwoTargetFrames": [],
+      "focus": {
+        "195": {
+          "time": 6.499935,
+          "before": {
+            "band": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 0,
+              "edgeRegion": {},
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            },
+            "leftSleeve": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 46,
+              "edgeRegion": {
+                "upper arm L": 46
+              },
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            },
+            "rightSleeve": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 20,
+              "edgeRegion": {
+                "hand R": 2,
+                "upper arm R": 18
+              },
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            }
+          },
+          "after": {
+            "band": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 0,
+              "edgeRegion": {},
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            },
+            "leftSleeve": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 46,
+              "edgeRegion": {
+                "upper arm L": 46
+              },
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            },
+            "rightSleeve": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 20,
+              "edgeRegion": {
+                "hand R": 2,
+                "upper arm R": 18
+              },
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            }
+          }
+        },
+        "297": {
+          "time": 9.899901,
+          "before": {
+            "band": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 0,
+              "edgeRegion": {},
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            },
+            "leftSleeve": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 0,
+              "edgeRegion": {},
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            },
+            "rightSleeve": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 65,
+              "edgeRegion": {
+                "upper arm R": 65
+              },
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            }
+          },
+          "after": {
+            "band": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 0,
+              "edgeRegion": {},
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            },
+            "leftSleeve": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 0,
+              "edgeRegion": {},
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            },
+            "rightSleeve": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 65,
+              "edgeRegion": {
+                "upper arm R": 65
+              },
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            }
+          }
+        },
+        "348": {
+          "time": 11.599884,
+          "before": {
+            "band": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 70,
+              "edgeRegion": {
+                "upper arm R": 70
+              },
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            },
+            "leftSleeve": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 0,
+              "edgeRegion": {},
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            },
+            "rightSleeve": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 6,
+              "edgeRegion": {
+                "upper arm R": 6
+              },
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            }
+          },
+          "after": {
+            "band": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 0,
+              "edgeRegion": {},
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            },
+            "leftSleeve": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 0,
+              "edgeRegion": {},
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            },
+            "rightSleeve": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 0,
+              "edgeRegion": {},
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            }
+          }
+        },
+        "359": {
+          "time": 11.966547,
+          "before": {
+            "band": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 123,
+              "edgeRegion": {
+                "upper arm L": 20,
+                "upper arm R": 103
+              },
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            },
+            "leftSleeve": {
+              "maxMm": 56.33,
+              "over2mm": 43,
+              "p95Mm": 0.26,
+              "denseMaxMm": 62.3,
+              "denseOver2mm": 333,
+              "edges": 346,
+              "edgeRegion": {
+                "thigh L": 301,
+                "upper arm L": 45
+              },
+              "sampleDepthBySkinMm": {
+                "thigh L": 56.33
+              },
+              "denseDepthBySkinMm": {
+                "thigh L": 62.3
+              }
+            },
+            "rightSleeve": {
+              "maxMm": 8.49,
+              "over2mm": 2,
+              "p95Mm": 0.0,
+              "denseMaxMm": 10.67,
+              "denseOver2mm": 13,
+              "edges": 103,
+              "edgeRegion": {
+                "shoulder R": 87,
+                "upper arm R": 16
+              },
+              "sampleDepthBySkinMm": {
+                "shoulder R": 8.49
+              },
+              "denseDepthBySkinMm": {
+                "shoulder R": 10.67
+              }
+            }
+          },
+          "after": {
+            "band": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 123,
+              "edgeRegion": {
+                "upper arm L": 20,
+                "upper arm R": 103
+              },
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            },
+            "leftSleeve": {
+              "maxMm": 0.0,
+              "over2mm": 0,
+              "p95Mm": 0.0,
+              "denseMaxMm": 0.0,
+              "denseOver2mm": 0,
+              "edges": 0,
+              "edgeRegion": {},
+              "sampleDepthBySkinMm": {},
+              "denseDepthBySkinMm": {}
+            },
+            "rightSleeve": {
+              "maxMm": 8.49,
+              "over2mm": 2,
+              "p95Mm": 0.0,
+              "denseMaxMm": 10.67,
+              "denseOver2mm": 13,
+              "edges": 103,
+              "edgeRegion": {
+                "shoulder R": 87,
+                "upper arm R": 16
+              },
+              "sampleDepthBySkinMm": {
+                "shoulder R": 8.49
+              },
+              "denseDepthBySkinMm": {
+                "shoulder R": 10.67
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "byteComparisonToOldFinish": {
+    "identicalFrames": 711,
+    "differentFrames": [
+      337,
+      338,
+      339,
+      340,
+      341,
+      342,
+      343,
+      344,
+      345,
+      346,
+      347,
+      348,
+      349,
+      350,
+      351,
+      352,
+      353,
+      354,
+      355,
+      356,
+      357,
+      358,
+      359,
+      360,
+      361,
+      364,
+      365,
+      366,
+      367,
+      368,
+      369,
+      370,
+      371,
+      372
+    ],
+    "checked": "Full captured audit and render positions, joint and world matrices. The same topology, rest skin and weights are required before comparison."
+  },
+  "rawRegressionProvenance": {
+    "maxMm": {
+      "aboveRawFrames": [
+        366,
+        367,
+        368,
+        369,
+        370,
+        371,
+        372,
+        374,
+        375,
+        625
+      ],
+      "alsoAboveRawInOldFinish": [
+        366,
+        367,
+        368,
+        369,
+        370,
+        371,
+        372,
+        374,
+        375,
+        625
+      ],
+      "aboveRawOnlyAfterRepair": []
+    },
+    "denseMaxMm": {
+      "aboveRawFrames": [
+        367,
+        368,
+        369,
+        370,
+        372,
+        374,
+        375,
+        666,
+        699,
+        702,
+        703,
+        706
+      ],
+      "alsoAboveRawInOldFinish": [
+        367,
+        368,
+        369,
+        370,
+        372,
+        374,
+        375,
+        666,
+        699,
+        702,
+        703,
+        706
+      ],
+      "aboveRawOnlyAfterRepair": []
+    },
+    "over2mm": {
+      "aboveRawFrames": [],
+      "alsoAboveRawInOldFinish": [],
+      "aboveRawOnlyAfterRepair": []
+    },
+    "denseOver2mm": {
+      "aboveRawFrames": [],
+      "alsoAboveRawInOldFinish": [],
+      "aboveRawOnlyAfterRepair": []
+    },
+    "edges": {
+      "aboveRawFrames": [
+        55,
+        507,
+        653,
+        654,
+        655,
+        724
+      ],
+      "alsoAboveRawInOldFinish": [
+        55,
+        507,
+        653,
+        654,
+        655,
+        724
+      ],
+      "aboveRawOnlyAfterRepair": []
+    }
+  }
+}

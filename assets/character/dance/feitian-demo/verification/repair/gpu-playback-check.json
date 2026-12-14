@@ -1,0 +1,56 @@
+{
+  "framesTested": 745,
+  "regionAndSeamVertices": 14255,
+  "changedVertexFrameCount": 143020,
+  "unchangedVertexFrameCount": 10476955,
+  "maxRenderedAttributeVsSolveM": 1.228781230931777e-7,
+  "worst": {
+    "frame": 357,
+    "index": 10955
+  },
+  "gpuPositionBufferMaxErrorM": 0,
+  "gpuChecks": {
+    "348": [
+      {
+        "mesh": "Object_6",
+        "maxGpuVsLiveAttributeM": 0
+      },
+      {
+        "mesh": "Object_3",
+        "maxGpuVsLiveAttributeM": 0
+      },
+      {
+        "mesh": "Object_4",
+        "maxGpuVsLiveAttributeM": 0
+      },
+      {
+        "mesh": "Object_2",
+        "maxGpuVsLiveAttributeM": 0
+      }
+    ],
+    "359": [
+      {
+        "mesh": "Object_6",
+        "maxGpuVsLiveAttributeM": 0
+      },
+      {
+        "mesh": "Object_3",
+        "maxGpuVsLiveAttributeM": 0
+      },
+      {
+        "mesh": "Object_4",
+        "maxGpuVsLiveAttributeM": 0
+      },
+      {
+        "mesh": "Object_2",
+        "maxGpuVsLiveAttributeM": 0
+      }
+    ]
+  },
+  "quantizationMetres": 0.000025,
+  "cpuApplyMilliseconds": {
+    "median": 0,
+    "p95": 0.10000002384185791
+  },
+  "cacheSha256": "451ca98e26526ad8cbcf4d19cf59e7f4a9c788c9f525d21e331380d390d82fec"
+}

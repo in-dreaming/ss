@@ -1,0 +1,20 @@
+// Capture the previously unlabelled feather vertices AND all incident cross-boundary
+// edges on the real garment, including edges leading out of the sparse cache entirely.
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const {chromium}=require(path.join(path.resolve(__dirname,'../../../../..'),'node_modules/playwright-core'));
+const [out,base='http://127.0.0.1:5237',preview]=process.argv.slice(2);if(!out)throw Error('Specify temporary directory');
+const sig=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+(async()=>{fs.mkdirSync(out,{recursive:true});const cache=preview?path.join(preview,'cache.json'):path.resolve(__dirname,'../contact-repair/cache.json'),ch=sig(cache),b=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe'});try{
+const p=await b.newPage();if(preview){const name=JSON.parse(fs.readFileSync(cache)).file;await p.route('**/contact-repair/cache.json',r=>r.fulfill({path:cache,contentType:'application/json'}));await p.route('**/contact-repair/'+name,r=>r.fulfill({path:path.join(preview,name),contentType:'application/octet-stream'}));}await p.goto(base+'/assets/character/dance/feitian-demo/index.html?qa&gather&mode=repaired');await p.waitForFunction(()=>window.feitian||window.feitianError,null,{timeout:150000});
+const meta=await p.evaluate(async span=>{if(window.feitianError)throw Error(window.feitianError);const a=window.feitian,m=a.repair.meta,tr=await fetch('./garment/transfer.json').then(r=>r.json()),buffer=await fetch('./garment/transfer.bin').then(r=>r.arrayBuffer());
+ const parts=[],pairs=[],transition=[];let count=0;const frames=[];for(const b of m.blocks)for(let i=0;i+1<b.frameOffsets.length;i++)if(b.frameOffsets[i+1]>b.frameOffsets[i])frames.push(i+b.start);
+ if(span){frames.length=0;for(let f=span[0];f<=span[1];f++)frames.push(f);}
+ for(const n of m.nodes){const mesh=a.garment.group.getObjectByName(n.name),t=tr[n.name],reg=new Uint8Array(buffer,t.audit,t.n),geo=mesh.geometry,idx=geo.index.array,repair=new Set(n.vertices),ids=[],keys=new Map(),seen=new Set();function add(v){if(!keys.has(v)){keys.set(v,count++);ids.push(v);}return keys.get(v);}
+ for(const v of n.vertices)if(!reg[v])transition.push(add(v));
+ for(let i=0;i<idx.length;i+=3)for(const [a,b] of [[idx[i],idx[i+1]],[idx[i+1],idx[i+2]],[idx[i+2],idx[i]]]){
+   if((!repair.has(a)&&!repair.has(b))||(reg[a]&&reg[a]===reg[b]))continue;const lo=Math.min(a,b),hi=Math.max(a,b),k=lo*t.n+hi;if(seen.has(k))continue;seen.add(k);pairs.push(add(lo),add(hi));}
+ parts.push({name:n.name,pos:geo.attributes.position,ids});}
+ window.getTransition=(mode,frames)=>{a.mode(mode);if(a.modeName!==mode)throw Error('Wrong mode');const result=[];for(const f of frames){a.apply(f*a.step,false);const v=new Float32Array(count*3);let i=0;for(const q of parts)for(const id of q.ids){v[i++]=q.pos.getX(id);v[i++]=q.pos.getY(id);v[i++]=q.pos.getZ(id);}const bytes=new Uint8Array(v.buffer);let s='';for(let j=0;j<bytes.length;j+=24000)s+=String.fromCharCode(...bytes.subarray(j,j+24000));result.push(btoa(s));}return result;};return {frames,count,pairs,transition,parts:parts.map(({name,ids})=>({name,ids})),step:a.step,manifestHash:m.sha256,frameCount:a.frames};
+},process.env.FEITIAN_AUDIT_SPAN?.split(',').map(Number));fs.writeFileSync(path.join(out,'meta.json'),JSON.stringify(meta));for(const mode of ['finished','repaired']){const h=fs.openSync(path.join(out,mode+'.bin'),'w');try{for(let i=0;i<meta.frames.length;i+=8){const data=await p.evaluate(([mode,frames])=>window.getTransition(mode,frames),[mode,meta.frames.slice(i,i+8)]);for(const v of data)fs.writeSync(h,Buffer.from(v,'base64'));}}finally{fs.closeSync(h);}}
+if(sig(cache)!==ch)throw Error('Manifest changed during capture');console.log('Transition regions',meta.transition.length,meta.pairs.length/2,'edges across',meta.frames.length,'changed integer frames.');
+}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

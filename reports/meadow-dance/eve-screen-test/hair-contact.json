@@ -1,0 +1,503 @@
+{
+  "rig": "EVE static ponytail attached to Aera head, rest eyes aligned. Original Feitian retarget and NeDO wardrobe.",
+  "frameNumbering": "1-based; frame 1 at 0 seconds, 30 fps",
+  "hairAssetSha256": "fde7bd018c90265bea4dd8d42cc1c8905c199d9e4c4808558424fe0796761ea1",
+  "costume": {
+    "method": "In the browser invoke dancer.apply((frame-1)*frameTime), gather the posed world vertex/triangle arrays, intersect each original EVE ponytail triangle with each garment triangle using a bounding-box broad phase and separating-axis triangle/triangle test. Counts are intersecting pairs; hair-card alpha is not sampled.",
+    "sampleFrames": [
+      1,
+      25,
+      49,
+      73,
+      96,
+      97,
+      121,
+      145,
+      169,
+      175,
+      193,
+      217,
+      241,
+      265,
+      289,
+      313,
+      337,
+      354,
+      361,
+      385,
+      409,
+      433,
+      439,
+      457,
+      481,
+      493,
+      505,
+      528,
+      529,
+      553,
+      577,
+      579,
+      584,
+      601,
+      625,
+      649,
+      673,
+      697,
+      721,
+      745
+    ],
+    "turnFrames": [
+      349,
+      350,
+      351,
+      352,
+      353,
+      354,
+      355,
+      356,
+      357,
+      358,
+      359,
+      360
+    ],
+    "ribbonContactInSample": 16,
+    "ribbonContactInTurn": 0,
+    "pairsByFrame": {
+      "1": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "25": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "49": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 306,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "73": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 822,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "96": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 322,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "97": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 324,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "121": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 434,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "145": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 199,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "169": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "175": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "193": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "217": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 31,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "241": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "265": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "289": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "313": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 1206,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "337": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "349": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "350": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "351": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "352": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "353": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "354": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "355": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "356": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "357": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "358": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "359": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "360": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "361": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "385": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "409": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "433": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 315,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "439": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 55,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "457": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "481": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "493": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "505": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 14,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "528": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "529": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "553": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 775,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "577": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 328,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "579": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 140,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "584": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 224,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "601": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 160,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "625": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "649": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "673": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "697": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "721": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      },
+      "745": {
+        "bandeau": 0,
+        "belt": 0,
+        "long-ribbon": 0,
+        "split-skirt": 0,
+        "dance-lining": 0
+      }
+    }
+  },
+  "body": {
+    "method": "Retargeted bone transforms and real Aera Body skin LBS positions in actor metres. Each frame samples the same 900 area-weighted EVE ponytail triangle centres, seed 42. Inside when absolute generalized winding number exceeds 0.8. This samples body interiors; it does not exhaustively test all hair faces, or the remaining Aera shoulder collar.",
+    "sampleFrames": [
+      1,
+      13,
+      25,
+      37,
+      49,
+      61,
+      73,
+      85,
+      96,
+      97,
+      109,
+      121,
+      133,
+      145,
+      157,
+      169,
+      175,
+      181,
+      193,
+      205,
+      217,
+      229,
+      241,
+      253,
+      265,
+      277,
+      289,
+      301,
+      313,
+      325,
+      337,
+      349,
+      354,
+      361,
+      373,
+      385,
+      397,
+      409,
+      421,
+      433,
+      439,
+      445,
+      457,
+      469,
+      481,
+      493,
+      505,
+      517,
+      528,
+      529,
+      541,
+      553,
+      565,
+      577,
+      579,
+      584,
+      589,
+      601,
+      613,
+      625,
+      637,
+      649,
+      661,
+      673,
+      685,
+      697,
+      709,
+      721,
+      733,
+      745
+    ],
+    "hairSamplesPerFrame": 900,
+    "framesWithInteriorSamples": [],
+    "maximumInteriorSampleCount": 0
+  }
+}

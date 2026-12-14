@@ -1,0 +1,31 @@
+{
+  "source": "f827e35afc64bbed09595b8e986e12556741f49b8793edae30d6690eda057404",
+  "time": 19.266474000000002,
+  "surfaces": {
+    "render": {
+      "l": {
+        "minSurfaceToCapsuleSignedGapMm": -47.965,
+        "minVertexToCapsuleSignedGapMm": 19.254,
+        "errorBoundMm": 0.2
+      },
+      "r": {
+        "minSurfaceToCapsuleSignedGapMm": 5.396,
+        "minVertexToCapsuleSignedGapMm": 16.366,
+        "errorBoundMm": 0.2
+      }
+    },
+    "proxy": {
+      "l": {
+        "minSurfaceToCapsuleSignedGapMm": -47.945,
+        "minVertexToCapsuleSignedGapMm": -40.786,
+        "errorBoundMm": 0.2
+      },
+      "r": {
+        "minSurfaceToCapsuleSignedGapMm": 15.207,
+        "minVertexToCapsuleSignedGapMm": 15.594,
+        "errorBoundMm": 0.2
+      }
+    }
+  },
+  "method": "Rendered and proxy triangle distance to line segment sampled at <=0.4 mm, minus the exact analytic capsule radius; negative values are inside, uncertainty 0.2 mm. Vertex-to-capsule distances exact. Skin depths measured separately."
+}

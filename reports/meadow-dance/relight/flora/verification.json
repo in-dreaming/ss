@@ -1,0 +1,151 @@
+{
+  "url": "http://127.0.0.1:5237/scenes/meadow_dance/index.html?view=flora",
+  "browser": "158.0.8127.108",
+  "checks": [
+    {
+      "name": "Stage keeps the full landscape aspect ratio",
+      "ok": true
+    },
+    {
+      "name": "GPU backplate matches the source photograph within 1% of the RGB range",
+      "ok": true
+    },
+    {
+      "name": "Near ground visibly changes at the default settings",
+      "ok": true
+    },
+    {
+      "name": "Vegetation leaves distant peaks and valley unchanged at the same TOD",
+      "ok": true
+    },
+    {
+      "name": "Vegetation leaves the engraved stone face and upper flags unchanged at the same TOD",
+      "ok": true
+    },
+    {
+      "name": "Restoring a paused scene returns the same pixels",
+      "ok": true
+    },
+    {
+      "name": "Zero vegetation settings restore the relit ground",
+      "ok": true
+    },
+    {
+      "name": "Grass density changes rendered foreground pixels",
+      "ok": true
+    },
+    {
+      "name": "Adding flowers changes rendered foreground pixels",
+      "ok": true
+    },
+    {
+      "name": "Pausing freezes the wind deformation",
+      "ok": true
+    },
+    {
+      "name": "Wind advances the visible vegetation",
+      "ok": true
+    },
+    {
+      "name": "Zero wind holds the vegetation still",
+      "ok": true
+    },
+    {
+      "name": "Root sampling is independent of viewport size",
+      "ok": true
+    },
+    {
+      "name": "Narrow view keeps the full image and controls within the page",
+      "ok": true
+    },
+    {
+      "name": "Narrow view renders vegetation",
+      "ok": true
+    },
+    {
+      "name": "Narrow view responds to solar time and retains a visible night scene",
+      "ok": true
+    },
+    {
+      "name": "Browser completed without resource or renderer errors",
+      "ok": true
+    }
+  ],
+  "measurements": {
+    "viewport": [
+      1300,
+      731
+    ],
+    "photoMeanAbsoluteErrorRGB8": 2.096765440138934,
+    "defaultVegetation": {
+      "changed": 73812,
+      "count": 227500,
+      "fraction": 0.3244483516483517
+    },
+    "distantPeaksAndValley": {
+      "changed": 0,
+      "count": 617500,
+      "fraction": 0
+    },
+    "maniStoneFace": {
+      "changed": 0,
+      "count": 560,
+      "fraction": 0
+    },
+    "lowerCairn": {
+      "changed": 0,
+      "count": 3640,
+      "fraction": 0
+    },
+    "upperFlags": {
+      "changed": 0,
+      "count": 21158,
+      "fraction": 0
+    },
+    "grass": {
+      "changed": 93388,
+      "count": 227500,
+      "fraction": 0.4104967032967033
+    },
+    "flowers": {
+      "changed": 23533,
+      "count": 227500,
+      "fraction": 0.10344175824175825
+    },
+    "motion": {
+      "changed": 89540,
+      "count": 227500,
+      "fraction": 0.3935824175824176
+    },
+    "windless": {
+      "changed": 0,
+      "count": 227500,
+      "fraction": 0
+    },
+    "frameIntervalMs": {
+      "source": "requestAnimationFrame, 90 intervals, desktop default scene",
+      "median": 16.699999999999818,
+      "p95": 16.799999999999955,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 SUPER (0x00002702) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "mobileGround": {
+      "changed": 6393,
+      "count": 17934,
+      "fraction": 0.35647373703579793
+    },
+    "mobile": {
+      "width": 366,
+      "height": 206,
+      "documentWidth": 390,
+      "dayNightMeanRGB8": {
+        "noon": 120.04345355987043,
+        "midnight": 14.184508029605581
+      }
+    },
+    "sites": {
+      "desktop": 3016,
+      "mobile": 3016
+    }
+  },
+  "errors": []
+}

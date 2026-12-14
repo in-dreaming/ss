@@ -1,0 +1,14 @@
+{
+  "mode": "full",
+  "current": {
+    "track": "faf9381dc552761a74ff6773839fd4e195cd93663bbd62e447530d2309d93bbf",
+    "base": "c9bc916d1e1002c4e0ef50fc0187a45f3398ea8a63c9256ced448a4f1a83cdc6",
+    "frames": 745,
+    "step": 0.033333
+  },
+  "views": null,
+  "renderedFrames": 745,
+  "assets": {
+    "feitian.mp4": "d6f3e1b20c960302986a2c118fba94a462196d835c1be9018591793f26298caf"
+  }
+}

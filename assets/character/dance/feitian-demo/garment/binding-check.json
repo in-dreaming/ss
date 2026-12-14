@@ -1,0 +1,40 @@
+{
+  "sourceFaces": 174362,
+  "renderMeshes": 12,
+  "renderVertices": 94591,
+  "lowVertices": 704,
+  "pinned": 102,
+  "auditUniqueSamples": {
+    "band": 682,
+    "leftSleeve": 1000,
+    "rightSleeve": 1000
+  },
+  "fitBindMaxAxisError_m": 0,
+  "frames": [
+    {
+      "sec": 0,
+      "finite": true
+    },
+    {
+      "sec": 6.499935,
+      "finite": true
+    },
+    {
+      "sec": 9.899901,
+      "finite": true
+    },
+    {
+      "sec": 11.599884,
+      "finite": true
+    },
+    {
+      "sec": 24.799752,
+      "finite": true
+    }
+  ],
+  "leftSleeveTransfer3cm": {
+    "max_m": 0.029999971389770508,
+    "rms_m": 0.029590000278351375,
+    "otherRegionsMax_m": 0
+  }
+}

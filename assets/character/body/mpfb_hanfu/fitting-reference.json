@@ -1,0 +1,61 @@
+{
+  "garmentScale": 0.001,
+  "coordinateSystem": "glTF, metres, Y up, +Z forward",
+  "bodySceneRootTranslation": [
+    -0.0014,
+    -1.2266268709173959e-08,
+    -0.06269978067455044
+  ],
+  "bodyLocalBoneQuaternions_xyzw": {
+    "upperarm_l": [
+      -0.03370116008510083,
+      0.023966614533193695,
+      0.5980280544344589,
+      -0.8004075711930962
+    ],
+    "lowerarm_l": [
+      0.003677208234764154,
+      -0.03322754578462438,
+      -0.007369954060873374,
+      0.999413874501902
+    ],
+    "upperarm_r": [
+      0.03382752996153553,
+      0.024055926198148378,
+      0.6019708538653872,
+      0.7974384631087138
+    ],
+    "lowerarm_r": [
+      0.0036797071336490544,
+      0.03470833186204654,
+      0.00310033914373246,
+      0.99938590130063
+    ]
+  },
+  "usage": "Neutral visual fitting only. Original skeleton bind pose and files are unchanged.",
+  "bvhToBodyJointNames": {
+    "Hips": "pelvis",
+    "Chest": "spine_01",
+    "Chest2": "spine_02",
+    "Chest3": "spine_03",
+    "Neck": "neck_01",
+    "Head": "head",
+    "LeftCollar": "clavicle_l",
+    "LeftUpArm": "upperarm_l",
+    "LeftLowArm": "lowerarm_l",
+    "LeftHand": "hand_l",
+    "LeftUpLeg": "thigh_l",
+    "LeftLowLeg": "calf_l",
+    "LeftFoot": "foot_l",
+    "LeftToe": "ball_l",
+    "RightCollar": "clavicle_r",
+    "RightUpArm": "upperarm_r",
+    "RightLowArm": "lowerarm_r",
+    "RightHand": "hand_r",
+    "RightUpLeg": "thigh_r",
+    "RightLowLeg": "calf_r",
+    "RightFoot": "foot_r",
+    "RightToe": "ball_r"
+  },
+  "retargetStatus": "Name/hierarchy candidates only. Animation requires bind-space rotation correction, root alignment and foot validation."
+}

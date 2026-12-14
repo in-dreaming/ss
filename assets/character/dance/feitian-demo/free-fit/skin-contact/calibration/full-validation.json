@@ -1,0 +1,228 @@
+{
+  "samples": 1493,
+  "nativeFrames": 745,
+  "durationS": 24.799752,
+  "checkedWorldVertexPositions": 15174852,
+  "colliderVertices": 10164,
+  "colliderTriangles": 18904,
+  "maximumVertexErrorMm": 0.0001328633680487507,
+  "rmsVertexErrorMm": 0.00003446660392096189,
+  "lostPreviousComponents": 0,
+  "outsideOwnRegionBounds": 0,
+  "meanSampleCpuMs": 0.5369055593524774,
+  "method": "Compare the calibrated sampler vs Three SkinnedMesh.getVertexPosition followed by matrixWorld for every compact vertex, every native and half frame, and four extra exact times. Both use the same source Aera and action. Identical triangle indices mean barycentric surface error is bounded by the largest endpoint error. Per-region analytic-capsule distances measure uncovered real skin including feet; a one-sided open limb surface is not independently watertight.",
+  "regions": {
+    "leftKnee": {
+      "vertexErrorMm": 0.0001253764447294174,
+      "maxCapsuleGapMm": 142.58064869133887,
+      "maxCapsuleGapAtS": 6.133272,
+      "sourceVertices": 731,
+      "individualVertexPoseCount": 1091383,
+      "oldCalfCapsuleP95GapLowerBinMm": 120
+    },
+    "leftShank": {
+      "vertexErrorMm": 0.00012519585976178524,
+      "maxCapsuleGapMm": 26.08853846283564,
+      "maxCapsuleGapAtS": 15.966507,
+      "sourceVertices": 826,
+      "individualVertexPoseCount": 1233218,
+      "oldCalfCapsuleP95GapLowerBinMm": 21
+    },
+    "leftAnkle": {
+      "vertexErrorMm": 0.0001325420074443945,
+      "maxCapsuleGapMm": 134.7282523556652,
+      "maxCapsuleGapAtS": 6.2832705,
+      "sourceVertices": 793,
+      "individualVertexPoseCount": 1183949,
+      "oldCalfCapsuleP95GapLowerBinMm": 119
+    },
+    "leftFoot": {
+      "vertexErrorMm": 0.0001328633680487507,
+      "maxCapsuleGapMm": 194.26404616680293,
+      "maxCapsuleGapAtS": 6.3666030000000005,
+      "sourceVertices": 677,
+      "individualVertexPoseCount": 1010761,
+      "oldCalfCapsuleP95GapLowerBinMm": 166
+    },
+    "leftToe": {
+      "vertexErrorMm": 0.00013197426218781368,
+      "maxCapsuleGapMm": 237.5626175132336,
+      "maxCapsuleGapAtS": 6.433269,
+      "sourceVertices": 2265,
+      "individualVertexPoseCount": 3381645,
+      "oldCalfCapsuleP95GapLowerBinMm": 213
+    },
+    "rightKnee": {
+      "vertexErrorMm": 0.00008456947731205403,
+      "maxCapsuleGapMm": 141.84820677726572,
+      "maxCapsuleGapAtS": 2.499975,
+      "sourceVertices": 731,
+      "individualVertexPoseCount": 1091383,
+      "oldCalfCapsuleP95GapLowerBinMm": 117
+    },
+    "rightShank": {
+      "vertexErrorMm": 0.00012223183803667637,
+      "maxCapsuleGapMm": 26.076906650659385,
+      "maxCapsuleGapAtS": 20.799792,
+      "sourceVertices": 826,
+      "individualVertexPoseCount": 1233218,
+      "oldCalfCapsuleP95GapLowerBinMm": 21
+    },
+    "rightAnkle": {
+      "vertexErrorMm": 0.00012266257201328982,
+      "maxCapsuleGapMm": 132.55878114470977,
+      "maxCapsuleGapAtS": 6.633267,
+      "sourceVertices": 793,
+      "individualVertexPoseCount": 1183949,
+      "oldCalfCapsuleP95GapLowerBinMm": 114
+    },
+    "rightFoot": {
+      "vertexErrorMm": 0.00012280944111846105,
+      "maxCapsuleGapMm": 196.63196092485103,
+      "maxCapsuleGapAtS": 6.3666030000000005,
+      "sourceVertices": 677,
+      "individualVertexPoseCount": 1010761,
+      "oldCalfCapsuleP95GapLowerBinMm": 168
+    },
+    "rightToe": {
+      "vertexErrorMm": 0.00012286513754795094,
+      "maxCapsuleGapMm": 245.1776494540487,
+      "maxCapsuleGapAtS": 6.333270000000001,
+      "sourceVertices": 2265,
+      "individualVertexPoseCount": 3381645,
+      "oldCalfCapsuleP95GapLowerBinMm": 218
+    }
+  },
+  "focus": {
+    "14.600000": {
+      "leftKnee": {
+        "sourceVertices": 731,
+        "oldCapsuleVertexOutside": 661,
+        "minimumSignedGapMm": -16.11833873401504,
+        "maximumSignedGapMm": 139.570603092667
+      },
+      "leftShank": {
+        "sourceVertices": 826,
+        "oldCapsuleVertexOutside": 334,
+        "minimumSignedGapMm": -27.651681037837502,
+        "maximumSignedGapMm": 26.088480357882887
+      },
+      "leftAnkle": {
+        "sourceVertices": 793,
+        "oldCapsuleVertexOutside": 697,
+        "minimumSignedGapMm": -23.804868244313226,
+        "maximumSignedGapMm": 127.33895820966579
+      },
+      "leftFoot": {
+        "sourceVertices": 677,
+        "oldCapsuleVertexOutside": 677,
+        "minimumSignedGapMm": 44.70559776591747,
+        "maximumSignedGapMm": 171.79112806000717
+      },
+      "leftToe": {
+        "sourceVertices": 2265,
+        "oldCapsuleVertexOutside": 2265,
+        "minimumSignedGapMm": 136.38447169198292,
+        "maximumSignedGapMm": 211.63756562946102
+      },
+      "rightKnee": {
+        "sourceVertices": 731,
+        "oldCapsuleVertexOutside": 662,
+        "minimumSignedGapMm": -16.099969555390405,
+        "maximumSignedGapMm": 121.98625734806008
+      },
+      "rightShank": {
+        "sourceVertices": 826,
+        "oldCapsuleVertexOutside": 334,
+        "minimumSignedGapMm": -27.62948363662443,
+        "maximumSignedGapMm": 26.076831789469374
+      },
+      "rightAnkle": {
+        "sourceVertices": 793,
+        "oldCapsuleVertexOutside": 697,
+        "minimumSignedGapMm": -23.5768028053589,
+        "maximumSignedGapMm": 120.35788321378814
+      },
+      "rightFoot": {
+        "sourceVertices": 677,
+        "oldCapsuleVertexOutside": 677,
+        "minimumSignedGapMm": 46.33153252487496,
+        "maximumSignedGapMm": 170.1807570418478
+      },
+      "rightToe": {
+        "sourceVertices": 2265,
+        "oldCapsuleVertexOutside": 2265,
+        "minimumSignedGapMm": 136.06705973289561,
+        "maximumSignedGapMm": 212.8632151916904
+      }
+    },
+    "19.266474": {
+      "leftKnee": {
+        "sourceVertices": 731,
+        "oldCapsuleVertexOutside": 662,
+        "minimumSignedGapMm": -16.118298280180195,
+        "maximumSignedGapMm": 137.4631725699791
+      },
+      "leftShank": {
+        "sourceVertices": 826,
+        "oldCapsuleVertexOutside": 334,
+        "minimumSignedGapMm": -27.651708440239453,
+        "maximumSignedGapMm": 26.088452115175187
+      },
+      "leftAnkle": {
+        "sourceVertices": 793,
+        "oldCapsuleVertexOutside": 697,
+        "minimumSignedGapMm": -23.67629442157514,
+        "maximumSignedGapMm": 130.7554793672473
+      },
+      "leftFoot": {
+        "sourceVertices": 677,
+        "oldCapsuleVertexOutside": 677,
+        "minimumSignedGapMm": 50.128634319277495,
+        "maximumSignedGapMm": 185.10015833542366
+      },
+      "leftToe": {
+        "sourceVertices": 2265,
+        "oldCapsuleVertexOutside": 2265,
+        "minimumSignedGapMm": 152.68799718281494,
+        "maximumSignedGapMm": 229.8831891827831
+      },
+      "rightKnee": {
+        "sourceVertices": 731,
+        "oldCapsuleVertexOutside": 662,
+        "minimumSignedGapMm": -16.100001740728363,
+        "maximumSignedGapMm": 137.9335443884487
+      },
+      "rightShank": {
+        "sourceVertices": 826,
+        "oldCapsuleVertexOutside": 334,
+        "minimumSignedGapMm": -27.629471485057223,
+        "maximumSignedGapMm": 26.076844030489696
+      },
+      "rightAnkle": {
+        "sourceVertices": 793,
+        "oldCapsuleVertexOutside": 697,
+        "minimumSignedGapMm": -23.675359168872202,
+        "maximumSignedGapMm": 117.69546890388139
+      },
+      "rightFoot": {
+        "sourceVertices": 677,
+        "oldCapsuleVertexOutside": 677,
+        "minimumSignedGapMm": 42.12830705360704,
+        "maximumSignedGapMm": 158.10222814819537
+      },
+      "rightToe": {
+        "sourceVertices": 2265,
+        "oldCapsuleVertexOutside": 2265,
+        "minimumSignedGapMm": 122.75992886859082,
+        "maximumSignedGapMm": 197.6669955252695
+      }
+    }
+  },
+  "sourceHashes": {
+    "topology": "e9ba40c11128429ab4f8ceb7a4aa917f8782a7d2779293bd0ac0363b5dc846db",
+    "sampler": "6674b460e196c53f1dce4cc3db44c10232f69eb0f605f3d31a381caf58a2f898",
+    "motion": "513ae6ef3a5da738a2f60bc69cd4d10797347a801b7dfb753eb6cf8603bd8e3b",
+    "verify": "7255ed0135676058d8fd913a2eb72132b0eb34962482ccc6ff101b5f82bb1582"
+  }
+}

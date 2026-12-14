@@ -1,0 +1,2009 @@
+{
+  "summary": {
+    "focus": {
+      "t": 14.599854,
+      "areaRatio": 0.8217006325721741,
+      "edgeRatioP05": 0.5047037675976753,
+      "edgeRatioP95": 1.5451850891113281,
+      "minEdgeRatio": 0.2568877637386322,
+      "rightOpeningWidthMm": {
+        "0": [
+          59.0,
+          235.4
+        ],
+        "2": [
+          169.1,
+          365.1
+        ],
+        "5": [
+          302.9,
+          417.5
+        ]
+      },
+      "maxVertexShiftMm": 245.87507545948029,
+      "maxAdditionalChangePerFrameMm": 26.590513065457344
+    },
+    "minAreaRatio": 0.7722019553184509,
+    "maxAdditionalChangePerFrameMm": 46.94349691271782
+  },
+  "frames": [
+    {
+      "t": 13.366533,
+      "areaRatio": 1.0,
+      "edgeRatioP05": 1.0,
+      "edgeRatioP95": 1.0,
+      "minEdgeRatio": 1.0,
+      "rightOpeningWidthMm": {
+        "0": [
+          49.8,
+          49.8
+        ],
+        "2": [
+          117.6,
+          117.6
+        ],
+        "5": [
+          233.4,
+          233.4
+        ]
+      },
+      "maxVertexShiftMm": 42.669668793678284
+    },
+    {
+      "t": 13.399866,
+      "areaRatio": 1.0,
+      "edgeRatioP05": 1.0,
+      "edgeRatioP95": 1.0,
+      "minEdgeRatio": 1.0,
+      "rightOpeningWidthMm": {
+        "0": [
+          49.9,
+          49.9
+        ],
+        "2": [
+          117.0,
+          117.0
+        ],
+        "5": [
+          232.2,
+          232.2
+        ]
+      },
+      "maxVertexShiftMm": 41.71114042401314,
+      "maxAdditionalChangePerFrameMm": 1.8444744637236
+    },
+    {
+      "t": 13.433199,
+      "areaRatio": 1.0,
+      "edgeRatioP05": 1.0,
+      "edgeRatioP95": 1.0,
+      "minEdgeRatio": 1.0,
+      "rightOpeningWidthMm": {
+        "0": [
+          49.4,
+          49.4
+        ],
+        "2": [
+          114.1,
+          114.1
+        ],
+        "5": [
+          229.1,
+          229.1
+        ]
+      },
+      "maxVertexShiftMm": 38.89833390712738,
+      "maxAdditionalChangePerFrameMm": 4.7058230265975
+    },
+    {
+      "t": 13.466532,
+      "areaRatio": 1.0,
+      "edgeRatioP05": 1.0,
+      "edgeRatioP95": 1.0,
+      "minEdgeRatio": 1.0,
+      "rightOpeningWidthMm": {
+        "0": [
+          49.3,
+          49.3
+        ],
+        "2": [
+          113.9,
+          113.9
+        ],
+        "5": [
+          228.7,
+          228.7
+        ]
+      },
+      "maxVertexShiftMm": 37.77492791414261,
+      "maxAdditionalChangePerFrameMm": 2.394625451415777
+    },
+    {
+      "t": 13.499865,
+      "areaRatio": 1.0,
+      "edgeRatioP05": 1.0,
+      "edgeRatioP95": 1.0,
+      "minEdgeRatio": 1.0,
+      "rightOpeningWidthMm": {
+        "0": [
+          49.2,
+          49.2
+        ],
+        "2": [
+          112.4,
+          112.4
+        ],
+        "5": [
+          227.7,
+          227.7
+        ]
+      },
+      "maxVertexShiftMm": 37.29695826768875,
+      "maxAdditionalChangePerFrameMm": 0.902958563528955
+    },
+    {
+      "t": 13.533198,
+      "areaRatio": 0.9992266297340393,
+      "edgeRatioP05": 0.9963625639677047,
+      "edgeRatioP95": 1.0011076986789704,
+      "minEdgeRatio": 0.9926714897155762,
+      "rightOpeningWidthMm": {
+        "0": [
+          48.7,
+          49.9
+        ],
+        "2": [
+          110.4,
+          111.6
+        ],
+        "5": [
+          226.1,
+          227.0
+        ]
+      },
+      "maxVertexShiftMm": 36.683790385723114,
+      "maxAdditionalChangePerFrameMm": 1.4912141487002373
+    },
+    {
+      "t": 13.566531,
+      "areaRatio": 0.9961633086204529,
+      "edgeRatioP05": 0.9843828469514847,
+      "edgeRatioP95": 1.0037113428115845,
+      "minEdgeRatio": 0.9749446511268616,
+      "rightOpeningWidthMm": {
+        "0": [
+          48.6,
+          53.4
+        ],
+        "2": [
+          112.2,
+          117.1
+        ],
+        "5": [
+          234.7,
+          238.6
+        ]
+      },
+      "maxVertexShiftMm": 37.367381155490875,
+      "maxAdditionalChangePerFrameMm": 4.798673093318939
+    },
+    {
+      "t": 13.599864,
+      "areaRatio": 0.9892145991325378,
+      "edgeRatioP05": 0.9628486633300781,
+      "edgeRatioP95": 1.0083194971084595,
+      "minEdgeRatio": 0.9381600022315979,
+      "rightOpeningWidthMm": {
+        "0": [
+          48.4,
+          60.4
+        ],
+        "2": [
+          113.4,
+          125.0
+        ],
+        "5": [
+          247.5,
+          257.0
+        ]
+      },
+      "maxVertexShiftMm": 37.38449141383171,
+      "maxAdditionalChangePerFrameMm": 8.915641345083714
+    },
+    {
+      "t": 13.633197,
+      "areaRatio": 0.9774351716041565,
+      "edgeRatioP05": 0.9321130514144897,
+      "edgeRatioP95": 1.0159251689910889,
+      "minEdgeRatio": 0.8804087042808533,
+      "rightOpeningWidthMm": {
+        "0": [
+          48.3,
+          71.8
+        ],
+        "2": [
+          113.9,
+          136.2
+        ],
+        "5": [
+          254.9,
+          273.2
+        ]
+      },
+      "maxVertexShiftMm": 37.25947067141533,
+      "maxAdditionalChangePerFrameMm": 13.90789169818163
+    },
+    {
+      "t": 13.66653,
+      "areaRatio": 0.9603543281555176,
+      "edgeRatioP05": 0.883891224861145,
+      "edgeRatioP95": 1.0317413806915283,
+      "minEdgeRatio": 0.8230831027030945,
+      "rightOpeningWidthMm": {
+        "0": [
+          48.1,
+          87.2
+        ],
+        "2": [
+          114.8,
+          151.8
+        ],
+        "5": [
+          269.9,
+          298.2
+        ]
+      },
+      "maxVertexShiftMm": 47.635518014431,
+      "maxAdditionalChangePerFrameMm": 19.104931503534317
+    },
+    {
+      "t": 13.699863,
+      "areaRatio": 0.9413846731185913,
+      "edgeRatioP05": 0.8264226317405701,
+      "edgeRatioP95": 1.0536201000213623,
+      "minEdgeRatio": 0.7544702291488647,
+      "rightOpeningWidthMm": {
+        "0": [
+          48.0,
+          105.6
+        ],
+        "2": [
+          116.9,
+          170.6
+        ],
+        "5": [
+          280.9,
+          322.4
+        ]
+      },
+      "maxVertexShiftMm": 69.54464316368103,
+      "maxAdditionalChangePerFrameMm": 22.041646763682365
+    },
+    {
+      "t": 13.733196,
+      "areaRatio": 0.9226793050765991,
+      "edgeRatioP05": 0.7706954479217529,
+      "edgeRatioP95": 1.073742389678955,
+      "minEdgeRatio": 0.7152279019355774,
+      "rightOpeningWidthMm": {
+        "0": [
+          48.0,
+          125.5
+        ],
+        "2": [
+          118.5,
+          190.8
+        ],
+        "5": [
+          286.4,
+          343.5
+        ]
+      },
+      "maxVertexShiftMm": 92.42739528417587,
+      "maxAdditionalChangePerFrameMm": 22.98698015511036
+    },
+    {
+      "t": 13.766529,
+      "areaRatio": 0.9056805372238159,
+      "edgeRatioP05": 0.725926399230957,
+      "edgeRatioP95": 1.0856283903121948,
+      "minEdgeRatio": 0.6666150689125061,
+      "rightOpeningWidthMm": {
+        "0": [
+          48.0,
+          144.4
+        ],
+        "2": [
+          121.1,
+          213.5
+        ],
+        "5": [
+          296.2,
+          368.1
+        ]
+      },
+      "maxVertexShiftMm": 113.70538920164108,
+      "maxAdditionalChangePerFrameMm": 23.183545097708702
+    },
+    {
+      "t": 13.799862,
+      "areaRatio": 0.8895717263221741,
+      "edgeRatioP05": 0.6986705660820007,
+      "edgeRatioP95": 1.1005057096481323,
+      "minEdgeRatio": 0.6262091994285583,
+      "rightOpeningWidthMm": {
+        "0": [
+          48.5,
+          160.4
+        ],
+        "2": [
+          129.4,
+          237.7
+        ],
+        "5": [
+          307.1,
+          393.3
+        ]
+      },
+      "maxVertexShiftMm": 132.4865221977234,
+      "maxAdditionalChangePerFrameMm": 23.262711241841316
+    },
+    {
+      "t": 13.833195,
+      "areaRatio": 0.8732610940933228,
+      "edgeRatioP05": 0.6882161498069763,
+      "edgeRatioP95": 1.1214492321014404,
+      "minEdgeRatio": 0.607036292552948,
+      "rightOpeningWidthMm": {
+        "0": [
+          49.8,
+          170.6
+        ],
+        "2": [
+          137.2,
+          255.2
+        ],
+        "5": [
+          317.9,
+          417.9
+        ]
+      },
+      "maxVertexShiftMm": 147.5345492362976,
+      "maxAdditionalChangePerFrameMm": 23.246465250849724
+    },
+    {
+      "t": 13.866528,
+      "areaRatio": 0.8530258536338806,
+      "edgeRatioP05": 0.6724437475204468,
+      "edgeRatioP95": 1.1166343688964844,
+      "minEdgeRatio": 0.5923134088516235,
+      "rightOpeningWidthMm": {
+        "0": [
+          52.5,
+          176.2
+        ],
+        "2": [
+          143.4,
+          271.8
+        ],
+        "5": [
+          331.5,
+          444.7
+        ]
+      },
+      "maxVertexShiftMm": 160.25026142597198,
+      "maxAdditionalChangePerFrameMm": 26.22409164905548
+    },
+    {
+      "t": 13.899861,
+      "areaRatio": 0.8323956727981567,
+      "edgeRatioP05": 0.6502412259578705,
+      "edgeRatioP95": 1.1284854829311368,
+      "minEdgeRatio": 0.5076281428337097,
+      "rightOpeningWidthMm": {
+        "0": [
+          56.0,
+          181.3
+        ],
+        "2": [
+          152.5,
+          295.8
+        ],
+        "5": [
+          346.1,
+          474.3
+        ]
+      },
+      "maxVertexShiftMm": 185.83296239376068,
+      "maxAdditionalChangePerFrameMm": 29.83790822327137
+    },
+    {
+      "t": 13.933194,
+      "areaRatio": 0.8176367878913879,
+      "edgeRatioP05": 0.6352472215890884,
+      "edgeRatioP95": 1.1817768335342405,
+      "minEdgeRatio": 0.4268721044063568,
+      "rightOpeningWidthMm": {
+        "0": [
+          59.7,
+          184.4
+        ],
+        "2": [
+          159.3,
+          319.0
+        ],
+        "5": [
+          357.9,
+          497.7
+        ]
+      },
+      "maxVertexShiftMm": 209.05302464962006,
+      "maxAdditionalChangePerFrameMm": 24.303842335939407
+    },
+    {
+      "t": 13.966527,
+      "areaRatio": 0.816392719745636,
+      "edgeRatioP05": 0.6429727792739868,
+      "edgeRatioP95": 1.2554743766784668,
+      "minEdgeRatio": 0.3813609480857849,
+      "rightOpeningWidthMm": {
+        "0": [
+          63.5,
+          182.5
+        ],
+        "2": [
+          168.0,
+          329.3
+        ],
+        "5": [
+          363.3,
+          501.3
+        ]
+      },
+      "maxVertexShiftMm": 213.9665186405182,
+      "maxAdditionalChangePerFrameMm": 30.500847846269608
+    },
+    {
+      "t": 13.99986,
+      "areaRatio": 0.8242093920707703,
+      "edgeRatioP05": 0.6247078627347946,
+      "edgeRatioP95": 1.351251870393753,
+      "minEdgeRatio": 0.40857401490211487,
+      "rightOpeningWidthMm": {
+        "0": [
+          67.7,
+          170.4
+        ],
+        "2": [
+          172.9,
+          313.1
+        ],
+        "5": [
+          354.8,
+          465.9
+        ]
+      },
+      "maxVertexShiftMm": 199.02445375919342,
+      "maxAdditionalChangePerFrameMm": 33.83035212755203
+    },
+    {
+      "t": 14.033193,
+      "areaRatio": 0.8157207369804382,
+      "edgeRatioP05": 0.6068501472473145,
+      "edgeRatioP95": 1.452586680650711,
+      "minEdgeRatio": 0.3530098795890808,
+      "rightOpeningWidthMm": {
+        "0": [
+          70.5,
+          164.4
+        ],
+        "2": [
+          170.2,
+          312.6
+        ],
+        "5": [
+          347.4,
+          457.0
+        ]
+      },
+      "maxVertexShiftMm": 204.09248769283295,
+      "maxAdditionalChangePerFrameMm": 24.287600070238113
+    },
+    {
+      "t": 14.066526,
+      "areaRatio": 0.8095091581344604,
+      "edgeRatioP05": 0.5811144262552261,
+      "edgeRatioP95": 1.5430400967597961,
+      "minEdgeRatio": 0.30011433362960815,
+      "rightOpeningWidthMm": {
+        "0": [
+          70.3,
+          166.3
+        ],
+        "2": [
+          162.2,
+          320.4
+        ],
+        "5": [
+          338.3,
+          461.6
+        ]
+      },
+      "maxVertexShiftMm": 213.30302953720093,
+      "maxAdditionalChangePerFrameMm": 14.583433978259563
+    },
+    {
+      "t": 14.099859,
+      "areaRatio": 0.803242564201355,
+      "edgeRatioP05": 0.5800219625234604,
+      "edgeRatioP95": 1.5063826441764832,
+      "minEdgeRatio": 0.2189953476190567,
+      "rightOpeningWidthMm": {
+        "0": [
+          73.7,
+          166.1
+        ],
+        "2": [
+          162.6,
+          322.3
+        ],
+        "5": [
+          335.5,
+          459.8
+        ]
+      },
+      "maxVertexShiftMm": 219.91002559661865,
+      "maxAdditionalChangePerFrameMm": 17.780747264623642
+    },
+    {
+      "t": 14.133192,
+      "areaRatio": 0.8011897802352905,
+      "edgeRatioP05": 0.5654139071702957,
+      "edgeRatioP95": 1.4646943807601929,
+      "minEdgeRatio": 0.17031297087669373,
+      "rightOpeningWidthMm": {
+        "0": [
+          69.6,
+          172.6
+        ],
+        "2": [
+          156.3,
+          327.9
+        ],
+        "5": [
+          332.2,
+          465.7
+        ]
+      },
+      "maxVertexShiftMm": 231.25235736370087,
+      "maxAdditionalChangePerFrameMm": 19.995396956801414
+    },
+    {
+      "t": 14.166525,
+      "areaRatio": 0.8046219348907471,
+      "edgeRatioP05": 0.5741507828235626,
+      "edgeRatioP95": 1.4641328930854793,
+      "minEdgeRatio": 0.12534764409065247,
+      "rightOpeningWidthMm": {
+        "0": [
+          74.5,
+          175.7
+        ],
+        "2": [
+          160.4,
+          327.1
+        ],
+        "5": [
+          335.0,
+          467.2
+        ]
+      },
+      "maxVertexShiftMm": 230.80851137638092,
+      "maxAdditionalChangePerFrameMm": 21.182583644986153
+    },
+    {
+      "t": 14.199858,
+      "areaRatio": 0.819448709487915,
+      "edgeRatioP05": 0.5897677421569825,
+      "edgeRatioP95": 1.5172961235046383,
+      "minEdgeRatio": 0.19595672190189362,
+      "rightOpeningWidthMm": {
+        "0": [
+          77.1,
+          191.6
+        ],
+        "2": [
+          164.6,
+          342.8
+        ],
+        "5": [
+          339.3,
+          484.2
+        ]
+      },
+      "maxVertexShiftMm": 229.9196422100067,
+      "maxAdditionalChangePerFrameMm": 22.01627567410469
+    },
+    {
+      "t": 14.233191,
+      "areaRatio": 0.8482644557952881,
+      "edgeRatioP05": 0.5558695554733276,
+      "edgeRatioP95": 1.443328779935836,
+      "minEdgeRatio": 0.240940123796463,
+      "rightOpeningWidthMm": {
+        "0": [
+          86.1,
+          227.3
+        ],
+        "2": [
+          178.3,
+          381.8
+        ],
+        "5": [
+          359.1,
+          527.5
+        ]
+      },
+      "maxVertexShiftMm": 232.03571140766144,
+      "maxAdditionalChangePerFrameMm": 46.94349691271782
+    },
+    {
+      "t": 14.266524,
+      "areaRatio": 0.8484729528427124,
+      "edgeRatioP05": 0.5201103448867798,
+      "edgeRatioP95": 1.5243201017379757,
+      "minEdgeRatio": 0.260408878326416,
+      "rightOpeningWidthMm": {
+        "0": [
+          94.0,
+          242.5
+        ],
+        "2": [
+          188.5,
+          390.3
+        ],
+        "5": [
+          369.6,
+          534.9
+        ]
+      },
+      "maxVertexShiftMm": 225.88515281677246,
+      "maxAdditionalChangePerFrameMm": 28.389375656843185
+    },
+    {
+      "t": 14.299857,
+      "areaRatio": 0.8427101969718933,
+      "edgeRatioP05": 0.5039326220750808,
+      "edgeRatioP95": 1.504771393537521,
+      "minEdgeRatio": 0.23425394296646118,
+      "rightOpeningWidthMm": {
+        "0": [
+          97.5,
+          247.3
+        ],
+        "2": [
+          194.4,
+          387.6
+        ],
+        "5": [
+          372.8,
+          525.7
+        ]
+      },
+      "maxVertexShiftMm": 216.98306500911713,
+      "maxAdditionalChangePerFrameMm": 29.577838256955147
+    },
+    {
+      "t": 14.33319,
+      "areaRatio": 0.8406363725662231,
+      "edgeRatioP05": 0.5131015419960022,
+      "edgeRatioP95": 1.5244582891464231,
+      "minEdgeRatio": 0.23033058643341064,
+      "rightOpeningWidthMm": {
+        "0": [
+          96.6,
+          248.4
+        ],
+        "2": [
+          192.1,
+          379.5
+        ],
+        "5": [
+          369.1,
+          511.4
+        ]
+      },
+      "maxVertexShiftMm": 212.33031153678894,
+      "maxAdditionalChangePerFrameMm": 30.30029870569706
+    },
+    {
+      "t": 14.366523,
+      "areaRatio": 0.8438835740089417,
+      "edgeRatioP05": 0.5133302211761475,
+      "edgeRatioP95": 1.4871901631355284,
+      "minEdgeRatio": 0.3075682520866394,
+      "rightOpeningWidthMm": {
+        "0": [
+          92.9,
+          249.9
+        ],
+        "2": [
+          189.0,
+          372.1
+        ],
+        "5": [
+          355.2,
+          498.0
+        ]
+      },
+      "maxVertexShiftMm": 214.98927474021912,
+      "maxAdditionalChangePerFrameMm": 23.66865426301956
+    },
+    {
+      "t": 14.399856,
+      "areaRatio": 0.8461984395980835,
+      "edgeRatioP05": 0.5105041146278382,
+      "edgeRatioP95": 1.4670146644115447,
+      "minEdgeRatio": 0.3090319037437439,
+      "rightOpeningWidthMm": {
+        "0": [
+          85.2,
+          248.6
+        ],
+        "2": [
+          179.7,
+          363.8
+        ],
+        "5": [
+          339.7,
+          486.3
+        ]
+      },
+      "maxVertexShiftMm": 220.291405916214,
+      "maxAdditionalChangePerFrameMm": 34.31665152311325
+    },
+    {
+      "t": 14.433189,
+      "areaRatio": 0.8433449268341064,
+      "edgeRatioP05": 0.4974973648786545,
+      "edgeRatioP95": 1.50905442237854,
+      "minEdgeRatio": 0.31335678696632385,
+      "rightOpeningWidthMm": {
+        "0": [
+          91.9,
+          253.6
+        ],
+        "2": [
+          186.3,
+          373.2
+        ],
+        "5": [
+          345.0,
+          476.6
+        ]
+      },
+      "maxVertexShiftMm": 221.75808250904083,
+      "maxAdditionalChangePerFrameMm": 25.347795337438583
+    },
+    {
+      "t": 14.466522,
+      "areaRatio": 0.8445172905921936,
+      "edgeRatioP05": 0.5052195310592651,
+      "edgeRatioP95": 1.5625476121902462,
+      "minEdgeRatio": 0.2662084698677063,
+      "rightOpeningWidthMm": {
+        "0": [
+          95.3,
+          258.1
+        ],
+        "2": [
+          189.7,
+          379.4
+        ],
+        "5": [
+          346.1,
+          467.5
+        ]
+      },
+      "maxVertexShiftMm": 223.81073236465454,
+      "maxAdditionalChangePerFrameMm": 43.647412210702896
+    },
+    {
+      "t": 14.499855,
+      "areaRatio": 0.8456063866615295,
+      "edgeRatioP05": 0.49666471779346466,
+      "edgeRatioP95": 1.578670859336853,
+      "minEdgeRatio": 0.22388550639152527,
+      "rightOpeningWidthMm": {
+        "0": [
+          94.4,
+          261.6
+        ],
+        "2": [
+          188.6,
+          379.4
+        ],
+        "5": [
+          341.3,
+          460.0
+        ]
+      },
+      "maxVertexShiftMm": 228.87270152568817,
+      "maxAdditionalChangePerFrameMm": 11.884570121765137
+    },
+    {
+      "t": 14.533188,
+      "areaRatio": 0.8402115106582642,
+      "edgeRatioP05": 0.50162173807621,
+      "edgeRatioP95": 1.5438984632492065,
+      "minEdgeRatio": 0.2139267772436142,
+      "rightOpeningWidthMm": {
+        "0": [
+          85.7,
+          257.7
+        ],
+        "2": [
+          180.9,
+          374.1
+        ],
+        "5": [
+          325.8,
+          450.9
+        ]
+      },
+      "maxVertexShiftMm": 235.66211760044098,
+      "maxAdditionalChangePerFrameMm": 19.287820905447006
+    },
+    {
+      "t": 14.566521,
+      "areaRatio": 0.8286532759666443,
+      "edgeRatioP05": 0.5298590183258056,
+      "edgeRatioP95": 1.4965292155742644,
+      "minEdgeRatio": 0.24901393055915833,
+      "rightOpeningWidthMm": {
+        "0": [
+          64.6,
+          244.5
+        ],
+        "2": [
+          163.2,
+          358.3
+        ],
+        "5": [
+          296.7,
+          414.5
+        ]
+      },
+      "maxVertexShiftMm": 245.99044024944305,
+      "maxAdditionalChangePerFrameMm": 26.950441300868988
+    },
+    {
+      "t": 14.599854,
+      "areaRatio": 0.8217006325721741,
+      "edgeRatioP05": 0.5047037675976753,
+      "edgeRatioP95": 1.5451850891113281,
+      "minEdgeRatio": 0.2568877637386322,
+      "rightOpeningWidthMm": {
+        "0": [
+          59.0,
+          235.4
+        ],
+        "2": [
+          169.1,
+          365.1
+        ],
+        "5": [
+          302.9,
+          417.5
+        ]
+      },
+      "maxVertexShiftMm": 245.87507545948029,
+      "maxAdditionalChangePerFrameMm": 26.590513065457344
+    },
+    {
+      "t": 14.633187,
+      "areaRatio": 0.8081886172294617,
+      "edgeRatioP05": 0.5129865109920502,
+      "edgeRatioP95": 1.4997076392173767,
+      "minEdgeRatio": 0.218817338347435,
+      "rightOpeningWidthMm": {
+        "0": [
+          52.6,
+          234.7
+        ],
+        "2": [
+          158.7,
+          355.3
+        ],
+        "5": [
+          282.6,
+          402.1
+        ]
+      },
+      "maxVertexShiftMm": 253.60044836997986,
+      "maxAdditionalChangePerFrameMm": 17.883257940411568
+    },
+    {
+      "t": 14.66652,
+      "areaRatio": 0.7949753403663635,
+      "edgeRatioP05": 0.5069628655910492,
+      "edgeRatioP95": 1.4606178522109983,
+      "minEdgeRatio": 0.19166173040866852,
+      "rightOpeningWidthMm": {
+        "0": [
+          50.3,
+          241.7
+        ],
+        "2": [
+          144.4,
+          345.1
+        ],
+        "5": [
+          255.5,
+          379.0
+        ]
+      },
+      "maxVertexShiftMm": 260.96251606941223,
+      "maxAdditionalChangePerFrameMm": 33.36544707417488
+    },
+    {
+      "t": 14.699853,
+      "areaRatio": 0.7915813326835632,
+      "edgeRatioP05": 0.47111408561468127,
+      "edgeRatioP95": 1.5210137784481046,
+      "minEdgeRatio": 0.2021319419145584,
+      "rightOpeningWidthMm": {
+        "0": [
+          49.6,
+          246.1
+        ],
+        "2": [
+          136.7,
+          339.0
+        ],
+        "5": [
+          239.2,
+          361.7
+        ]
+      },
+      "maxVertexShiftMm": 263.9506161212921,
+      "maxAdditionalChangePerFrameMm": 19.71939392387867
+    },
+    {
+      "t": 14.733186,
+      "areaRatio": 0.7889546155929565,
+      "edgeRatioP05": 0.4404646873474121,
+      "edgeRatioP95": 1.5249909281730651,
+      "minEdgeRatio": 0.21472233533859253,
+      "rightOpeningWidthMm": {
+        "0": [
+          49.5,
+          247.8
+        ],
+        "2": [
+          132.3,
+          337.2
+        ],
+        "5": [
+          232.7,
+          358.6
+        ]
+      },
+      "maxVertexShiftMm": 264.5995020866394,
+      "maxAdditionalChangePerFrameMm": 22.871358320116997
+    },
+    {
+      "t": 14.766519,
+      "areaRatio": 0.7871115207672119,
+      "edgeRatioP05": 0.4303970456123352,
+      "edgeRatioP95": 1.5601480960845946,
+      "minEdgeRatio": 0.23101435601711273,
+      "rightOpeningWidthMm": {
+        "0": [
+          48.9,
+          248.4
+        ],
+        "2": [
+          130.0,
+          339.2
+        ],
+        "5": [
+          227.9,
+          357.5
+        ]
+      },
+      "maxVertexShiftMm": 263.82240653038025,
+      "maxAdditionalChangePerFrameMm": 15.961904078722
+    },
+    {
+      "t": 14.799852,
+      "areaRatio": 0.7839317321777344,
+      "edgeRatioP05": 0.4327528148889542,
+      "edgeRatioP95": 1.615293765068054,
+      "minEdgeRatio": 0.1867954283952713,
+      "rightOpeningWidthMm": {
+        "0": [
+          48.8,
+          248.8
+        ],
+        "2": [
+          127.8,
+          335.8
+        ],
+        "5": [
+          221.2,
+          353.0
+        ]
+      },
+      "maxVertexShiftMm": 258.82816314697266,
+      "maxAdditionalChangePerFrameMm": 12.251811102032661
+    },
+    {
+      "t": 14.833185,
+      "areaRatio": 0.7806914448738098,
+      "edgeRatioP05": 0.4337384432554245,
+      "edgeRatioP95": 1.6511508226394653,
+      "minEdgeRatio": 0.19852763414382935,
+      "rightOpeningWidthMm": {
+        "0": [
+          48.8,
+          249.4
+        ],
+        "2": [
+          129.4,
+          337.2
+        ],
+        "5": [
+          216.6,
+          354.2
+        ]
+      },
+      "maxVertexShiftMm": 255.4224729537964,
+      "maxAdditionalChangePerFrameMm": 10.64739003777504
+    },
+    {
+      "t": 14.866518,
+      "areaRatio": 0.7794917821884155,
+      "edgeRatioP05": 0.437131854891777,
+      "edgeRatioP95": 1.6288796186447143,
+      "minEdgeRatio": 0.19984804093837738,
+      "rightOpeningWidthMm": {
+        "0": [
+          49.0,
+          249.5
+        ],
+        "2": [
+          131.8,
+          342.1
+        ],
+        "5": [
+          213.0,
+          352.9
+        ]
+      },
+      "maxVertexShiftMm": 255.19439578056335,
+      "maxAdditionalChangePerFrameMm": 10.66184975206852
+    },
+    {
+      "t": 14.899851,
+      "areaRatio": 0.777138888835907,
+      "edgeRatioP05": 0.44951446652412413,
+      "edgeRatioP95": 1.6260412096977224,
+      "minEdgeRatio": 0.22067606449127197,
+      "rightOpeningWidthMm": {
+        "0": [
+          49.6,
+          249.7
+        ],
+        "2": [
+          136.0,
+          348.2
+        ],
+        "5": [
+          212.5,
+          350.4
+        ]
+      },
+      "maxVertexShiftMm": 258.7020993232727,
+      "maxAdditionalChangePerFrameMm": 9.81940608471632
+    },
+    {
+      "t": 14.933184,
+      "areaRatio": 0.7722019553184509,
+      "edgeRatioP05": 0.4550110086798668,
+      "edgeRatioP95": 1.5861014783382414,
+      "minEdgeRatio": 0.22607578337192535,
+      "rightOpeningWidthMm": {
+        "0": [
+          50.2,
+          249.8
+        ],
+        "2": [
+          136.9,
+          352.0
+        ],
+        "5": [
+          210.6,
+          350.0
+        ]
+      },
+      "maxVertexShiftMm": 261.40087842941284,
+      "maxAdditionalChangePerFrameMm": 12.929036282002926
+    },
+    {
+      "t": 14.966517,
+      "areaRatio": 0.7749589681625366,
+      "edgeRatioP05": 0.4578834354877472,
+      "edgeRatioP95": 1.6009415388107293,
+      "minEdgeRatio": 0.21563714742660522,
+      "rightOpeningWidthMm": {
+        "0": [
+          51.0,
+          249.6
+        ],
+        "2": [
+          137.5,
+          354.5
+        ],
+        "5": [
+          212.6,
+          348.8
+        ]
+      },
+      "maxVertexShiftMm": 263.64147663116455,
+      "maxAdditionalChangePerFrameMm": 9.97841265052557
+    },
+    {
+      "t": 14.99985,
+      "areaRatio": 0.7796127200126648,
+      "edgeRatioP05": 0.4548898249864578,
+      "edgeRatioP95": 1.600989973545074,
+      "minEdgeRatio": 0.11706382781267166,
+      "rightOpeningWidthMm": {
+        "0": [
+          50.7,
+          249.4
+        ],
+        "2": [
+          136.3,
+          355.2
+        ],
+        "5": [
+          214.0,
+          348.6
+        ]
+      },
+      "maxVertexShiftMm": 264.0807330608368,
+      "maxAdditionalChangePerFrameMm": 5.524409469217062
+    },
+    {
+      "t": 15.033183,
+      "areaRatio": 0.7795077562332153,
+      "edgeRatioP05": 0.456931334733963,
+      "edgeRatioP95": 1.6077497601509088,
+      "minEdgeRatio": 0.26061952114105225,
+      "rightOpeningWidthMm": {
+        "0": [
+          50.5,
+          249.3
+        ],
+        "2": [
+          135.8,
+          355.2
+        ],
+        "5": [
+          213.9,
+          349.3
+        ]
+      },
+      "maxVertexShiftMm": 264.4379436969757,
+      "maxAdditionalChangePerFrameMm": 7.8328922390937805
+    },
+    {
+      "t": 15.066516,
+      "areaRatio": 0.7815412282943726,
+      "edgeRatioP05": 0.4614303603768349,
+      "edgeRatioP95": 1.6193917751312248,
+      "minEdgeRatio": 0.2636846899986267,
+      "rightOpeningWidthMm": {
+        "0": [
+          50.5,
+          249.3
+        ],
+        "2": [
+          136.6,
+          356.8
+        ],
+        "5": [
+          214.1,
+          350.8
+        ]
+      },
+      "maxVertexShiftMm": 264.81956243515015,
+      "maxAdditionalChangePerFrameMm": 3.795194672420621
+    },
+    {
+      "t": 15.099849,
+      "areaRatio": 0.7804564237594604,
+      "edgeRatioP05": 0.4614075317978859,
+      "edgeRatioP95": 1.6162627339363094,
+      "minEdgeRatio": 0.2540188133716583,
+      "rightOpeningWidthMm": {
+        "0": [
+          50.2,
+          248.4
+        ],
+        "2": [
+          136.5,
+          357.1
+        ],
+        "5": [
+          217.0,
+          354.8
+        ]
+      },
+      "maxVertexShiftMm": 264.15079832077026,
+      "maxAdditionalChangePerFrameMm": 3.646728815510869
+    },
+    {
+      "t": 15.133182,
+      "areaRatio": 0.7839458584785461,
+      "edgeRatioP05": 0.4741655260324478,
+      "edgeRatioP95": 1.603456950187683,
+      "minEdgeRatio": 0.2533992826938629,
+      "rightOpeningWidthMm": {
+        "0": [
+          50.5,
+          246.7
+        ],
+        "2": [
+          138.0,
+          355.0
+        ],
+        "5": [
+          222.8,
+          358.3
+        ]
+      },
+      "maxVertexShiftMm": 262.11822032928467,
+      "maxAdditionalChangePerFrameMm": 8.478195406496525
+    },
+    {
+      "t": 15.166515,
+      "areaRatio": 0.7934392690658569,
+      "edgeRatioP05": 0.46005884408950803,
+      "edgeRatioP95": 1.6052435398101803,
+      "minEdgeRatio": 0.1740514189004898,
+      "rightOpeningWidthMm": {
+        "0": [
+          50.3,
+          243.0
+        ],
+        "2": [
+          137.4,
+          351.5
+        ],
+        "5": [
+          232.7,
+          364.7
+        ]
+      },
+      "maxVertexShiftMm": 257.8008770942688,
+      "maxAdditionalChangePerFrameMm": 13.115904293954372
+    },
+    {
+      "t": 15.199848,
+      "areaRatio": 0.783916175365448,
+      "edgeRatioP05": 0.47111687064170843,
+      "edgeRatioP95": 1.5835485100746154,
+      "minEdgeRatio": 0.2426552027463913,
+      "rightOpeningWidthMm": {
+        "0": [
+          50.1,
+          246.6
+        ],
+        "2": [
+          135.9,
+          353.3
+        ],
+        "5": [
+          223.6,
+          359.2
+        ]
+      },
+      "maxVertexShiftMm": 261.65637373924255,
+      "maxAdditionalChangePerFrameMm": 13.916531577706337
+    },
+    {
+      "t": 15.233181,
+      "areaRatio": 0.7815682888031006,
+      "edgeRatioP05": 0.4595738559961319,
+      "edgeRatioP95": 1.5855942845344542,
+      "minEdgeRatio": 0.2338409274816513,
+      "rightOpeningWidthMm": {
+        "0": [
+          50.2,
+          248.1
+        ],
+        "2": [
+          135.1,
+          354.5
+        ],
+        "5": [
+          220.6,
+          357.3
+        ]
+      },
+      "maxVertexShiftMm": 264.1906440258026,
+      "maxAdditionalChangePerFrameMm": 7.2615486569702625
+    },
+    {
+      "t": 15.266514,
+      "areaRatio": 0.7806615829467773,
+      "edgeRatioP05": 0.4571598365902901,
+      "edgeRatioP95": 1.5814275205135344,
+      "minEdgeRatio": 0.24117790162563324,
+      "rightOpeningWidthMm": {
+        "0": [
+          50.0,
+          248.0
+        ],
+        "2": [
+          133.3,
+          352.8
+        ],
+        "5": [
+          223.1,
+          356.9
+        ]
+      },
+      "maxVertexShiftMm": 263.6633515357971,
+      "maxAdditionalChangePerFrameMm": 6.0351756401360035
+    },
+    {
+      "t": 15.299847,
+      "areaRatio": 0.7829591631889343,
+      "edgeRatioP05": 0.4681481301784515,
+      "edgeRatioP95": 1.5624814987182616,
+      "minEdgeRatio": 0.2465142458677292,
+      "rightOpeningWidthMm": {
+        "0": [
+          50.2,
+          245.9
+        ],
+        "2": [
+          133.4,
+          348.6
+        ],
+        "5": [
+          229.9,
+          357.0
+        ]
+      },
+      "maxVertexShiftMm": 258.0892741680145,
+      "maxAdditionalChangePerFrameMm": 10.116273537278175
+    },
+    {
+      "t": 15.33318,
+      "areaRatio": 0.793101966381073,
+      "edgeRatioP05": 0.47642548084259034,
+      "edgeRatioP95": 1.5838704109191895,
+      "minEdgeRatio": 0.26830562949180603,
+      "rightOpeningWidthMm": {
+        "0": [
+          49.6,
+          242.3
+        ],
+        "2": [
+          131.8,
+          340.8
+        ],
+        "5": [
+          242.7,
+          361.8
+        ]
+      },
+      "maxVertexShiftMm": 250.76070427894592,
+      "maxAdditionalChangePerFrameMm": 12.558734975755215
+    },
+    {
+      "t": 15.366513,
+      "areaRatio": 0.7967252135276794,
+      "edgeRatioP05": 0.4798203527927399,
+      "edgeRatioP95": 1.5873286724090572,
+      "minEdgeRatio": 0.1858133226633072,
+      "rightOpeningWidthMm": {
+        "0": [
+          50.1,
+          245.4
+        ],
+        "2": [
+          131.7,
+          342.1
+        ],
+        "5": [
+          242.3,
+          358.5
+        ]
+      },
+      "maxVertexShiftMm": 252.78133153915405,
+      "maxAdditionalChangePerFrameMm": 29.919717460870743
+    },
+    {
+      "t": 15.399846,
+      "areaRatio": 0.7904773950576782,
+      "edgeRatioP05": 0.47861430048942566,
+      "edgeRatioP95": 1.5147476196289056,
+      "minEdgeRatio": 0.23216013610363007,
+      "rightOpeningWidthMm": {
+        "0": [
+          49.3,
+          245.9
+        ],
+        "2": [
+          127.2,
+          336.9
+        ],
+        "5": [
+          243.5,
+          361.2
+        ]
+      },
+      "maxVertexShiftMm": 251.1671781539917,
+      "maxAdditionalChangePerFrameMm": 24.175286293029785
+    },
+    {
+      "t": 15.433179,
+      "areaRatio": 0.7826587557792664,
+      "edgeRatioP05": 0.48579216599464414,
+      "edgeRatioP95": 1.4769067049026487,
+      "minEdgeRatio": 0.25573045015335083,
+      "rightOpeningWidthMm": {
+        "0": [
+          49.2,
+          244.4
+        ],
+        "2": [
+          125.7,
+          331.4
+        ],
+        "5": [
+          249.0,
+          367.2
+        ]
+      },
+      "maxVertexShiftMm": 247.94474244117737,
+      "maxAdditionalChangePerFrameMm": 25.597788393497467
+    },
+    {
+      "t": 15.466512,
+      "areaRatio": 0.7888592481613159,
+      "edgeRatioP05": 0.4955549225211144,
+      "edgeRatioP95": 1.4418998658657074,
+      "minEdgeRatio": 0.22083646059036255,
+      "rightOpeningWidthMm": {
+        "0": [
+          50.5,
+          241.9
+        ],
+        "2": [
+          123.0,
+          326.3
+        ],
+        "5": [
+          268.9,
+          382.3
+        ]
+      },
+      "maxVertexShiftMm": 241.71604216098785,
+      "maxAdditionalChangePerFrameMm": 33.47990661859512
+    },
+    {
+      "t": 15.499845,
+      "areaRatio": 0.8005498647689819,
+      "edgeRatioP05": 0.5236666202545166,
+      "edgeRatioP95": 1.4094807147979735,
+      "minEdgeRatio": 0.2772971987724304,
+      "rightOpeningWidthMm": {
+        "0": [
+          55.5,
+          239.1
+        ],
+        "2": [
+          124.2,
+          325.9
+        ],
+        "5": [
+          281.3,
+          408.6
+        ]
+      },
+      "maxVertexShiftMm": 235.38196086883545,
+      "maxAdditionalChangePerFrameMm": 27.212636545300484
+    },
+    {
+      "t": 15.533178,
+      "areaRatio": 0.7914628386497498,
+      "edgeRatioP05": 0.5374336957931518,
+      "edgeRatioP95": 1.3658661842346191,
+      "minEdgeRatio": 0.16160263121128082,
+      "rightOpeningWidthMm": {
+        "0": [
+          59.8,
+          240.7
+        ],
+        "2": [
+          122.0,
+          328.6
+        ],
+        "5": [
+          288.0,
+          412.7
+        ]
+      },
+      "maxVertexShiftMm": 233.96603763103485,
+      "maxAdditionalChangePerFrameMm": 17.70002767443657
+    },
+    {
+      "t": 15.566511,
+      "areaRatio": 0.814394474029541,
+      "edgeRatioP05": 0.5322237640619278,
+      "edgeRatioP95": 1.3053573548793787,
+      "minEdgeRatio": 0.2650415599346161,
+      "rightOpeningWidthMm": {
+        "0": [
+          77.1,
+          243.2
+        ],
+        "2": [
+          140.2,
+          338.1
+        ],
+        "5": [
+          314.3,
+          436.5
+        ]
+      },
+      "maxVertexShiftMm": 215.59658646583557,
+      "maxAdditionalChangePerFrameMm": 32.567333430051804
+    },
+    {
+      "t": 15.599844,
+      "areaRatio": 0.8217432498931885,
+      "edgeRatioP05": 0.5782035380601883,
+      "edgeRatioP95": 1.2541580736637115,
+      "minEdgeRatio": 0.38449060916900635,
+      "rightOpeningWidthMm": {
+        "0": [
+          79.9,
+          241.5
+        ],
+        "2": [
+          144.8,
+          334.4
+        ],
+        "5": [
+          323.7,
+          451.6
+        ]
+      },
+      "maxVertexShiftMm": 205.79004287719727,
+      "maxAdditionalChangePerFrameMm": 27.53232605755329
+    },
+    {
+      "t": 15.633177,
+      "areaRatio": 0.8286896347999573,
+      "edgeRatioP05": 0.6047313809394836,
+      "edgeRatioP95": 1.2505128264427183,
+      "minEdgeRatio": 0.43168359994888306,
+      "rightOpeningWidthMm": {
+        "0": [
+          85.1,
+          235.0
+        ],
+        "2": [
+          156.5,
+          333.8
+        ],
+        "5": [
+          335.3,
+          457.1
+        ]
+      },
+      "maxVertexShiftMm": 194.49685513973236,
+      "maxAdditionalChangePerFrameMm": 19.342560321092606
+    },
+    {
+      "t": 15.66651,
+      "areaRatio": 0.8259398937225342,
+      "edgeRatioP05": 0.6316219627857208,
+      "edgeRatioP95": 1.1611385524272917,
+      "minEdgeRatio": 0.44187480211257935,
+      "rightOpeningWidthMm": {
+        "0": [
+          74.6,
+          222.3
+        ],
+        "2": [
+          141.6,
+          305.4
+        ],
+        "5": [
+          320.5,
+          444.3
+        ]
+      },
+      "maxVertexShiftMm": 189.63392078876495,
+      "maxAdditionalChangePerFrameMm": 33.565159887075424
+    },
+    {
+      "t": 15.699843,
+      "areaRatio": 0.8454113006591797,
+      "edgeRatioP05": 0.6603047251701355,
+      "edgeRatioP95": 1.1205590963363647,
+      "minEdgeRatio": 0.4209015965461731,
+      "rightOpeningWidthMm": {
+        "0": [
+          61.6,
+          205.1
+        ],
+        "2": [
+          129.1,
+          275.2
+        ],
+        "5": [
+          295.9,
+          410.9
+        ]
+      },
+      "maxVertexShiftMm": 170.45658826828003,
+      "maxAdditionalChangePerFrameMm": 27.412977069616318
+    },
+    {
+      "t": 15.733176,
+      "areaRatio": 0.8646047711372375,
+      "edgeRatioP05": 0.696156245470047,
+      "edgeRatioP95": 1.1005838811397552,
+      "minEdgeRatio": 0.5451309680938721,
+      "rightOpeningWidthMm": {
+        "0": [
+          51.2,
+          184.7
+        ],
+        "2": [
+          113.3,
+          242.5
+        ],
+        "5": [
+          268.6,
+          364.4
+        ]
+      },
+      "maxVertexShiftMm": 150.65781772136688,
+      "maxAdditionalChangePerFrameMm": 28.711620718240738
+    },
+    {
+      "t": 15.766509,
+      "areaRatio": 0.8872935771942139,
+      "edgeRatioP05": 0.7193991631269455,
+      "edgeRatioP95": 1.076744657754898,
+      "minEdgeRatio": 0.5862969160079956,
+      "rightOpeningWidthMm": {
+        "0": [
+          48.6,
+          162.0
+        ],
+        "2": [
+          107.7,
+          219.9
+        ],
+        "5": [
+          236.7,
+          315.6
+        ]
+      },
+      "maxVertexShiftMm": 130.15447556972504,
+      "maxAdditionalChangePerFrameMm": 29.509710147976875
+    },
+    {
+      "t": 15.799842,
+      "areaRatio": 0.9063558578491211,
+      "edgeRatioP05": 0.7613007634878158,
+      "edgeRatioP95": 1.0616744697093963,
+      "minEdgeRatio": 0.6387163400650024,
+      "rightOpeningWidthMm": {
+        "0": [
+          49.0,
+          136.3
+        ],
+        "2": [
+          103.8,
+          193.5
+        ],
+        "5": [
+          208.5,
+          270.9
+        ]
+      },
+      "maxVertexShiftMm": 100.71098804473877,
+      "maxAdditionalChangePerFrameMm": 32.40809217095375
+    },
+    {
+      "t": 15.833175,
+      "areaRatio": 0.9289683103561401,
+      "edgeRatioP05": 0.81808100938797,
+      "edgeRatioP95": 1.038763803243637,
+      "minEdgeRatio": 0.703453004360199,
+      "rightOpeningWidthMm": {
+        "0": [
+          48.6,
+          109.8
+        ],
+        "2": [
+          97.6,
+          160.7
+        ],
+        "5": [
+          191.6,
+          232.7
+        ]
+      },
+      "maxVertexShiftMm": 71.34225219488144,
+      "maxAdditionalChangePerFrameMm": 31.357113271951675
+    },
+    {
+      "t": 15.866508,
+      "areaRatio": 0.9545958042144775,
+      "edgeRatioP05": 0.8778392463922501,
+      "edgeRatioP95": 1.0238845527172087,
+      "minEdgeRatio": 0.7824233174324036,
+      "rightOpeningWidthMm": {
+        "0": [
+          48.2,
+          86.4
+        ],
+        "2": [
+          91.6,
+          132.6
+        ],
+        "5": [
+          181.8,
+          206.3
+        ]
+      },
+      "maxVertexShiftMm": 45.43013125658035,
+      "maxAdditionalChangePerFrameMm": 26.099467650055885
+    },
+    {
+      "t": 15.899841,
+      "areaRatio": 0.9775101542472839,
+      "edgeRatioP05": 0.9331042170524597,
+      "edgeRatioP95": 1.012613582611084,
+      "minEdgeRatio": 0.8874171376228333,
+      "rightOpeningWidthMm": {
+        "0": [
+          48.6,
+          68.9
+        ],
+        "2": [
+          89.9,
+          112.2
+        ],
+        "5": [
+          180.6,
+          193.1
+        ]
+      },
+      "maxVertexShiftMm": 25.03255568444729,
+      "maxAdditionalChangePerFrameMm": 20.758679136633873
+    },
+    {
+      "t": 15.933174,
+      "areaRatio": 0.9913238286972046,
+      "edgeRatioP05": 0.9716192364692688,
+      "edgeRatioP95": 1.005194652080536,
+      "minEdgeRatio": 0.9515977501869202,
+      "rightOpeningWidthMm": {
+        "0": [
+          48.8,
+          57.1
+        ],
+        "2": [
+          89.4,
+          98.8
+        ],
+        "5": [
+          180.4,
+          185.6
+        ]
+      },
+      "maxVertexShiftMm": 22.84703589975834,
+      "maxAdditionalChangePerFrameMm": 14.498061500489712
+    },
+    {
+      "t": 15.966507,
+      "areaRatio": 0.9982011914253235,
+      "edgeRatioP05": 0.9929914891719818,
+      "edgeRatioP95": 1.0016959190368653,
+      "minEdgeRatio": 0.9884284734725952,
+      "rightOpeningWidthMm": {
+        "0": [
+          49.1,
+          51.0
+        ],
+        "2": [
+          90.6,
+          92.8
+        ],
+        "5": [
+          184.7,
+          186.0
+        ]
+      },
+      "maxVertexShiftMm": 22.007424384355545,
+      "maxAdditionalChangePerFrameMm": 7.9959966242313385
+    },
+    {
+      "t": 15.99984,
+      "areaRatio": 1.0,
+      "edgeRatioP05": 1.0,
+      "edgeRatioP95": 1.0,
+      "minEdgeRatio": 1.0,
+      "rightOpeningWidthMm": {
+        "0": [
+          50.3,
+          50.3
+        ],
+        "2": [
+          99.6,
+          99.6
+        ],
+        "5": [
+          200.6,
+          200.6
+        ]
+      },
+      "maxVertexShiftMm": 26.520555838942528,
+      "maxAdditionalChangePerFrameMm": 6.705107633024454
+    },
+    {
+      "t": 16.033173,
+      "areaRatio": 1.0,
+      "edgeRatioP05": 1.0,
+      "edgeRatioP95": 1.0,
+      "minEdgeRatio": 1.0,
+      "rightOpeningWidthMm": {
+        "0": [
+          51.5,
+          51.5
+        ],
+        "2": [
+          105.4,
+          105.4
+        ],
+        "5": [
+          211.5,
+          211.5
+        ]
+      },
+      "maxVertexShiftMm": 30.96145950257778,
+      "maxAdditionalChangePerFrameMm": 4.578521940857172
+    },
+    {
+      "t": 16.066506,
+      "areaRatio": 1.0,
+      "edgeRatioP05": 1.0,
+      "edgeRatioP95": 1.0,
+      "minEdgeRatio": 1.0,
+      "rightOpeningWidthMm": {
+        "0": [
+          53.3,
+          53.3
+        ],
+        "2": [
+          116.5,
+          116.5
+        ],
+        "5": [
+          228.5,
+          228.5
+        ]
+      },
+      "maxVertexShiftMm": 35.0814163684845,
+      "maxAdditionalChangePerFrameMm": 4.777777940034866
+    },
+    {
+      "t": 16.099839,
+      "areaRatio": 1.0,
+      "edgeRatioP05": 1.0,
+      "edgeRatioP95": 1.0,
+      "minEdgeRatio": 1.0,
+      "rightOpeningWidthMm": {
+        "0": [
+          54.8,
+          54.8
+        ],
+        "2": [
+          123.9,
+          123.9
+        ],
+        "5": [
+          249.2,
+          249.2
+        ]
+      },
+      "maxVertexShiftMm": 38.619671016931534,
+      "maxAdditionalChangePerFrameMm": 3.7614060565829277
+    },
+    {
+      "t": 16.133172,
+      "areaRatio": 1.0,
+      "edgeRatioP05": 1.0,
+      "edgeRatioP95": 1.0,
+      "minEdgeRatio": 1.0,
+      "rightOpeningWidthMm": {
+        "0": [
+          55.1,
+          55.1
+        ],
+        "2": [
+          130.3,
+          130.3
+        ],
+        "5": [
+          266.1,
+          266.1
+        ]
+      },
+      "maxVertexShiftMm": 39.26222771406174,
+      "maxAdditionalChangePerFrameMm": 1.3788017677143216
+    },
+    {
+      "t": 16.166505,
+      "areaRatio": 1.0,
+      "edgeRatioP05": 1.0,
+      "edgeRatioP95": 1.0,
+      "minEdgeRatio": 1.0,
+      "rightOpeningWidthMm": {
+        "0": [
+          55.1,
+          55.1
+        ],
+        "2": [
+          135.8,
+          135.8
+        ],
+        "5": [
+          290.3,
+          290.3
+        ]
+      },
+      "maxVertexShiftMm": 40.063247084617615,
+      "maxAdditionalChangePerFrameMm": 3.1162004452198744
+    },
+    {
+      "t": 16.199838,
+      "areaRatio": 1.0,
+      "edgeRatioP05": 1.0,
+      "edgeRatioP95": 1.0,
+      "minEdgeRatio": 1.0,
+      "rightOpeningWidthMm": {
+        "0": [
+          56.4,
+          56.4
+        ],
+        "2": [
+          142.3,
+          142.3
+        ],
+        "5": [
+          318.7,
+          318.7
+        ]
+      },
+      "maxVertexShiftMm": 45.548681169748306,
+      "maxAdditionalChangePerFrameMm": 7.272449322044849
+    }
+  ],
+  "notes": "Before/after opening width uses distance between centroids of three render vertices nearest each material lip (eight rebound left seam vertices excluded in the before/after distance) at row 0, 2 or 5. Area uses the upper anatomical right sector of the displayed fabric. Edge length is a local deformation measure and includes intentional gathering. Excludes tiny edges <5 mm."
+}

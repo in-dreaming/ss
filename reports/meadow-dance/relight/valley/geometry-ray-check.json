@@ -1,0 +1,1359 @@
+{
+  "verification": "Two-sided Three.Ray.intersectTriangle on parsed float32 GLB; positive solar elevations only. Independent of the edge-plane intersection used to build the atlas. All eight reference points are sampled at their nearest coarse vertex.",
+  "caveat": "A horizon field treats every elevation below the upper silhouette as solid. A triangle mesh with missing depth or disconnected slopes can transmit a ray below that silhouette. Off-grid azimuths are linearly interpolated; rays grazing the local footprint exclusion can differ.",
+  "eveningNearEdgeSensitivity": "15:00 to 18:58 inclusive, every two solar minutes. Within each exact solar azimuth compare the full mesh horizon against the horizon after excluding all facets with any vertex within +/-2 source depth pixels of a positive depth <18. Counts are cumulative extra sun-visible minutes at the eight fixed centres, not a measured physical error bound or an offset for an entire region.",
+  "nearCasters": "Direct rays separately tested against buildPassSurface(), the production near pass, without the dancer or grass.",
+  "counts": {
+    "layerRays": 154,
+    "layerMatch": 143,
+    "dayRays": 440,
+    "dayMatch": 392,
+    "dayNearHits": 0
+  },
+  "maxGlbReprojectionErrorPixels": 0.00018392087363384941,
+  "minGlbDepth": 18.0399174178781,
+  "maxGlbDepth": 360.78677772682704,
+  "maxTriangleRelativeDepthJump": 0.11997688726267386,
+  "nearTriangles": 213792,
+  "rows": [
+    {
+      "reference": [
+        143,
+        116
+      ],
+      "vertex": 817,
+      "depth": 112.40961493542513,
+      "dayRays": 55,
+      "dayMatch": 42,
+      "dayNearHits": 0,
+      "layerRays": 18,
+      "layerMatch": 18,
+      "horizonContacts": [
+        {
+          "hour": 7,
+          "angle": 52.933188114988894,
+          "distanceXZ": 4.784548819205813,
+          "heightAboveReceiver": 6.33393008394556,
+          "footprints": 7.475202659071717,
+          "point": [
+            -102.44371258621078,
+            72.73789588697224,
+            -106.95032490545145
+          ],
+          "projectedReference": [
+            143.488533613725,
+            90.98852440582979
+          ],
+          "interiorAngle": 52.933188114988894
+        },
+        {
+          "hour": 8.75,
+          "angle": 50.41616517391985,
+          "distanceXZ": 5.265017818738706,
+          "heightAboveReceiver": 6.367970465953761,
+          "footprints": 8.225869708071746,
+          "point": [
+            -103.4899907922198,
+            72.77193626898044,
+            -106.20803399180404
+          ],
+          "projectedReference": [
+            133.90551542947975,
+            88.12500634341036
+          ],
+          "interiorAngle": 50.41616517391985
+        },
+        {
+          "hour": 17,
+          "angle": 20.571617093429236,
+          "distanceXZ": 4.45939448171198,
+          "heightAboveReceiver": 1.6736554820782743,
+          "footprints": 6.967193511273731,
+          "point": [
+            -94.63216246070712,
+            68.07762128510495,
+            -102.20746280938268
+          ],
+          "projectedReference": [
+            161.62493315375505,
+            99.37499431727214
+          ],
+          "interiorAngle": 20.571617093429236
+        },
+        {
+          "hour": 18,
+          "angle": 32.73462979593881,
+          "distanceXZ": 3.4150598226900932,
+          "heightAboveReceiver": 2.1953453556801463,
+          "footprints": 5.335563546762891,
+          "point": [
+            -95.46080687963516,
+            68.59931115870683,
+            -103.0104205320475
+          ],
+          "projectedReference": [
+            161.12257961034152,
+            99.37499304949412
+          ],
+          "interiorAngle": 32.73462979593881
+        }
+      ],
+      "eveningNearEdgeSensitivity": {
+        "extraLitMinutes": 0,
+        "sampleMinutes": []
+      }
+    },
+    {
+      "reference": [
+        509,
+        143
+      ],
+      "vertex": 2616,
+      "depth": 324.39576046776176,
+      "dayRays": 55,
+      "dayMatch": 48,
+      "dayNearHits": 0,
+      "layerRays": 17,
+      "layerMatch": 17,
+      "horizonContacts": [
+        {
+          "hour": 7,
+          "angle": 30.26869366690027,
+          "distanceXZ": 36.81896097921758,
+          "heightAboveReceiver": 21.488284820902123,
+          "footprints": 19.93341919634821,
+          "point": [
+            -134.04957034092337,
+            197.4244738066494,
+            -325.2428739625808
+          ],
+          "projectedReference": [
+            471.2015918049947,
+            129.95157771083234
+          ],
+          "interiorAngle": 30.26869366690027
+        },
+        {
+          "hour": 8.75,
+          "angle": 17.535885543420818,
+          "distanceXZ": 48.94825292481296,
+          "heightAboveReceiver": 15.46703658531814,
+          "footprints": 26.50009719258266,
+          "point": [
+            -149.6791067146298,
+            191.4032255710654,
+            -323.22802117368485
+          ],
+          "projectedReference": [
+            439.4411632435724,
+            138.05884269830992
+          ],
+          "interiorAngle": 17.535885543420818
+        },
+        {
+          "hour": 17,
+          "interiorAngle": 0,
+          "angle": 0
+        },
+        {
+          "hour": 18,
+          "interiorAngle": 0,
+          "angle": 0
+        }
+      ],
+      "eveningNearEdgeSensitivity": {
+        "extraLitMinutes": 0,
+        "sampleMinutes": []
+      }
+    },
+    {
+      "reference": [
+        949,
+        100
+      ],
+      "vertex": 282,
+      "depth": 332.62422650615383,
+      "dayRays": 55,
+      "dayMatch": 44,
+      "dayNearHits": 0,
+      "layerRays": 17,
+      "layerMatch": 14,
+      "horizonContacts": [
+        {
+          "hour": 7,
+          "angle": 42.29542746519647,
+          "distanceXZ": 5.581505627810268,
+          "heightAboveReceiver": 5.077965163428132,
+          "footprints": 2.9470189633026886,
+          "point": [
+            110.5701337625022,
+            210.2026800251956,
+            -309.2397285567825
+          ],
+          "projectedReference": [
+            939.3750006577087,
+            94.1874102444916
+          ],
+          "interiorAngle": 42.29542746519647
+        },
+        {
+          "hour": 8.75,
+          "angle": 22.718597254287655,
+          "distanceXZ": 6.300489112196126,
+          "heightAboveReceiver": 2.6379548921023854,
+          "footprints": 3.3266401809593007,
+          "point": [
+            109.20714409105508,
+            207.76266975386986,
+            -308.44328960648437
+          ],
+          "projectedReference": [
+            937.4074726326768,
+            97.59251627689562
+          ],
+          "interiorAngle": 22.718597254287655
+        },
+        {
+          "hour": 17,
+          "angle": 20.406586338524573,
+          "distanceXZ": 3.6289988266270434,
+          "heightAboveReceiver": 1.3500874484235226,
+          "footprints": 1.9161009722154219,
+          "point": [
+            118.2272733922806,
+            206.474802310191,
+            -304.30371554931185
+          ],
+          "projectedReference": [
+            958.1249952842735,
+            95.10677974232193
+          ],
+          "interiorAngle": 20.406586338524573
+        },
+        {
+          "hour": 18,
+          "angle": 35.046508613416016,
+          "distanceXZ": 3.6885291497651975,
+          "heightAboveReceiver": 2.587200509350879,
+          "footprints": 1.947532812094889,
+          "point": [
+            118.43098242990848,
+            207.71191537111835,
+            -304.7204425184387
+          ],
+          "projectedReference": [
+            958.1249947773306,
+            93.36527717746614
+          ],
+          "interiorAngle": 35.046508613416016
+        }
+      ],
+      "eveningNearEdgeSensitivity": {
+        "extraLitMinutes": 0,
+        "sampleMinutes": []
+      }
+    },
+    {
+      "reference": [
+        1059,
+        100
+      ],
+      "vertex": 311,
+      "depth": 279.2908948963665,
+      "dayRays": 55,
+      "dayMatch": 54,
+      "dayNearHits": 0,
+      "layerRays": 18,
+      "layerMatch": 18,
+      "horizonContacts": [
+        {
+          "hour": 7,
+          "angle": 16.810253569796643,
+          "distanceXZ": 78.21954228502838,
+          "heightAboveReceiver": 23.631147017905448,
+          "footprints": 49.18627502138019,
+          "point": [
+            82.3137352775453,
+            196.58776937592273,
+            -306.47459337905053
+          ],
+          "projectedReference": [
+            886.2305407340001,
+            115.01945102495678
+          ],
+          "interiorAngle": 16.810253569796643
+        },
+        {
+          "hour": 8.75,
+          "angle": 0.9755003354839727,
+          "distanceXZ": 180.74442012890452,
+          "heightAboveReceiver": 3.077596333575997,
+          "footprints": 113.65631269798165,
+          "point": [
+            -19.87420269685237,
+            176.03421869159328,
+            -335.85189178300965
+          ],
+          "projectedReference": [
+            685.7902464329975,
+            179.54024812848294
+          ],
+          "interiorAngle": 0.9755003354839727
+        },
+        {
+          "hour": 17,
+          "angle": 20.13222972338826,
+          "distanceXZ": 2.901808810402638,
+          "heightAboveReceiver": 1.0637625143587286,
+          "footprints": 1.824725152287772,
+          "point": [
+            145.25153460296067,
+            174.020384872376,
+            -255.49501356649637
+          ],
+          "projectedReference": [
+            1066.8750097374168,
+            95.33538607950445
+          ],
+          "interiorAngle": 20.13222972338826
+        },
+        {
+          "hour": 18,
+          "angle": 25.17011500205366,
+          "distanceXZ": 2.9804574619977955,
+          "heightAboveReceiver": 1.4005984752816687,
+          "footprints": 1.8741812612652926,
+          "point": [
+            145.4444007823755,
+            174.35722083329895,
+            -255.82015411756842
+          ],
+          "projectedReference": [
+            1066.875007640134,
+            95.08089580913428
+          ],
+          "interiorAngle": 25.17011500205366
+        }
+      ],
+      "eveningNearEdgeSensitivity": {
+        "extraLitMinutes": 0,
+        "sampleMinutes": []
+      }
+    },
+    {
+      "reference": [
+        696,
+        539
+      ],
+      "vertex": 38482,
+      "depth": 40.45276798888905,
+      "dayRays": 55,
+      "dayMatch": 51,
+      "dayNearHits": 0,
+      "layerRays": 20,
+      "layerMatch": 20,
+      "horizonContacts": [
+        {
+          "hour": 7,
+          "angle": 33.487806825069214,
+          "distanceXZ": 66.26669337705673,
+          "heightAboveReceiver": 43.84069000082862,
+          "footprints": 287.6951216970275,
+          "point": [
+            -52.45784021799025,
+            43.34203321138923,
+            -83.47896433867325
+          ],
+          "projectedReference": [
+            333.1047224971367,
+            186.85471057219775
+          ],
+          "interiorAngle": 33.487806825069214
+        },
+        {
+          "hour": 8.75,
+          "angle": 28.731768426852952,
+          "distanceXZ": 69.82026349093397,
+          "heightAboveReceiver": 38.27580951347461,
+          "footprints": 303.1228537034172,
+          "point": [
+            -64.161979735216,
+            37.77715272403522,
+            -71.83834976164766
+          ],
+          "projectedReference": [
+            169.47240251558515,
+            183.0275908633786
+          ],
+          "interiorAngle": 28.731768426852952
+        },
+        {
+          "hour": 17,
+          "angle": 10.642733480939786,
+          "distanceXZ": 25.389024762161448,
+          "heightAboveReceiver": 4.771028929095301,
+          "footprints": 110.22578910279266,
+          "point": [
+            22.078562104650818,
+            4.272372139655911,
+            -31.589865002610082
+          ],
+          "projectedReference": [
+            1179.0734754866407,
+            451.8749981633181
+          ],
+          "interiorAngle": 3.220244975776174
+        },
+        {
+          "hour": 18,
+          "angle": 10.888904733471842,
+          "distanceXZ": 26.06055708309408,
+          "heightAboveReceiver": 5.0132387392000295,
+          "footprints": 113.14122916700282,
+          "point": [
+            23.749998873178697,
+            4.514581949760639,
+            -34.438962323536835
+          ],
+          "projectedReference": [
+            1172.973473999997,
+            451.87499797543217
+          ],
+          "interiorAngle": 8.758930137565768
+        }
+      ],
+      "eveningNearEdgeSensitivity": {
+        "extraLitMinutes": 8,
+        "sampleMinutes": [
+          1076,
+          1078,
+          1080,
+          1082
+        ]
+      }
+    },
+    {
+      "reference": [
+        804,
+        574
+      ],
+      "vertex": 40321,
+      "depth": 32.10846453153232,
+      "dayRays": 55,
+      "dayMatch": 50,
+      "dayNearHits": 0,
+      "layerRays": 22,
+      "layerMatch": 19,
+      "horizonContacts": [
+        {
+          "hour": 7,
+          "angle": 30.56281961027215,
+          "distanceXZ": 77.4439450079191,
+          "heightAboveReceiver": 45.7324157073171,
+          "footprints": 423.597483562762,
+          "point": [
+            -55.45583607707983,
+            43.90308425216674,
+            -82.36801869343685
+          ],
+          "projectedReference": [
+            306.1921398106877,
+            178.69215253097255
+          ],
+          "interiorAngle": 30.56281961027215
+        },
+        {
+          "hour": 8.75,
+          "angle": 21.863364967588062,
+          "distanceXZ": 45.901927694159944,
+          "heightAboveReceiver": 18.418372614634126,
+          "footprints": 251.07115940358864,
+          "point": [
+            -37.05389130259018,
+            16.589041159483767,
+            -53.111824019519396
+          ],
+          "projectedReference": [
+            275.26037935160576,
+            316.8749952412059
+          ],
+          "interiorAngle": 21.863364967588062
+        },
+        {
+          "hour": 17,
+          "angle": 6.649045613559214,
+          "distanceXZ": 23.035426604387,
+          "heightAboveReceiver": 2.6852742547509476,
+          "footprints": 125.99756819484398,
+          "point": [
+            25.5128346653648,
+            0.8559427996005887,
+            -24.244410448024002
+          ],
+          "projectedReference": [
+            1422.6709934971655,
+            531.0790049032479
+          ],
+          "interiorAngle": 0
+        },
+        {
+          "hour": 18,
+          "angle": 12.626608189291192,
+          "distanceXZ": 23.076118109660957,
+          "heightAboveReceiver": 5.169376693175477,
+          "footprints": 126.22013974946542,
+          "point": [
+            26.480337564883655,
+            3.3400452380251178,
+            -26.97739232678179
+          ],
+          "projectedReference": [
+            1366.6905752555128,
+            466.8750012032802
+          ],
+          "interiorAngle": 6.959410096276885
+        }
+      ],
+      "eveningNearEdgeSensitivity": {
+        "extraLitMinutes": 14,
+        "sampleMinutes": [
+          1080,
+          1082,
+          1084,
+          1086,
+          1088,
+          1090,
+          1092
+        ]
+      }
+    },
+    {
+      "reference": [
+        752,
+        526
+      ],
+      "vertex": 37798,
+      "depth": 45.49292861676256,
+      "dayRays": 55,
+      "dayMatch": 52,
+      "dayNearHits": 0,
+      "layerRays": 21,
+      "layerMatch": 18,
+      "horizonContacts": [
+        {
+          "hour": 7,
+          "angle": 33.07288634302406,
+          "distanceXZ": 61.83564673763356,
+          "heightAboveReceiver": 40.26846653399876,
+          "footprints": 238.71540873474393,
+          "point": [
+            -45.34328620459036,
+            40.32279421102927,
+            -85.66744241728217
+          ],
+          "projectedReference": [
+            391.9541881942362,
+            215.62501450815637
+          ],
+          "interiorAngle": 33.07288634302406
+        },
+        {
+          "hour": 8.75,
+          "angle": 31.12012433381988,
+          "distanceXZ": 72.06240817925254,
+          "heightAboveReceiver": 43.505352603480056,
+          "footprints": 278.195638446371,
+          "point": [
+            -62.47577372148034,
+            43.55968028051056,
+            -77.83556992236832
+          ],
+          "projectedReference": [
+            228.14112881819773,
+            163.12500401576807
+          ],
+          "interiorAngle": 31.12012433381988
+        },
+        {
+          "hour": 17,
+          "angle": 11.759345133301402,
+          "distanceXZ": 25.712012029340613,
+          "heightAboveReceiver": 5.352481494437513,
+          "footprints": 99.26076276066765,
+          "point": [
+            26.078695378145316,
+            5.406809171468018,
+            -36.48137074716517
+          ],
+          "projectedReference": [
+            1188.3195709204986,
+            439.18041799071904
+          ],
+          "interiorAngle": 10.944850188470431
+        },
+        {
+          "hour": 18,
+          "angle": 20.32707579308395,
+          "distanceXZ": 29.601161878805097,
+          "heightAboveReceiver": 10.965707516396266,
+          "footprints": 114.27475622441762,
+          "point": [
+            30.869851876291932,
+            11.020035193426772,
+            -38.5314122853607
+          ],
+          "projectedReference": [
+            1235.1244906981083,
+            350.1245101277088
+          ],
+          "interiorAngle": 17.212995973393863
+        }
+      ],
+      "eveningNearEdgeSensitivity": {
+        "extraLitMinutes": 0,
+        "sampleMinutes": []
+      }
+    },
+    {
+      "reference": [
+        872,
+        581
+      ],
+      "vertex": 40469,
+      "depth": 32.79682119993915,
+      "dayRays": 55,
+      "dayMatch": 51,
+      "dayNearHits": 0,
+      "layerRays": 21,
+      "layerMatch": 19,
+      "horizonContacts": [
+        {
+          "hour": 7,
+          "angle": 30.187322351978807,
+          "distanceXZ": 78.0334502355709,
+          "heightAboveReceiver": 45.393440579243105,
+          "footprints": 417.863558637158,
+          "point": [
+            -52.45675442135202,
+            43.34151578526908,
+            -83.47372116949883
+          ],
+          "projectedReference": [
+            333.08986714715144,
+            186.83985506578523
+          ],
+          "interiorAngle": 30.187322351978807
+        },
+        {
+          "hour": 8.75,
+          "angle": 22.36997371436607,
+          "distanceXZ": 82.8092569071372,
+          "heightAboveReceiver": 34.08075441206281,
+          "footprints": 443.437662628706,
+          "point": [
+            -66.77052656883384,
+            32.028829618088785,
+            -70.02537884171376
+          ],
+          "projectedReference": [
+            125.91474609912272,
+            223.1249989044525
+          ],
+          "interiorAngle": 22.36997371436607
+        },
+        {
+          "hour": 17,
+          "angle": 13.04440771430171,
+          "distanceXZ": 12.974841376350536,
+          "heightAboveReceiver": 3.006072349360244,
+          "footprints": 69.47934986736026,
+          "point": [
+            19.657614666092453,
+            0.9541475553862203,
+            -28.791142659580075
+          ],
+          "projectedReference": [
+            1174.9820433159105,
+            523.1249996551869
+          ],
+          "interiorAngle": 2.6256694781799657
+        },
+        {
+          "hour": 18,
+          "angle": 14.78645497320769,
+          "distanceXZ": 20.692437251686037,
+          "heightAboveReceiver": 5.461944788245906,
+          "footprints": 110.80652516020794,
+          "point": [
+            27.632003951038673,
+            3.4100199942718823,
+            -28.327638249139333
+          ],
+          "projectedReference": [
+            1362.7089775349452,
+            467.29105331529513
+          ],
+          "interiorAngle": 9.652693821874115
+        }
+      ],
+      "eveningNearEdgeSensitivity": {
+        "extraLitMinutes": 26,
+        "sampleMinutes": [
+          1056,
+          1058,
+          1060,
+          1062,
+          1064,
+          1066,
+          1068,
+          1070,
+          1072,
+          1074,
+          1076,
+          1078,
+          1080
+        ]
+      }
+    }
+  ],
+  "differences": [
+    {
+      "reference": [
+        143,
+        116
+      ],
+      "minute": 315,
+      "azimuth": 232.52478529275882,
+      "elevation": 0.662719470224567,
+      "horizon": 56.23684927327114,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        143,
+        116
+      ],
+      "minute": 330,
+      "azimuth": 230.57910517342913,
+      "elevation": 3.6396108053107725,
+      "horizon": 56.0917299802894,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        143,
+        116
+      ],
+      "minute": 345,
+      "azimuth": 228.68311377416939,
+      "elevation": 6.652308128626051,
+      "horizon": 55.02105248423683,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        143,
+        116
+      ],
+      "minute": 360,
+      "azimuth": 226.82745438061085,
+      "elevation": 9.696706352594285,
+      "horizon": 53.97315070905082,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        143,
+        116
+      ],
+      "minute": 375,
+      "azimuth": 225.00279698730742,
+      "elevation": 12.769033628254506,
+      "horizon": 52.94275594577359,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        143,
+        116
+      ],
+      "minute": 390,
+      "azimuth": 223.19969259729274,
+      "elevation": 15.865791005159467,
+      "horizon": 52.94117647058823,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        143,
+        116
+      ],
+      "minute": 405,
+      "azimuth": 221.40839854364253,
+      "elevation": 18.983694027700633,
+      "horizon": 52.94117647058823,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        143,
+        116
+      ],
+      "minute": 420,
+      "azimuth": 219.6186672855739,
+      "elevation": 22.119614583965884,
+      "horizon": 52.94117647058823,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        143,
+        116
+      ],
+      "minute": 435,
+      "azimuth": 217.8194872405891,
+      "elevation": 25.27052086851225,
+      "horizon": 52.94117647058823,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        143,
+        116
+      ],
+      "minute": 450,
+      "azimuth": 215.9987590326492,
+      "elevation": 28.433412689416844,
+      "horizon": 52.94117647058823,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        143,
+        116
+      ],
+      "minute": 465,
+      "azimuth": 214.1428833205259,
+      "elevation": 31.605248426408856,
+      "horizon": 52.94117647058823,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        143,
+        116
+      ],
+      "minute": 480,
+      "azimuth": 212.23622600761422,
+      "elevation": 34.78285855700015,
+      "horizon": 52.46626698278093,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        143,
+        116
+      ],
+      "minute": 495,
+      "azimuth": 210.26041142391858,
+      "elevation": 37.96283853839261,
+      "horizon": 51.84640358397446,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        509,
+        143
+      ],
+      "minute": 315,
+      "azimuth": 232.52478529275882,
+      "elevation": 0.662719470224567,
+      "horizon": 34.25395598513606,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        509,
+        143
+      ],
+      "minute": 330,
+      "azimuth": 230.57910517342913,
+      "elevation": 3.6396108053107725,
+      "horizon": 32.80625135940862,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        509,
+        143
+      ],
+      "minute": 345,
+      "azimuth": 228.68311377416939,
+      "elevation": 6.652308128626051,
+      "horizon": 32.09246636204024,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        509,
+        143
+      ],
+      "minute": 360,
+      "azimuth": 226.82745438061085,
+      "elevation": 9.696706352594285,
+      "horizon": 31.393865178582903,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        509,
+        143
+      ],
+      "minute": 375,
+      "azimuth": 225.00279698730742,
+      "elevation": 12.769033628254506,
+      "horizon": 30.706935336398082,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        509,
+        143
+      ],
+      "minute": 390,
+      "azimuth": 223.19969259729274,
+      "elevation": 15.865791005159467,
+      "horizon": 30.592921888457585,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        509,
+        143
+      ],
+      "minute": 405,
+      "azimuth": 221.40839854364253,
+      "elevation": 18.983694027700633,
+      "horizon": 30.480526967444238,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        949,
+        100
+      ],
+      "layer": 45,
+      "horizon": 64.58823529411765,
+      "elevation": 63.58823529411765,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        949,
+        100
+      ],
+      "layer": 51,
+      "horizon": 71.6470588235294,
+      "elevation": 70.6470588235294,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        949,
+        100
+      ],
+      "layer": 57,
+      "horizon": 70.58823529411765,
+      "elevation": 69.58823529411765,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        949,
+        100
+      ],
+      "minute": 315,
+      "azimuth": 232.52478529275882,
+      "elevation": 0.662719470224567,
+      "horizon": 53.665720691018414,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        949,
+        100
+      ],
+      "minute": 330,
+      "azimuth": 230.57910517342913,
+      "elevation": 3.6396108053107725,
+      "horizon": 52.1978583375422,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        949,
+        100
+      ],
+      "minute": 345,
+      "azimuth": 228.68311377416939,
+      "elevation": 6.652308128626051,
+      "horizon": 50.65132417657739,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        949,
+        100
+      ],
+      "minute": 360,
+      "azimuth": 226.82745438061085,
+      "elevation": 9.696706352594285,
+      "horizon": 49.13768827908649,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        949,
+        100
+      ],
+      "minute": 375,
+      "azimuth": 225.00279698730742,
+      "elevation": 12.769033628254506,
+      "horizon": 47.64934028768604,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        949,
+        100
+      ],
+      "minute": 390,
+      "azimuth": 223.19969259729274,
+      "elevation": 15.865791005159467,
+      "horizon": 45.83969139179194,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        949,
+        100
+      ],
+      "minute": 405,
+      "azimuth": 221.40839854364253,
+      "elevation": 18.983694027700633,
+      "horizon": 44.04137265557839,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        949,
+        100
+      ],
+      "minute": 420,
+      "azimuth": 219.6186672855739,
+      "elevation": 22.119614583965884,
+      "horizon": 42.244622843556556,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        949,
+        100
+      ],
+      "minute": 435,
+      "azimuth": 217.8194872405891,
+      "elevation": 25.27052086851225,
+      "horizon": 40.04798398819026,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        949,
+        100
+      ],
+      "minute": 450,
+      "azimuth": 215.9987590326492,
+      "elevation": 28.433412689416844,
+      "horizon": 37.76314858999114,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        949,
+        100
+      ],
+      "minute": 1125,
+      "azimuth": 9.390136114841482,
+      "elevation": 0.662719470224567,
+      "horizon": 43.508517990493324,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        1059,
+        100
+      ],
+      "minute": 405,
+      "azimuth": 221.40839854364253,
+      "elevation": 18.983694027700633,
+      "horizon": 18.50202215872239,
+      "actualBlocked": true
+    },
+    {
+      "reference": [
+        696,
+        539
+      ],
+      "minute": 315,
+      "azimuth": 232.52478529275882,
+      "elevation": 0.662719470224567,
+      "horizon": 30.4628124571737,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        696,
+        539
+      ],
+      "minute": 330,
+      "azimuth": 230.57910517342913,
+      "elevation": 3.6396108053107725,
+      "horizon": 31.07610158176785,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        696,
+        539
+      ],
+      "minute": 345,
+      "azimuth": 228.68311377416939,
+      "elevation": 6.652308128626051,
+      "horizon": 31.78988657913623,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        696,
+        539
+      ],
+      "minute": 1080,
+      "azimuth": 15.087467026989486,
+      "elevation": 9.696706352594285,
+      "horizon": 11.277653265507862,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        804,
+        574
+      ],
+      "layer": 1,
+      "horizon": 13.058823529411764,
+      "elevation": 12.058823529411764,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        804,
+        574
+      ],
+      "layer": 7,
+      "horizon": 16.58823529411765,
+      "elevation": 15.588235294117649,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        804,
+        574
+      ],
+      "layer": 13,
+      "horizon": 6.352941176470588,
+      "elevation": 5.352941176470588,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        804,
+        574
+      ],
+      "minute": 315,
+      "azimuth": 232.52478529275882,
+      "elevation": 0.662719470224567,
+      "horizon": 28.111426436327196,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        804,
+        574
+      ],
+      "minute": 330,
+      "azimuth": 230.57910517342913,
+      "elevation": 3.6396108053107725,
+      "horizon": 28.605513346473735,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        804,
+        574
+      ],
+      "minute": 1080,
+      "azimuth": 15.087467026989486,
+      "elevation": 9.696706352594285,
+      "horizon": 10.6674654626556,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        804,
+        574
+      ],
+      "minute": 1110,
+      "azimuth": 11.335816234171205,
+      "elevation": 3.6396108053107725,
+      "horizon": 12.31524934028559,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        804,
+        574
+      ],
+      "minute": 1125,
+      "azimuth": 9.390136114841482,
+      "elevation": 0.662719470224567,
+      "horizon": 12.586335860098323,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        752,
+        526
+      ],
+      "layer": 1,
+      "horizon": 24,
+      "elevation": 23,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        752,
+        526
+      ],
+      "layer": 7,
+      "horizon": 2.823529411764706,
+      "elevation": 1.823529411764706,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        752,
+        526
+      ],
+      "layer": 63,
+      "horizon": 26.823529411764707,
+      "elevation": 25.823529411764707,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        752,
+        526
+      ],
+      "minute": 315,
+      "azimuth": 232.52478529275882,
+      "elevation": 0.662719470224567,
+      "horizon": 29.289452180186576,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        752,
+        526
+      ],
+      "minute": 330,
+      "azimuth": 230.57910517342913,
+      "elevation": 3.6396108053107725,
+      "horizon": 29.66145720049282,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        752,
+        526
+      ],
+      "minute": 345,
+      "azimuth": 228.68311377416939,
+      "elevation": 6.652308128626051,
+      "horizon": 30.256278031633133,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        872,
+        581
+      ],
+      "layer": 1,
+      "horizon": 23.294117647058822,
+      "elevation": 22.294117647058822,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        872,
+        581
+      ],
+      "layer": 7,
+      "horizon": 2.823529411764706,
+      "elevation": 1.823529411764706,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        872,
+        581
+      ],
+      "minute": 315,
+      "azimuth": 232.52478529275882,
+      "elevation": 0.662719470224567,
+      "horizon": 27.87768747430422,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        872,
+        581
+      ],
+      "minute": 330,
+      "azimuth": 230.57910517342913,
+      "elevation": 3.6396108053107725,
+      "horizon": 28.246812819217784,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        872,
+        581
+      ],
+      "minute": 345,
+      "azimuth": 228.68311377416939,
+      "elevation": 6.652308128626051,
+      "horizon": 28.722669484130034,
+      "actualBlocked": false
+    },
+    {
+      "reference": [
+        872,
+        581
+      ],
+      "minute": 1125,
+      "azimuth": 9.390136114841482,
+      "elevation": 0.662719470224567,
+      "horizon": 18.805484788581136,
+      "actualBlocked": false
+    }
+  ]
+}

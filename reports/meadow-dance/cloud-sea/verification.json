@@ -1,0 +1,785 @@
+{
+  "url": "http://127.0.0.1:5237/dist/index.html?scene=alpine-pass&qa=1&still=1&frame=422",
+  "states": {
+    "clear": {
+      "regions": {
+        "westPeak": {
+          "mean": 0,
+          "pixels": 153
+        },
+        "centralPeak": {
+          "mean": 0,
+          "pixels": 162
+        },
+        "eastPeak": {
+          "mean": 0,
+          "pixels": 180
+        },
+        "upperMeadow": {
+          "mean": 0,
+          "pixels": 280
+        },
+        "lowerMeadow": {
+          "mean": 0,
+          "pixels": 408
+        },
+        "upperRiver": {
+          "mean": 0,
+          "pixels": 35
+        },
+        "lowerRiver": {
+          "mean": 0,
+          "pixels": 161
+        },
+        "glacierFoot": {
+          "mean": 0,
+          "pixels": 180
+        },
+        "nearSpur": {
+          "mean": 0,
+          "pixels": 240
+        },
+        "foreground": {
+          "mean": 0,
+          "pixels": 360
+        },
+        "cairn": {
+          "mean": 0,
+          "pixels": 160
+        },
+        "sky": {
+          "mean": 0,
+          "pixels": 338
+        }
+      },
+      "coveredPixels": 0,
+      "softEdgePixels": 0,
+      "meanScatteredLuma": 0,
+      "coreLumaP10": 0,
+      "coreLumaP90": 0,
+      "width": 1152,
+      "height": 648
+    },
+    "cloudSea": {
+      "regions": {
+        "westPeak": {
+          "mean": 0,
+          "pixels": 153
+        },
+        "centralPeak": {
+          "mean": 0,
+          "pixels": 162
+        },
+        "eastPeak": {
+          "mean": 0,
+          "pixels": 180
+        },
+        "upperMeadow": {
+          "mean": 0.9962384905133929,
+          "pixels": 280
+        },
+        "lowerMeadow": {
+          "mean": 0.9961081112132353,
+          "pixels": 408
+        },
+        "upperRiver": {
+          "mean": 0.9964564732142858,
+          "pixels": 35
+        },
+        "lowerRiver": {
+          "mean": 0.9955357142857143,
+          "pixels": 161
+        },
+        "glacierFoot": {
+          "mean": 0,
+          "pixels": 180
+        },
+        "nearSpur": {
+          "mean": 0,
+          "pixels": 240
+        },
+        "foreground": {
+          "mean": 0,
+          "pixels": 360
+        },
+        "cairn": {
+          "mean": 0,
+          "pixels": 160
+        },
+        "sky": {
+          "mean": 0,
+          "pixels": 338
+        }
+      },
+      "coveredPixels": 37849,
+      "softEdgePixels": 17159,
+      "meanScatteredLuma": 0.6302021568454927,
+      "coreLumaP10": 0.41274509803921566,
+      "coreLumaP90": 0.8351377952755905,
+      "width": 1152,
+      "height": 648
+    },
+    "low": {
+      "regions": {
+        "westPeak": {
+          "mean": 0,
+          "pixels": 153
+        },
+        "centralPeak": {
+          "mean": 0,
+          "pixels": 162
+        },
+        "eastPeak": {
+          "mean": 0,
+          "pixels": 180
+        },
+        "upperMeadow": {
+          "mean": 0.04801192964826311,
+          "pixels": 280
+        },
+        "lowerMeadow": {
+          "mean": 0.8801580690870098,
+          "pixels": 408
+        },
+        "upperRiver": {
+          "mean": 0,
+          "pixels": 35
+        },
+        "lowerRiver": {
+          "mean": 0.5856979085791926,
+          "pixels": 161
+        },
+        "glacierFoot": {
+          "mean": 0,
+          "pixels": 180
+        },
+        "nearSpur": {
+          "mean": 0,
+          "pixels": 240
+        },
+        "foreground": {
+          "mean": 0,
+          "pixels": 360
+        },
+        "cairn": {
+          "mean": 0,
+          "pixels": 160
+        },
+        "sky": {
+          "mean": 0,
+          "pixels": 338
+        }
+      },
+      "coveredPixels": 379,
+      "softEdgePixels": 7727,
+      "meanScatteredLuma": 0.7105911806700935,
+      "coreLumaP10": 0,
+      "coreLumaP90": 0,
+      "width": 1152,
+      "height": 648
+    },
+    "high": {
+      "regions": {
+        "westPeak": {
+          "mean": 0,
+          "pixels": 153
+        },
+        "centralPeak": {
+          "mean": 0,
+          "pixels": 162
+        },
+        "eastPeak": {
+          "mean": 0,
+          "pixels": 180
+        },
+        "upperMeadow": {
+          "mean": 0.9962315150669643,
+          "pixels": 280
+        },
+        "lowerMeadow": {
+          "mean": 0.9957359164368873,
+          "pixels": 408
+        },
+        "upperRiver": {
+          "mean": 0.9963727678571429,
+          "pixels": 35
+        },
+        "lowerRiver": {
+          "mean": 0.9959208802406833,
+          "pixels": 161
+        },
+        "glacierFoot": {
+          "mean": 0.99697265625,
+          "pixels": 180
+        },
+        "nearSpur": {
+          "mean": 0,
+          "pixels": 240
+        },
+        "foreground": {
+          "mean": 0,
+          "pixels": 360
+        },
+        "cairn": {
+          "mean": 0,
+          "pixels": 160
+        },
+        "sky": {
+          "mean": 0,
+          "pixels": 338
+        }
+      },
+      "coveredPixels": 76123,
+      "softEdgePixels": 19088,
+      "meanScatteredLuma": 0.5545910505779021,
+      "coreLumaP10": 0.34027437530622245,
+      "coreLumaP90": 0.7949975478175576,
+      "width": 1152,
+      "height": 648
+    },
+    "storm": {
+      "regions": {
+        "westPeak": {
+          "mean": 0,
+          "pixels": 153
+        },
+        "centralPeak": {
+          "mean": 0,
+          "pixels": 162
+        },
+        "eastPeak": {
+          "mean": 0,
+          "pixels": 180
+        },
+        "upperMeadow": {
+          "mean": 0.9962384905133929,
+          "pixels": 280
+        },
+        "lowerMeadow": {
+          "mean": 0.9961081112132353,
+          "pixels": 408
+        },
+        "upperRiver": {
+          "mean": 0.9964564732142858,
+          "pixels": 35
+        },
+        "lowerRiver": {
+          "mean": 0.9955357142857143,
+          "pixels": 161
+        },
+        "glacierFoot": {
+          "mean": 0,
+          "pixels": 180
+        },
+        "nearSpur": {
+          "mean": 0,
+          "pixels": 240
+        },
+        "foreground": {
+          "mean": 0,
+          "pixels": 360
+        },
+        "cairn": {
+          "mean": 0,
+          "pixels": 160
+        },
+        "sky": {
+          "mean": 0,
+          "pixels": 338
+        }
+      },
+      "coveredPixels": 37849,
+      "softEdgePixels": 17166,
+      "meanScatteredLuma": 0.388572191594416,
+      "coreLumaP10": 0.3002450980392157,
+      "coreLumaP90": 0.47205882352941175,
+      "width": 1152,
+      "height": 648
+    },
+    "flash": {
+      "regions": {
+        "westPeak": {
+          "mean": 0,
+          "pixels": 153
+        },
+        "centralPeak": {
+          "mean": 0,
+          "pixels": 162
+        },
+        "eastPeak": {
+          "mean": 0,
+          "pixels": 180
+        },
+        "upperMeadow": {
+          "mean": 0.9962384905133929,
+          "pixels": 280
+        },
+        "lowerMeadow": {
+          "mean": 0.9961081112132353,
+          "pixels": 408
+        },
+        "upperRiver": {
+          "mean": 0.9964564732142858,
+          "pixels": 35
+        },
+        "lowerRiver": {
+          "mean": 0.9955357142857143,
+          "pixels": 161
+        },
+        "glacierFoot": {
+          "mean": 0,
+          "pixels": 180
+        },
+        "nearSpur": {
+          "mean": 0,
+          "pixels": 240
+        },
+        "foreground": {
+          "mean": 0,
+          "pixels": 360
+        },
+        "cairn": {
+          "mean": 0,
+          "pixels": 160
+        },
+        "sky": {
+          "mean": 0,
+          "pixels": 338
+        }
+      },
+      "coveredPixels": 37849,
+      "softEdgePixels": 17166,
+      "meanScatteredLuma": 1.1230614472764824,
+      "coreLumaP10": 1.0068560235063664,
+      "coreLumaP90": 1.20609936055091,
+      "width": 1152,
+      "height": 648
+    },
+    "night": {
+      "regions": {
+        "westPeak": {
+          "mean": 0,
+          "pixels": 153
+        },
+        "centralPeak": {
+          "mean": 0,
+          "pixels": 162
+        },
+        "eastPeak": {
+          "mean": 0,
+          "pixels": 180
+        },
+        "upperMeadow": {
+          "mean": 0.9962384905133929,
+          "pixels": 280
+        },
+        "lowerMeadow": {
+          "mean": 0.9961081112132353,
+          "pixels": 408
+        },
+        "upperRiver": {
+          "mean": 0.9964564732142858,
+          "pixels": 35
+        },
+        "lowerRiver": {
+          "mean": 0.9955357142857143,
+          "pixels": 161
+        },
+        "glacierFoot": {
+          "mean": 0,
+          "pixels": 180
+        },
+        "nearSpur": {
+          "mean": 0,
+          "pixels": 240
+        },
+        "foreground": {
+          "mean": 0,
+          "pixels": 360
+        },
+        "cairn": {
+          "mean": 0,
+          "pixels": 160
+        },
+        "sky": {
+          "mean": 0,
+          "pixels": 338
+        }
+      },
+      "coveredPixels": 37849,
+      "softEdgePixels": 17159,
+      "meanScatteredLuma": 0.024275008782519293,
+      "coreLumaP10": 0.02426812836844684,
+      "coreLumaP90": 0.02428343949044586,
+      "width": 1152,
+      "height": 648
+    },
+    "clearSky0": {
+      "regions": {
+        "westPeak": {
+          "mean": 0,
+          "pixels": 153
+        },
+        "centralPeak": {
+          "mean": 0,
+          "pixels": 162
+        },
+        "eastPeak": {
+          "mean": 0,
+          "pixels": 180
+        },
+        "upperMeadow": {
+          "mean": 0.9963518415178572,
+          "pixels": 280
+        },
+        "lowerMeadow": {
+          "mean": 0.9962218041513481,
+          "pixels": 408
+        },
+        "upperRiver": {
+          "mean": 0.9963309151785714,
+          "pixels": 35
+        },
+        "lowerRiver": {
+          "mean": 0.9964425223214286,
+          "pixels": 161
+        },
+        "glacierFoot": {
+          "mean": 0,
+          "pixels": 180
+        },
+        "nearSpur": {
+          "mean": 0,
+          "pixels": 240
+        },
+        "foreground": {
+          "mean": 0,
+          "pixels": 360
+        },
+        "cairn": {
+          "mean": 0,
+          "pixels": 160
+        },
+        "sky": {
+          "mean": 0,
+          "pixels": 338
+        }
+      },
+      "coveredPixels": 37815,
+      "softEdgePixels": 19481,
+      "meanScatteredLuma": 0.6359085370835607,
+      "coreLumaP10": 0.39215686274509803,
+      "coreLumaP90": 0.8712677435144396,
+      "width": 1152,
+      "height": 648
+    },
+    "rain0": {
+      "regions": {
+        "westPeak": {
+          "mean": 0,
+          "pixels": 153
+        },
+        "centralPeak": {
+          "mean": 0,
+          "pixels": 162
+        },
+        "eastPeak": {
+          "mean": 0,
+          "pixels": 180
+        },
+        "upperMeadow": {
+          "mean": 0.9963518415178572,
+          "pixels": 280
+        },
+        "lowerMeadow": {
+          "mean": 0.9962218041513481,
+          "pixels": 408
+        },
+        "upperRiver": {
+          "mean": 0.9963309151785714,
+          "pixels": 35
+        },
+        "lowerRiver": {
+          "mean": 0.9964425223214286,
+          "pixels": 161
+        },
+        "glacierFoot": {
+          "mean": 0,
+          "pixels": 180
+        },
+        "nearSpur": {
+          "mean": 0,
+          "pixels": 240
+        },
+        "foreground": {
+          "mean": 0,
+          "pixels": 360
+        },
+        "cairn": {
+          "mean": 0,
+          "pixels": 160
+        },
+        "sky": {
+          "mean": 0,
+          "pixels": 338
+        }
+      },
+      "coveredPixels": 37815,
+      "softEdgePixels": 19472,
+      "meanScatteredLuma": 0.6359354637492781,
+      "coreLumaP10": 0.39215686274509803,
+      "coreLumaP90": 0.8712677435144396,
+      "width": 1152,
+      "height": 648
+    },
+    "clearSky180": {
+      "regions": {
+        "westPeak": {
+          "mean": 0,
+          "pixels": 153
+        },
+        "centralPeak": {
+          "mean": 0,
+          "pixels": 162
+        },
+        "eastPeak": {
+          "mean": 0,
+          "pixels": 180
+        },
+        "upperMeadow": {
+          "mean": 0.9798270089285714,
+          "pixels": 280
+        },
+        "lowerMeadow": {
+          "mean": 0.9962517233455882,
+          "pixels": 408
+        },
+        "upperRiver": {
+          "mean": 0.658740234375,
+          "pixels": 35
+        },
+        "lowerRiver": {
+          "mean": 0.9954932550465838,
+          "pixels": 161
+        },
+        "glacierFoot": {
+          "mean": 0,
+          "pixels": 180
+        },
+        "nearSpur": {
+          "mean": 0,
+          "pixels": 240
+        },
+        "foreground": {
+          "mean": 0,
+          "pixels": 360
+        },
+        "cairn": {
+          "mean": 0,
+          "pixels": 160
+        },
+        "sky": {
+          "mean": 0,
+          "pixels": 338
+        }
+      },
+      "coveredPixels": 31621,
+      "softEdgePixels": 19221,
+      "meanScatteredLuma": 0.6315966970768045,
+      "coreLumaP10": 0.3625673689367957,
+      "coreLumaP90": 0.8580613254203758,
+      "width": 1152,
+      "height": 648
+    },
+    "rain180": {
+      "regions": {
+        "westPeak": {
+          "mean": 0,
+          "pixels": 153
+        },
+        "centralPeak": {
+          "mean": 0,
+          "pixels": 162
+        },
+        "eastPeak": {
+          "mean": 0,
+          "pixels": 180
+        },
+        "upperMeadow": {
+          "mean": 0.9798270089285714,
+          "pixels": 280
+        },
+        "lowerMeadow": {
+          "mean": 0.9962517233455882,
+          "pixels": 408
+        },
+        "upperRiver": {
+          "mean": 0.658740234375,
+          "pixels": 35
+        },
+        "lowerRiver": {
+          "mean": 0.9954932550465838,
+          "pixels": 161
+        },
+        "glacierFoot": {
+          "mean": 0,
+          "pixels": 180
+        },
+        "nearSpur": {
+          "mean": 0,
+          "pixels": 240
+        },
+        "foreground": {
+          "mean": 0,
+          "pixels": 360
+        },
+        "cairn": {
+          "mean": 0,
+          "pixels": 160
+        },
+        "sky": {
+          "mean": 0,
+          "pixels": 338
+        }
+      },
+      "coveredPixels": 31621,
+      "softEdgePixels": 19226,
+      "meanScatteredLuma": 0.6315947178644963,
+      "coreLumaP10": 0.3625673689367957,
+      "coreLumaP90": 0.8580613254203758,
+      "width": 1152,
+      "height": 648
+    },
+    "clearSky240": {
+      "regions": {
+        "westPeak": {
+          "mean": 0,
+          "pixels": 153
+        },
+        "centralPeak": {
+          "mean": 0,
+          "pixels": 162
+        },
+        "eastPeak": {
+          "mean": 0,
+          "pixels": 180
+        },
+        "upperMeadow": {
+          "mean": 0.9953386579241071,
+          "pixels": 280
+        },
+        "lowerMeadow": {
+          "mean": 0.9962828393075981,
+          "pixels": 408
+        },
+        "upperRiver": {
+          "mean": 0.9882114955357143,
+          "pixels": 35
+        },
+        "lowerRiver": {
+          "mean": 0.9960239955357143,
+          "pixels": 161
+        },
+        "glacierFoot": {
+          "mean": 0,
+          "pixels": 180
+        },
+        "nearSpur": {
+          "mean": 0,
+          "pixels": 240
+        },
+        "foreground": {
+          "mean": 0,
+          "pixels": 360
+        },
+        "cairn": {
+          "mean": 0,
+          "pixels": 160
+        },
+        "sky": {
+          "mean": 0,
+          "pixels": 338
+        }
+      },
+      "coveredPixels": 30001,
+      "softEdgePixels": 20730,
+      "meanScatteredLuma": 0.6563400085551907,
+      "coreLumaP10": 0.3768364348677767,
+      "coreLumaP90": 0.9153465346534654,
+      "width": 1152,
+      "height": 648
+    },
+    "rain240": {
+      "regions": {
+        "westPeak": {
+          "mean": 0,
+          "pixels": 153
+        },
+        "centralPeak": {
+          "mean": 0,
+          "pixels": 162
+        },
+        "eastPeak": {
+          "mean": 0,
+          "pixels": 180
+        },
+        "upperMeadow": {
+          "mean": 0.9953386579241071,
+          "pixels": 280
+        },
+        "lowerMeadow": {
+          "mean": 0.9962828393075981,
+          "pixels": 408
+        },
+        "upperRiver": {
+          "mean": 0.9882114955357143,
+          "pixels": 35
+        },
+        "lowerRiver": {
+          "mean": 0.9960239955357143,
+          "pixels": 161
+        },
+        "glacierFoot": {
+          "mean": 0,
+          "pixels": 180
+        },
+        "nearSpur": {
+          "mean": 0,
+          "pixels": 240
+        },
+        "foreground": {
+          "mean": 0,
+          "pixels": 360
+        },
+        "cairn": {
+          "mean": 0,
+          "pixels": 160
+        },
+        "sky": {
+          "mean": 0,
+          "pixels": 338
+        }
+      },
+      "coveredPixels": 30002,
+      "softEdgePixels": 20727,
+      "meanScatteredLuma": 0.6563497386680757,
+      "coreLumaP10": 0.3768967205090553,
+      "coreLumaP90": 0.9153465346534654,
+      "width": 1152,
+      "height": 648
+    }
+  },
+  "checks": {
+    "clear": true,
+    "valley": true,
+    "peaksAndPass": true,
+    "depthBoundary": true,
+    "level": true,
+    "highBankReachesHeadwall": true,
+    "dayAndRainPhases": true,
+    "lightning": true,
+    "night": true,
+    "noGpuErrors": true
+  },
+  "errors": []
+}

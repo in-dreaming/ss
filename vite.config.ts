@@ -23,6 +23,7 @@ const MIME: Readonly<Record<string, string>> = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
+  '.mp4': 'video/mp4',
   '.svg': 'image/svg+xml',
   '.wasm': 'application/wasm',
 };
@@ -82,6 +83,7 @@ function staticAssetsPlugin(): Plugin {
 }
 
 export default defineConfig({
+  base: './',
   plugins: [react(), staticAssetsPlugin()],
   server: {
     port: PORT,

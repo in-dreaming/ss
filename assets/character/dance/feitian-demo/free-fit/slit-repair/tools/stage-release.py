@@ -1,0 +1,14 @@
+"""Record the original neural bake and separate slit and waistband tracks for a release."""
+from pathlib import Path
+import argparse,hashlib,json,numpy as np,shutil
+H=Path(__file__).resolve().parents[2];P=H/'slit-repair'
+def read(f):return json.loads(Path(f).read_text(encoding='utf-8-sig'))
+def h(f):return hashlib.sha256(f.read_bytes()).hexdigest()
+p=argparse.ArgumentParser();p.add_argument('candidate',type=Path);p.add_argument('out',type=Path);p.add_argument('--implementation',required=True,choices=['panel','solver']);p.add_argument('--transfer',type=Path,required=True);p.add_argument('--entry',required=True);p.add_argument('--tail-source',type=Path);u=p.parse_args();m=read(u.candidate/'cache.json');n=m['vertexCount'];b=P/'verification/baseline/physics';base=read(b/'cache.json');guide=read(P/'belt/source.json');source=h(b/base['file']);assert guide['source']==source and h(u.candidate/m['file'])==m['sha256']
+old=np.fromfile(b/base['file'],'<i2').reshape(-1,n,3);cur=np.fromfile(u.candidate/m['file'],'<i2').reshape(old.shape);changed=np.any(old!=cur,axis=2);assert not changed[:,429:].any();frames=np.flatnonzero(changed.any(axis=1));assert len(frames)>0
+m['beltGuide']=guide;existing=m.get('slitRelease') or {};m['slitRelease']={**existing,'baseCacheSha256':source,'baseline':'../slit-repair/verification/baseline','entry':'../slit-repair/'+u.implementation+'/'+u.entry,'transferSha256':h(u.transfer),'activeNativeFrames':[int(frames.min()),int(frames.max())],'affectedNativeFrames':len(frames),'maxMaterialPointTravelM':float(np.linalg.norm((cur.astype(float)-old)*m['metresPerUnit'],axis=2).max()),'method':'Post-NeDO sliding constraint for the anatomical right front skirt during the raised right leg. The separate waistband track retains the two original fitted ring poses. The ribbon and BVH are unchanged.','implementationHashes':{str(s.relative_to(H)).replace(chr(92),'/'):h(s) for s in (P/u.implementation).glob('*.py')}}
+if u.tail_source:
+ src=u.tail_source.resolve();rel=src.relative_to(H).as_posix();m['slitRelease']['tailSource']=rel;m['slitRelease']['implementationHashes'][rel]=h(src)
+m['slitRelease']['waistAttachment']={'renderer':'garment/render.mjs','sha256':h(H/'garment/render.mjs'),'materialCorners':[185,334,454,455],'support':'The four corners at the top of the left slit use their original waist attachments, independent of the right-front skirt.'}
+m['notes']=m.get('notes','')+' slitRelease records the final right-front sliding constraint. Neural solve statistics and surfaceFinish describe the original input stage; the waistband is driven by beltGuide.'
+u.out.mkdir(parents=True,exist_ok=True);shutil.copyfile(u.candidate/m['file'],u.out/m['file']);(u.out/'cache.json').write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n',encoding='utf8');print(json.dumps(m['slitRelease'],ensure_ascii=False)[:640])

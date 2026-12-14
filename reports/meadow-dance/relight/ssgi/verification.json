@@ -1,0 +1,315 @@
+{
+  "thresholdRGB8": 2,
+  "checks": [
+    {
+      "name": "skirt has localized indirect diffuse light in frame 422",
+      "passed": true
+    },
+    {
+      "name": "stone has localized indirect diffuse light in frame 422",
+      "passed": true
+    },
+    {
+      "name": "Blocking every emitter reproduces GI-off at frame 422",
+      "passed": true
+    },
+    {
+      "name": "Paused A/B is deterministic at frame 422",
+      "passed": true
+    },
+    {
+      "name": "Distant sky/mountains receive no screen-space bounce at frame 422",
+      "passed": true
+    },
+    {
+      "name": "One-bounce diffuse transport only adds radiance at frame 422",
+      "passed": true
+    },
+    {
+      "name": "skirt has localized indirect diffuse light in frame 648",
+      "passed": true
+    },
+    {
+      "name": "stone has localized indirect diffuse light in frame 648",
+      "passed": true
+    },
+    {
+      "name": "Blocking every emitter reproduces GI-off at frame 648",
+      "passed": true
+    },
+    {
+      "name": "Paused A/B is deterministic at frame 648",
+      "passed": true
+    },
+    {
+      "name": "Distant sky/mountains receive no screen-space bounce at frame 648",
+      "passed": true
+    },
+    {
+      "name": "One-bounce diffuse transport only adds radiance at frame 648",
+      "passed": true
+    },
+    {
+      "name": "skirt has localized indirect diffuse light in frame 737",
+      "passed": true
+    },
+    {
+      "name": "stone has localized indirect diffuse light in frame 737",
+      "passed": true
+    },
+    {
+      "name": "Blocking every emitter reproduces GI-off at frame 737",
+      "passed": true
+    },
+    {
+      "name": "Paused A/B is deterministic at frame 737",
+      "passed": true
+    },
+    {
+      "name": "Distant sky/mountains receive no screen-space bounce at frame 737",
+      "passed": true
+    },
+    {
+      "name": "One-bounce diffuse transport only adds radiance at frame 737",
+      "passed": true
+    },
+    {
+      "name": "No browser errors",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "frames": [
+    {
+      "frame": 422,
+      "t": 14.033193,
+      "width": 1280,
+      "height": 720,
+      "minSampleDistanceMetres": 1.7389,
+      "msaaSamples": 4,
+      "gpuMs": {
+        "off": 0.94208,
+        "on": 8.1328128,
+        "definition": "GPU timer, five consecutive static full-scene renders at 1280x720; excludes browser presentation"
+      },
+      "regions": {
+        "skirt": {
+          "pixels": 3856,
+          "changedPixels": 3551,
+          "changedFraction": 0.9209,
+          "meanDeltaRGB8": [
+            5.0809,
+            1.9582,
+            1.1566
+          ],
+          "p95PeakChannelDelta": 9,
+          "maxPeakChannelDelta": 35,
+          "otherRegionAsOnlyDonor": {
+            "changedPixels": 528,
+            "meanDeltaRGB8": [
+              0.5161,
+              0.201,
+              0.0915
+            ]
+          },
+          "bounds": [
+            602,
+            497,
+            681,
+            591
+          ]
+        },
+        "stone": {
+          "pixels": 22541,
+          "changedPixels": 9685,
+          "changedFraction": 0.4297,
+          "meanDeltaRGB8": [
+            2.3702,
+            1.459,
+            0.6787
+          ],
+          "p95PeakChannelDelta": 9,
+          "maxPeakChannelDelta": 43,
+          "otherRegionAsOnlyDonor": {
+            "changedPixels": 0,
+            "meanDeltaRGB8": [
+              0.0043,
+              0.0012,
+              0.0013
+            ]
+          },
+          "bounds": [
+            858,
+            481,
+            1082,
+            678
+          ]
+        }
+      },
+      "zeroDonorsMax": 0,
+      "offRepeatMax": 0,
+      "onRepeatMax": 0,
+      "skyMax": 0,
+      "brightenedPixels": 77204,
+      "darkenedPixels": 0
+    },
+    {
+      "frame": 648,
+      "t": 21.566451,
+      "width": 1280,
+      "height": 720,
+      "minSampleDistanceMetres": 1.1739,
+      "msaaSamples": 4,
+      "regions": {
+        "skirt": {
+          "pixels": 3454,
+          "changedPixels": 2908,
+          "changedFraction": 0.8419,
+          "meanDeltaRGB8": [
+            5.3871,
+            1.9647,
+            0.8526
+          ],
+          "p95PeakChannelDelta": 13,
+          "maxPeakChannelDelta": 20,
+          "otherRegionAsOnlyDonor": {
+            "changedPixels": 929,
+            "meanDeltaRGB8": [
+              1.0802,
+              0.3964,
+              0.1656
+            ]
+          },
+          "bounds": [
+            672,
+            502,
+            730,
+            600
+          ]
+        },
+        "stone": {
+          "pixels": 22570,
+          "changedPixels": 9534,
+          "changedFraction": 0.4224,
+          "meanDeltaRGB8": [
+            2.4636,
+            1.5066,
+            0.6949
+          ],
+          "p95PeakChannelDelta": 11,
+          "maxPeakChannelDelta": 78,
+          "otherRegionAsOnlyDonor": {
+            "changedPixels": 0,
+            "meanDeltaRGB8": [
+              0.0117,
+              0.0033,
+              0.0029
+            ]
+          },
+          "bounds": [
+            858,
+            481,
+            1082,
+            678
+          ]
+        }
+      },
+      "zeroDonorsMax": 0,
+      "offRepeatMax": 0,
+      "onRepeatMax": 0,
+      "skyMax": 0,
+      "brightenedPixels": 76393,
+      "darkenedPixels": 0
+    },
+    {
+      "frame": 737,
+      "t": 24.533088,
+      "width": 1280,
+      "height": 720,
+      "minSampleDistanceMetres": 1.0413,
+      "msaaSamples": 4,
+      "regions": {
+        "skirt": {
+          "pixels": 3157,
+          "changedPixels": 2531,
+          "changedFraction": 0.8017,
+          "meanDeltaRGB8": [
+            5.242,
+            1.9059,
+            0.7738
+          ],
+          "p95PeakChannelDelta": 12,
+          "maxPeakChannelDelta": 28,
+          "otherRegionAsOnlyDonor": {
+            "changedPixels": 770,
+            "meanDeltaRGB8": [
+              0.8891,
+              0.3221,
+              0.1137
+            ]
+          },
+          "bounds": [
+            691,
+            504,
+            758,
+            607
+          ]
+        },
+        "stone": {
+          "pixels": 22555,
+          "changedPixels": 9789,
+          "changedFraction": 0.434,
+          "meanDeltaRGB8": [
+            2.2787,
+            1.4003,
+            0.6509
+          ],
+          "p95PeakChannelDelta": 8,
+          "maxPeakChannelDelta": 48,
+          "otherRegionAsOnlyDonor": {
+            "changedPixels": 2,
+            "meanDeltaRGB8": [
+              0.0155,
+              0.0059,
+              0.0045
+            ]
+          },
+          "bounds": [
+            858,
+            481,
+            1082,
+            678
+          ]
+        }
+      },
+      "zeroDonorsMax": 0,
+      "offRepeatMax": 0,
+      "onRepeatMax": 0,
+      "skyMax": 0,
+      "brightenedPixels": 76278,
+      "darkenedPixels": 0
+    }
+  ],
+  "url": "http://127.0.0.1:5237/scenes/meadow_dance/index.html?qa=1&frame=422&light=morning",
+  "browser": "158.0.8127.108",
+  "skirtMetalness": {
+    "factor": 1,
+    "size": [
+      1024,
+      1024
+    ],
+    "uvChannel": 0,
+    "zeroBlueTexels": 1033030,
+    "maximumBlueTexels": 8063,
+    "averageBlue": 2.616419792175293,
+    "definition": "glTF mesh diffuse reflectance uses baseColor × (1 - metallicFactor × ORM.blue), sampled after the metallic texture's UV transform. Counts describe the full texture atlas."
+  },
+  "proximity": {
+    "definition": "Minimum distance between uniformly strided posed skirt vertices and a 9-pixel grid of valid reconstructed stone samples; an estimate, not an exact mesh distance.",
+    "checkedFrames": 745,
+    "stoneSamples": 387,
+    "skirtSamples": 168,
+    "nearestFrame": 737,
+    "minSampleDistanceMetres": 1.0413
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "poseSamples": 5,
+  "ribbonRows": 103,
+  "maxRibbonChartCenterErrorMm": 2.680390534001347,
+  "maxBodyAttachmentErrorMm": 0.000279582271984967,
+  "meshes": [
+    [
+      "bandeau",
+      2342
+    ],
+    [
+      "belt",
+      1154
+    ],
+    [
+      "long-ribbon",
+      1248
+    ],
+    [
+      "split-skirt",
+      671
+    ],
+    [
+      "dance-lining",
+      2046
+    ]
+  ]
+}

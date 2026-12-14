@@ -1,0 +1,27 @@
+{
+  "tinyNeDOSha256": "c9bc916d1e1002c4e0ef50fc0187a45f3398ea8a63c9256ced448a4f1a83cdc6",
+  "denseResultSha256": "92d1387b3b646b17c99784db18b12d88a920425cef2d603d8e5bbb57194393d3",
+  "playbackSha256": "faf9381dc552761a74ff6773839fd4e195cd93663bbd62e447530d2309d93bbf",
+  "samples": 1489,
+  "vertices": 671,
+  "nonzeroSamples": 472,
+  "manifestSha256": "ac926161615ee0cfafbde4f8dc328d97dc2b5939b62675c93ebf4a30f6570fae",
+  "sourceSha256": {
+    "skin-contact/solver/arm_guard.py": "15acaaec8440e1088bc0c48a7ddb37568beecfb1614f5f82ddc774e73089c180",
+    "skin-contact/solver/blend.py": "03c2bd11f1e11bc854bb2feeec3a369ead663fb74f653abbbd9f20a490d1a023",
+    "skin-contact/solver/build.py": "2508568cc3e93770150503f8f8a094718e1c7c78889ada1034ccb43c1a7804d1",
+    "skin-contact/solver/geometry.py": "133412359c5808823e858a8374d59657d995d6ce036954e0029df29647a606c1",
+    "skin-contact/solver/material.py": "5fb8190ba8e90a60e6e0b8fda626b2be7501496f6b59500075b43c9417f2691d",
+    "skin-contact/solver/relax.py": "25d08d8d9a62be7548401d54ace6abddd3f7ee0a5be5ec730bc1c2f169d74366",
+    "skin-contact/solver/soften.py": "2c04cbc0ead50185be4e9e2f932f126077cb4e4d713f65144a68acae6744417b",
+    "skin-contact/solver/upper.py": "e2c3d977b83e9928cf32d8b6d299d6689faee885e52499be4931ec3d1ec65c39",
+    "skin-contact/calibration/build.py": "f2b1d8c24915872ef375b7f609b65ca52511bcfce6bdc6edd9f56bd59db18d78",
+    "skin-contact/calibration/topology.json": "e9ba40c11128429ab4f8ceb7a4aa917f8782a7d2779293bd0ac0363b5dc846db",
+    "skin-contact/calibration/lower-limbs.mjs": "6674b460e196c53f1dce4cc3db44c10232f69eb0f605f3d31a381caf58a2f898",
+    "skin-contact/calibration/surface.py": "46c4f43909d679addc1338d21734f5a25d0721b4158b5cca33b59181f844dd21",
+    "skin-contact/playback.mjs": "6d6169e5c3adf8bac74f08f018f4a103417402577fca4b2c05768c168de80dfb",
+    "skin-contact/tools/pack.py": "4b297e5b654eb3d1a96234d52478a96fd0f5755233fc7466c7cfcbd5e0761df1",
+    "skin-contact/tools/stage.py": "0f4e4bf3eb1bffdd3083f54035f81d78e1947b205f5b868754b80f1cc885ec66",
+    "skin-contact/tools/build-receipt.py": "64211915977f97790cdff9a3cd01e6ac7c540f0e5dbedf97146819d3ba5e36f5"
+  }
+}

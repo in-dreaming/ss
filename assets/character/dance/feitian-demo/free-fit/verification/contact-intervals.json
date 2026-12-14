@@ -1,0 +1,56 @@
+{
+  "cacheSha256": "c9bc916d1e1002c4e0ef50fc0187a45f3398ea8a63c9256ced448a4f1a83cdc6",
+  "method": "Intervals join consecutive measured samples with crossed garment/skin edges or an inward garment vertex (>0.01 mm). Instantaneous sampled boundaries do not describe continuous-time contact start/end. maxMm is maximum of vertex and interior-patch depth.",
+  "intervals": {
+    "native": {
+      "skirtThigh": {
+        "left": [],
+        "right": []
+      },
+      "ribbonArm": {
+        "left": [],
+        "right": [
+          {
+            "fromS": 2.533308,
+            "toS": 2.566641,
+            "sampleCount": 2,
+            "maxMm": 0.424,
+            "maxTimeS": 2.566641
+          },
+          {
+            "fromS": 20.766459,
+            "toS": 20.833125,
+            "sampleCount": 3,
+            "maxMm": 1.306,
+            "maxTimeS": 20.799792
+          }
+        ]
+      }
+    },
+    "allMeasured": {
+      "skirtThigh": {
+        "left": [],
+        "right": []
+      },
+      "ribbonArm": {
+        "left": [],
+        "right": [
+          {
+            "fromS": 2.533308,
+            "toS": 2.5833075,
+            "sampleCount": 4,
+            "maxMm": 0.424,
+            "maxTimeS": 2.566641
+          },
+          {
+            "fromS": 20.766459,
+            "toS": 20.833125,
+            "sampleCount": 5,
+            "maxMm": 1.306,
+            "maxTimeS": 20.799792
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "size": [
+    768,
+    432
+  ],
+  "constructionMs": 262,
+  "reference": [
+    1440,
+    810
+  ],
+  "areas": {
+    "grass": [
+      310,
+      706,
+      25,
+      8
+    ],
+    "gravel": [
+      674,
+      708,
+      24,
+      10
+    ],
+    "top": [
+      1039,
+      624,
+      11,
+      2
+    ],
+    "side": [
+      1050,
+      604,
+      15,
+      5
+    ],
+    "shelf": [
+      1034,
+      637,
+      12,
+      2
+    ],
+    "recess": [
+      1107,
+      632,
+      15,
+      2
+    ],
+    "foliage": [
+      540,
+      738,
+      350,
+      55
+    ],
+    "actor": [
+      743,
+      547,
+      5,
+      4
+    ],
+    "sky": [
+      710,
+      32,
+      16,
+      7
+    ],
+    "mast": [
+      1247,
+      270,
+      2,
+      14
+    ],
+    "flag": [
+      1289,
+      447,
+      4,
+      6
+    ]
+  },
+  "values": {
+    "grass": {
+      "samples": 243,
+      "openness": 1,
+      "signedUpMean": 0.9795368353102609,
+      "eligibility": 0.994948761397563,
+      "valid": 1
+    },
+    "gravel": {
+      "samples": 275,
+      "openness": 1,
+      "signedUpMean": 0.9973475935828888,
+      "eligibility": 1,
+      "valid": 1
+    },
+    "top": {
+      "samples": 24,
+      "openness": 1,
+      "signedUpMean": 0.7993464052287582,
+      "eligibility": 1,
+      "valid": 1
+    },
+    "side": {
+      "samples": 96,
+      "openness": 0.9500000000000001,
+      "signedUpMean": 0.3397875816993461,
+      "eligibility": 1,
+      "valid": 1
+    },
+    "shelf": {
+      "samples": 26,
+      "openness": 0.1769230769230769,
+      "signedUpMean": 0.6657616892911014,
+      "eligibility": 1,
+      "valid": 1
+    },
+    "recess": {
+      "samples": 32,
+      "openness": 0,
+      "signedUpMean": 0.06470588235294139,
+      "eligibility": 1,
+      "valid": 1
+    },
+    "foliage": {
+      "samples": 22066,
+      "openness": 0.9547086014683224,
+      "signedUpMean": 0.9605792248918157,
+      "eligibility": 0.9999326441353302,
+      "valid": 1
+    },
+    "actor": {
+      "samples": 20,
+      "openness": 0,
+      "signedUpMean": -1,
+      "eligibility": 0,
+      "valid": 0
+    },
+    "sky": {
+      "samples": 136,
+      "openness": 0,
+      "signedUpMean": -1,
+      "eligibility": 0,
+      "valid": 0
+    },
+    "mast": {
+      "samples": 28,
+      "openness": 0.4785714285714286,
+      "signedUpMean": -0.14033613445378135,
+      "eligibility": 0,
+      "valid": 1
+    },
+    "flag": {
+      "samples": 35,
+      "openness": 0.4057142857142857,
+      "signedUpMean": 0.2634173669467792,
+      "eligibility": 0,
+      "valid": 1
+    }
+  },
+  "method": "Native registered texture; five barycentric upward ray tests on the 213,792-triangle calibrated near mesh. Four directions are offset by arctan(0.06) around vertical; self-hit tolerance 12 mm. All surface vertices are eligible geometry samples including untriangulated measured depth edges."
+}

@@ -1,0 +1,3576 @@
+{
+  "method": "Only rendered skirt triangles with at least one actually displaced vertex are tested in both original and candidate at each identical pose. Both garment edges vs skin and skin edges vs skirt are tested; depths sample all modified triangle corners and extra 14-step crossing-face interiors. Poses and triangles whose complete geometry is byte-identical cannot acquire new contacts. Other limbs are grouped by triangle skin weights. Does not test skirt self-contact.",
+  "testedChangedPoses": 1513,
+  "newCache": "f827e35afc64bbed09595b8e986e12556741f49b8793edae30d6690eda057404",
+  "sourceSha256": {
+    "garment/ribbon-path.json": "c6c4ec378eb71b1c8fd417bbe00349e19d3948359cc66e9bc7f3908072f25c7a",
+    "garment/proxy.json": "7043b3e7416081c79597ff8f6f2620d4bda5dffadaa596c2febfe57c722c1b5d",
+    "physics/cache.json": "bbd6ca4addabca84f4feb9258b7ca098d573c17212975d3ef863f4003081784f",
+    "physics/positions.i16.bin": "f827e35afc64bbed09595b8e986e12556741f49b8793edae30d6690eda057404",
+    "../motion/clip.json": "fea90d21f03a947b0fc20746c7c9884add8ddc55c217ec5d11cab4a17c5e5b73",
+    "../motion/feitian.bin": "513ae6ef3a5da738a2f60bc69cd4d10797347a801b7dfb753eb6cf8603bd8e3b",
+    "../wardrobe-study/feitian-garments.glb": "2201790257c2128a0188d876ee452717a2a3fcbfa9d97a68d29c62ee7efc5a3c",
+    "../../../body/metahuman_hanfu/hanfu-dancer.glb": "1b71d554f23d7520cf2cd86de684a5ef6006d1183d0ad58d4b1594d2965aa5b0",
+    "garment/garment.mjs": "e307f19c719179b021553b6ad845cafd6b3c913cc5351d84902b49ea28876731",
+    "garment/render.mjs": "6f45c061fc57707900b56f2697f731467da1c72b4cbd995188ee56df41611094",
+    "garment/transfer.bin": "32e55dac417f2266852916f59ea14ccd465b6d8c3f96ad303e1a0181b202c0a0",
+    "garment/transfer.json": "a636e25fa42eaeaa88a3b2fd1634b3acbd5f33a2cb0f2eddb18d00f8436dea78",
+    "physics/playback.js": "450bc5555b799b2afb87474e799ff0d7e941270a3f71703fb18bfae2287e073d",
+    "../physics/playback.js": "6d66de249a048c0fdbd3de575766e15c308093147ff697a9ec0edbfa47d8ace3",
+    "../motion/player.js": "7c3e82d56937489ed827629eee75ab5bff273dee6ee40523f65bcb46c74c68f2",
+    "player.mjs": "c722ebb2ab6e1903193df1ba4f4823b6de2efb0c0812579183731403bf4ccdb3",
+    "slit-repair/belt/waist.i16.bin": "8ca8add5d56de437ec6d03e4485ced6b105da17e98b09c808a1249c3ac431f83"
+  },
+  "baselineSourceSha256": {
+    "garment/ribbon-path.json": "c6c4ec378eb71b1c8fd417bbe00349e19d3948359cc66e9bc7f3908072f25c7a",
+    "garment/proxy.json": "7043b3e7416081c79597ff8f6f2620d4bda5dffadaa596c2febfe57c722c1b5d",
+    "physics/cache.json": "f1fed9f0c659055f8b20c6ae3a0209d07da79c310a7001189a5b9dc88f3c0009",
+    "physics/positions.i16.bin": "08d55215e8c41bbe0f16f529e7d71dbdd41460fa585018267d61af9f3015a8e5",
+    "../motion/clip.json": "fea90d21f03a947b0fc20746c7c9884add8ddc55c217ec5d11cab4a17c5e5b73",
+    "../motion/feitian.bin": "513ae6ef3a5da738a2f60bc69cd4d10797347a801b7dfb753eb6cf8603bd8e3b",
+    "../wardrobe-study/feitian-garments.glb": "2201790257c2128a0188d876ee452717a2a3fcbfa9d97a68d29c62ee7efc5a3c",
+    "../../../body/metahuman_hanfu/hanfu-dancer.glb": "1b71d554f23d7520cf2cd86de684a5ef6006d1183d0ad58d4b1594d2965aa5b0",
+    "garment/garment.mjs": "e307f19c719179b021553b6ad845cafd6b3c913cc5351d84902b49ea28876731",
+    "garment/render.mjs": "65dce2a604c6ced372b344596cd5c990a824dd5ab70084ef978b632cae7aac94",
+    "garment/transfer.bin": "fffc00076c0e9e1525cfbff27758b3341288b400bcad6e1b331f8677b259625b",
+    "garment/transfer.json": "a636e25fa42eaeaa88a3b2fd1634b3acbd5f33a2cb0f2eddb18d00f8436dea78",
+    "physics/playback.js": "3a599ac0f914ddffadedc6423afe53b5a0affa280c6ccb484882555abd81ce02",
+    "../physics/playback.js": "6d66de249a048c0fdbd3de575766e15c308093147ff697a9ec0edbfa47d8ace3",
+    "../motion/player.js": "7c3e82d56937489ed827629eee75ab5bff273dee6ee40523f65bcb46c74c68f2",
+    "player.mjs": "92c577c733ae7320fd692e51bf33890fc61dea63d157fc69bcc09f3000bb0486"
+  },
+  "summary": {
+    "trunk": {
+      "previousContactPoses": 149,
+      "newContactPoses": 149,
+      "newWhereClean": 0,
+      "changedPosesWorseByOver05mm": 0,
+      "maxDepthIncreaseMm": 0,
+      "maxNewDepthMm": 20.82,
+      "maxOldDepthMm": 28.04,
+      "newContactExamples": [],
+      "worstExample": [
+        835,
+        13.5165315,
+        {
+          "edges": 13,
+          "depthMm": 0.972
+        },
+        {
+          "edges": 13,
+          "depthMm": 0.972
+        }
+      ]
+    },
+    "leftLowerLegAndFoot": {
+      "previousContactPoses": 3,
+      "newContactPoses": 3,
+      "newWhereClean": 0,
+      "changedPosesWorseByOver05mm": 0,
+      "maxDepthIncreaseMm": 0,
+      "maxNewDepthMm": 13.723,
+      "maxOldDepthMm": 13.736,
+      "newContactExamples": [],
+      "worstExample": [
+        981,
+        15.9498405,
+        {
+          "edges": 90,
+          "depthMm": 13.736
+        },
+        {
+          "edges": 90,
+          "depthMm": 13.723
+        }
+      ]
+    },
+    "rightLowerLegAndFoot": {
+      "previousContactPoses": 105,
+      "newContactPoses": 0,
+      "newWhereClean": 0,
+      "changedPosesWorseByOver05mm": 0,
+      "maxDepthIncreaseMm": 0,
+      "maxNewDepthMm": 0,
+      "maxOldDepthMm": 48.991,
+      "newContactExamples": [],
+      "worstExample": [
+        965,
+        15.6831765,
+        {
+          "edges": 5,
+          "depthMm": 0
+        },
+        {
+          "edges": 0,
+          "depthMm": 0
+        }
+      ]
+    }
+  },
+  "rows": [
+    {
+      "i": 835,
+      "t": 13.5165315,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 13,
+            "depthMm": 0.972
+          },
+          {
+            "edges": 13,
+            "depthMm": 0.972
+          }
+        ]
+      }
+    },
+    {
+      "i": 836,
+      "t": 13.533198,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 13,
+            "depthMm": 1.108
+          },
+          {
+            "edges": 13,
+            "depthMm": 1.108
+          }
+        ]
+      }
+    },
+    {
+      "i": 837,
+      "t": 13.5498645,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 31,
+            "depthMm": 2.316
+          },
+          {
+            "edges": 31,
+            "depthMm": 2.313
+          }
+        ]
+      }
+    },
+    {
+      "i": 838,
+      "t": 13.566531,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 32,
+            "depthMm": 2.219
+          },
+          {
+            "edges": 32,
+            "depthMm": 2.214
+          }
+        ]
+      }
+    },
+    {
+      "i": 839,
+      "t": 13.5831975,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 32,
+            "depthMm": 2.285
+          },
+          {
+            "edges": 32,
+            "depthMm": 2.278
+          }
+        ]
+      }
+    },
+    {
+      "i": 840,
+      "t": 13.599864,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 31,
+            "depthMm": 2.348
+          },
+          {
+            "edges": 32,
+            "depthMm": 2.34
+          }
+        ]
+      }
+    },
+    {
+      "i": 841,
+      "t": 13.6165305,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 32,
+            "depthMm": 2.346
+          },
+          {
+            "edges": 32,
+            "depthMm": 2.337
+          }
+        ]
+      }
+    },
+    {
+      "i": 842,
+      "t": 13.633197,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 32,
+            "depthMm": 2.343
+          },
+          {
+            "edges": 31,
+            "depthMm": 2.333
+          }
+        ]
+      }
+    },
+    {
+      "i": 843,
+      "t": 13.6498635,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 32,
+            "depthMm": 2.446
+          },
+          {
+            "edges": 32,
+            "depthMm": 2.43
+          }
+        ]
+      }
+    },
+    {
+      "i": 844,
+      "t": 13.66653,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 32,
+            "depthMm": 2.525
+          },
+          {
+            "edges": 32,
+            "depthMm": 2.503
+          }
+        ]
+      }
+    },
+    {
+      "i": 845,
+      "t": 13.6831965,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 33,
+            "depthMm": 2.644
+          },
+          {
+            "edges": 35,
+            "depthMm": 2.618
+          }
+        ]
+      }
+    },
+    {
+      "i": 846,
+      "t": 13.699863,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 34,
+            "depthMm": 2.753
+          },
+          {
+            "edges": 35,
+            "depthMm": 2.724
+          }
+        ]
+      }
+    },
+    {
+      "i": 847,
+      "t": 13.7165295,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 34,
+            "depthMm": 2.751
+          },
+          {
+            "edges": 33,
+            "depthMm": 2.715
+          }
+        ]
+      }
+    },
+    {
+      "i": 848,
+      "t": 13.733196,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 32,
+            "depthMm": 2.772
+          },
+          {
+            "edges": 30,
+            "depthMm": 2.708
+          }
+        ]
+      }
+    },
+    {
+      "i": 849,
+      "t": 13.7498625,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 33,
+            "depthMm": 2.922
+          },
+          {
+            "edges": 31,
+            "depthMm": 2.828
+          }
+        ]
+      }
+    },
+    {
+      "i": 850,
+      "t": 13.766529,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 32,
+            "depthMm": 3.061
+          },
+          {
+            "edges": 33,
+            "depthMm": 2.962
+          }
+        ]
+      }
+    },
+    {
+      "i": 851,
+      "t": 13.7831955,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 33,
+            "depthMm": 3.124
+          },
+          {
+            "edges": 33,
+            "depthMm": 3.021
+          }
+        ]
+      }
+    },
+    {
+      "i": 852,
+      "t": 13.799862,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 34,
+            "depthMm": 3.181
+          },
+          {
+            "edges": 30,
+            "depthMm": 3.075
+          }
+        ]
+      }
+    },
+    {
+      "i": 853,
+      "t": 13.8165285,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 34,
+            "depthMm": 3.203
+          },
+          {
+            "edges": 31,
+            "depthMm": 3.1
+          }
+        ]
+      }
+    },
+    {
+      "i": 854,
+      "t": 13.833195,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 34,
+            "depthMm": 3.223
+          },
+          {
+            "edges": 30,
+            "depthMm": 3.123
+          }
+        ]
+      }
+    },
+    {
+      "i": 855,
+      "t": 13.8498615,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 34,
+            "depthMm": 3.279
+          },
+          {
+            "edges": 30,
+            "depthMm": 3.175
+          }
+        ]
+      }
+    },
+    {
+      "i": 856,
+      "t": 13.866528,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 34,
+            "depthMm": 3.334
+          },
+          {
+            "edges": 30,
+            "depthMm": 3.225
+          }
+        ]
+      }
+    },
+    {
+      "i": 857,
+      "t": 13.8831945,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 32,
+            "depthMm": 3.298
+          },
+          {
+            "edges": 30,
+            "depthMm": 3.189
+          }
+        ]
+      }
+    },
+    {
+      "i": 858,
+      "t": 13.899861,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 31,
+            "depthMm": 3.262
+          },
+          {
+            "edges": 30,
+            "depthMm": 3.153
+          }
+        ]
+      }
+    },
+    {
+      "i": 859,
+      "t": 13.9165275,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 30,
+            "depthMm": 3.166
+          },
+          {
+            "edges": 29,
+            "depthMm": 3.055
+          }
+        ]
+      }
+    },
+    {
+      "i": 860,
+      "t": 13.933194,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 29,
+            "depthMm": 3.086
+          },
+          {
+            "edges": 24,
+            "depthMm": 2.959
+          }
+        ]
+      }
+    },
+    {
+      "i": 861,
+      "t": 13.9498605,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 29,
+            "depthMm": 3.058
+          },
+          {
+            "edges": 25,
+            "depthMm": 2.931
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 11,
+            "depthMm": 2.201
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 862,
+      "t": 13.966527,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 30,
+            "depthMm": 3.015
+          },
+          {
+            "edges": 24,
+            "depthMm": 2.896
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 21,
+            "depthMm": 7.743
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 863,
+      "t": 13.9831935,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 39,
+            "depthMm": 2.968
+          },
+          {
+            "edges": 31,
+            "depthMm": 2.849
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 80,
+            "depthMm": 24.594
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 864,
+      "t": 13.99986,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 45,
+            "depthMm": 2.92
+          },
+          {
+            "edges": 42,
+            "depthMm": 2.8
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 134,
+            "depthMm": 42.232
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 865,
+      "t": 14.0165265,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 62,
+            "depthMm": 5.062
+          },
+          {
+            "edges": 56,
+            "depthMm": 3.617
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 156,
+            "depthMm": 48.386
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 866,
+      "t": 14.033193,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 85,
+            "depthMm": 7.786
+          },
+          {
+            "edges": 79,
+            "depthMm": 6.895
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 184,
+            "depthMm": 41.346
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 867,
+      "t": 14.0498595,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 113,
+            "depthMm": 9.085
+          },
+          {
+            "edges": 83,
+            "depthMm": 8.421
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 195,
+            "depthMm": 40.14
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 868,
+      "t": 14.066526,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 133,
+            "depthMm": 10.385
+          },
+          {
+            "edges": 84,
+            "depthMm": 9.934
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 207,
+            "depthMm": 41.676
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 869,
+      "t": 14.0831925,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 160,
+            "depthMm": 12.778
+          },
+          {
+            "edges": 92,
+            "depthMm": 11.805
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 223,
+            "depthMm": 42.212
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 870,
+      "t": 14.099859,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 198,
+            "depthMm": 18.354
+          },
+          {
+            "edges": 96,
+            "depthMm": 13.861
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 213,
+            "depthMm": 43.055
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 871,
+      "t": 14.1165255,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 187,
+            "depthMm": 17.498
+          },
+          {
+            "edges": 94,
+            "depthMm": 13.482
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 217,
+            "depthMm": 42.595
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 872,
+      "t": 14.133192,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 174,
+            "depthMm": 18.178
+          },
+          {
+            "edges": 94,
+            "depthMm": 12.935
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 241,
+            "depthMm": 42.297
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 873,
+      "t": 14.1498585,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 194,
+            "depthMm": 23.119
+          },
+          {
+            "edges": 101,
+            "depthMm": 16.829
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 242,
+            "depthMm": 42.708
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 874,
+      "t": 14.166525,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 212,
+            "depthMm": 28.04
+          },
+          {
+            "edges": 108,
+            "depthMm": 20.82
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 234,
+            "depthMm": 43.14
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 875,
+      "t": 14.1831915,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 199,
+            "depthMm": 25.832
+          },
+          {
+            "edges": 105,
+            "depthMm": 19.685
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 241,
+            "depthMm": 42.914
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 876,
+      "t": 14.199858,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 190,
+            "depthMm": 23.611
+          },
+          {
+            "edges": 96,
+            "depthMm": 18.465
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 243,
+            "depthMm": 43.242
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 877,
+      "t": 14.2165245,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 114,
+            "depthMm": 11.174
+          },
+          {
+            "edges": 67,
+            "depthMm": 10.362
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 220,
+            "depthMm": 40.572
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 878,
+      "t": 14.233191,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 54,
+            "depthMm": 3.649
+          },
+          {
+            "edges": 43,
+            "depthMm": 3.149
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 161,
+            "depthMm": 42.025
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 879,
+      "t": 14.2498575,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 39,
+            "depthMm": 3.207
+          },
+          {
+            "edges": 32,
+            "depthMm": 3.176
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 151,
+            "depthMm": 43.193
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 880,
+      "t": 14.266524,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 26,
+            "depthMm": 3.236
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.203
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 138,
+            "depthMm": 43.159
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 881,
+      "t": 14.2831905,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 26,
+            "depthMm": 3.193
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.159
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 138,
+            "depthMm": 44.551
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 882,
+      "t": 14.299857,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 26,
+            "depthMm": 3.149
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.114
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 143,
+            "depthMm": 46.488
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 883,
+      "t": 14.3165235,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 26,
+            "depthMm": 3.145
+          },
+          {
+            "edges": 22,
+            "depthMm": 3.11
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 151,
+            "depthMm": 45.015
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 884,
+      "t": 14.33319,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 26,
+            "depthMm": 3.141
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.107
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 164,
+            "depthMm": 46.157
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 885,
+      "t": 14.3498565,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 23,
+            "depthMm": 3.145
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.108
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 182,
+            "depthMm": 45.497
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 886,
+      "t": 14.366523,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 27,
+            "depthMm": 3.149
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.11
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 175,
+            "depthMm": 46.962
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 887,
+      "t": 14.3831895,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 22,
+            "depthMm": 3.145
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.107
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 197,
+            "depthMm": 46.598
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 888,
+      "t": 14.399856,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 23,
+            "depthMm": 3.141
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.103
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 192,
+            "depthMm": 46.736
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 889,
+      "t": 14.4165225,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 26,
+            "depthMm": 3.122
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.084
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 202,
+            "depthMm": 46.457
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 890,
+      "t": 14.433189,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 24,
+            "depthMm": 3.104
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.066
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 203,
+            "depthMm": 46.414
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 891,
+      "t": 14.4498555,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 24,
+            "depthMm": 3.126
+          },
+          {
+            "edges": 22,
+            "depthMm": 3.088
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 210,
+            "depthMm": 46.54
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 892,
+      "t": 14.466522,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 26,
+            "depthMm": 3.148
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.111
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 210,
+            "depthMm": 47.274
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 893,
+      "t": 14.4831885,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 26,
+            "depthMm": 3.112
+          },
+          {
+            "edges": 22,
+            "depthMm": 3.073
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 208,
+            "depthMm": 45.803
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 894,
+      "t": 14.499855,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 26,
+            "depthMm": 3.075
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.035
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 208,
+            "depthMm": 47.105
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 895,
+      "t": 14.5165215,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 26,
+            "depthMm": 3.058
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.019
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 203,
+            "depthMm": 47.52
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 896,
+      "t": 14.533188,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 26,
+            "depthMm": 3.042
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.003
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 218,
+            "depthMm": 48.085
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 897,
+      "t": 14.5498545,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 26,
+            "depthMm": 3.016
+          },
+          {
+            "edges": 25,
+            "depthMm": 2.977
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 223,
+            "depthMm": 48.142
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 898,
+      "t": 14.566521,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 26,
+            "depthMm": 2.991
+          },
+          {
+            "edges": 25,
+            "depthMm": 2.951
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 227,
+            "depthMm": 47.618
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 899,
+      "t": 14.5831875,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 24,
+            "depthMm": 2.964
+          },
+          {
+            "edges": 25,
+            "depthMm": 2.923
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 237,
+            "depthMm": 47.545
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 900,
+      "t": 14.599854,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 36,
+            "depthMm": 2.938
+          },
+          {
+            "edges": 36,
+            "depthMm": 2.897
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 247,
+            "depthMm": 48.991
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 901,
+      "t": 14.6165205,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 35,
+            "depthMm": 2.945
+          },
+          {
+            "edges": 37,
+            "depthMm": 2.904
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 248,
+            "depthMm": 47.597
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 902,
+      "t": 14.633187,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 25,
+            "depthMm": 2.952
+          },
+          {
+            "edges": 25,
+            "depthMm": 2.911
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 245,
+            "depthMm": 42.473
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 903,
+      "t": 14.6498535,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 25,
+            "depthMm": 2.949
+          },
+          {
+            "edges": 25,
+            "depthMm": 2.906
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 239,
+            "depthMm": 39.953
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 904,
+      "t": 14.66652,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 25,
+            "depthMm": 2.945
+          },
+          {
+            "edges": 25,
+            "depthMm": 2.902
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 221,
+            "depthMm": 37.298
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 905,
+      "t": 14.6831865,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 25,
+            "depthMm": 2.995
+          },
+          {
+            "edges": 22,
+            "depthMm": 2.952
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 209,
+            "depthMm": 35.147
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 906,
+      "t": 14.699853,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 23,
+            "depthMm": 3.044
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.001
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 209,
+            "depthMm": 35.809
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 907,
+      "t": 14.7165195,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 25,
+            "depthMm": 3.026
+          },
+          {
+            "edges": 25,
+            "depthMm": 2.983
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 205,
+            "depthMm": 35.162
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 908,
+      "t": 14.733186,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 25,
+            "depthMm": 3.009
+          },
+          {
+            "edges": 25,
+            "depthMm": 2.965
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 195,
+            "depthMm": 34.789
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 909,
+      "t": 14.7498525,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 25,
+            "depthMm": 3.004
+          },
+          {
+            "edges": 25,
+            "depthMm": 2.961
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 192,
+            "depthMm": 35.059
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 910,
+      "t": 14.766519,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 25,
+            "depthMm": 3.0
+          },
+          {
+            "edges": 25,
+            "depthMm": 2.957
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 200,
+            "depthMm": 34.288
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 911,
+      "t": 14.7831855,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 24,
+            "depthMm": 3.032
+          },
+          {
+            "edges": 25,
+            "depthMm": 2.988
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 196,
+            "depthMm": 34.19
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 912,
+      "t": 14.799852,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 26,
+            "depthMm": 3.062
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.018
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 193,
+            "depthMm": 33.219
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 913,
+      "t": 14.8165185,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 26,
+            "depthMm": 3.077
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.032
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 196,
+            "depthMm": 33.295
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 914,
+      "t": 14.833185,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 26,
+            "depthMm": 3.091
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.045
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 195,
+            "depthMm": 32.985
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 915,
+      "t": 14.8498515,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 26,
+            "depthMm": 3.098
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.052
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 203,
+            "depthMm": 33.206
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 916,
+      "t": 14.866518,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 26,
+            "depthMm": 3.105
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.058
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 198,
+            "depthMm": 33.059
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 917,
+      "t": 14.8831845,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 27,
+            "depthMm": 3.149
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.102
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 198,
+            "depthMm": 33.042
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 918,
+      "t": 14.899851,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 27,
+            "depthMm": 3.193
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.146
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 195,
+            "depthMm": 32.649
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 919,
+      "t": 14.9165175,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 27,
+            "depthMm": 3.18
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.133
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 202,
+            "depthMm": 32.466
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 920,
+      "t": 14.933184,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 27,
+            "depthMm": 3.168
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.121
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 204,
+            "depthMm": 32.21
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 921,
+      "t": 14.9498505,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 27,
+            "depthMm": 3.159
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.113
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 198,
+            "depthMm": 32.268
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 922,
+      "t": 14.966517,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 27,
+            "depthMm": 3.15
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.104
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 184,
+            "depthMm": 32.757
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 923,
+      "t": 14.9831835,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 27,
+            "depthMm": 3.195
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.149
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 200,
+            "depthMm": 32.081
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 924,
+      "t": 14.99985,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 27,
+            "depthMm": 3.24
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.193
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 193,
+            "depthMm": 33.307
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 925,
+      "t": 15.0165165,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 27,
+            "depthMm": 3.246
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.2
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 190,
+            "depthMm": 33.578
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 926,
+      "t": 15.033183,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 25,
+            "depthMm": 3.253
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.207
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 188,
+            "depthMm": 32.699
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 927,
+      "t": 15.0498495,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 27,
+            "depthMm": 3.279
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.234
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 190,
+            "depthMm": 33.106
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 928,
+      "t": 15.066516,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 27,
+            "depthMm": 3.305
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.26
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 187,
+            "depthMm": 33.515
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 929,
+      "t": 15.0831825,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 28,
+            "depthMm": 3.271
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.224
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 200,
+            "depthMm": 33.727
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 930,
+      "t": 15.099849,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 28,
+            "depthMm": 3.236
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.187
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 193,
+            "depthMm": 32.81
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 931,
+      "t": 15.1165155,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 28,
+            "depthMm": 3.234
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.185
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 197,
+            "depthMm": 32.025
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 932,
+      "t": 15.133182,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 26,
+            "depthMm": 3.231
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.183
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 202,
+            "depthMm": 31.648
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 933,
+      "t": 15.1498485,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 27,
+            "depthMm": 3.235
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.187
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 200,
+            "depthMm": 32.467
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 934,
+      "t": 15.166515,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 27,
+            "depthMm": 3.239
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.191
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 206,
+            "depthMm": 33.203
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 935,
+      "t": 15.1831815,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 27,
+            "depthMm": 3.226
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.178
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 202,
+            "depthMm": 33.4
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 936,
+      "t": 15.199848,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 28,
+            "depthMm": 3.213
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.165
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 209,
+            "depthMm": 33.119
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 937,
+      "t": 15.2165145,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 28,
+            "depthMm": 3.183
+          },
+          {
+            "edges": 22,
+            "depthMm": 3.134
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 207,
+            "depthMm": 32.646
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 938,
+      "t": 15.233181,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 25,
+            "depthMm": 3.152
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.103
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 197,
+            "depthMm": 33.389
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 939,
+      "t": 15.2498475,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 26,
+            "depthMm": 3.116
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.066
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 194,
+            "depthMm": 33.103
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 940,
+      "t": 15.266514,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 25,
+            "depthMm": 3.078
+          },
+          {
+            "edges": 25,
+            "depthMm": 3.029
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 188,
+            "depthMm": 33.088
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 941,
+      "t": 15.2831805,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 25,
+            "depthMm": 3.012
+          },
+          {
+            "edges": 25,
+            "depthMm": 2.965
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 206,
+            "depthMm": 32.645
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 942,
+      "t": 15.299847,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 25,
+            "depthMm": 2.945
+          },
+          {
+            "edges": 25,
+            "depthMm": 2.9
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 224,
+            "depthMm": 32.098
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 943,
+      "t": 15.3165135,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 25,
+            "depthMm": 2.938
+          },
+          {
+            "edges": 25,
+            "depthMm": 2.895
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 217,
+            "depthMm": 33.295
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 944,
+      "t": 15.33318,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 25,
+            "depthMm": 2.929
+          },
+          {
+            "edges": 25,
+            "depthMm": 2.888
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 252,
+            "depthMm": 34.326
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 945,
+      "t": 15.3498465,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 25,
+            "depthMm": 2.894
+          },
+          {
+            "edges": 25,
+            "depthMm": 2.852
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 255,
+            "depthMm": 33.773
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 946,
+      "t": 15.366513,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 25,
+            "depthMm": 2.858
+          },
+          {
+            "edges": 25,
+            "depthMm": 2.816
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 265,
+            "depthMm": 34.579
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 947,
+      "t": 15.3831795,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 25,
+            "depthMm": 2.918
+          },
+          {
+            "edges": 25,
+            "depthMm": 2.867
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 245,
+            "depthMm": 35.646
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 948,
+      "t": 15.399846,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 25,
+            "depthMm": 3.021
+          },
+          {
+            "edges": 25,
+            "depthMm": 2.918
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 238,
+            "depthMm": 37.123
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 949,
+      "t": 15.4165125,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 25,
+            "depthMm": 3.046
+          },
+          {
+            "edges": 25,
+            "depthMm": 2.934
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 222,
+            "depthMm": 40.243
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 950,
+      "t": 15.433179,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 25,
+            "depthMm": 3.071
+          },
+          {
+            "edges": 25,
+            "depthMm": 2.95
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 222,
+            "depthMm": 40.319
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 951,
+      "t": 15.4498455,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 24,
+            "depthMm": 3.085
+          },
+          {
+            "edges": 25,
+            "depthMm": 2.961
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 225,
+            "depthMm": 44.552
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 952,
+      "t": 15.466512,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 25,
+            "depthMm": 3.099
+          },
+          {
+            "edges": 25,
+            "depthMm": 2.972
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 223,
+            "depthMm": 45.351
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 953,
+      "t": 15.4831785,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 27,
+            "depthMm": 3.125
+          },
+          {
+            "edges": 23,
+            "depthMm": 2.973
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 214,
+            "depthMm": 47.174
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 954,
+      "t": 15.499845,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 32,
+            "depthMm": 3.151
+          },
+          {
+            "edges": 24,
+            "depthMm": 2.974
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 197,
+            "depthMm": 47.659
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 955,
+      "t": 15.5165115,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 33,
+            "depthMm": 3.189
+          },
+          {
+            "edges": 29,
+            "depthMm": 3.005
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 182,
+            "depthMm": 47.643
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 956,
+      "t": 15.533178,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 35,
+            "depthMm": 3.227
+          },
+          {
+            "edges": 33,
+            "depthMm": 3.038
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 167,
+            "depthMm": 47.873
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 957,
+      "t": 15.5498445,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 38,
+            "depthMm": 3.229
+          },
+          {
+            "edges": 34,
+            "depthMm": 3.043
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 135,
+            "depthMm": 46.135
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 958,
+      "t": 15.566511,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 38,
+            "depthMm": 3.231
+          },
+          {
+            "edges": 37,
+            "depthMm": 3.049
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 116,
+            "depthMm": 44.074
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 959,
+      "t": 15.5831775,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 44,
+            "depthMm": 3.223
+          },
+          {
+            "edges": 37,
+            "depthMm": 3.064
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 115,
+            "depthMm": 41.111
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 960,
+      "t": 15.599844,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 45,
+            "depthMm": 3.228
+          },
+          {
+            "edges": 39,
+            "depthMm": 3.077
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 116,
+            "depthMm": 42.513
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 961,
+      "t": 15.6165105,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 49,
+            "depthMm": 3.231
+          },
+          {
+            "edges": 43,
+            "depthMm": 3.083
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 83,
+            "depthMm": 42.501
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 962,
+      "t": 15.633177,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 46,
+            "depthMm": 3.23
+          },
+          {
+            "edges": 39,
+            "depthMm": 3.085
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 60,
+            "depthMm": 45.433
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 963,
+      "t": 15.6498435,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 44,
+            "depthMm": 3.169
+          },
+          {
+            "edges": 38,
+            "depthMm": 3.034
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 44,
+            "depthMm": 27.668
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 964,
+      "t": 15.66651,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 44,
+            "depthMm": 3.086
+          },
+          {
+            "edges": 43,
+            "depthMm": 2.959
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 17,
+            "depthMm": 8.403
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 965,
+      "t": 15.6831765,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 43,
+            "depthMm": 3.048
+          },
+          {
+            "edges": 42,
+            "depthMm": 2.931
+          }
+        ],
+        "rightLowerLegAndFoot": [
+          {
+            "edges": 5,
+            "depthMm": 0
+          },
+          {
+            "edges": 0,
+            "depthMm": 0
+          }
+        ]
+      }
+    },
+    {
+      "i": 966,
+      "t": 15.699843,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 46,
+            "depthMm": 2.959
+          },
+          {
+            "edges": 38,
+            "depthMm": 2.851
+          }
+        ]
+      }
+    },
+    {
+      "i": 967,
+      "t": 15.7165095,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 47,
+            "depthMm": 2.981
+          },
+          {
+            "edges": 36,
+            "depthMm": 2.823
+          }
+        ]
+      }
+    },
+    {
+      "i": 968,
+      "t": 15.733176,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 47,
+            "depthMm": 3.067
+          },
+          {
+            "edges": 36,
+            "depthMm": 2.792
+          }
+        ]
+      }
+    },
+    {
+      "i": 969,
+      "t": 15.7498425,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 47,
+            "depthMm": 2.848
+          },
+          {
+            "edges": 35,
+            "depthMm": 2.617
+          }
+        ]
+      }
+    },
+    {
+      "i": 970,
+      "t": 15.766509,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 42,
+            "depthMm": 2.529
+          },
+          {
+            "edges": 35,
+            "depthMm": 2.44
+          }
+        ]
+      }
+    },
+    {
+      "i": 971,
+      "t": 15.7831755,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 48,
+            "depthMm": 2.505
+          },
+          {
+            "edges": 38,
+            "depthMm": 2.417
+          }
+        ]
+      }
+    },
+    {
+      "i": 972,
+      "t": 15.799842,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 54,
+            "depthMm": 2.462
+          },
+          {
+            "edges": 36,
+            "depthMm": 2.399
+          }
+        ]
+      }
+    },
+    {
+      "i": 973,
+      "t": 15.8165085,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 50,
+            "depthMm": 2.522
+          },
+          {
+            "edges": 36,
+            "depthMm": 2.458
+          }
+        ]
+      }
+    },
+    {
+      "i": 974,
+      "t": 15.833175,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 54,
+            "depthMm": 2.572
+          },
+          {
+            "edges": 37,
+            "depthMm": 2.517
+          }
+        ]
+      }
+    },
+    {
+      "i": 975,
+      "t": 15.8498415,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 53,
+            "depthMm": 2.499
+          },
+          {
+            "edges": 36,
+            "depthMm": 2.487
+          }
+        ]
+      }
+    },
+    {
+      "i": 976,
+      "t": 15.866508,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 53,
+            "depthMm": 2.458
+          },
+          {
+            "edges": 38,
+            "depthMm": 2.454
+          }
+        ]
+      }
+    },
+    {
+      "i": 977,
+      "t": 15.8831745,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 53,
+            "depthMm": 2.758
+          },
+          {
+            "edges": 42,
+            "depthMm": 2.45
+          }
+        ]
+      }
+    },
+    {
+      "i": 978,
+      "t": 15.899841,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 54,
+            "depthMm": 3.093
+          },
+          {
+            "edges": 44,
+            "depthMm": 2.44
+          }
+        ]
+      }
+    },
+    {
+      "i": 979,
+      "t": 15.9165075,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 55,
+            "depthMm": 3.225
+          },
+          {
+            "edges": 49,
+            "depthMm": 2.533
+          }
+        ],
+        "leftLowerLegAndFoot": [
+          {
+            "edges": 11,
+            "depthMm": 1.867
+          },
+          {
+            "edges": 12,
+            "depthMm": 1.829
+          }
+        ]
+      }
+    },
+    {
+      "i": 980,
+      "t": 15.933174,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 53,
+            "depthMm": 3.356
+          },
+          {
+            "edges": 49,
+            "depthMm": 2.818
+          }
+        ],
+        "leftLowerLegAndFoot": [
+          {
+            "edges": 44,
+            "depthMm": 6.439
+          },
+          {
+            "edges": 44,
+            "depthMm": 6.411
+          }
+        ]
+      }
+    },
+    {
+      "i": 981,
+      "t": 15.9498405,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 54,
+            "depthMm": 3.575
+          },
+          {
+            "edges": 53,
+            "depthMm": 3.174
+          }
+        ],
+        "leftLowerLegAndFoot": [
+          {
+            "edges": 90,
+            "depthMm": 13.736
+          },
+          {
+            "edges": 90,
+            "depthMm": 13.723
+          }
+        ]
+      }
+    },
+    {
+      "i": 982,
+      "t": 15.966507,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 41,
+            "depthMm": 3.783
+          },
+          {
+            "edges": 40,
+            "depthMm": 3.593
+          }
+        ]
+      }
+    },
+    {
+      "i": 983,
+      "t": 15.9831735,
+      "regions": {
+        "trunk": [
+          {
+            "edges": 40,
+            "depthMm": 3.728
+          },
+          {
+            "edges": 40,
+            "depthMm": 3.635
+          }
+        ]
+      }
+    }
+  ]
+}

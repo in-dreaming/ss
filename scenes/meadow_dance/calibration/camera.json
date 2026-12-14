@@ -1,0 +1,224 @@
+{
+  "schema": "ss-pass-camera/1",
+  "width": 2720,
+  "height": 1530,
+  "fx": 1244.0078496932983,
+  "fy": 1244.007859826088,
+  "cx": 1360.0,
+  "cy": 765.0,
+  "pixelCoordinates": "Top left image edge is (0,0); first pixel centre is (0.5,0.5)",
+  "cameraToWorld": [
+    [
+      0.9999461391017329,
+      -0.010378771388637409,
+      0.0,
+      0.0
+    ],
+    [
+      0.010262514968671494,
+      0.9887453761272276,
+      -0.14925569327012278,
+      1.55
+    ],
+    [
+      0.0015490907189031912,
+      0.14924765422441177,
+      0.9887986337098443,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "convention": "Row-major 4x4, Three camera (+X right, +Y up, optical axis -Z) to Y-up world. Ground is y=0. Camera XZ and projected heading define the arbitrary scene origin and yaw.",
+  "cameraHeightM": 1.55,
+  "rawModelCameraHeightM": 5.105545194580389,
+  "metresPerModelMetre": 0.3035914757243453,
+  "metricScale": "Single scene-scale anchor from the selected background prompt: standing camera 1.55m above the support plane. The monocular model-scale camera height was implausible for this setting. All reconstructed lengths and translations use the same uniform scale.",
+  "fovXDeg": 95.10096039292169,
+  "fovYDeg": 63.17869808059241,
+  "pitchDeg": 8.583795369069126,
+  "rollDeg": 0.5946704736336874,
+  "groundFit": {
+    "method": "Spatially blocked 75:25 split; RANSAC and orthogonal Huber IRLS on train blocks only",
+    "groundPolygonReferenceSize": [
+      1440,
+      810
+    ],
+    "groundPolygon": [
+      [
+        473,
+        661
+      ],
+      [
+        595,
+        653
+      ],
+      [
+        737,
+        645
+      ],
+      [
+        822,
+        640
+      ],
+      [
+        880,
+        650
+      ],
+      [
+        931,
+        659
+      ],
+      [
+        938,
+        700
+      ],
+      [
+        941,
+        767
+      ],
+      [
+        912,
+        809
+      ],
+      [
+        454,
+        809
+      ],
+      [
+        484,
+        749
+      ],
+      [
+        499,
+        708
+      ]
+    ],
+    "sampleStridePx": 5,
+    "blockReferencePx": [
+      48,
+      40
+    ],
+    "train": {
+      "count": 7741,
+      "signedMedianM": -0.0013719764568235198,
+      "medianAbsM": 0.01380948081916744,
+      "p90AbsM": 0.04281118456017276,
+      "p95AbsM": 0.052524586604922,
+      "rmsM": 0.02452841787144639,
+      "maxAbsM": 0.08796380014930114
+    },
+    "holdout": {
+      "count": 2573,
+      "signedMedianM": -0.004187692956692803,
+      "medianAbsM": 0.015369525045839138,
+      "p90AbsM": 0.04628268608531971,
+      "p95AbsM": 0.05095145137218262,
+      "rmsM": 0.025774854894132393,
+      "maxAbsM": 0.07700635690236726
+    },
+    "rawModelMetres": {
+      "train": {
+        "count": 7741,
+        "signedMedianM": -0.004519153423363065,
+        "medianAbsM": 0.04548705060383895,
+        "p90AbsM": 0.14101576619708656,
+        "p95AbsM": 0.17301074241166514,
+        "rmsM": 0.08079415870595023,
+        "maxAbsM": 0.2897439723543833
+      },
+      "holdout": {
+        "count": 2573,
+        "signedMedianM": -0.013793842355755537,
+        "medianAbsM": 0.05062568047791416,
+        "p90AbsM": 0.15245054550656562,
+        "p95AbsM": 0.16782899207106022,
+        "rmsM": 0.08489979777144804,
+        "maxAbsM": 0.2536512486677571
+      }
+    }
+  },
+  "mastCheck": {
+    "referenceSize": [
+      1440,
+      810
+    ],
+    "observedFoot": [
+      1255.0,
+      596.0
+    ],
+    "observedTop": [
+      1248.0,
+      239.0
+    ],
+    "expectedTopAtObservedRowIfPlumb": [
+      1216.608571114017,
+      239.0
+    ],
+    "horizontalResidualPx": 31.391428885983032,
+    "imageAngleFromProjectedVerticalDeg": 5.014640558367946,
+    "usedForFit": false,
+    "interpretation": "Independent image-direction check. The mast is not surveyed to be plumb; the discrepancy combines pole lean, ground slope and model error."
+  },
+  "shadowLandmarks": {
+    "referenceSize": [
+      1440,
+      810
+    ],
+    "foot": [
+      1062,
+      731
+    ],
+    "top": [
+      1073,
+      538
+    ],
+    "shadowTip": [
+      1416,
+      789
+    ]
+  },
+  "depth": {
+    "file": "pass-depth.f32",
+    "width": 768,
+    "height": 432,
+    "format": "float32-le-camera-z",
+    "sha256": "6129289ccae09b9cf9c67ebcdb4b36154fc170ddee4be3506f5eba3ccadb317e",
+    "invalidValue": 0,
+    "unit": "metres",
+    "order": "top-to-bottom, left-to-right; nearest source pixel centre"
+  },
+  "normal": {
+    "file": "pass-normal.i8",
+    "width": 768,
+    "height": 432,
+    "format": "snorm8-xyz-three-camera",
+    "sha256": "c8a83eb249c8fcb3c4028a41937519e2173be6ce03f1669b22230764f829cb1e",
+    "invalidValue": [
+      0,
+      0,
+      0
+    ],
+    "order": "top-to-bottom, left-to-right, interleaved XYZ (+X right,+Y up,+Z toward viewer)"
+  },
+  "sourceImage": "../backgrounds/mani-pass-valley.jpg",
+  "photoSha256": "b8489080aad7bd7e5b387be68a7091e99c449d1732666317a72b350fc3fa1ba3",
+  "inference": {
+    "model": "Ruicheng/moge-2-vitl-normal",
+    "revision": "cb0e8bbd6b1e243589717c78e750b1ba4c093acf",
+    "weightsSha256": "280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01",
+    "codeRevision": "925b8ed835a7a9cdb7578ba15c658a0afc969030",
+    "tokens": 2500,
+    "device": "cuda",
+    "fovInput": null,
+    "sourceSize": [
+      2720,
+      1530
+    ],
+    "method": "MoGeModel.infer with recovered square-pixel focal length, fixed centred principal point, metric scale head, perspective projection and model validity mask"
+  }
+}

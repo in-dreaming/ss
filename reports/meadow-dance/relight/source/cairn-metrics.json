@@ -1,0 +1,143 @@
+{
+  "sourceSize": [
+    2720,
+    1530
+  ],
+  "referenceFrame": [
+    1440,
+    810
+  ],
+  "shadowProfiles": [
+    {
+      "x": 1240,
+      "insideY": [
+        737,
+        779
+      ],
+      "insideLinearY": 0.10379671552556195,
+      "outsideLinearY": 0.25061392803320287,
+      "insideToOutside": 0.4141697803476043
+    },
+    {
+      "x": 1280,
+      "insideY": [
+        742,
+        787
+      ],
+      "insideLinearY": 0.12875504129659182,
+      "outsideLinearY": 0.2228948184694682,
+      "insideToOutside": 0.5776493243795547
+    },
+    {
+      "x": 1320,
+      "insideY": [
+        753,
+        786
+      ],
+      "insideLinearY": 0.14614875337818706,
+      "outsideLinearY": 0.20994717512517888,
+      "insideToOutside": 0.6961215519620464
+    },
+    {
+      "x": 1360,
+      "insideY": [
+        763,
+        789
+      ],
+      "insideLinearY": 0.1433106071131936,
+      "outsideLinearY": 0.27855033498942616,
+      "insideToOutside": 0.5144872904878528
+    }
+  ],
+  "photoShadowProfiles": [
+    {
+      "x": 1240,
+      "insideY": [
+        737,
+        779
+      ],
+      "insideLinearY": 0.012108115936136692,
+      "outsideLinearY": 0.17602696249045688,
+      "insideToOutside": 0.06878557560063062
+    },
+    {
+      "x": 1280,
+      "insideY": [
+        742,
+        787
+      ],
+      "insideLinearY": 0.012916905835622458,
+      "outsideLinearY": 0.1655013366555127,
+      "insideToOutside": 0.07804713905428272
+    },
+    {
+      "x": 1320,
+      "insideY": [
+        753,
+        786
+      ],
+      "insideLinearY": 0.0160007216415172,
+      "outsideLinearY": 0.16450585032630127,
+      "insideToOutside": 0.0972653653944792
+    },
+    {
+      "x": 1360,
+      "insideY": [
+        763,
+        789
+      ],
+      "insideLinearY": 0.01437923930990145,
+      "outsideLinearY": 0.2057944940685779,
+      "insideToOutside": 0.06987183682917089
+    }
+  ],
+  "independentEdges": {
+    "primaryTopEdge": {
+      "samples": 65,
+      "medianSignedMichelsonPhotoVsCandidate": [
+        0.8527172803878784,
+        0.3545059263706207
+      ]
+    },
+    "secondaryFlagCast": {
+      "centres": [
+        [
+          1388,
+          661
+        ],
+        [
+          1402,
+          663
+        ],
+        [
+          1419,
+          666
+        ]
+      ],
+      "medianCentreToFlankRatioPhotoVsCandidate": [
+        0.06701374053955078,
+        0.11458015441894531
+      ]
+    }
+  },
+  "featureRegistration": {
+    "engravedLetters": {
+      "uniqueInliers": 17,
+      "units": "pixels at 1440x810",
+      "median": 0.26144463817725005,
+      "p90": 0.38653973649584983
+    },
+    "prayerFlags": {
+      "uniqueInliers": 635,
+      "units": "pixels at 1440x810",
+      "median": 0.2626403872218668,
+      "p90": 0.6579592762682535
+    },
+    "centralPass": {
+      "uniqueInliers": 1518,
+      "units": "pixels at 1440x810",
+      "median": 0.23631862676748147,
+      "p90": 0.5061917233312684
+    }
+  }
+}
